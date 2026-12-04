@@ -138,7 +138,7 @@ jobs:
       - name: Select OpenSSL
         run: |
           prefix="$HOME/nokitty-prefix/openssl-${{ matrix.openssl.version }}"
-          "$prefix/bin/openssl" version
+          LD_LIBRARY_PATH="$prefix/lib" "$prefix/bin/openssl" version
           echo "OPENSSL_DIR=$prefix" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$prefix/lib" >> "$GITHUB_ENV"
 
