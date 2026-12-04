@@ -18,4 +18,4 @@ cd "$work/openssl"
 ./Configure --prefix="$prefix" --libdir=lib shared
 make -j"$jobs"
 make install_sw install_ssldirs
-"$prefix/bin/openssl" version
+LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$prefix/bin/openssl" version
