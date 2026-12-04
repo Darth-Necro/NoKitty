@@ -32,8 +32,54 @@ pub enum Family {
 }
 
 /// Every algorithm `NoKitty` can name. Naming an algorithm does not authorize it.
+///
+/// Non-exhaustive (`PUBLIC_API.md` §5): a match outside `nokitty-core` that names every variant still
+/// needs a wildcard arm, so adding a variant is not a breaking change.
+///
+/// ```compile_fail,E0004
+/// fn f(x: nokitty_core::ids::Algorithm) -> u8 {
+///     match x {
+/// #       nokitty_core::ids::Algorithm::MlKem512 => 0,
+/// #       nokitty_core::ids::Algorithm::MlKem768 => 0,
+/// #       nokitty_core::ids::Algorithm::MlKem1024 => 0,
+/// #       nokitty_core::ids::Algorithm::MlDsa44 => 0,
+/// #       nokitty_core::ids::Algorithm::MlDsa65 => 0,
+/// #       nokitty_core::ids::Algorithm::MlDsa87 => 0,
+/// #       nokitty_core::ids::Algorithm::HashMlDsa44Sha512 => 0,
+/// #       nokitty_core::ids::Algorithm::HashMlDsa65Sha512 => 0,
+/// #       nokitty_core::ids::Algorithm::HashMlDsa87Sha512 => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaSha2_128s => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaSha2_128f => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaSha2_192s => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaSha2_192f => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaSha2_256s => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaSha2_256f => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaShake128s => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaShake128f => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaShake192s => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaShake192f => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaShake256s => 0,
+/// #       nokitty_core::ids::Algorithm::SlhDsaShake256f => 0,
+/// #       nokitty_core::ids::Algorithm::Aes256Gcm => 0,
+/// #       nokitty_core::ids::Algorithm::Sha256 => 0,
+/// #       nokitty_core::ids::Algorithm::Sha384 => 0,
+/// #       nokitty_core::ids::Algorithm::Sha512 => 0,
+/// #       nokitty_core::ids::Algorithm::Sha3_256 => 0,
+/// #       nokitty_core::ids::Algorithm::Sha3_512 => 0,
+/// #       nokitty_core::ids::Algorithm::Shake128 => 0,
+/// #       nokitty_core::ids::Algorithm::Shake256 => 0,
+/// #       nokitty_core::ids::Algorithm::HkdfSha256 => 0,
+/// #       nokitty_core::ids::Algorithm::HkdfSha384 => 0,
+/// #       nokitty_core::ids::Algorithm::HkdfSha512 => 0,
+/// #       nokitty_core::ids::Algorithm::X25519 => 0,
+/// #       nokitty_core::ids::Algorithm::Ed25519 => 0,
+/// #       nokitty_core::ids::Algorithm::X25519MlKem768 => 0,
+///     }
+/// }
+/// ```
 #[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Algorithm {
     MlKem512,
     MlKem768,
@@ -289,7 +335,32 @@ impl Algorithm {
 }
 
 /// Operation requested of a mechanism.
+///
+/// Non-exhaustive (`PUBLIC_API.md` §5): a match outside `nokitty-core` that names every variant still
+/// needs a wildcard arm, so adding a variant is not a breaking change.
+///
+/// ```compile_fail,E0004
+/// fn f(x: nokitty_core::ids::Operation) -> u8 {
+///     match x {
+/// #       nokitty_core::ids::Operation::GenerateKey => 0,
+/// #       nokitty_core::ids::Operation::ImportPublicKey => 0,
+/// #       nokitty_core::ids::Operation::ImportPrivateKey => 0,
+/// #       nokitty_core::ids::Operation::ExportPublicKey => 0,
+/// #       nokitty_core::ids::Operation::ExportPrivateKey => 0,
+/// #       nokitty_core::ids::Operation::Encapsulate => 0,
+/// #       nokitty_core::ids::Operation::Decapsulate => 0,
+/// #       nokitty_core::ids::Operation::Sign => 0,
+/// #       nokitty_core::ids::Operation::Verify => 0,
+/// #       nokitty_core::ids::Operation::Seal => 0,
+/// #       nokitty_core::ids::Operation::Open => 0,
+/// #       nokitty_core::ids::Operation::Digest => 0,
+/// #       nokitty_core::ids::Operation::Derive => 0,
+/// #       nokitty_core::ids::Operation::Agree => 0,
+///     }
+/// }
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Operation {
     /// Generate a new key or key pair.
     GenerateKey,
