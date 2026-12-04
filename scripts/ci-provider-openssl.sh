@@ -8,6 +8,10 @@ export LD_LIBRARY_PATH="$OPENSSL_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # The CLI interop tests shell out to `openssl`; use the same installation the provider links against.
 export PATH="$OPENSSL_DIR/bin:$PATH"
 
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+exec > >(tee "$log") 2>&1
+
 step() { echo; echo "==> $*"; "$@"; }
 
 step cargo test -p nokitty-core --locked
@@ -16,5 +20,8 @@ step cargo test -p nokitty-openssl --locked -- --include-ignored
 # Facade and CLI against the real provider: enforcement path, negative tests, `openssl` CLI interop.
 step cargo test -p nokitty --locked -- --include-ignored
 step cargo test -p nokitty-cli --locked -- --include-ignored
+# Fail on false green: every test in scripts/mandatory-tests.txt must have run and passed.
+sync; sleep 1
+step bash scripts/check-mandatory-tests.sh "$log"
 echo
 echo "ci-provider-openssl.sh: all steps passed"
