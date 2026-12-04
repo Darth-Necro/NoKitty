@@ -294,9 +294,15 @@ RANDOMNESS section 5, NK-INV-019, NK-CRYPTO-016, NK-CRYPTO-021):
     (3 deterministic, 3 hedged with the KAT `rnd`). Imported seed, exported public key equals `pk`, the
     signature equals `sig` and verifies. A Verify grant cannot sign. Two production signatures of the same
     input differ, and neither equals the fixed-randomness answer.
-- `crates/nokitty-cli/tests/release_features.rs`, 2 tests: `cargo tree -p nokitty-cli -e
-  normal,build,features` does not list `kat-internal`. A positive control shows the query does see it in
-  the `nokitty` test graph.
+- `crates/nokitty-cli/tests/release_features.rs`, 3 tests covering the H-6 assertions. They run in every
+  CI job through `cargo test --workspace`; a separate H-6 workflow job is still absent.
+  - `cargo tree -p nokitty-cli -e normal,build,features` resolves none of `research`, `research-oqs`,
+    `kat-internal` or `diagnostics`. A positive control shows the query does see `kat-internal` in the
+    `nokitty` test graph.
+  - `ldd` on the CLI binary lists no liboqs. It lists `libcrypto.so.3` and `libc.so.6`, so the method does
+    see dynamic libraries. No liboqs build was available here for a direct positive control.
+  - Mutation: the CLI enabling `nokitty/research-oqs` fails the test with
+    `forbidden features resolved in the release CLI: ["research-oqs"]`.
 - `cargo build --release -p nokitty-cli`, then `nm -C` on the binary: 0 symbols matching `kat_encapsulate`
   or `kat_sign`.
 
@@ -309,7 +315,7 @@ Mutation, each run against the tests above and then reverted (all detected):
   compared with the KAT answer; the test now also requires two production calls to differ.
 - M6: `default = ["kat-internal"]` in `nokitty-openssl`, which fails the release-feature test.
 
-`Cargo.lock` is unchanged. `cargo test --workspace --locked -- --include-ignored` (OpenSSL 3.5.10): 227 passed,
+`Cargo.lock` is unchanged. `cargo test --workspace --locked -- --include-ignored` (OpenSSL 3.5.10): 228 passed,
 0 failed. fmt, clippy `-D warnings` (workspace, and `nokitty-openssl --features kat-internal`), rustdoc
 `-D warnings` and `check-docs.sh`: OK.
 

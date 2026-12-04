@@ -1,7 +1,11 @@
-//! NK-INV-019 / NK-CRYPTO-016 / NK-CRYPTO-021 (`RANDOMNESS.md` section 5): the provider's fixed-randomness
-//! hooks (`kat-internal`) are never in the feature set a release build of the CLI resolves. Checked with
-//! `cargo tree` over the release edge kinds (normal and build, no dev-dependencies). A positive control
-//! shows the same query does see the feature where a test build enables it, so the check is not vacuous.
+//! The assertions of H-6 (`OPUS_TO_HAIKU_CONTRACT.md`) for NK-INV-019 / NK-CRYPTO-016 / NK-CRYPTO-021
+//! (`RANDOMNESS.md` section 5) and NK-INV-004:
+//! - the feature set a release build of the CLI resolves contains none of `research`, `research-oqs`,
+//!   `kat-internal` or `diagnostics`. Checked with `cargo tree` over the release edge kinds (normal and
+//!   build, no dev-dependencies). A positive control shows that the same query sees `kat-internal` where a
+//!   test build enables it, so the check is not vacuous;
+//! - the CLI binary has no dynamic dependency on liboqs (`ldd`). Linkage does not depend on the profile,
+//!   so the binary Cargo built for these tests stands in for the release binary.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
@@ -31,6 +35,19 @@ fn features(package: &str, edges: &str) -> String {
     String::from_utf8(out.stdout).unwrap()
 }
 
+/// The features H-6 forbids in a release build.
+const FORBIDDEN: [&str; 4] = ["research", "research-oqs", "kat-internal", "diagnostics"];
+
+/// Every `feature "<name>"` that `cargo tree -e features` lists.
+fn feature_names(tree: &str) -> Vec<&str> {
+    tree.match_indices("feature \"")
+        .map(|(i, m)| {
+            let rest = &tree[i + m.len()..];
+            &rest[..rest.find('"').expect("closing quote")]
+        })
+        .collect()
+}
+
 #[test]
 fn the_release_cli_does_not_resolve_kat_internal() {
     let release = features("nokitty-cli", "normal,build,features");
@@ -38,10 +55,39 @@ fn the_release_cli_does_not_resolve_kat_internal() {
         release.contains("nokitty-openssl"),
         "the CLI's release graph must contain the provider:\n{release}"
     );
+    let names = feature_names(&release);
+    assert!(
+        names.contains(&"openssl"),
+        "parser sees features: {names:?}"
+    );
+    let bad: Vec<_> = names.iter().filter(|n| FORBIDDEN.contains(n)).collect();
+    assert!(
+        bad.is_empty(),
+        "forbidden features resolved in the release CLI: {bad:?}\n{release}"
+    );
     assert!(
         !release.contains("kat-internal"),
         "kat-internal resolved in the release CLI:\n{release}"
     );
+}
+
+#[test]
+fn the_cli_binary_does_not_link_liboqs() {
+    let out = Command::new("ldd")
+        .arg(env!("CARGO_BIN_EXE_nokitty"))
+        .output()
+        .expect("run ldd");
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert!(
+        out.status.success(),
+        "ldd failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        text.contains("libc.so"),
+        "ldd output not understood:\n{text}"
+    );
+    assert!(!text.contains("liboqs"), "the CLI links liboqs:\n{text}");
 }
 
 #[test]
@@ -51,4 +97,5 @@ fn the_check_sees_kat_internal_where_a_test_build_enables_it() {
         test_build.contains("nokitty-openssl feature \"kat-internal\""),
         "positive control failed:\n{test_build}"
     );
+    assert!(feature_names(&test_build).contains(&"kat-internal"));
 }
