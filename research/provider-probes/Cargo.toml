@@ -1,0 +1,33 @@
+[package]
+name = "nokitty-provider-probes"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "NoKitty provider compatibility probes (research/development utility; NOT a production cryptographic library)"
+publish = false
+
+# Deliberately a standalone workspace root: this directory must not join (or compete with)
+# the repository's primary Cargo workspace owned by the foundation agent.
+[workspace]
+
+[dependencies]
+# Safe bindings: used for classical primitives that the safe API covers (hash, AES-GCM, X25519, Ed25519, HKDF).
+openssl = "=0.10.82"
+# Raw FFI: used for ML-KEM / ML-DSA / SLH-DSA (not exposed by the safe crate) and for SHAKE XOF output.
+openssl-sys = "=0.9.118"
+# Zeroization of secret buffers on drop (best effort; see docs/development/PROVIDER_IMPLEMENTATION_FINDINGS.md).
+zeroize = "=1.9.2"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+[profile.release]
+debug = false
+
+[[bin]]
+name = "provider-probe"
+path = "src/main.rs"

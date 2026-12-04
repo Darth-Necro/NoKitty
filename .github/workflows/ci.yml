@@ -1,0 +1,81 @@
+# Foundational verification workflow for NoKitty.
+# Scope: formatting, compilation, static analysis, tests, documentation, CLI smoke tests.
+# Linux only at this milestone; see docs/decisions/ADR-0003-github-actions-baseline.md.
+name: CI
+
+on:
+  push:
+    branches: ["main", "claude/**", "haiku/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUSTFLAGS: "-D warnings"
+  RUSTDOCFLAGS: "-D warnings"
+
+jobs:
+  verify:
+    name: Verify (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        # rust-toolchain.toml pins the channel; rustup installs it on first use.
+        run: |
+          rustup show active-toolchain
+          rustup component list --installed
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Verify lockfile is consistent
+        run: cargo metadata --locked --format-version 1 > /dev/null
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Compile all targets
+        run: cargo check --workspace --all-targets --locked
+
+      - name: Clippy (warnings denied)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Unit and integration tests
+        run: cargo test --workspace --locked
+
+      - name: Generate documentation (warnings denied)
+        run: cargo doc --workspace --no-deps --locked
+
+      - name: CLI smoke test - help
+        run: cargo run --locked -q -p nokitty-cli -- --help
+
+      - name: CLI smoke test - version
+        run: cargo run --locked -q -p nokitty-cli -- --version
+
+      - name: CLI smoke test - invalid argument exits with status 2
+        run: |
+          set +e
+          cargo run --locked -q -p nokitty-cli -- --not-a-real-flag
+          status=$?
+          set -e
+          if [ "$status" -ne 2 ]; then
+            echo "expected exit status 2, got $status" >&2
+            exit 1
+          fi
+
+      - name: Check documentation links and required files
+        run: bash scripts/check-docs.sh

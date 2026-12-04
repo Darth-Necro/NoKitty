@@ -1,0 +1,66 @@
+# Contributing to NoKitty
+
+Thank you for considering a contribution. NoKitty is experimental, and its cryptographic
+components have not been reviewed. Contributions are reviewed for correctness and security
+before merge.
+
+## Ground rules
+
+1. Read [GOVERNANCE.md](GOVERNANCE.md), [AGENTS.md](AGENTS.md), and the requirement identifiers in
+   [REQUIREMENTS.md](REQUIREMENTS.md).
+2. Do not implement cryptographic algorithms, protocols, parameters, key or data formats, or
+   trust-anchor mechanisms. These require approved architectural contracts (see
+   `docs/governance/AGENT_COORDINATION.md`). Pull requests that do so will be closed or held.
+3. Do not add telemetry, advertising, subscriptions, or mandatory external services.
+4. Do not add a dependency without a rationale in the pull request and passing `cargo deny` results.
+5. Never include secrets, private keys, tokens, or real confidential data in code, tests, fixtures,
+   issues, or commits.
+
+## Workflow
+
+1. Fork or branch from the default branch. Use a descriptive branch name.
+2. Make one logical change per pull request.
+3. Run the local verification script before pushing:
+
+   ```bash
+   bash scripts/verify.sh
+   ```
+
+4. Open a pull request using the template in `.github/pull_request_template.md`. Fill in every
+   section; write "Not applicable" where a section does not apply.
+5. Security-sensitive changes require review by the project owner and, once one exists, by an
+   assigned security reviewer. Do not claim a review that did not occur.
+
+## Commit and code standards
+
+- Rust formatting is enforced by `rustfmt` (`rustfmt.toml`).
+- Clippy warnings are errors (`-D warnings`). Do not add `#[allow(...)]` without a comment that
+  states the reason and the scope.
+- `unsafe` code is denied workspace-wide. Any future `unsafe` block requires an explicit, reviewed
+  exception with a `// SAFETY:` comment and tests covering it. See `docs/decisions/` for the
+  approach being adopted.
+- Application code must not use `unwrap`, `expect`, `panic!`, `todo!`, or `unimplemented!`.
+- Error results must be handled explicitly. Security-relevant errors must not be discarded.
+- Do not print secret-bearing values in logs, errors, or debug output.
+- Do not weaken or delete tests to obtain a passing result.
+
+## Documentation
+
+- Document every user-visible behavior change in `CHANGELOG.md` under "Unreleased".
+- Keep implemented and planned capabilities separate in `README.md`.
+- Do not state a cryptographic property that is not backed by a cited, reviewed source.
+
+## Licensing of contributions
+
+Contributions are accepted under the Apache License 2.0 (see [LICENSE](LICENSE)). By submitting a
+contribution, you state that you have the right to submit it under that license. Contributors keep
+ownership of their contributions unless a separate written agreement says otherwise. The project
+does not currently require a contributor license agreement, and none is established by this file.
+
+## Conduct
+
+All participation is governed by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+## Reporting vulnerabilities
+
+Do not report vulnerabilities in public issues or pull requests. Follow [SECURITY.md](SECURITY.md).
