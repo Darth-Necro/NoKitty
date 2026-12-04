@@ -9,6 +9,44 @@
 //! current state into the policy request, so the policy's state gate (`KeyState::permits`) decides, before any
 //! provider call, what a `Retired`, `Revoked`, `Compromised` or `Destroyed` key may still do. There is no
 //! other path from a key to a grant.
+//!
+//! Compile-time guarantees (NK-INV-007, NK-INV-009). A private or symmetric key cannot be duplicated, so one
+//! state and one AEAD budget cover every use of it:
+//!
+//! ```compile_fail,E0277
+//! fn needs_clone<T: Clone>() {}
+//! needs_clone::<nokitty::SigningKey>();
+//! ```
+//!
+//! ```compile_fail,E0277
+//! fn needs_clone<T: Clone>() {}
+//! needs_clone::<nokitty::DecapsulationKey>();
+//! ```
+//!
+//! ```compile_fail,E0277
+//! fn needs_clone<T: Clone>() {}
+//! needs_clone::<nokitty::AeadKey>();
+//! ```
+//!
+//! Keys come only from the facade; a caller cannot build one around an arbitrary handle or reset a budget:
+//!
+//! ```compile_fail,E0624
+//! fn forge(h: Box<dyn nokitty_core::provider::KeyHandle>) -> nokitty::SigningKey {
+//!     nokitty::SigningKey::new(h, nokitty_core::policy::KeyOrigin::Generated)
+//! }
+//! ```
+//!
+//! ```compile_fail,E0616
+//! fn budget(k: &nokitty::AeadKey) -> &nokitty_core::aead_limits::InvocationBudget {
+//!     &k.budget
+//! }
+//! ```
+//!
+//! ```compile_fail,E0616
+//! fn sealable(s: nokitty::KemSharedSecret) -> bool {
+//!     s.origin == nokitty_core::policy::KeyOrigin::Generated
+//! }
+//! ```
 
 use nokitty_core::aead_limits::InvocationBudget;
 use nokitty_core::errors::{Error, ErrorKind};

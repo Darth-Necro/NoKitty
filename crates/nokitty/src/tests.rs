@@ -1285,4 +1285,16 @@ fn typed_keys_have_redacted_debug() {
     let p = openssl_mock();
     let s = format!("{:?}", sk(&p, Algorithm::MlDsa65));
     assert!(s.contains("SigningKey") && !s.contains("Private"));
+    // The KEM shared secret prints its provenance only; the mock's secret bytes are 0x2a.
+    let p = Arc::new(p);
+    let ctx = ctx_for(&p);
+    let (_, ss) = ctx.kem().encapsulate(&ek(&p, Algorithm::MlKem768)).unwrap();
+    let s = format!("{ss:?}");
+    assert_eq!(s, "KemSharedSecret { from_encapsulation: true, .. }");
+    // Exact equality: no byte of the secret, in any rendering, is part of the output.
+    let a = aead_key(&p, KeyOrigin::Generated, 1);
+    assert_eq!(
+        format!("{a:?}"),
+        "AeadKey { algorithm: Aes256Gcm, state: Active, .. }"
+    );
 }

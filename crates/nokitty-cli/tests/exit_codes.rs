@@ -320,3 +320,88 @@ fn every_documented_exit_status_that_the_cli_can_produce() -> TestResult {
     let _ = std::fs::remove_dir_all(&d);
     Ok(())
 }
+
+/// NKV1 records from the facade's authoritative digest vectors (FIPS 180-4 / FIPS 202 examples; provenance in
+/// `crates/nokitty/tests/vectors/digests.provenance.toml`).
+fn digest_vectors() -> Vec<(String, Vec<u8>, String)> {
+    include_str!("../../nokitty/tests/vectors/digests.txt")
+        .split("\n\n")
+        .filter_map(|block| {
+            let get = |k: &str| {
+                block.lines().find_map(|l| {
+                    let (a, b) = l.split_once('=')?;
+                    (a.trim() == k).then(|| b.trim().to_owned())
+                })
+            };
+            let msg = get("msg")?;
+            let bytes = (0..msg.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&msg[i..i + 2], 16))
+                .collect::<Result<Vec<u8>, _>>()
+                .ok()?;
+            Some((get("alg")?, bytes, get("out")?))
+        })
+        .collect()
+}
+
+#[test]
+#[ignore = "needs a supported OpenSSL at runtime"]
+fn hash_command_reproduces_the_authoritative_digests_from_a_file_and_stdin() -> TestResult {
+    let d = std::env::temp_dir().join(format!("nokitty-hash-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d)?;
+    let vectors = digest_vectors();
+    let mut fixed = 0;
+    for (alg, msg, want) in &vectors {
+        // SHAKE is outside the default policy and the CLI has no output-length flag: exit 5, never a digest.
+        let file = p(&d, alg);
+        std::fs::write(&file, msg)?;
+        let o = nokitty(&["hash", "--alg", alg, &file])?;
+        if alg.starts_with("shake") {
+            assert_eq!(
+                o.status.code(),
+                Some(5),
+                "{alg} must be refused by the default policy"
+            );
+            assert!(o.stdout.is_empty());
+            continue;
+        }
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "{alg}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert_eq!(
+            String::from_utf8(o.stdout)?,
+            format!("{want}  {file}\n"),
+            "{alg}"
+        );
+        // Same digest from standard input.
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_nokitty"));
+        cmd.args(["hash", "--alg", alg]);
+        if let Ok(dir) = std::env::var("OPENSSL_DIR") {
+            let old = std::env::var("LD_LIBRARY_PATH").unwrap_or_default();
+            cmd.env("LD_LIBRARY_PATH", format!("{dir}/lib:{old}"));
+        }
+        let mut child = cmd
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()?;
+        {
+            use std::io::Write as _;
+            let mut stdin = child.stdin.take().ok_or("no stdin")?;
+            stdin.write_all(msg)?;
+        }
+        let o = child.wait_with_output()?;
+        assert_eq!(
+            String::from_utf8(o.stdout)?,
+            format!("{want}  -\n"),
+            "{alg} stdin"
+        );
+        fixed += 1;
+    }
+    assert_eq!(fixed, 5, "SHA-256/384/512 and SHA3-256/512 all exercised");
+    let _ = std::fs::remove_dir_all(&d);
+    Ok(())
+}
