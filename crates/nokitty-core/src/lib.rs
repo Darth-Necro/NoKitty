@@ -36,6 +36,7 @@ pub mod errors;
 pub mod fips203;
 pub mod ids;
 pub mod key_lifecycle;
+pub mod keyfile;
 pub mod policy;
 pub mod provider;
 pub mod registry;

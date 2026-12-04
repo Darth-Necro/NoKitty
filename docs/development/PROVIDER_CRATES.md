@@ -24,9 +24,15 @@ issued by the policy engine.
 not have; the contract also requires it to sit behind a `research-oqs` feature of the `nokitty` facade crate,
 which does not exist yet. The crate must be wired in by whoever creates that facade (Agent 03 / Agent 01).
 
-Contract items **not** delivered: the `nokitty` facade crate, DER/SPKI/PKCS#8 codecs and the strict-DER tests
-(item 13.9; C-2), the CLI key-file permission check (13.10), the interop test against `openssl pkey`/`genpkey`
-(15, first bullet), HashML-DSA/SLH-DSA/X25519 (explicitly out of scope, contract section 3).
+Contract items **not** delivered: the `nokitty` facade crate (it enforces policy evaluation and the AEAD budget and
+is specified in `PUBLIC_API.md`, an Agent 03 document on the unmerged PR #6), the production strict-DER parser and
+PEM codecs in `nokitty-core` (assigned to Agent 03 by item C-1; §13.9's malformed-DER tests belong with that parser),
+and HashML-DSA/SLH-DSA/X25519 (explicitly out of scope, contract section 3).
+
+Added in the follow-up pass: `nokitty_core::keyfile` (item 13.10 and NK-CRYPTO-058: private-key files with any group or
+other permission bit are refused using `fstat` on the open descriptor, input bounded at `limit + 1`, creation with
+`O_EXCL` and mode `0600`; 4 unit tests including mode `0644`), and the OpenSSL command-line DER cross-check below
+(§15 first bullet; item C-2).
 
 ## 2. Contract conformance
 
@@ -52,7 +58,7 @@ Commands and raw output: `docs/development/evidence/provider-verify-openssl-4.1.
 |---|---|
 | `cargo deny --locked check advisories bans licenses sources` (cargo-deny 0.22.3, installed locally) | exit 0: advisories, bans, licenses, sources ok. The first CI run of this change failed the `bans` check (wildcard path dependency without a version); fixed by adding `version = "0.1.0"` to the path dependencies. |
 | `./scripts/verify.sh` (system OpenSSL 3.0.13; the product CI's configuration) | exit 0; fmt, check, clippy `-D warnings`, test, doc, CLI smoke, `check-docs.sh` all pass. The 9 provider tests are `#[ignore]` there and **do not run in CI** (section 4). |
-| `OPENSSL_DIR=<4.1.1> NK_LIBOQS_DIR=<0.16.0 STD> scripts/provider-verify.sh` | exit 0: core 28 passed; openssl 10 passed (incl. `--include-ignored`); oqs 6 passed (cross-provider interop included); oqs fmt and clippy `-D warnings` clean. |
+| `OPENSSL_DIR=<4.1.1> NK_LIBOQS_DIR=<0.16.0 STD> scripts/provider-verify.sh` | exit 0: core 32 passed; openssl 10 + 2 DER-interop passed (incl. `--include-ignored`); oqs 6 passed (cross-provider interop included); oqs fmt and clippy `-D warnings` clean. |
 | same with OpenSSL 3.5.10 | exit 0, identical counts. |
 
 Test content (all in `crates/nokitty-openssl/tests/provider.rs` and `crates/nokitty-oqs/tests/provider.rs`):
@@ -60,10 +66,12 @@ Test content (all in `crates/nokitty-openssl/tests/provider.rs` and `crates/noki
 - **Known answers** (`tests/vectors/MANIFEST.md`): ACVP ML-DSA keygen vectors imported *by seed* must reproduce the expected public key exactly; for ML-KEM the check is indirect (a ciphertext encapsulated to the ACVP public key must decapsulate under the key derived from the ACVP seed, and the seed must round-trip); SHA-2, SHA-3, SHAKE and HKDF (RFC 5869 A.1) vectors; AES-256-GCM (McGrew-Viega test case 16) at initialization. Gap: no ACVP `encapDecap` or `sigGen`/`sigVer` through this API (the contract's `seal`/`sign` generate their own entropy; deterministic test hooks were not added).
 - **Negative** (contract §13): wrong lengths for key, ciphertext, signature; modulus-check failures at coefficient index 0 and last; implicit rejection (`Ok`, different, deterministic secret); wrong context, wrong message, flips at start/middle/end, all-zero signature of correct length; key for another parameter set; AEAD tamper suite (AAD, nonce, ciphertext, tag, truncation, wrong key); wrong grant; foreign and impostor handles give `ProviderMismatch`.
 - **Interop through the contract**: ML-KEM-512/768/1024 encapsulate in one provider and decapsulate in the other, both directions; ML-DSA-44/65/87 sign in one and verify in the other, both directions, with a non-empty and an empty context; **the same 64-byte seed yields byte-identical ML-KEM public keys in OpenSSL and liboqs** (new evidence).
+- **DER interop with the `openssl` command line (C-2, §15)**, `tests/der_interop.rs`, OpenSSL 4.1.1 and 3.5.10, all six parameter sets: (a) `openssl genpkey -provparam ml-{kem,dsa}.output_formats=seed-only` output is exactly `30{02 01 00, 30{06 OID}, 04{80 seed}}` (version 0, parameters absent, `seed [0]` = tag `0x80`, 64 or 32 bytes) and is **byte-identical** to the PKCS#8 produced by a small test-only encoder written from the specification summary; (b) the provider, given only that seed, derives the public key whose SPKI equals `openssl pkey -pubout`; (c) PKCS#8 and SPKI produced by the test encoder from provider-generated keys are accepted by `openssl pkey`, which reports the algorithm name and reproduces our SPKI byte for byte; (d) a truncated SPKI is rejected by OpenSSL. **Observation:** `openssl pkey` accepts one trailing byte after a valid SPKI, so OpenSSL cannot be used to enforce strict DER (NoKitty's own parser must, as KEY_FORMATS.md §3 already requires). The RFC 9881/9935 texts were not retrievable (rfc-editor.org blocked): the tags were confirmed against OpenSSL's output, not against the RFC ASN.1 module, so C-2 is satisfied by cross-check only; no discrepancy was found.
 - **Mutation check** (manual, not committed): forcing `verify` to accept, deleting the signature-length check, and ignoring GCM finalization each made at least one test fail. Deleting the ML-KEM ciphertext-length check did **not** fail any test: OpenSSL independently rejects that input with the same error kind, so that test cannot distinguish "length checked before the provider" from "length checked by the provider". The requirement "before the provider" is therefore implemented but not independently proven.
 
 ## 4. Known limitations and open items
 
+0. The strict DER parser that must reject trailing bytes, NULL parameters, unknown OIDs, wrong inner lengths and expanded or `both` private-key forms (contract §13.9) is **not implemented here**; only the OpenSSL reference behavior was recorded.
 1. **CI does not execute the provider tests.** The product CI image has OpenSSL 3.0.13, which the version gate correctly rejects; the nine tests that need OpenSSL >= 3.5 are `#[ignore]`d and `nokitty-oqs` is not a workspace member. A CI job that builds the pinned providers (`research/provider-probes/tools/build_providers.sh`) and runs `scripts/provider-verify.sh` is proposed for Agent 01 (`.github/workflows/ci.yml` is not modified here).
 2. The `HKDF` operation needs a `KeyContext` in the policy engine's `Request` (`needs_key(Derive)` is true in the reference model), although HKDF has no key object. Raised as a coordination item for Agent 03; tests pass an `Active` key context for the HKDF algorithm.
 3. C-3 (ikme / deterministic parameters): OpenSSL 4.1.1 accepts `ikme` for ML-KEM encapsulation and `deterministic` for ML-DSA signing (used by the research probes' KATs). `test-entropy` was not tested. They are not exposed in `nokitty-openssl`.

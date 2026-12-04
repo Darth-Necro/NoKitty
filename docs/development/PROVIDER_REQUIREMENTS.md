@@ -40,6 +40,6 @@ No requirement is marked VERIFIED for anything that was not executed.
 |---|---|---|
 | NK-PROV-015 | **PARTIAL** (implemented against Agent 03's normative contract, not mine) | `nokitty-openssl` and `nokitty-oqs` implement `nokitty_core::provider`; the contract itself is Agent 03's and unmerged. |
 | NK-PROV-014 | **PARTIAL** | `unsafe` confined to `src/ffi`, inventory in `docs/security/UNSAFE_INVENTORY.md`; still no ASan, Miri, fuzzing or Valgrind over the new crates. |
-| NK-PROV-018 | **PARTIAL** (extended) | Contract section 13 items 1-8 executed for ML-KEM, ML-DSA and AES-256-GCM; items 9 (DER) and 10 (CLI file mode) not implemented. |
-| NK-PROV-016 | **PARTIAL** (extended) | Cross-provider interop through the contract executed for ML-KEM and ML-DSA, including seed-derived key equality; DER/PEM still not executed. |
+| NK-PROV-018 | **PARTIAL** (extended) | Contract section 13 items 1-8 executed for ML-KEM, ML-DSA and AES-256-GCM; item 10 (key-file mode 0644) implemented and tested in `nokitty_core::keyfile`; item 9 (strict-DER rejection) not implemented (Agent 03's parser, C-1). |
+| NK-PROV-016 | **PARTIAL** (extended) | Cross-provider interop through the contract executed for ML-KEM and ML-DSA, including seed-derived key equality; seed-only PKCS#8 and SPKI cross-checked against the `openssl` CLI for all six sets (C-2); PEM and strict-DER rejection not executed. |
 | NK-PROV-021 | **PARTIAL** | `scripts/provider-verify.sh` runs the suites; the product CI does not (see PROVIDER_CRATES section 4). |
