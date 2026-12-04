@@ -67,3 +67,28 @@ These are listed in `PROJECT_STATUS.md` and `docs/decisions/`. None has been dec
 
 An agent that cannot proceed records the blocker in `PROJECT_STATUS.md` under "Known blockers", names
 the owner of the decision, and proceeds with independent work.
+
+## Integration baseline (PROMPT CODE 004, 2026-12-04)
+
+- **Authoritative integration branch:** `main`. It holds the README-only base (`27bc49a`) and, once PR #2 merges, the foundation.
+  Until the owner changes the default branch, the repository default remains the session branch `claude/dreamy-cerf-22mhbs`.
+  Target `main` explicitly in every pull request.
+- **Current foundation commit:** `47b9b81` on `claude/dreamy-cerf-22mhbs` (PR #2). CI green on that commit.
+- **Toolchain:** `rust-toolchain.toml` pins 1.97.0. Use the pinned toolchain; do not change the pin without an ADR.
+- **Verification before any PR:** `bash scripts/verify.sh`. It runs formatting, check, Clippy with warnings denied, tests,
+  rustdoc, the CLI smoke tests, the documentation checker, and `cargo deny`.
+- **Shared files (single owner, change by pull request only):** `Cargo.toml` (workspace lints and members),
+  `Cargo.lock`, `deny.toml`, `rust-toolchain.toml`, `.github/workflows/*`, `ACCEPTANCE.md`, `PROJECT_STATUS.md`.
+  Agent 01 owns these. Other agents request changes through a pull request that names the file and the reason.
+- **Adding a workspace member:** a pull request that adds the crate to `members` must include the crate's
+  requirement ID, tests, and an entry in `docs/architecture/SUBSYSTEMS.md`. No placeholder crates.
+- **Adding a dependency:** the pull request must state the crate, version, license, and reason, and must pass
+  `cargo deny`. A license outside the allow-list requires an ADR and an entry in `docs/legal/LICENSING.md`.
+- **Native provider dependencies (Sonnet):** proposed through an ADR that names the provider, the build requirements,
+  and the license obligations. Not added to the workspace until the ADR is accepted. The provider crate must not be
+  a mandatory dependency of `nokitty-cli` at M0.
+- **Architecture specifications (Opus):** submitted as ADRs or documents under `docs/architecture/`. Accepted
+  specifications become binding contracts. Implementation pull requests must cite the contract they satisfy.
+- **CI changes:** requested through a pull request that Agent 01 reviews. Permission and trigger changes require owner
+  approval.
+- **Dependabot:** update pull requests are reviewed like any other change. Do not auto-merge.

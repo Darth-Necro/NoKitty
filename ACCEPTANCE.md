@@ -98,3 +98,34 @@ This verifies NK-FND-009 for the commands listed in GETTING_STARTED.md sections 
 ## Blockers referenced here
 
 See `PROJECT_STATUS.md`, section "Known blockers" (B-1 through B-5).
+
+## PROMPT CODE 004 reconciliation (2026-12-04)
+
+Current evidence, by requirement. Documentation-only commits after `8beab83` did not change any code; their tree
+differs from the verified tree only in documents, as stated per commit below.
+
+| Commit | Content change | Verification |
+|---|---|---|
+| `8beab83` | Merge of `main` into foundation; identical tree to `d144436` | CI and Supply chain green (runs 47342822115, 47342841850, 47342822194, 47342841789) |
+| `2e2a775` | ACCEPTANCE.md only | Runs green (47343331487, 47343331540, 47343339995, 47343339974) |
+| `e6d889e` | ACCEPTANCE.md, PROJECT_STATUS.md, PROVIDER_READINESS.md only | Runs green (Verify and SBOM and cargo-deny, all success) |
+| `47b9b81` | ADR status and PROJECT_STATUS only | Runs green (47345070392, 47345070041, 47345080666, 47345080795) |
+
+Commit `47b9b81` is the current PR #2 head. Its CI covers the same code as `d144436`, plus documentation.
+
+| ID | Status now | Basis |
+|---|---|---|
+| NK-FND-013 | IMPLEMENTED | Policy is complete. The reporting channel is **disabled** (API verified 2026-12-04). Owner action required. |
+| NK-FND-015 | IMPLEMENTED | PR #2 exists and is ready for review. Merge is not done. |
+| NK-FND-016 | IMPLEMENTED | `PROJECT_STATUS.md` reconciled 2026-12-04. |
+| NK-FND-020 | VERIFIED_CI | Identity, branch, PR, and CI verified on `47b9b81`. Default branch still the session branch (owner action B-1). |
+
+Dependabot pull requests (not merged; CI evidence only):
+
+| PR | Change | Head | CI | Compatibility note |
+|---|---|---|---|---|
+| #1 | `actions/upload-artifact` 6.0.0 → 7.0.2 (`cf430e03…`) | `2773bb3` | CI and Supply chain success | Release notes unreachable (HTTP 403). Compatibility is established by the SBOM job on that head only. |
+| #3 | `actions/checkout` 6.0.3 → 7.0.1 (`3d3c42e5…`) | `b7e37e7` | CI and Supply chain success | Release notes unreachable (HTTP 403). Compatibility is established by the Verify and cargo-deny jobs on that head only. |
+
+Both SHAs were verified against `git ls-remote --tags` on 2026-12-04 (tags `v7.0.1` and `v7.0.2`, lightweight). Both PRs
+target the session branch. Retarget them to `main` after the default-branch change.

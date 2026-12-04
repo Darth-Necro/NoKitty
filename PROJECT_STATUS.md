@@ -1,71 +1,99 @@
 # Project Status
 
-Engineering coordination ledger. Not a promotional document. Last updated 2026-12-04.
+Engineering coordination ledger. Not a promotional document. Last reconciled 2026-12-04 (PROMPT CODE 004).
 
 ## Current milestone
 
-**M0 — Foundation**, in progress. Requirements: NK-FND-001 through NK-FND-023 (see [REQUIREMENTS.md](REQUIREMENTS.md)).
+**M0 — Foundation.** Implemented and CI-verified. Owner closeout actions pending (section "Owner actions").
 Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md).
 
-## Current repository state
+## Repository state (verified via GitHub API, 2026-12-04)
 
-- Default branch `main` did **not exist** at the start of this assignment. The repository had no commits and no
-  branches (verified 2026-12-04 via `git ls-remote origin` returning no refs and the GitHub REST API returning
-  "This repository is empty").
-- PR #2 (draft): https://github.com/Darth-Necro/NoKitty/pull/2 (head `2e2a775`, mergeable, CI green).
-- Foundation work is on branch `claude/dreamy-cerf-22mhbs`, the branch assigned to this session. The assignment
-  named `haiku/001-foundation`; the deviation is recorded in the M0 final report.
-- No pull request existed at the start of this assignment.
-
-## Active agents
-
-| Agent | Assignment | State |
+| Item | Current state | Verified by |
 |---|---|---|
-| Agent 01 (Haiku) | M0 foundation | Active |
-| Agent 02 (Sonnet) | Functional implementation | Not started. Awaiting approved contracts. |
-| Agent 03 (Opus) | Cryptographic architecture | Not started. Awaiting assignment of M1 work. |
-| Owner | Release authority and decisions | Active |
+| Repository | `Darth-Necro/NoKitty`, public | `GET repos/Darth-Necro/NoKitty` |
+| Default branch | `claude/dreamy-cerf-22mhbs` (session branch). **Not yet `main`.** | `default_branch` field |
+| `main` | `27bc49a`, README-only base commit | `GET branches` |
+| Foundation branch head | `47b9b81` (owner acceptance of ADRs and base confirmation) | `GET branches`, `git ls-remote` |
+| PR #2 (foundation) | Base `main`, head `47b9b81`, **not draft**. Marked ready for review 2026-12-04 13:35:04Z by account `Darth-Necro`; not by this agent. | PR timeline |
+| CI on `47b9b81` | CI and Supply chain, push and pull_request: all success | Actions runs 47345070392, 47345070041, 47345080666, 47345080795 |
+| PR #1 (Dependabot) | `actions/upload-artifact` 6.0.0 → 7.0.2. Base: session branch. CI success on head `2773bb3`. Not merged. | PR listing; check runs |
+| PR #3 (Dependabot) | `actions/checkout` 6.0.3 → 7.0.1. Base: session branch. CI success on head `b7e37e7`. Not merged. | PR listing; check runs |
+| Private vulnerability reporting | **Disabled** (`enabled: false`) | `GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` |
+| Repository description and topics | Not set. Owner-specified values were not applied; the proxy refused the settings write. | `GET repos/Darth-Necro/NoKitty` |
+
+## Active agents and assignments
+
+Assignment is distinct from verified implementation.
+
+| Agent | Assignment | Status | Verified implementation |
+|---|---|---|---|
+| Agent 01 (Haiku) | M0 foundation (PROMPT CODE 001, 004) | IMPLEMENTED; CI-verified on `47b9b81` | Repository on `47b9b81` |
+| Agent 02 (Sonnet) | PROMPT CODE 002: provider engineering | ASSIGNED. No branch visible on the remote as of 2026-12-04. | None in repository |
+| Agent 03 (Opus) | PROMPT CODE 003: cryptographic architecture | ASSIGNED. No branch visible on the remote as of 2026-12-04. | None in repository |
+| Owner | Release authority, default branch, repository settings | ACTIVE | — |
 
 ## Completed requirements
 
-See [ACCEPTANCE.md](ACCEPTANCE.md) for statuses and evidence. Completed means the acceptance condition is recorded
-with evidence and a status of `VERIFIED_LOCAL` or `VERIFIED_CI`.
+Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md). Foundation requirements NK-FND-001 through NK-FND-023 are
+implemented. Those at `VERIFIED_CI` have a green run on `8beab83` or on `47b9b81`.
 
 ## Pending requirements
 
-Requirements not yet at `VERIFIED_CI` are listed in `ACCEPTANCE.md`.
-
-## Verification evidence
-
-Recorded in `ACCEPTANCE.md` (per requirement) and in the M0 final report.
+- NK-FND-013 (security disclosure) remains `IMPLEMENTED`: the policy is complete, but the reporting channel is disabled.
+- NK-FND-020 is `VERIFIED_CI`. Integration into the permanent default branch is a separate owner action.
 
 ## Known blockers
 
 | ID | Blocker | Type | Required action | Owner |
 |---|---|---|---|---|
-| B-1 | Resolved 2026-12-04: `main` created as a README-only base commit (`27bc49a`); PR #2 opened against it. Owner to confirm this base. | Resolved; base confirmed by owner 2026-12-04 | Project owner | Project owner |
-| B-2 | No security reporting channel has been configured. | External | Enable GitHub private vulnerability reporting or designate a contact | Project owner |
-| B-3 | Upstream OpenSSL release-support policy not verified (network restriction). | External (environment) | Verify when network allows | Agent 01 |
-| B-4 | Export-control and trademark review not performed. | Legal | Counsel review | Project owner |
-| B-5 | Windows and macOS not verified in CI. | Scope | Add to matrix when verified | Agent 01 |
+| B-1 | Default branch is still the session branch. `main` exists (`27bc49a`) but is not the default. | Owner action | Change default branch to `main` (see "Owner actions") | Project owner |
+| B-2 | Private vulnerability reporting is disabled. | Owner action | Enable it (see "Owner actions") | Project owner |
+| B-3 | OpenSSL release-support policy unverifiable: `openssl-library.org` and `docs.openssl.org` refused by the egress proxy (HTTP 403). | External (environment) | Owner decides on a network allowlist change | Project owner |
+| B-4 | Trademark and export-control review not performed. | Legal | Counsel review | Project owner |
+| B-5 | Windows and macOS are not in the CI matrix. | Scope (optional) | Owner decision | Project owner |
+| B-6 | Repository description and topics not applied; the proxy refused the settings write. | Owner action | Apply values (see "Owner actions") | Project owner |
+| B-7 | Upstream release notes for `actions/checkout` v7.0.1 and `actions/upload-artifact` v7.0.2 unreachable (HTTP 403). Compatibility is established by CI results only. | External (environment) | Owner review of release notes, or accept CI evidence | Project owner |
 
-## Open architectural decisions (awaiting Agent 03 or owner)
+Resolved since the last reconciliation: B-1 of the earlier ledger (`main` created as a base commit, PR #2 opened against it).
+Owner acceptance of ADR-0001 to ADR-0006 and confirmation of `main` as the base were recorded in commit `47b9b81`.
 
-1. Provider integration mechanism for OpenSSL (binding choice; owned FFI layer or existing binding).
-2. Runtime role of liboqs (research-only or runtime-capable), given the upstream production statement.
+## Open architectural decisions (awaiting Agent 03 or the owner)
+
+1. OpenSSL integration mechanism (binding choice, or an owned FFI layer).
+2. Runtime role of liboqs (research-only, or runtime-capable), given the upstream production statement.
 3. Provider trait or interface contract, including error and secret-handling rules.
 4. Key, envelope, and signature formats.
 5. Minimum algorithm set and deprecation policy.
 6. Cryptographic threat model and security invariants.
 7. Whether `unsafe` is permitted in any cryptographic crate.
 
+## Owner actions
+
+These cannot be done from this agent session. Exact steps:
+
+**B-1 — default branch.** Settings → Branches → Default branch → select `main` → Update → confirm. Pull requests #1 and #3 target the session branch; retarget them to `main` before merging, or close them and let Dependabot reopen them.
+Equivalent API (requires admin): `gh api -X PATCH repos/Darth-Necro/NoKitty -f default_branch=main`
+
+**B-2 — private vulnerability reporting.** Settings → Code security → Private vulnerability reporting → Enable.
+Equivalent API (requires admin): `gh api -X PUT repos/Darth-Necro/NoKitty/private-vulnerability-reporting`
+
+**B-6 — description and topics.** Settings → General → Description, and the "Topics" field on the main page. Values:
+- Description: `Open-source post-quantum cryptography and cryptographic resilience engineering in Rust. Experimental development.`
+- Topics: `cryptography`, `post-quantum-cryptography`, `crypto-agility`, `cryptographic-research`, `rust`, `openssl`, `liboqs`, `cybersecurity`, `open-source`
+
+**PR #2.** Already ready for review. Merge is an owner decision; nothing has been merged.
+
+**ADRs.** Accepted by the owner on 2026-12-04 (commit `47b9b81`).
+
 ## Current release maturity
 
-**Experimental development.** Version 0.1.0. No supported production release exists.
+**Experimental development.** Version 0.1.0. No published release exists.
 
 ## Next integration dependencies
 
-1. Owner acceptance of ADR-0001 through ADR-0006.
-2. Agent 03 approval of a provider contract (M1) before Agent 02 begins provider work (M2).
-3. Agent 03 decision on liboqs runtime role (blocks any liboqs integration).
-4. Owner decision on the `main` base branch (B-1).
+1. Owner merge decision for PR #2 (into `main`), or approval to merge.
+2. Owner default-branch change to `main` (B-1), after PR #2 merges.
+3. Dependabot PRs #1 and #3 retargeted to `main` after step 2.
+4. Agent 03 decision on the liboqs runtime role (blocks any liboqs integration).
+5. Sonnet and Opus branches: none visible yet. Their work is not represented as present in the repository.
