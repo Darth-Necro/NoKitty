@@ -1,0 +1,64 @@
+# environment
+openssl=OpenSSL 4.1.1 1 Dec 2026 liboqs=0.16.0
+arch=x86_64 os=linux build_profile=release
+cpu=Intel(R) Xeon(R) Processor @ 2.10GHz
+logical_cpus=4
+# sizes (bytes) and timings (microseconds, per operation)
+sizes ML-KEM-512: pk=800 sk=1632 ct=768 ss=32
+openssl  ML-KEM-512           keygen     n=300   median_us=      23.5 min_us=      21.8 max_us=     149.7
+openssl  ML-KEM-512           encaps     n=300   median_us=      15.6 min_us=      15.1 max_us=      80.0
+openssl  ML-KEM-512           decaps     n=300   median_us=      24.8 min_us=      23.1 max_us=      76.0
+liboqs   ML-KEM-512           keygen     n=300   median_us=       5.7 min_us=       4.9 max_us=     205.7
+liboqs   ML-KEM-512           encaps     n=300   median_us=       6.7 min_us=       5.4 max_us=      41.2
+liboqs   ML-KEM-512           decaps     n=300   median_us=       7.0 min_us=       6.8 max_us=      36.5
+sizes ML-KEM-768: pk=1184 sk=2400 ct=1088 ss=32
+openssl  ML-KEM-768           keygen     n=300   median_us=      36.0 min_us=      33.1 max_us=      83.4
+openssl  ML-KEM-768           encaps     n=300   median_us=      21.8 min_us=      19.6 max_us=     164.4
+openssl  ML-KEM-768           decaps     n=300   median_us=      31.2 min_us=      30.7 max_us=      78.9
+liboqs   ML-KEM-768           keygen     n=300   median_us=       8.7 min_us=       8.1 max_us=      41.1
+liboqs   ML-KEM-768           encaps     n=300   median_us=       9.9 min_us=       8.2 max_us=     209.9
+liboqs   ML-KEM-768           decaps     n=300   median_us=      10.8 min_us=      10.5 max_us=      75.5
+sizes ML-KEM-1024: pk=1568 sk=3168 ct=1568 ss=32
+openssl  ML-KEM-1024          keygen     n=300   median_us=      52.8 min_us=      50.8 max_us=     803.0
+openssl  ML-KEM-1024          encaps     n=300   median_us=      23.9 min_us=      23.3 max_us=     324.7
+openssl  ML-KEM-1024          decaps     n=300   median_us=      38.1 min_us=      36.0 max_us=     162.1
+liboqs   ML-KEM-1024          keygen     n=300   median_us=       9.9 min_us=       9.6 max_us=      40.3
+liboqs   ML-KEM-1024          encaps     n=300   median_us=      10.9 min_us=      10.1 max_us=      92.3
+liboqs   ML-KEM-1024          decaps     n=300   median_us=      13.2 min_us=      12.7 max_us=      38.4
+sizes ML-DSA-44: pk=1312 sk=2560 sig=2420
+openssl  ML-DSA-44            keygen     n=300   median_us=      32.7 min_us=      30.5 max_us=      73.8
+openssl  ML-DSA-44            sign       n=300   median_us=      95.7 min_us=      48.8 max_us=     740.2
+openssl  ML-DSA-44            verify     n=300   median_us=      28.6 min_us=      28.2 max_us=      49.5
+liboqs   ML-DSA-44            keygen     n=300   median_us=      14.9 min_us=      14.4 max_us=      52.9
+liboqs   ML-DSA-44            sign       n=300   median_us=      45.8 min_us=      24.7 max_us=     260.2
+liboqs   ML-DSA-44            verify     n=300   median_us=      17.2 min_us=      16.5 max_us=      43.9
+sizes ML-DSA-65: pk=1952 sk=4032 sig=3309
+openssl  ML-DSA-65            keygen     n=300   median_us=      70.1 min_us=      67.1 max_us=     300.6
+openssl  ML-DSA-65            sign       n=300   median_us=     154.2 min_us=      70.1 max_us=    5416.0
+openssl  ML-DSA-65            verify     n=300   median_us=      46.7 min_us=      45.6 max_us=     118.5
+liboqs   ML-DSA-65            keygen     n=300   median_us=      28.2 min_us=      27.4 max_us=      53.9
+liboqs   ML-DSA-65            sign       n=300   median_us=      87.3 min_us=      41.8 max_us=     351.1
+liboqs   ML-DSA-65            verify     n=300   median_us=      29.3 min_us=      28.6 max_us=      61.1
+sizes ML-DSA-87: pk=2592 sk=4896 sig=4627
+openssl  ML-DSA-87            keygen     n=300   median_us=      88.5 min_us=      81.9 max_us=     931.1
+openssl  ML-DSA-87            sign       n=300   median_us=     289.9 min_us=     114.0 max_us=    1449.5
+openssl  ML-DSA-87            verify     n=300   median_us=      93.7 min_us=      70.4 max_us=     188.2
+liboqs   ML-DSA-87            keygen     n=300   median_us=      50.3 min_us=      40.7 max_us=     556.7
+liboqs   ML-DSA-87            sign       n=300   median_us=     147.6 min_us=      58.8 max_us=    1297.0
+liboqs   ML-DSA-87            verify     n=300   median_us=      79.7 min_us=      55.8 max_us=     172.6
+sizes SLH-DSA-SHA2-128f: pk=32 sk=64 sig=17088
+openssl  SLH-DSA-SHA2-128f    keygen     n=20    median_us=     404.3 min_us=     353.7 max_us=     433.5
+openssl  SLH-DSA-SHA2-128f    sign       n=20    median_us=    8233.0 min_us=    8020.3 max_us=    9549.0
+openssl  SLH-DSA-SHA2-128f    verify     n=20    median_us=     521.9 min_us=     486.4 max_us=     586.1
+liboqs   SLH-DSA-SHA2-128f    keygen     n=20    median_us=    1681.8 min_us=    1583.3 max_us=    1864.2
+liboqs   SLH-DSA-SHA2-128f    sign       n=20    median_us=   39492.0 min_us=   25250.4 max_us=   40564.5
+liboqs   SLH-DSA-SHA2-128f    verify     n=20    median_us=    2143.5 min_us=    1473.5 max_us=    2297.3
+sizes SLH-DSA-SHA2-128s: pk=32 sk=64 sig=7856
+openssl  SLH-DSA-SHA2-128s    keygen     n=5     median_us=   21475.6 min_us=   19438.1 max_us=   22761.5
+openssl  SLH-DSA-SHA2-128s    sign       n=5     median_us=  151336.7 min_us=  147191.3 max_us=  159170.8
+openssl  SLH-DSA-SHA2-128s    verify     n=5     median_us=     151.8 min_us=     150.7 max_us=     170.4
+liboqs   SLH-DSA-SHA2-128s    keygen     n=5     median_us=   83109.9 min_us=   68795.0 max_us=  133001.2
+liboqs   SLH-DSA-SHA2-128s    sign       n=5     median_us=  540494.2 min_us=  487274.4 max_us=  611447.0
+liboqs   SLH-DSA-SHA2-128s    verify     n=5     median_us=     532.7 min_us=     511.7 max_us=     638.9
+openssl  AES-256-GCM          enc 1MiB   n=100   median_us=     109.8 min_us=     100.9 max_us=     183.6
+openssl  AES-256-GCM          dec 1MiB   n=100   median_us=     107.4 min_us=     102.9 max_us=     181.5

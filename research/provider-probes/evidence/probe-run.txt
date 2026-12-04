@@ -1,0 +1,189 @@
+PASS     Capability       both      -                      cap.versions                       OpenSSL 4.1.1 1 Dec 2026 (0x40100010); liboqs 0.16.0
+PASS     Capability       openssl   ML-KEM-512             cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   ML-KEM-768             cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   ML-KEM-1024            cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   ML-DSA-44              cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   ML-DSA-65              cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   ML-DSA-87              cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHA2-128s      cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHA2-128f      cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHA2-192s      cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHA2-192f      cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHA2-256s      cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHA2-256f      cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHAKE-128s     cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHAKE-128f     cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHAKE-192s     cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHAKE-192f     cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHAKE-256s     cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SLH-DSA-SHAKE-256f     cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   X25519                 cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   ED25519                cap.keymgmt                        EVP_PKEY_CTX_new_from_name ok
+PASS     Capability       openssl   SHA2-256               cap.digest                         EVP_MD_fetch
+PASS     Capability       openssl   SHA2-384               cap.digest                         EVP_MD_fetch
+PASS     Capability       openssl   SHA2-512               cap.digest                         EVP_MD_fetch
+PASS     Capability       openssl   SHA3-256               cap.digest                         EVP_MD_fetch
+PASS     Capability       openssl   SHA3-512               cap.digest                         EVP_MD_fetch
+PASS     Capability       openssl   SHAKE-128              cap.digest                         EVP_MD_fetch
+PASS     Capability       openssl   SHAKE-256              cap.digest                         EVP_MD_fetch
+PASS     Capability       liboqs    ML-KEM-512             cap.kem                            OQS_KEM_alg_is_enabled
+PASS     Capability       liboqs    ML-KEM-768             cap.kem                            OQS_KEM_alg_is_enabled
+PASS     Capability       liboqs    ML-KEM-1024            cap.kem                            OQS_KEM_alg_is_enabled
+PASS     Capability       liboqs    ML-DSA-44              cap.sig                            liboqs id ML-DSA-44
+PASS     Capability       liboqs    ML-DSA-65              cap.sig                            liboqs id ML-DSA-65
+PASS     Capability       liboqs    ML-DSA-87              cap.sig                            liboqs id ML-DSA-87
+PASS     Capability       liboqs    SLH-DSA-SHA2-128s      cap.sig                            liboqs id SLH_DSA_PURE_SHA2_128S
+PASS     Capability       liboqs    SLH-DSA-SHA2-128f      cap.sig                            liboqs id SLH_DSA_PURE_SHA2_128F
+PASS     Capability       liboqs    SLH-DSA-SHA2-192s      cap.sig                            liboqs id SLH_DSA_PURE_SHA2_192S
+PASS     Capability       liboqs    SLH-DSA-SHA2-192f      cap.sig                            liboqs id SLH_DSA_PURE_SHA2_192F
+PASS     Capability       liboqs    SLH-DSA-SHA2-256s      cap.sig                            liboqs id SLH_DSA_PURE_SHA2_256S
+PASS     Capability       liboqs    SLH-DSA-SHA2-256f      cap.sig                            liboqs id SLH_DSA_PURE_SHA2_256F
+PASS     Capability       liboqs    SLH-DSA-SHAKE-128s     cap.sig                            liboqs id SLH_DSA_PURE_SHAKE_128S
+PASS     Capability       liboqs    SLH-DSA-SHAKE-128f     cap.sig                            liboqs id SLH_DSA_PURE_SHAKE_128F
+PASS     Capability       liboqs    SLH-DSA-SHAKE-192s     cap.sig                            liboqs id SLH_DSA_PURE_SHAKE_192S
+PASS     Capability       liboqs    SLH-DSA-SHAKE-192f     cap.sig                            liboqs id SLH_DSA_PURE_SHAKE_192F
+PASS     Capability       liboqs    SLH-DSA-SHAKE-256s     cap.sig                            liboqs id SLH_DSA_PURE_SHAKE_256S
+PASS     Capability       liboqs    SLH-DSA-SHAKE-256f     cap.sig                            liboqs id SLH_DSA_PURE_SHAKE_256F
+PASS     SelfConsistency  openssl   ML-KEM-512             kem.self                           pk=800 sk=1632 ct=768 ss=32
+PASS     SelfConsistency  liboqs    ML-KEM-512             kem.self                           pk=800 sk=1632 ct=768 ss=32 seedlen(keypair/encaps)=64/32 nist_level=1 ind_cca=true alg_version=FIPS203
+PASS     KnownAnswer      openssl   ML-KEM-512             kem.kat.keygen(ACVP)               seed -> ek,dk match ACVP
+PASS     KnownAnswer      liboqs    ML-KEM-512             kem.kat.keygen(ACVP)               keypair_derand(seed) -> ek,dk match ACVP
+PASS     KnownAnswer      openssl   ML-KEM-512             kem.kat.encap(ACVP)                ek+m -> c,K match ACVP
+PASS     KnownAnswer      liboqs    ML-KEM-512             kem.kat.encap(ACVP)                encaps_derand match ACVP
+PASS     KnownAnswer      openssl   ML-KEM-512             kem.kat.decap(BoringSSL#0)         dk,c -> K match
+PASS     KnownAnswer      liboqs    ML-KEM-512             kem.kat.decap(BoringSSL#0)         dk,c -> K match
+PASS     KnownAnswer      openssl   ML-KEM-512             kem.kat.decap(BoringSSL#1)         dk,c -> K match
+PASS     KnownAnswer      liboqs    ML-KEM-512             kem.kat.decap(BoringSSL#1)         dk,c -> K match
+PASS     Interop          both      ML-KEM-512             kem.interop.ossl-keygen/oqs-encaps OpenSSL keygen -> liboqs encaps -> OpenSSL decaps agree
+PASS     Interop          both      ML-KEM-512             kem.interop.oqs-keygen/ossl-encaps liboqs keygen -> OpenSSL encaps -> liboqs decaps agree
+PASS     Interop          both      ML-KEM-512             kem.interop.oqs-sk-into-ossl       liboqs dk imported by OpenSSL; decaps agrees; ek re-derived identically
+PASS     Interop          both      ML-KEM-512             kem.interop.ossl-sk-into-oqs       OpenSSL dk exported; liboqs decaps agrees
+PASS     Negative         openssl   ML-KEM-512             kem.neg.wrong-length-ct            short/long/empty ciphertext rejected with error
+PASS     Negative         liboqs    ML-KEM-512             kem.neg.wrong-length-ct            wrapper rejects bad lengths pre-FFI (library itself performs no length checks)
+PASS     Negative         openssl   ML-KEM-512             kem.neg.implicit-rejection         tampered ct -> Ok(pseudorandom K'), K' != K, K' deterministic (FIPS 203 implicit rejection)
+PASS     Negative         liboqs    ML-KEM-512             kem.neg.implicit-rejection         same semantics as OpenSSL
+PASS     Negative         openssl   ML-KEM-512             kem.neg.public-key-import          short/empty pk rejected; public-only key cannot decapsulate
+OBSERVED Observation      openssl   ML-KEM-512             kem.obs.nonreduced-ek              import REJECTED (error:1C80009E:Provider routines::invalid key)
+OBSERVED Observation      liboqs    ML-KEM-512             kem.obs.nonreduced-ek              encaps REJECTED (InvalidKey in OQS_KEM_encaps: liboqs returned status -1)
+PASS     SelfConsistency  openssl   ML-KEM-768             kem.self                           pk=1184 sk=2400 ct=1088 ss=32
+PASS     SelfConsistency  liboqs    ML-KEM-768             kem.self                           pk=1184 sk=2400 ct=1088 ss=32 seedlen(keypair/encaps)=64/32 nist_level=3 ind_cca=true alg_version=FIPS203
+PASS     KnownAnswer      openssl   ML-KEM-768             kem.kat.keygen(ACVP)               seed -> ek,dk match ACVP
+PASS     KnownAnswer      liboqs    ML-KEM-768             kem.kat.keygen(ACVP)               keypair_derand(seed) -> ek,dk match ACVP
+PASS     KnownAnswer      openssl   ML-KEM-768             kem.kat.encap(ACVP)                ek+m -> c,K match ACVP
+PASS     KnownAnswer      liboqs    ML-KEM-768             kem.kat.encap(ACVP)                encaps_derand match ACVP
+PASS     KnownAnswer      openssl   ML-KEM-768             kem.kat.decap(BoringSSL#0)         dk,c -> K match
+PASS     KnownAnswer      liboqs    ML-KEM-768             kem.kat.decap(BoringSSL#0)         dk,c -> K match
+PASS     KnownAnswer      openssl   ML-KEM-768             kem.kat.decap(BoringSSL#1)         dk,c -> K match
+PASS     KnownAnswer      liboqs    ML-KEM-768             kem.kat.decap(BoringSSL#1)         dk,c -> K match
+PASS     Interop          both      ML-KEM-768             kem.interop.ossl-keygen/oqs-encaps OpenSSL keygen -> liboqs encaps -> OpenSSL decaps agree
+PASS     Interop          both      ML-KEM-768             kem.interop.oqs-keygen/ossl-encaps liboqs keygen -> OpenSSL encaps -> liboqs decaps agree
+PASS     Interop          both      ML-KEM-768             kem.interop.oqs-sk-into-ossl       liboqs dk imported by OpenSSL; decaps agrees; ek re-derived identically
+PASS     Interop          both      ML-KEM-768             kem.interop.ossl-sk-into-oqs       OpenSSL dk exported; liboqs decaps agrees
+PASS     Negative         openssl   ML-KEM-768             kem.neg.wrong-length-ct            short/long/empty ciphertext rejected with error
+PASS     Negative         liboqs    ML-KEM-768             kem.neg.wrong-length-ct            wrapper rejects bad lengths pre-FFI (library itself performs no length checks)
+PASS     Negative         openssl   ML-KEM-768             kem.neg.implicit-rejection         tampered ct -> Ok(pseudorandom K'), K' != K, K' deterministic (FIPS 203 implicit rejection)
+PASS     Negative         liboqs    ML-KEM-768             kem.neg.implicit-rejection         same semantics as OpenSSL
+PASS     Negative         openssl   ML-KEM-768             kem.neg.public-key-import          short/empty pk rejected; public-only key cannot decapsulate
+OBSERVED Observation      openssl   ML-KEM-768             kem.obs.nonreduced-ek              import REJECTED (error:1C80009E:Provider routines::invalid key)
+OBSERVED Observation      liboqs    ML-KEM-768             kem.obs.nonreduced-ek              encaps REJECTED (InvalidKey in OQS_KEM_encaps: liboqs returned status -1)
+PASS     SelfConsistency  openssl   ML-KEM-1024            kem.self                           pk=1568 sk=3168 ct=1568 ss=32
+PASS     SelfConsistency  liboqs    ML-KEM-1024            kem.self                           pk=1568 sk=3168 ct=1568 ss=32 seedlen(keypair/encaps)=64/32 nist_level=5 ind_cca=true alg_version=FIPS203
+PASS     KnownAnswer      openssl   ML-KEM-1024            kem.kat.keygen(ACVP)               seed -> ek,dk match ACVP
+PASS     KnownAnswer      liboqs    ML-KEM-1024            kem.kat.keygen(ACVP)               keypair_derand(seed) -> ek,dk match ACVP
+PASS     KnownAnswer      openssl   ML-KEM-1024            kem.kat.encap(ACVP)                ek+m -> c,K match ACVP
+PASS     KnownAnswer      liboqs    ML-KEM-1024            kem.kat.encap(ACVP)                encaps_derand match ACVP
+PASS     KnownAnswer      openssl   ML-KEM-1024            kem.kat.decap(BoringSSL#0)         dk,c -> K match
+PASS     KnownAnswer      liboqs    ML-KEM-1024            kem.kat.decap(BoringSSL#0)         dk,c -> K match
+PASS     KnownAnswer      openssl   ML-KEM-1024            kem.kat.decap(BoringSSL#1)         dk,c -> K match
+PASS     KnownAnswer      liboqs    ML-KEM-1024            kem.kat.decap(BoringSSL#1)         dk,c -> K match
+PASS     Interop          both      ML-KEM-1024            kem.interop.ossl-keygen/oqs-encaps OpenSSL keygen -> liboqs encaps -> OpenSSL decaps agree
+PASS     Interop          both      ML-KEM-1024            kem.interop.oqs-keygen/ossl-encaps liboqs keygen -> OpenSSL encaps -> liboqs decaps agree
+PASS     Interop          both      ML-KEM-1024            kem.interop.oqs-sk-into-ossl       liboqs dk imported by OpenSSL; decaps agrees; ek re-derived identically
+PASS     Interop          both      ML-KEM-1024            kem.interop.ossl-sk-into-oqs       OpenSSL dk exported; liboqs decaps agrees
+PASS     Negative         openssl   ML-KEM-1024            kem.neg.wrong-length-ct            short/long/empty ciphertext rejected with error
+PASS     Negative         liboqs    ML-KEM-1024            kem.neg.wrong-length-ct            wrapper rejects bad lengths pre-FFI (library itself performs no length checks)
+PASS     Negative         openssl   ML-KEM-1024            kem.neg.implicit-rejection         tampered ct -> Ok(pseudorandom K'), K' != K, K' deterministic (FIPS 203 implicit rejection)
+PASS     Negative         liboqs    ML-KEM-1024            kem.neg.implicit-rejection         same semantics as OpenSSL
+PASS     Negative         openssl   ML-KEM-1024            kem.neg.public-key-import          short/empty pk rejected; public-only key cannot decapsulate
+OBSERVED Observation      openssl   ML-KEM-1024            kem.obs.nonreduced-ek              import REJECTED (error:1C80009E:Provider routines::invalid key)
+OBSERVED Observation      liboqs    ML-KEM-1024            kem.obs.nonreduced-ek              encaps REJECTED (InvalidKey in OQS_KEM_encaps: liboqs returned status -1)
+PASS     Negative         openssl   ML-KEM-999             kem.neg.unsupported-algorithm      UnsupportedAlgorithm, no silent substitution
+PASS     Negative         liboqs    ML-KEM-999             kem.neg.unsupported-algorithm      UnsupportedAlgorithm
+PASS     SelfConsistency  openssl   ML-DSA-44              dsa.self                           pk=1312 sk=2560 sig=2420
+PASS     Negative         openssl   ML-DSA-44              dsa.self.neg.tamper                tampered msg/sig(head,tail,trunc,ext,empty)/wrong key/wrong ctx all rejected; empty msg ok; 256B ctx rejected
+PASS     SelfConsistency  liboqs    ML-DSA-44              dsa.self                           liboqs id=ML-DSA-44 pk=1312 sk=2560 sig(max)=2420 sig(actual)=2420 nist_level=2 euf_cma=true suf_cma=true ctx=true
+PASS     Negative         liboqs    ML-DSA-44              dsa.self.neg.tamper                tampered sig rejected by liboqs; truncated/empty sig rejected by WRAPPER (liboqs SLH-DSA verify ignores sig_len and can crash; see findings F1); key lengths enforced
+PASS     SelfConsistency  openssl   ML-DSA-65              dsa.self                           pk=1952 sk=4032 sig=3309
+PASS     Negative         openssl   ML-DSA-65              dsa.self.neg.tamper                tampered msg/sig(head,tail,trunc,ext,empty)/wrong key/wrong ctx all rejected; empty msg ok; 256B ctx rejected
+PASS     SelfConsistency  liboqs    ML-DSA-65              dsa.self                           liboqs id=ML-DSA-65 pk=1952 sk=4032 sig(max)=3309 sig(actual)=3309 nist_level=3 euf_cma=true suf_cma=true ctx=true
+PASS     Negative         liboqs    ML-DSA-65              dsa.self.neg.tamper                tampered sig rejected by liboqs; truncated/empty sig rejected by WRAPPER (liboqs SLH-DSA verify ignores sig_len and can crash; see findings F1); key lengths enforced
+PASS     SelfConsistency  openssl   ML-DSA-87              dsa.self                           pk=2592 sk=4896 sig=4627
+PASS     Negative         openssl   ML-DSA-87              dsa.self.neg.tamper                tampered msg/sig(head,tail,trunc,ext,empty)/wrong key/wrong ctx all rejected; empty msg ok; 256B ctx rejected
+PASS     SelfConsistency  liboqs    ML-DSA-87              dsa.self                           liboqs id=ML-DSA-87 pk=2592 sk=4896 sig(max)=4627 sig(actual)=4627 nist_level=5 euf_cma=true suf_cma=true ctx=true
+PASS     Negative         liboqs    ML-DSA-87              dsa.self.neg.tamper                tampered sig rejected by liboqs; truncated/empty sig rejected by WRAPPER (liboqs SLH-DSA verify ignores sig_len and can crash; see findings F1); key lengths enforced
+PASS     SelfConsistency  openssl   SLH-DSA-SHA2-128f      slh.self                           pk=32 sk=64 sig=17088
+PASS     Negative         openssl   SLH-DSA-SHA2-128f      slh.self.neg.tamper                tampered msg/sig(head,tail,trunc,ext,empty)/wrong key/wrong ctx all rejected; empty msg ok; 256B ctx rejected
+PASS     SelfConsistency  liboqs    SLH-DSA-SHA2-128f      slh.self                           liboqs id=SLH_DSA_PURE_SHA2_128F pk=32 sk=64 sig(max)=17088 sig(actual)=17088 nist_level=1 euf_cma=true suf_cma=false ctx=true
+PASS     Negative         liboqs    SLH-DSA-SHA2-128f      slh.self.neg.tamper                tampered sig rejected by liboqs; truncated/empty sig rejected by WRAPPER (liboqs SLH-DSA verify ignores sig_len and can crash; see findings F1); key lengths enforced
+PASS     SelfConsistency  openssl   SLH-DSA-SHAKE-128f     slh.self                           pk=32 sk=64 sig=17088
+PASS     Negative         openssl   SLH-DSA-SHAKE-128f     slh.self.neg.tamper                tampered msg/sig(head,tail,trunc,ext,empty)/wrong key/wrong ctx all rejected; empty msg ok; 256B ctx rejected
+PASS     SelfConsistency  liboqs    SLH-DSA-SHAKE-128f     slh.self                           liboqs id=SLH_DSA_PURE_SHAKE_128F pk=32 sk=64 sig(max)=17088 sig(actual)=17088 nist_level=1 euf_cma=true suf_cma=false ctx=true
+PASS     Negative         liboqs    SLH-DSA-SHAKE-128f     slh.self.neg.tamper                tampered sig rejected by liboqs; truncated/empty sig rejected by WRAPPER (liboqs SLH-DSA verify ignores sig_len and can crash; see findings F1); key lengths enforced
+PASS     KnownAnswer      openssl   ML-DSA-44              sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   ML-DSA-65              sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   ML-DSA-87              sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHA2-128s      sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHAKE-128s     sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHA2-128f      sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHAKE-128f     sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHA2-192s      sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHAKE-192s     sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHA2-192f      sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHAKE-192f     sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHA2-256s      sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHAKE-256s     sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHA2-256f      sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   SLH-DSA-SHAKE-256f     sig.kat.keygen(ACVP)               seed -> pk,sk match ACVP
+PASS     KnownAnswer      openssl   ML-DSA-44              dsa.kat.siggen(ACVP)               deterministic sign(ctx) reproduces ACVP signature; verifies
+PASS     KnownAnswer      liboqs    ML-DSA-44              dsa.kat.sigver(ACVP-siggen)        liboqs verifies ACVP signature (pk re-derived by OpenSSL from expanded sk); tampered rejected; liboqs sig under ACVP sk verifies in OpenSSL
+PASS     KnownAnswer      openssl   ML-DSA-65              dsa.kat.siggen(ACVP)               deterministic sign(ctx) reproduces ACVP signature; verifies
+PASS     KnownAnswer      liboqs    ML-DSA-65              dsa.kat.sigver(ACVP-siggen)        liboqs verifies ACVP signature (pk re-derived by OpenSSL from expanded sk); tampered rejected; liboqs sig under ACVP sk verifies in OpenSSL
+PASS     KnownAnswer      openssl   ML-DSA-87              dsa.kat.siggen(ACVP)               deterministic sign(ctx) reproduces ACVP signature; verifies
+PASS     KnownAnswer      liboqs    ML-DSA-87              dsa.kat.sigver(ACVP-siggen)        liboqs verifies ACVP signature (pk re-derived by OpenSSL from expanded sk); tampered rejected; liboqs sig under ACVP sk verifies in OpenSSL
+PASS     Interop          both      ML-DSA-44              sig.interop.ossl-sign/oqs-verify   OpenSSL signature (empty + explicit ctx) verified by liboqs
+PASS     Interop          both      ML-DSA-44              sig.interop.oqs-sign/ossl-verify   liboqs signature (empty + explicit ctx) verified by OpenSSL via raw public key import
+PASS     Interop          both      ML-DSA-44              sig.interop.sk-roundtrip           liboqs expanded sk imported into OpenSSL; derived pk identical; signature verifies in liboqs
+PASS     Interop          both      ML-DSA-65              sig.interop.ossl-sign/oqs-verify   OpenSSL signature (empty + explicit ctx) verified by liboqs
+PASS     Interop          both      ML-DSA-65              sig.interop.oqs-sign/ossl-verify   liboqs signature (empty + explicit ctx) verified by OpenSSL via raw public key import
+PASS     Interop          both      ML-DSA-65              sig.interop.sk-roundtrip           liboqs expanded sk imported into OpenSSL; derived pk identical; signature verifies in liboqs
+PASS     Interop          both      ML-DSA-87              sig.interop.ossl-sign/oqs-verify   OpenSSL signature (empty + explicit ctx) verified by liboqs
+PASS     Interop          both      ML-DSA-87              sig.interop.oqs-sign/ossl-verify   liboqs signature (empty + explicit ctx) verified by OpenSSL via raw public key import
+PASS     Interop          both      ML-DSA-87              sig.interop.sk-roundtrip           liboqs expanded sk imported into OpenSSL; derived pk identical; signature verifies in liboqs
+PASS     Interop          both      SLH-DSA-SHA2-128f      sig.interop.ossl-sign/oqs-verify   OpenSSL signature (empty + explicit ctx) verified by liboqs
+PASS     Interop          both      SLH-DSA-SHA2-128f      sig.interop.oqs-sign/ossl-verify   liboqs signature (empty + explicit ctx) verified by OpenSSL via raw public key import
+PASS     Interop          both      SLH-DSA-SHA2-128f      sig.interop.sk-roundtrip           liboqs expanded sk imported into OpenSSL; derived pk identical; signature verifies in liboqs
+PASS     Interop          both      SLH-DSA-SHAKE-128f     sig.interop.ossl-sign/oqs-verify   OpenSSL signature (empty + explicit ctx) verified by liboqs
+PASS     Interop          both      SLH-DSA-SHAKE-128f     sig.interop.oqs-sign/ossl-verify   liboqs signature (empty + explicit ctx) verified by OpenSSL via raw public key import
+PASS     Interop          both      SLH-DSA-SHAKE-128f     sig.interop.sk-roundtrip           liboqs expanded sk imported into OpenSSL; derived pk identical; signature verifies in liboqs
+OBSERVED Observation      openssl   ML-DSA-65              sig.obs.encodings                  pub=1952 expanded-priv=4032 seed-len=32 (seed retained after generate)
+OBSERVED Observation      openssl   ML-DSA-65              sig.obs.imported-seed-retained     key imported from expanded priv: seed export UNAVAILABLE (expanded form carries no seed)
+PASS     KnownAnswer      openssl   SHA256                 hash.kat                           matches vector
+PASS     KnownAnswer      openssl   SHA384                 hash.kat                           matches vector
+PASS     KnownAnswer      openssl   SHA512                 hash.kat                           matches vector
+PASS     KnownAnswer      openssl   SHA3-256               hash.kat                           matches vector
+PASS     KnownAnswer      openssl   SHA3-512               hash.kat                           matches vector
+PASS     KnownAnswer      openssl   SHAKE128               xof.kat                            512 output bytes match; shorter output is a prefix
+PASS     KnownAnswer      openssl   SHAKE256               xof.kat                            512 output bytes match; shorter output is a prefix
+PASS     KnownAnswer      openssl   HKDF-SHA256            hkdf.kat(RFC5869 A.1)              OKM matches RFC 5869 A.1
+PASS     KnownAnswer      openssl   AES-256-GCM            aead.kat(GCM spec TC16)            ct,tag match; decrypt recovers plaintext
+OBSERVED Observation      openssl   AES-256-GCM            aead.obs.truncated-tag             truncated-tag decrypt accepted? 15B=true 12B=true 1B=true (a NoKitty AEAD contract must pin the tag length to 16 bytes)
+PASS     Negative         openssl   AES-256-GCM            aead.neg                           modified ct/tag/AAD/key/IV, truncated ct, short key all fail authentication; empty plaintext ok
+PASS     KnownAnswer      openssl   X25519                 x25519.kat(RFC7748 6.1)            shared secret matches RFC 7748
+PASS     Negative         openssl   X25519                 x25519.neg.low-order-point         all-zero (low-order) peer key REJECTED at derive
+PASS     KnownAnswer      openssl   Ed25519                ed25519.kat(RFC8032 7.1 T1)        sig matches RFC 8032; tampered sig/msg rejected
+PASS     SelfConsistency  openssl   ML-KEM-768             rand.keygen-distinct               two fresh keygens differ (sanity only; NOT a randomness quality test)
+PASS     SelfConsistency  liboqs    ML-KEM-768             rand.keygen-distinct               two fresh keygens differ (sanity only; NOT a randomness quality test)
+PASS     Negative         both      -                      lifecycle.repeat-init-free         200x repeated init + create/use/free of both providers without error (leak check: see PROVIDER_VERIFICATION.md valgrind run)
+PASS     Negative         openssl   -                      lifecycle.error-queue-clean        failed lookup does not poison later operations (queue drained)
+
+TOTAL 187  PASS 178  FAIL 0  OBSERVED 9  SKIPPED 0

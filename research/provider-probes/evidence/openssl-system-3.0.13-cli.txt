@@ -1,0 +1,7 @@
+# System OpenSSL (Ubuntu 24.04 package) -- comparison only
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+built on: Wed Sep 16 18:47:02 2026 UTC
+platform: debian-amd64
+  { 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
+-- ML-KEM/ML-DSA/SLH-DSA mentions in 3.0.13 signature list:
+0
