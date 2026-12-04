@@ -1,0 +1,24 @@
+[package]
+name = "nokitty-cli"
+description = "NoKitty command-line interface (experimental; no cryptographic operations implemented)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "nokitty"
+path = "src/main.rs"
+
+[lib]
+name = "nokitty_cli"
+path = "src/lib.rs"
+
+[dependencies]
+
+[lints]
+workspace = true

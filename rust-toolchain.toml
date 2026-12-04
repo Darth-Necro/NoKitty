@@ -1,0 +1,5 @@
+[toolchain]
+# Pinned for reproducible development and CI. Update deliberately via a reviewed pull request.
+channel = "1.97.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
