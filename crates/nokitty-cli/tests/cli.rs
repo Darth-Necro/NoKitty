@@ -40,11 +40,12 @@ fn short_help_matches_long_help() -> TestResult {
 }
 
 #[test]
-fn help_declares_experimental_maturity_and_no_crypto() -> TestResult {
+fn help_declares_experimental_maturity_and_no_review() -> TestResult {
     let out = run(&["--help"])?;
     let stdout = String::from_utf8(out.stdout)?;
     assert!(stdout.contains("Status: Experimental development."));
-    assert!(stdout.contains("No cryptographic operations are implemented"));
+    assert!(stdout.contains("no independent review"));
+    assert!(stdout.contains("Do not use NoKitty to protect sensitive data"));
     Ok(())
 }
 

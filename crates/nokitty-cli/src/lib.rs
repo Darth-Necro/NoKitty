@@ -1,11 +1,16 @@
 //! Command-line interface for `NoKitty`.
 //!
-//! This crate is an engineering foundation only. It reports project identity and
-//! development maturity. It does not perform any cryptographic operation, and no
-//! command in this crate returns a cryptographic result.
+//! Experimental development software: no production-readiness, FIPS or independent-review claim is made.
 //!
-//! All argument handling lives in [`run`], which is pure: it takes the argument
-//! list and returns the text and exit status to emit. The binary performs the I/O.
+//! Every cryptographic operation is performed by the `nokitty` facade (policy-enforced, bound to the OpenSSL
+//! provider). This crate does argument handling, file handling and text output only. Commands are specified in
+//! `specifications/PUBLIC_API.md` §6; exit statuses come from `ErrorKind::exit_code`
+//! (`specifications/ERROR_CONTRACT.md` §6).
+//!
+//! All argument handling lives in [`run`], which takes the argument list and returns the text and exit status
+//! to emit. The binary performs the final write.
+
+mod commands;
 
 use std::fmt::Write as _;
 
@@ -49,6 +54,10 @@ pub struct Outcome {
 ///   `-V`/`--version`; the chosen text is printed and the exit status is 0.
 #[must_use]
 pub fn run<S: AsRef<str>>(args: &[S]) -> Outcome {
+    let words: Vec<&str> = args.iter().map(AsRef::as_ref).collect();
+    if let Some(outcome) = dispatch(&words) {
+        return outcome;
+    }
     if let Some(unknown) = args
         .iter()
         .map(AsRef::as_ref)
@@ -64,6 +73,51 @@ pub fn run<S: AsRef<str>>(args: &[S]) -> Outcome {
     success(version_text())
 }
 
+fn dispatch(words: &[&str]) -> Option<Outcome> {
+    let (cmd, rest): (&[&str], &[&str]) = match words {
+        ["providers", rest @ ..] => (&["providers"], rest),
+        ["policy", "show", rest @ ..] => (&["policy", "show"], rest),
+        ["registry", rest @ ..] => (&["registry"], rest),
+        ["hash", rest @ ..] => (&["hash"], rest),
+        ["sign", sub @ ("keygen" | "create" | "verify"), rest @ ..] => {
+            return Some(finish(match *sub {
+                "keygen" => commands::sign_keygen(rest),
+                "create" => commands::sign_create(rest),
+                _ => commands::sign_verify(rest),
+            }));
+        }
+        [
+            "kem",
+            sub @ ("keygen" | "encapsulate" | "decapsulate"),
+            rest @ ..,
+        ] => {
+            return Some(finish(match *sub {
+                "keygen" => commands::kem_keygen(rest),
+                "encapsulate" => commands::kem_encapsulate(rest),
+                _ => commands::kem_decapsulate(rest),
+            }));
+        }
+        _ => return None,
+    };
+    Some(finish(match cmd {
+        ["providers"] => commands::providers(rest),
+        ["policy", "show"] => commands::policy_show(rest),
+        ["registry"] => commands::registry_table(rest),
+        _ => commands::hash(rest),
+    }))
+}
+
+fn finish(r: commands::CmdResult) -> Outcome {
+    match r {
+        Ok(stdout) => success(stdout),
+        Err(f) => Outcome {
+            stdout: String::new(),
+            stderr: format!("error: {}\n", f.message),
+            exit_code: f.code,
+        },
+    }
+}
+
 /// Returns the help text.
 #[must_use]
 pub fn help_text() -> String {
@@ -77,18 +131,64 @@ pub fn help_text() -> String {
         "Maintained by {ORGANIZATION}. Licensed under Apache-2.0."
     );
     let _ = writeln!(out);
-    let _ = writeln!(out, "Usage: {BINARY_NAME} [OPTIONS]");
+    let _ = writeln!(out, "Usage: {BINARY_NAME} [OPTIONS] | <COMMAND> [ARGS]");
     let _ = writeln!(out);
     let _ = writeln!(out, "Options:");
     let _ = writeln!(out, "  -h, --help     Print help and exit");
     let _ = writeln!(out, "  -V, --version  Print version and exit");
     let _ = writeln!(out);
+    let _ = writeln!(out, "Commands:");
+    let _ = writeln!(
+        out,
+        "  providers                         Show providers and their self-tested capabilities"
+    );
+    let _ = writeln!(out, "  policy show [--profile default|strict]");
+    let _ = writeln!(
+        out,
+        "  registry                          Show the algorithm classification table"
+    );
+    let _ = writeln!(
+        out,
+        "  hash --alg ID [FILE]              Streaming digest (stdin when FILE is absent)"
+    );
+    let _ = writeln!(
+        out,
+        "  sign keygen --alg ml-dsa-65|ml-dsa-87 --out-key K --out-pub P"
+    );
+    let _ = writeln!(
+        out,
+        "  sign create --key K --context STR --in FILE --out SIG"
+    );
+    let _ = writeln!(
+        out,
+        "  sign verify --alg ID --pub P --context STR --in FILE --sig SIG"
+    );
+    let _ = writeln!(
+        out,
+        "  kem keygen --alg ml-kem-768|ml-kem-1024 --out-key K --out-pub P"
+    );
+    let _ = writeln!(out, "  kem encapsulate --pub P --out-ct CT --out-secret S");
+    let _ = writeln!(out, "  kem decapsulate --key K --in-ct CT --out-secret S");
+    let _ = writeln!(out);
+    let _ = writeln!(
+        out,
+        "The KEM commands are primitive-level, for interoperability testing. They are not encryption:"
+    );
+    let _ = writeln!(
+        out,
+        "shared secrets are written to a mode 0600 file and never to standard output. There is no"
+    );
+    let _ = writeln!(out, "file-encryption command in this release.");
+    let _ = writeln!(out);
     let _ = writeln!(out, "Status: {MATURITY}.");
     let _ = writeln!(
         out,
-        "No cryptographic operations are implemented in this release. Do not use"
+        "Cryptographic operations use an OpenSSL provider that must be 3.5 or 4.0/4.1 at runtime. This"
     );
-    let _ = writeln!(out, "NoKitty to protect sensitive data.");
+    let _ = writeln!(
+        out,
+        "software has had no independent review. Do not use NoKitty to protect sensitive data."
+    );
     out
 }
 
@@ -184,6 +284,10 @@ mod tests {
         assert!(help.contains(TAGLINE));
         assert!(help.contains(ORGANIZATION));
         assert!(help.contains(MATURITY));
-        assert!(help.contains("No cryptographic operations are implemented"));
+        assert!(
+            help.contains("no independent review")
+                || help.contains("no\nindependent review")
+                || help.contains("Do not use NoKitty")
+        );
     }
 }

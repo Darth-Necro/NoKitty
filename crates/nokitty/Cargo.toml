@@ -1,0 +1,27 @@
+[package]
+name = "nokitty"
+description = "NoKitty public facade: policy-enforced cryptographic operations over bound providers (experimental development; see docs/security/SECURITY_CLAIMS.md)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+default = ["openssl"]
+# Operational provider. On by default (ADR-0101).
+openssl = ["dep:nokitty-openssl"]
+# Research-class liboqs provider. Never in `default` (ADR-0111, NK-INV-004).
+research-oqs = ["dep:nokitty-oqs"]
+
+[dependencies]
+nokitty-core = { version = "0.1.0", path = "../nokitty-core" }
+zeroize = "=1.9.2"
+nokitty-openssl = { version = "0.1.0", path = "../nokitty-openssl", optional = true }
+nokitty-oqs = { version = "0.1.0", path = "../nokitty-oqs", optional = true }
+
+[lints]
+workspace = true

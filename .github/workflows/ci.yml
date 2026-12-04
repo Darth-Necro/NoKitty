@@ -79,3 +79,164 @@ jobs:
 
       - name: Check documentation links and required files
         run: bash scripts/check-docs.sh
+
+  # ---------------------------------------------------------------------------------------------
+  # Native provider jobs (added for NK-VERIFY native test execution; owner-authorized extension).
+  # The runner's system OpenSSL (3.0.13) is rejected by the provider's runtime version gate
+  # (accepted: [3.5.0,3.6.0) and [4.0.0,4.2.0)), so OpenSSL is built from source at a pinned tag whose
+  # commit SHA is verified after clone (scripts/ci-build-openssl.sh). The install prefix is cached by
+  # version + commit SHA + runner image. Only git clone of pinned upstream repositories over HTTPS.
+  # ---------------------------------------------------------------------------------------------
+  native-providers:
+    name: Native providers (OpenSSL ${{ matrix.openssl.version }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        openssl:
+          # SHA is the commit the tag peels to (git ls-remote ... refs/tags/<tag>^{} and a depth-1
+          # clone, rev-parse HEAD, both 2026-12-04).
+          - version: "4.1.1"
+            tag: openssl-4.1.1
+            sha: e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39
+          - version: "3.5.10"
+            tag: openssl-3.5.10
+            sha: 938b2b47eb2a7c2d12fd0f23aa14b560249883ca
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        run: |
+          rustup show active-toolchain
+          rustup component list --installed
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Identify runner image
+        id: image
+        run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore OpenSSL install prefix
+        id: ossl-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nokitty-prefix/openssl-${{ matrix.openssl.version }}
+          key: openssl-${{ matrix.openssl.version }}-${{ matrix.openssl.sha }}-${{ steps.image.outputs.id }}
+
+      - name: Build OpenSSL ${{ matrix.openssl.version }} (pinned tag, commit SHA verified)
+        if: steps.ossl-cache.outputs.cache-hit != 'true'
+        run: >-
+          bash scripts/ci-build-openssl.sh
+          "${{ matrix.openssl.tag }}" "${{ matrix.openssl.sha }}"
+          "$HOME/nokitty-prefix/openssl-${{ matrix.openssl.version }}"
+
+      - name: Select OpenSSL
+        run: |
+          prefix="$HOME/nokitty-prefix/openssl-${{ matrix.openssl.version }}"
+          LD_LIBRARY_PATH="$prefix/lib" "$prefix/bin/openssl" version
+          echo "OPENSSL_DIR=$prefix" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$prefix/lib" >> "$GITHUB_ENV"
+
+      - name: Provider tests (nokitty-core, nokitty-openssl incl. ignored)
+        run: bash scripts/ci-provider-openssl.sh
+
+      - name: Clean installation verification (installed binary, real workflows, exit codes)
+        run: bash scripts/verify-install.sh
+
+  # Non-blocking research job (OPUS_TO_HAIKU_CONTRACT H-4). liboqs is built dynamic with
+  # OQS_USE_OPENSSL=OFF and never linked statically together with libcrypto.a.
+  research-oqs:
+    name: Research liboqs cross-provider (non-blocking)
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        run: |
+          rustup show active-toolchain
+          rustup component list --installed
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            crates/nokitty-oqs -> target
+
+      - name: Identify runner image
+        id: image
+        run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore OpenSSL install prefix
+        id: ossl-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nokitty-prefix/openssl-4.1.1
+          key: openssl-4.1.1-e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39-${{ steps.image.outputs.id }}
+
+      - name: Build OpenSSL 4.1.1 (pinned tag, commit SHA verified)
+        if: steps.ossl-cache.outputs.cache-hit != 'true'
+        run: >-
+          bash scripts/ci-build-openssl.sh
+          openssl-4.1.1 e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39
+          "$HOME/nokitty-prefix/openssl-4.1.1"
+
+      - name: Restore liboqs install prefix
+        id: oqs-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nokitty-prefix/liboqs-0.16.0-STD
+          key: liboqs-0.16.0-5a1a854b0dc9f2141bdc771c555ee60c37950183-${{ steps.image.outputs.id }}
+
+      - name: Build liboqs 0.16.0 STD (pinned tag, commit SHA verified)
+        if: steps.oqs-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-build-liboqs.sh "$HOME/nokitty-prefix/liboqs-0.16.0-STD"
+
+      - name: Research provider tests (nokitty-oqs)
+        run: |
+          export OPENSSL_DIR="$HOME/nokitty-prefix/openssl-4.1.1"
+          export NK_LIBOQS_DIR="$HOME/nokitty-prefix/liboqs-0.16.0-STD"
+          bash scripts/ci-provider-research.sh
+
+  # OPUS_TO_HAIKU_CONTRACT H-10: standalone reference model (no dependencies, not a workspace member).
+  refmodel:
+    name: Reference model (nokitty-refmodel)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        run: |
+          rustup show active-toolchain
+          rustup component list --installed
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: reference-models/nokitty-refmodel -> target
+
+      - name: Format check
+        run: cargo fmt --check --manifest-path reference-models/nokitty-refmodel/Cargo.toml
+
+      - name: Clippy (warnings denied)
+        run: cargo clippy --all-targets --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml
+
+      - name: Documentation (warnings denied)
+        run: cargo doc --no-deps --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml

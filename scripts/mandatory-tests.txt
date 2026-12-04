@@ -1,0 +1,22 @@
+# Tests that MUST appear as "ok" in the native OpenSSL job's output (one libtest name per line).
+# A name that is absent (excluded, renamed, ignored and not run) fails the job (scripts/check-mandatory-tests.sh).
+digest_and_hkdf_known_answers
+ml_dsa_acvp_keygen_and_roundtrip
+ml_kem_acvp_keygen_from_seed
+ml_kem_negative_suite
+ml_dsa_negative_suite
+ml_kem_768_interop
+ml_kem_1024_interop
+ml_dsa_65_interop
+ml_dsa_87_interop
+aead_round_trip_and_tamper_suite_is_uniform
+hkdf_binds_purpose_and_digests_match_known_answers
+kem_round_trip_and_implicit_rejection_and_length_checks
+signatures_round_trip_and_reject_every_mutation
+signing_keys_round_trip_through_spki_pkcs8_and_pem
+malformed_der_and_pem_are_rejected_without_reaching_a_key
+policy_denied_algorithms_cannot_be_generated_or_imported
+tests::nk_inv_002_unauthorized_request_never_reaches_provider
+tests::nk_inv_005_every_open_failure_is_uniform_and_releases_nothing
+tests::aead_budget_is_reserved_before_the_call_and_never_returned
+nk_inv_004_research_cannot_enter_operational

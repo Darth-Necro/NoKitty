@@ -1,6 +1,6 @@
 [package]
 name = "nokitty-cli"
-description = "NoKitty command-line interface (experimental; no cryptographic operations implemented)"
+description = "NoKitty command-line interface (experimental development)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,12 +13,16 @@ publish.workspace = true
 [[bin]]
 name = "nokitty"
 path = "src/main.rs"
+# The binary shares its name with the `nokitty` facade library; documenting both races on
+# target/doc/nokitty/ (cargo#6313). The library documents the API; the binary has none.
+doc = false
 
 [lib]
 name = "nokitty_cli"
 path = "src/lib.rs"
 
 [dependencies]
+nokitty = { version = "0.1.0", path = "../nokitty" }
 
 [lints]
 workspace = true
