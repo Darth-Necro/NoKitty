@@ -1,7 +1,12 @@
 # Contributing to NoKitty
 
-Thank you for considering a contribution. NoKitty is experimental, and its cryptographic
-components have not been reviewed. Contributions are reviewed for correctness and security
+More guardians are welcome. NoKitty is a hobby-scale open-source project with a serious subject:
+a replaceable-cryptography toolkit that is still experimental and has not been independently
+reviewed. You do not need to be a cryptographer to help. Documentation fixes, test cases, build
+reports, and careful questions are all useful.
+
+The one hard rule: cryptography here is not improvised. Algorithms, formats, and trust logic come
+from approved specifications, and every contribution is reviewed for correctness and security
 before merge.
 
 ## Ground rules
