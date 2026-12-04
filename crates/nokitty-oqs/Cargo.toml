@@ -14,11 +14,11 @@ publish = false
 [workspace]
 
 [dependencies]
-nokitty-core = { path = "../nokitty-core" }
+nokitty-core = { version = "0.1.0", path = "../nokitty-core" }
 zeroize = "=1.9.2"
 
 [dev-dependencies]
-nokitty-openssl = { path = "../nokitty-openssl" }
+nokitty-openssl = { version = "0.1.0", path = "../nokitty-openssl" }
 
 [lints.rust]
 unsafe_code = "deny"

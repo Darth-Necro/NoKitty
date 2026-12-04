@@ -43,6 +43,7 @@ Commands and raw output: `docs/development/evidence/provider-verify-openssl-4.1.
 
 | Command | Result |
 |---|---|
+| `cargo deny --locked check advisories bans licenses sources` (cargo-deny 0.22.3, installed locally) | exit 0: advisories, bans, licenses, sources ok. The first CI run of this change failed the `bans` check (wildcard path dependency without a version); fixed by adding `version = "0.1.0"` to the path dependencies. |
 | `./scripts/verify.sh` (system OpenSSL 3.0.13; the product CI's configuration) | exit 0; fmt, check, clippy `-D warnings`, test, doc, CLI smoke, `check-docs.sh` all pass. The 9 provider tests are `#[ignore]` there and **do not run in CI** (section 4). |
 | `OPENSSL_DIR=<4.1.1> NK_LIBOQS_DIR=<0.16.0 STD> scripts/provider-verify.sh` | exit 0: core 28 passed; openssl 10 passed (incl. `--include-ignored`); oqs 6 passed (cross-provider interop included); oqs fmt and clippy `-D warnings` clean. |
 | same with OpenSSL 3.5.10 | exit 0, identical counts. |
