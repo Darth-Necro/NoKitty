@@ -337,3 +337,12 @@ Owner decisions, 2026-12-04 (given in the Agent 03 session; recorded here, not m
 - PR #6: to be marked ready for review. Merging remains the owner's action.
 
 Specification documents that only cite an accepted ADR remain PROPOSED as documents.
+
+Further owner decisions, 2026-12-04:
+- F1 (liboqs SLH-DSA `signature_len`): a private coordinated report upstream, filed by the owner. Not yet
+  filed.
+- Release signing: Sigstore keyless, `SUPPLY_CHAIN.md` §5 option (a). Not implemented; no release is
+  authorized.
+- `RELEASE_V0_1.md` stays PROPOSED as a document.
+- Default branch: the owner will set it to `main`. The API still reported `claude/dreamy-cerf-22mhbs` at
+  recording time.

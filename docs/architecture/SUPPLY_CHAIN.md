@@ -69,7 +69,7 @@ taken from the network.
 |---|---|---|
 | Source release | Git tag on a reviewed commit | Signed tags |
 | Checksums | `SHA256SUMS` for every artifact | — |
-| Signature over checksums | **Owner decision.** Options: (a) Sigstore keyless signing in CI; (b) an offline maintainer key (classical, for tool compatibility); (c) both; (d) none for v0.1, documented as a limitation | ML-DSA release signatures once verification tooling is common |
+| Signature over checksums | **Owner decision (2026-12-04): (a) Sigstore keyless signing in CI.** Not yet implemented; no release is authorized. Options considered: (a) Sigstore keyless; (b) offline maintainer key; (c) both; (d) none for v0.1 | ML-DSA release signatures once verification tooling is common |
 | SBOM | Agent 01's CycloneDX SBOM | CBOM (`DISCOVERY_AND_INVENTORY.md`) |
 | Provenance | Build-environment record (§4) | SLSA provenance attestation |
 

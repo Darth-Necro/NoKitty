@@ -69,7 +69,7 @@ naming the subset.
 
 | Finding | Component | Status | Decision needed |
 |---|---|---|---|
-| F1 (Agent 02) | liboqs 0.16.0 SLH-DSA `OQS_SIG_verify` ignores `signature_len`; zero-length or short signatures cause an over-read or SIGSEGV | Reproduced by Agent 02 (`research/provider-probes/tools/short_sig_experiment.sh`); **not reported upstream** | Owner: authorize coordinated disclosure through liboqs `SECURITY.md`. Recommended: report promptly. The issue affects any liboqs user who passes attacker-controlled signature lengths. |
+| F1 (Agent 02) | liboqs 0.16.0 SLH-DSA `OQS_SIG_verify` ignores `signature_len`; zero-length or short signatures cause an over-read or SIGSEGV | Reproduced by Agent 02 (`research/provider-probes/tools/short_sig_experiment.sh`); **not yet reported upstream** | **Owner decision (2026-12-04):** private coordinated report to the Open Quantum Safe project, filed by the owner (not an agent), with the reproduction script. Record the filing date here once it is filed. The issue affects any liboqs user who passes attacker-controlled signature lengths. |
 
 NoKitty is not exposed in its operational build (liboqs is research-only, and every FFI entry point
 checks exact lengths first). That does not reduce the upstream obligation.
