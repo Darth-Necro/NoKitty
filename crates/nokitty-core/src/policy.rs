@@ -245,6 +245,28 @@ pub enum DenyReason {
 /// Proof that `evaluate` allowed a specific request. Fields are private and
 /// there is no public constructor: only this module can issue a grant, so a
 /// provider cannot be invoked through the contract without one (NK-INV-002).
+///
+/// A grant cannot be built by struct literal:
+///
+/// ```compile_fail
+/// use nokitty_core::policy::{Grant, OPENSSL};
+/// use nokitty_core::ids::{Algorithm, Operation};
+/// let _g = Grant {
+///     policy_id: String::new(),
+///     policy_version: 1,
+///     algorithm: Algorithm::MlKem768,
+///     operation: Operation::Encapsulate,
+///     provider: OPENSSL,
+/// };
+/// ```
+///
+/// A grant is not `Clone`, so one authorization cannot be replayed:
+///
+/// ```compile_fail
+/// use nokitty_core::policy::Grant;
+/// fn needs_clone<T: Clone>() {}
+/// needs_clone::<Grant>();
+/// ```
 #[derive(Debug, PartialEq, Eq)]
 pub struct Grant {
     policy_id: String,
@@ -537,6 +559,51 @@ pub fn default_operational() -> Policy {
         not_after: None,
     })
     .expect("built-in default policy must validate")
+}
+
+/// Built-in strict operational policy `nokitty-strict` v1 (`POLICY_ENGINE.md` §8): the default policy with
+/// `min_category = 5`, ML-KEM-1024 only, ML-DSA-87 only, SHA-384, SHA-512 and SHA3-512, HKDF-SHA-384 and
+/// HKDF-SHA-512, and AES-256-GCM. Same lineage rules as the default (operational, provider `openssl`).
+#[must_use]
+pub fn strict_operational() -> Policy {
+    const STRICT: &[Algorithm] = &[
+        Algorithm::MlKem1024,
+        Algorithm::MlDsa87,
+        Algorithm::Aes256Gcm,
+        Algorithm::Sha384,
+        Algorithm::Sha512,
+        Algorithm::Sha3_512,
+        Algorithm::HkdfSha384,
+        Algorithm::HkdfSha512,
+    ];
+    let rules = registry::V0_1
+        .iter()
+        .filter(|e| e.in_default_policy && STRICT.contains(&e.algorithm))
+        .map(|e| Rule {
+            effect: Effect::Allow,
+            algorithm: e.algorithm,
+            operations: Operation::ALL
+                .iter()
+                .copied()
+                .filter(|o| o.applies_to(e.algorithm.family()))
+                .collect(),
+        })
+        .collect();
+    Policy::new(PolicyDocument {
+        id: "nokitty-strict".into(),
+        version: 1,
+        mode: Mode::Operational,
+        min_category: 5,
+        providers: vec![ProviderRequirement {
+            id: OPENSSL,
+            class: ProviderClass::Operational,
+            accepted: OPENSSL_ACCEPTED,
+        }],
+        rules,
+        allow_seal_with_imported_symmetric_key: false,
+        not_after: None,
+    })
+    .expect("built-in strict policy must validate")
 }
 
 /// Holds the active policy; enforces monotonic, lineage-preserving,

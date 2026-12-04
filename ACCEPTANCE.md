@@ -139,3 +139,30 @@ Dependabot pull requests (not merged; CI evidence only):
 
 Both SHAs were verified against `git ls-remote --tags` on 2026-12-04 (tags `v7.0.1` and `v7.0.2`, lightweight). Both PRs
 target the session branch. Retarget them to `main` after the default-branch change.
+
+## v0.1 acceptance reconciliation, Agent 02 view (S1 to S17)
+
+Criteria are from `specifications/RELEASE_V0_1.md`. Each row states only what was run in the working tree
+on branch `claude/provider-crates-1796391909` (uncommitted at the time of writing; commit denied by the
+permission classifier). Nothing here is marked verified without a recorded command. Statuses use the vocabulary above. `IN_PROGRESS` means
+some evidence exists and a gap is listed; none of these rows is `VERIFIED_LOCAL` for the whole criterion. No criterion is claimed complete; v0.1 is not ready.
+
+| ID | Status | Evidence (command and result) | Gap |
+|---|---|---|---|
+| S1 | IN_PROGRESS | `cargo clippy --workspace --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `cargo test --workspace --locked` 115 passed, 0 failed | CI has not run on this head; `cargo doc` and `cargo deny` not re-run after the facade was added |
+| S2 | IN_PROGRESS | CLI commands `providers`, `policy show`, `registry`, `hash`, `sign keygen/create/verify`, `kem keygen/encapsulate/decapsulate` exercised manually; exit codes 3 and 7 observed | `cargo install --path` not run; full exit-code matrix not tested |
+| S3 | IN_PROGRESS | `nokitty-core` provider contract is `contract.rs` plus zeroizing `Secret`; compile-fail doctests for `Grant` (2) and `Secret` (3) pass | `Sealed` and `AeadKey` compile-fail tests not written; doctests not checked for failing for the intended reason |
+| S4 | IN_PROGRESS | Version gate rejects system OpenSSL 3.0.13; provider tests pass on 4.1.1 and 3.5.10 (`scripts/provider-verify.sh`, exit 0 in the FFI review run) | Level 3 KATs for every S6 to S8 algorithm not evidenced |
+| S5 | IN_PROGRESS | `nokitty providers` implemented; `nk_inv_002_*` ported (facade: 2 tests, core: exhaustive capability test) all pass | CLI output not captured as a record |
+| S6 | IN_PROGRESS | ML-KEM-768/1024 round trips and SPKI/PKCS#8 interop with `openssl` CLI (4 ignored interop tests pass on 4.1.1) | ACVP keyGen/encapDecap not run; implicit-rejection test not evidenced; ML-KEM-512 restricted path only mock-tested. Implicit rejection and length checks: `cargo test -p nokitty --test openssl_e2e -- --ignored` 7 passed on OpenSSL 4.1.1 and 3.5.10 |
+| S7 | IN_PROGRESS | ML-DSA-65/87 sign/verify with context and import/export interop with `openssl` CLI on 4.1.1 | ACVP keyGen/sigGen/sigVer not run; deterministic KAT build not evidenced |
+| S8 | IN_PROGRESS | AEAD budget, imported-key seal gate and open-failure uniformity tested against a mock provider only | SHA-256 and SHA3-256 `abc` vectors, AES-GCM tamper suite and HKDF purpose binding pass in the `openssl_e2e` run (7 passed on 4.1.1 and 3.5.10); full ACVP or SP 800-38D vector sets and RFC 5869 Appendix A not run |
+| S9 | IN_PROGRESS | 15 core invariants and 22 facade enforcement tests ported and passing | Migration and recovery tests remain in the reference model by design; port status for those is not decided here (Agent 03) |
+| S10 | IN_PROGRESS | `bash scripts/check-no-research.sh` exit 0: no `oqs` crate in default `nokitty-cli` graph (H-5), no liboqs strings in release binary (H-6) | `research-oqs` feature is an empty stub; not wired to `nokitty-oqs`; CI assertion not yet added |
+| S11 | IN_PROGRESS | `Secret<T>` zeroize test, redaction tests, compile-fail doctests pass | "No serde or logging dependency in core crates" not checked by a command |
+| S12 | IN_PROGRESS | Negative tests: wrong length, wrong context, mode-0644 key refused, SPKI/PKCS#8 truncation and trailing bytes, cross-type import, strict-PEM rejections (`openssl_e2e`, 7 passed on 4.1.1 and 3.5.10) | Level-5 suite in `VERIFICATION_STRATEGY.md` section 3 not complete; malformed-DER facade tests not written |
+| S13 | NOT_STARTED | None | No vector provenance manifest |
+| S14 | IN_PROGRESS | (a) `cargo test -p nokitty-cli --test interop -- --ignored` 4 passed on OpenSSL 4.1.1 | (a) not run on 3.5.10; (b) OpenSSL to liboqs cross-test not run |
+| S15 | NOT_STARTED | Agent 01 owns `SECURITY_LIMITATIONS.md` | Not reviewed here |
+| S16 | IMPLEMENTED | `scripts/ci-build-openssl.sh` verifies the pinned commit SHA | Tarball SHA-256 and signature check not evidenced |
+| S17 | IN_PROGRESS | `cargo deny --locked check advisories bans licenses sources` passed in `scripts/verify.sh` on the docs branch (no facade crate) | Not re-run with the facade and new dependencies; OpenSSL and liboqs attribution not reviewed |

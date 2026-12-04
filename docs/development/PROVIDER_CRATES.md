@@ -79,3 +79,21 @@ Test content (all in `crates/nokitty-openssl/tests/provider.rs` and `crates/noki
 5. C-6: `rust-openssl` has no library-context-aware constructors for the operations used, so every call is an `openssl-sys` FFI call; the hand-declared signatures need header review (`UNSAFE_INVENTORY.md`).
 6. liboqs findings F1 (SLH-DSA verify ignores `signature_len`) and F2 (RNG failure calls `exit`) remain open upstream; F1 is mitigated by exact-length checks, F2 is not mitigable in-process. Not disclosed upstream from this session.
 7. `nokitty-core` is a verbatim skeleton; 28 inherited unit tests pass, the model's `tests/invariants.rs` and compile-fail doctests were **not** ported (Agent 03's task C-1).
+
+## Coordination record for Agent 03: ADR reconciliation items (Agent 02)
+
+These are implementation facts and open questions raised while porting the reference model into
+`nokitty-core` and the `nokitty` facade. Agent 02 has not decided any of them. Each needs an Agent 03
+decision or an ADR note before ADR-0101..0111 are accepted.
+
+| ID | Item | Implemented behavior | Question for Agent 03 |
+|---|---|---|---|
+| C-1 | Reference model to core port | `oid`, `kdf_info`, `key_formats`, policy, `Grant` and `Secret` ported; 15 core invariants and 22 facade enforcement tests pass; migration and recovery stay in the reference model | Confirm that scope of port is acceptable for S9 |
+| C-6 | FFI review | All 8 OpenSSL externs and the liboqs externs match the headers (`docs/security/FFI_REVIEW.md`) | Open items O-1 to O-3 in that document |
+| C-9 | `Derive` needs a key context under `needs_key(op)` | The facade passes a synthetic key context (Active, Generated, bound to the HKDF algorithm) | Either accept this, or set `needs_key(Derive)` to false |
+| C-10 | Origin of keys from `derive_aead_key` | Marked `Imported`, so sealing is denied by default and opening is allowed | Whether a `KeyOrigin::Derived` variant is wanted |
+| C-11 | PEM strictness | Decoding accepts only canonical form: LF only, 64-column lines, mandatory padding, zero trailing bits, case-sensitive labels, one object | The spec does not state LF-only; confirm or relax |
+| C-12 | `research-oqs` feature | Declared and empty in the facade; not wired to `nokitty-oqs`, which keeps its own `[workspace]` | Decide workspace layout (exclude entry versus joining the workspace) |
+
+Evidence for the items above is in `ACCEPTANCE.md` (v0.1 reconciliation table) and the test names in
+`crates/nokitty/src/tests.rs`, `crates/nokitty-core/tests/invariants.rs` and `crates/nokitty/tests/openssl_e2e.rs`.

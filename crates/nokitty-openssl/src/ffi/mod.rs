@@ -118,9 +118,9 @@ impl LibCtx {
         if ctx.is_null() {
             return Err(fail(ErrorKind::ProviderInitialization, "library context"));
         }
-        let name = cstr("default")?;
-        // SAFETY: `ctx` is a live library context; `name` is a NUL-terminated string valid for the call.
-        let prov = unsafe { sys::OSSL_PROVIDER_load(ctx, name.as_ptr()) };
+        // SAFETY: `ctx` is a live library context; the C-string literal is NUL-terminated and static.
+        // (No fallible step sits between OSSL_LIB_CTX_new and the paired free, so no `?` can leak `ctx`.)
+        let prov = unsafe { sys::OSSL_PROVIDER_load(ctx, c"default".as_ptr()) };
         if prov.is_null() {
             // SAFETY: `ctx` was created above and is not used again.
             unsafe { sys::OSSL_LIB_CTX_free(ctx) };
@@ -237,13 +237,13 @@ impl Pkey {
         }
         let mut pk: *mut sys::EVP_PKEY = ptr::null_mut();
         // SAFETY: `ctx.0` is initialised for keygen; `&mut pk` is a valid out-pointer.
-        if unsafe { sys::EVP_PKEY_keygen(ctx.0, &raw mut pk) } <= 0 || pk.is_null() {
-            return Err(fail(ErrorKind::InternalProviderFailure, "keygen"));
+        let r = unsafe { sys::EVP_PKEY_keygen(ctx.0, &raw mut pk) };
+        // Take ownership of any non-null output first, so a failure return cannot leak it.
+        let key = Pkey::adopt(pk, lib);
+        match key {
+            Some(k) if r > 0 => Ok(k),
+            _ => Err(fail(ErrorKind::InternalProviderFailure, "keygen")),
         }
-        Ok(Pkey {
-            ptr: pk,
-            lib: Arc::clone(lib),
-        })
     }
 
     fn from_params(
@@ -264,13 +264,23 @@ impl Pkey {
         // SAFETY: ctx is initialised for fromdata; `arr` is a terminated OSSL_PARAM array referencing
         // buffers that are alive for the call; `&mut pk` is a valid out-pointer.
         let r = unsafe { sys::EVP_PKEY_fromdata(ctx.0, &raw mut pk, selection, arr.as_mut_ptr()) };
-        if r <= 0 || pk.is_null() {
-            return Err(fail(ErrorKind::InvalidKey, "key import"));
+        // Take ownership of any non-null output first, so a failure return cannot leak it.
+        match Pkey::adopt(pk, lib) {
+            Some(k) if r > 0 => Ok(k),
+            _ => Err(fail(ErrorKind::InvalidKey, "key import")),
         }
-        Ok(Pkey {
-            ptr: pk,
-            lib: Arc::clone(lib),
-        })
+    }
+
+    /// Wrap a possibly-null `EVP_PKEY` output pointer; `None` for NULL. A non-null pointer is owned from here on.
+    fn adopt(ptr: *mut sys::EVP_PKEY, lib: &Arc<LibCtx>) -> Option<Pkey> {
+        if ptr.is_null() {
+            None
+        } else {
+            Some(Pkey {
+                ptr,
+                lib: Arc::clone(lib),
+            })
+        }
     }
 
     /// Import a raw public key (`pub` parameter).
@@ -854,4 +864,67 @@ pub(crate) fn hkdf(
         return Err(fail(ErrorKind::InternalProviderFailure, "hkdf"));
     }
     Ok(out)
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::*;
+    use std::mem::{offset_of, size_of};
+
+    /// `OSSL_PARAM` is returned by value from the hand-declared `OSSL_PARAM_construct_utf8_string`; its layout
+    /// must equal `struct ossl_param_st` in `openssl/core.h` (offsets 0, 8, 16, 24, 32; size 40 on LP64).
+    #[test]
+    #[cfg(target_pointer_width = "64")]
+    fn ossl_param_layout_matches_core_h() {
+        assert_eq!(size_of::<sys::OSSL_PARAM>(), 40);
+        assert_eq!(offset_of!(sys::OSSL_PARAM, key), 0);
+        assert_eq!(offset_of!(sys::OSSL_PARAM, data_type), 8);
+        assert_eq!(offset_of!(sys::OSSL_PARAM, data), 16);
+        assert_eq!(offset_of!(sys::OSSL_PARAM, data_size), 24);
+        assert_eq!(offset_of!(sys::OSSL_PARAM, return_size), 32);
+    }
+
+    /// Repeated create/drop of the private library context exercises the matched
+    /// `OSSL_PROVIDER_unload` / `OSSL_LIB_CTX_free` path (leaks surface under Valgrind).
+    #[test]
+    #[ignore = "requires OpenSSL >= 3.5 at runtime"]
+    fn lib_ctx_create_drop_cycles() {
+        for _ in 0..64 {
+            let lib = LibCtx::new().expect("context");
+            let mut b = [0u8; 16];
+            random_bytes(&lib, &mut b).expect("rng");
+        }
+    }
+
+    /// A key must keep its library context alive: dropping every other `Arc` first must not free the context
+    /// under the key (use-after-free would surface under Valgrind).
+    #[test]
+    #[ignore = "requires OpenSSL >= 3.5 at runtime"]
+    fn key_outlives_every_other_context_handle() {
+        let lib = LibCtx::new().expect("context");
+        let key = Pkey::generate(&lib, "ML-DSA-44").expect("keygen");
+        drop(lib);
+        let public = key.export_public().expect("export");
+        assert_eq!(public.len(), 1312);
+        let sig = key.sign(b"m", b"ctx", 2420).expect("sign");
+        assert!(key.verify(b"m", b"ctx", &sig).expect("verify"));
+        drop(key);
+    }
+
+    /// Failure paths must free what they allocated (Valgrind) and report errors rather than panic.
+    #[test]
+    #[ignore = "requires OpenSSL >= 3.5 at runtime"]
+    fn failure_paths_do_not_leak() {
+        let lib = LibCtx::new().expect("context");
+        assert!(Pkey::generate(&lib, "NO-SUCH-ALGORITHM").is_err());
+        assert!(Pkey::from_public(&lib, "ML-DSA-44", &[0u8; 5]).is_err());
+        assert!(Pkey::from_seed(&lib, "ML-KEM-768", &[0u8; 3]).is_err());
+        assert!(Digest::new(&lib, "NO-SUCH-DIGEST").is_err());
+        assert!(hkdf(&lib, "NO-SUCH-DIGEST", b"k", b"s", b"i", 16).is_err());
+        let key = [0u8; 32];
+        let nonce = [0u8; 12];
+        let tag = [0u8; 16];
+        assert!(gcm_open(&lib, &key, &nonce, b"aad", b"ciphertext", &tag).is_err());
+    }
 }

@@ -16,6 +16,9 @@ step() { echo; echo "==> $*"; "$@"; }
 step cargo test -p nokitty-core --locked
 # --include-ignored runs the tests that require OpenSSL >= 3.5 at runtime.
 step cargo test -p nokitty-openssl --locked -- --include-ignored
+# Facade and CLI against the real provider: enforcement path, negative tests, `openssl` CLI interop.
+step cargo test -p nokitty --locked -- --include-ignored
+step cargo test -p nokitty-cli --locked -- --include-ignored
 (
   cd crates/nokitty-oqs
   step cargo fmt -- --check
