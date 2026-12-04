@@ -1,7 +1,14 @@
 # Provider Crates (Agent 02): `nokitty-core` skeleton, `nokitty-openssl`, `nokitty-oqs`
 
 Implements `docs/development/OPUS_TO_SONNET_CONTRACT.md` (Agent 03, branch `claude/zealous-ramanujan-g2gesj`,
-PR #6, **not merged at the time of writing**). Nothing here is audited, FIPS validated, or approved for
+PR #6, **not merged at the time of writing**).
+
+**Approval gate.** That contract is marked PROPOSED and becomes binding only when the owner accepts ADR-0101 to
+ADR-0111; ADR-0101 (OpenSSL as the operational provider and the Rust binding) is itself *Proposed*. `CLAUDE.md`
+forbids dependencies on OpenSSL or liboqs without an approved ADR. This change therefore must not be merged
+until the owner has accepted ADR-0101 (OpenSSL dependency) and, for the research provider, the ADR that governs
+liboqs. The crates were built against the proposed text so that its feasibility is evidenced (ADR-0101 lists
+Agent 02 as a required reviewer); if the owner changes the contract, the crates change with it. Nothing here is audited, FIPS validated, or approved for
 production-sensitive use. Algorithm authorization is not decided here: every provider method requires a `Grant`
 issued by the policy engine.
 
