@@ -13,7 +13,8 @@ publish.workspace = true
 [[bin]]
 name = "nokitty"
 path = "src/main.rs"
-# The library `nokitty` (facade) has the same output name; the binary's docs are the CLI help text.
+# The binary shares its name with the `nokitty` facade library; documenting both races on
+# target/doc/nokitty/ (cargo#6313). The library documents the API; the binary has none.
 doc = false
 
 [lib]

@@ -1,6 +1,8 @@
 //! `RELEASE_V0_1.md` S11: no `serde` or logging dependency in the core crates, checked against the
 //! workspace `Cargo.lock` (which also records development dependencies, so the check is the stricter one).
-//! The research provider (`nokitty-oqs`) is a separate workspace and must not appear here (H-5).
+//! The research provider (`nokitty-oqs`) may appear only as the facade's optional `research-oqs`
+//! dependency (H-5 (b)); it never reaches the core or the OpenSSL provider, and links no liboqs binding
+//! crate. That the release CLI does not resolve it is checked by `nokitty-cli/tests/release_features.rs`.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
@@ -52,15 +54,7 @@ fn closure(lock: &BTreeMap<String, Vec<String>>, root: &str) -> BTreeSet<String>
 }
 
 fn denied(name: &str) -> bool {
-    const EXACT: [&str; 7] = [
-        "log",
-        "env_logger",
-        "tracing",
-        "slog",
-        "oqs",
-        "oqs-sys",
-        "nokitty-oqs",
-    ];
+    const EXACT: [&str; 6] = ["log", "env_logger", "tracing", "slog", "oqs", "oqs-sys"];
     const PREFIX: [&str; 5] = ["serde", "tracing-", "slog-", "log4rs", "fern"];
     EXACT.contains(&name) || PREFIX.iter().any(|p| name.starts_with(p))
 }
@@ -96,6 +90,32 @@ fn no_serialization_or_logging_dependency_in_the_product_graph() {
     for n in ["zeroize", "libc", "openssl-sys", "nokitty-core"] {
         assert!(!denied(n), "{n}");
     }
+}
+
+#[test]
+fn the_research_provider_is_confined_to_the_facade_feature() {
+    let l = lock();
+    for root in ["nokitty-core", "nokitty-openssl"] {
+        assert!(
+            !closure(&l, root).contains("nokitty-oqs"),
+            "{root} reaches nokitty-oqs"
+        );
+    }
+    let dependents: Vec<_> = l
+        .iter()
+        .filter(|(_, deps)| deps.iter().any(|d| d == "nokitty-oqs"))
+        .map(|(n, _)| n.as_str())
+        .collect();
+    assert_eq!(
+        dependents,
+        ["nokitty"],
+        "only the facade may depend on nokitty-oqs"
+    );
+    let oqs_closure = closure(&l, "nokitty-oqs");
+    assert!(
+        !oqs_closure.iter().any(|n| denied(n)),
+        "nokitty-oqs pulls a denied crate: {oqs_closure:?}"
+    );
 }
 
 #[test]

@@ -89,3 +89,11 @@ pub fn openssl_provider() -> Result<std::sync::Arc<dyn Provider>, Error> {
     let p: std::sync::Arc<dyn Provider> = nokitty_openssl::OpenSslProvider::initialize()?;
     Ok(p)
 }
+
+/// Bind the liboqs RESEARCH provider (feature `research-oqs`, never default). A context built with the
+/// operational policy refuses it (research provider class, NK-INV-004); use a research-mode policy.
+#[cfg(feature = "research-oqs")]
+pub fn research_oqs_provider() -> Result<std::sync::Arc<dyn Provider>, Error> {
+    let p: std::sync::Arc<dyn Provider> = nokitty_oqs::OqsProvider::initialize()?;
+    Ok(p)
+}

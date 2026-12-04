@@ -8,10 +8,10 @@ license = "Apache-2.0"
 repository = "https://github.com/Darth-Necro/NoKitty"
 publish = false
 
-# Standalone on purpose (OPUS_TO_SONNET_CONTRACT.md section 12: research provider isolation). Building it
-# requires liboqs, which the product CI image does not have. An empty [workspace] makes this manifest its
-# own root so `cargo ... --workspace` in the product workspace never touches it.
-[workspace]
+# Isolated on purpose (OPUS_TO_SONNET_CONTRACT.md section 12: research provider isolation). Building it
+# requires liboqs, which the product CI image does not have. The root workspace lists this crate under
+# `exclude`, so `cargo ... --workspace` never builds it; the facade reaches it only through the
+# non-default `research-oqs` feature. Its own Cargo.lock is used when it is built from this directory.
 
 [dependencies]
 nokitty-core = { version = "0.1.0", path = "../nokitty-core" }

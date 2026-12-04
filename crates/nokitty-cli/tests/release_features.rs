@@ -69,6 +69,10 @@ fn the_release_cli_does_not_resolve_kat_internal() {
         !release.contains("kat-internal"),
         "kat-internal resolved in the release CLI:\n{release}"
     );
+    assert!(
+        !release.contains("nokitty-oqs"),
+        "the research provider is in the release CLI graph:\n{release}"
+    );
 }
 
 #[test]
