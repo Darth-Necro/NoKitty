@@ -14,6 +14,10 @@ Every `unsafe` block carries a `// SAFETY:` comment; `clippy::undocumented_unsaf
 `unsafe` is enabled only by `#![allow(unsafe_code)]` at the top of those two modules; every other module in the
 three crates is under the workspace `deny` (and `nokitty-oqs`'s own `deny`).
 
+Test code: `crates/nokitty-openssl/tests/fork_safety.rs` is a test-only exception (not shipped in the library). It carries
+`#![allow(unsafe_code)]` and declares libc `fork`, `pipe`, `read`, `write`, `waitpid`, `alarm` and `_exit` by hand to
+exercise contract assumption C-4; it has 7 `unsafe {}` expressions and 1 `unsafe extern`.
+
 ## Hand-declared foreign functions (not exported by `openssl-sys 0.9.118`)
 
 `EVP_PKEY_CTX_new_from_pkey`, `OSSL_PARAM_construct_utf8_string`, `RAND_bytes_ex`, `OPENSSL_version_major`,
