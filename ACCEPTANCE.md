@@ -265,5 +265,19 @@ Mutation: dropping G4 from the provider-free gate fails two tests. Dropping its 
 mutant, because validation rejects allow/deny conflicts. `cargo test --workspace --locked --
 --include-ignored`: 221 passed, 0 failed.
 
+Fixed-randomness known answers (`crates/nokitty/tests/acvp_runtime.rs`, 2 tests):
+- `acvp_mlkem_encapsulation_with_fixed_m_on_keys_exported_by_nokitty`: all 75 ACVP ML-KEM `encapsulation`
+  cases. Each `ek` is imported through the facade and exported as SPKI PEM by NoKitty. The bound
+  runtime's `openssl pkeyutl -encap -pkeyopt hexikme:<m>` reproduces `c` and `k` exactly.
+- `mldsa_kat_signatures_from_seed_keys_exported_by_nokitty`: the six post-quantum-cryptography/KAT ML-DSA
+  pure records. Each seed is imported through the facade and exported as seed-only PKCS#8 PEM. The
+  runtime's `deterministic:1` or `hextest-entropy:<rnd>` signing reproduces the KAT signature, which
+  then verifies through the facade.
+
+A one-digit change to `k` or `sig` in a working copy fails each test. Scope: these cases check NoKitty's
+key encodings and the runtime's algorithms against ACVP and the KAT. They do not exercise the provider's
+own encapsulate or sign calls with fixed randomness, because the provider has no such hook (requested on
+PR #7).
+
 Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.
