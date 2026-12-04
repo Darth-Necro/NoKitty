@@ -137,5 +137,6 @@ Dependabot pull requests (not merged; CI evidence only):
 | #1 | `actions/upload-artifact` 6.0.0 → 7.0.2 (`cf430e03…`) | `2773bb3` | CI and Supply chain success | Release notes unreachable (HTTP 403). Compatibility is established by the SBOM job on that head only. |
 | #3 | `actions/checkout` 6.0.3 → 7.0.1 (`3d3c42e5…`) | `b7e37e7` | CI and Supply chain success | Release notes unreachable (HTTP 403). Compatibility is established by the Verify and cargo-deny jobs on that head only. |
 
-Both SHAs were verified against `git ls-remote --tags` on 2026-12-04 (tags `v7.0.1` and `v7.0.2`, lightweight). Both PRs
-target the session branch. Retarget them to `main` after the default-branch change.
+Both SHAs were verified against `git ls-remote --tags` on 2026-12-04 (tags `v7.0.1` and `v7.0.2`, lightweight).
+PR #3 was merged into `main` at 2026-12-04 14:52:43Z (`main` at `24ca7ae`; check runs success). PR #1 is open,
+targets `main`, and awaits an owner decision.
