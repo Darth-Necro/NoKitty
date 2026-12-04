@@ -252,5 +252,18 @@ variant is `PolicyDenied`; L = 255 * HashLen succeeds; L = 0 and 255 * HashLen +
 A one-digit change to an expected OKM in a working copy fails the test.
 `cargo test --workspace --locked -- --include-ignored`: 217 passed, 0 failed.
 
+Named policy defaults (`PUBLIC_API.md` §4 rule 3): `PolicyDefaults`, `Policy::with_defaults`,
+`default_kem()` and `default_signature()`. The built-in profiles declare them, and `nokitty policy show`
+prints them. Tests:
+- `rules_permit_agrees_with_evaluate_on_every_pair`: the provider-free gate equals `evaluate` on all
+  35 x 14 pairs for three policies, including one that allows the category-1 sets below `min_category`;
+- `built_in_profiles_publish_named_defaults`;
+- `defaults_must_be_of_the_right_family_and_authorized`;
+- CLI `policy_show_prints_the_named_defaults`.
+
+Mutation: dropping G4 from the provider-free gate fails two tests. Dropping its deny check is an equivalent
+mutant, because validation rejects allow/deny conflicts. `cargo test --workspace --locked --
+--include-ignored`: 221 passed, 0 failed.
+
 Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.

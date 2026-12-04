@@ -405,3 +405,25 @@ fn hash_command_reproduces_the_authoritative_digests_from_a_file_and_stdin() -> 
     let _ = std::fs::remove_dir_all(&d);
     Ok(())
 }
+
+#[test]
+#[ignore = "needs a supported OpenSSL at runtime"]
+fn policy_show_prints_the_named_defaults() -> TestResult {
+    for (args, kem, sig) in [
+        (&["policy", "show"][..], "ml-kem-768", "ml-dsa-65"),
+        (
+            &["policy", "show", "--profile", "strict"][..],
+            "ml-kem-1024",
+            "ml-dsa-87",
+        ),
+    ] {
+        let out = expect(args, 0, "policy show")?;
+        let text = String::from_utf8(out.stdout)?;
+        assert!(text.contains(&format!("default kem: {kem}\n")), "{text}");
+        assert!(
+            text.contains(&format!("default signature: {sig}\n")),
+            "{text}"
+        );
+    }
+    Ok(())
+}

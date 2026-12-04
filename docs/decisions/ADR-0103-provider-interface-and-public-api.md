@@ -72,3 +72,23 @@ If a provider cannot implement a method without violating the contract, or if th
 ## Review requirements
 
 Owner acceptance; Agent 02 confirms implementability (no open C-item blocking).
+
+## Proposed amendment A1 (owner decision required)
+
+Recorded by Agent 03 on 2026-12-04 at head `6c256a9`; the decision text above is unchanged.
+
+1. **Decision 4's safety argument.** Decision 4 rests `Send + Sync` on the `openssl` crate's
+   implementations, but the implementation does not use that crate (ADR-0101 amendment A1).
+   - The owned FFI declares its own `unsafe impl Send/Sync` for `LibCtx` and `Pkey`.
+   - The justification is in `docs/security/FFI_REVIEW.md` §6: documented for `OSSL_LIB_CTX`; for a
+     shared `EVP_PKEY`, only the general `openssl-threads(7)` rule plus concurrency tests.
+   - The trait bound is unchanged. Its evidence is now the FFI review, not the `openssl` crate source.
+2. **Named policy defaults.** `PUBLIC_API.md` §4 rule 3 refers to `ctx.policy().default_kem()`. This is now
+   implemented:
+   - `PolicyDefaults` is attached with `Policy::with_defaults` and validated against the policy's own gates.
+   - `evaluate` never reads it.
+   - `POLICY_ENGINE.md` §3 documents it.
+   - Built-in defaults: `ml-kem-768`/`ml-dsa-65` in the default profile and `ml-kem-1024`/`ml-dsa-87` in
+     the strict profile.
+
+   This adds to the ADR-0107 policy model and needs the owner's acceptance with it.

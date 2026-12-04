@@ -159,12 +159,30 @@ pub enum PolicyError {
     ResearchAlgorithmInOperationalPolicy(Algorithm),
     /// Allow of a producing/key-management operation for a legacy algorithm.
     ProducingOperationForLegacy(Algorithm, Operation),
+    /// A named default is of the wrong family, or this policy does not authorize every operation the
+    /// default is used for (see [`PolicyDefaults`]).
+    InvalidDefault(Algorithm),
+}
+
+/// Named defaults that a policy publishes (`PUBLIC_API.md` §4 rule 3): a caller who does not choose an
+/// algorithm reads one of these and passes it explicitly. The defaults are never consulted by
+/// [`Policy::evaluate`], so there is still no implicit or "best available" selection; they only make the
+/// policy author's choice visible and versioned with the policy.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PolicyDefaults {
+    /// Default KEM. Must be a KEM this policy authorizes for `GenerateKey`, `Encapsulate` and
+    /// `Decapsulate`.
+    pub kem: Option<Algorithm>,
+    /// Default signature algorithm. Must be one this policy authorizes for `GenerateKey`, `Sign` and
+    /// `Verify`.
+    pub signature: Option<Algorithm>,
 }
 
 /// Validated, immutable policy.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Policy {
     doc: PolicyDocument,
+    defaults: PolicyDefaults,
 }
 
 /// Key facts relevant to authorization.
@@ -401,13 +419,90 @@ impl Policy {
                 }
             }
         }
-        Ok(Policy { doc })
+        Ok(Policy {
+            doc,
+            defaults: PolicyDefaults::default(),
+        })
     }
 
     /// The validated document.
     #[must_use]
     pub fn document(&self) -> &PolicyDocument {
         &self.doc
+    }
+
+    /// Attach named defaults. Each default must belong to the right family and be authorized by this
+    /// policy, apart from provider checks, for every operation it is used for.
+    ///
+    /// # Errors
+    ///
+    /// [`PolicyError::InvalidDefault`] naming the first default that fails.
+    pub fn with_defaults(mut self, defaults: PolicyDefaults) -> Result<Policy, PolicyError> {
+        let checks: [(Option<Algorithm>, Family, &[Operation]); 2] = [
+            (
+                defaults.kem,
+                Family::Kem,
+                &[
+                    Operation::GenerateKey,
+                    Operation::Encapsulate,
+                    Operation::Decapsulate,
+                ],
+            ),
+            (
+                defaults.signature,
+                Family::Signature,
+                &[Operation::GenerateKey, Operation::Sign, Operation::Verify],
+            ),
+        ];
+        for (alg, family, ops) in checks {
+            if let Some(a) = alg
+                && (a.family() != family || !ops.iter().all(|&op| self.rules_permit(a, op)))
+            {
+                return Err(PolicyError::InvalidDefault(a));
+            }
+        }
+        self.defaults = defaults;
+        Ok(self)
+    }
+
+    /// The policy's named default KEM, if it declares one.
+    #[must_use]
+    pub fn default_kem(&self) -> Option<Algorithm> {
+        self.defaults.kem
+    }
+
+    /// The policy's named default signature algorithm, if it declares one.
+    #[must_use]
+    pub fn default_signature(&self) -> Option<Algorithm> {
+        self.defaults.signature
+    }
+
+    /// Gates G1, G2, G4 and G5 of [`Policy::evaluate`] (everything that does not depend on a provider,
+    /// a key or the clock).
+    fn rules_permit(&self, alg: Algorithm, op: Operation) -> bool {
+        let d = &self.doc;
+        if !op.applies_to(alg.family()) {
+            return false;
+        }
+        match registry::classification(alg) {
+            Classification::Disabled | Classification::Unknown => return false,
+            Classification::ResearchOnly if d.mode != Mode::Research => return false,
+            Classification::LegacyReadOnly | Classification::Deprecated
+                if op.direction() != Direction::Consuming =>
+            {
+                return false;
+            }
+            _ => {}
+        }
+        if alg.security_category().is_some_and(|c| c < d.min_category) {
+            return false;
+        }
+        let matches = |e: Effect| {
+            d.rules
+                .iter()
+                .any(|r| r.effect == e && r.algorithm == alg && r.operations.contains(&op))
+        };
+        !matches(Effect::Deny) && matches(Effect::Allow)
     }
 
     /// Deterministic evaluation. Gate order is normative (`POLICY_ENGINE.md` §5).
@@ -571,6 +666,12 @@ pub fn default_operational() -> Policy {
         allow_seal_with_imported_symmetric_key: false,
         not_after: None,
     })
+    .and_then(|p| {
+        p.with_defaults(PolicyDefaults {
+            kem: Some(Algorithm::MlKem768),
+            signature: Some(Algorithm::MlDsa65),
+        })
+    })
     .expect("built-in default policy must validate")
 }
 
@@ -625,6 +726,12 @@ pub fn strict_operational() -> Policy {
         rules,
         allow_seal_with_imported_symmetric_key: false,
         not_after: None,
+    })
+    .and_then(|p| {
+        p.with_defaults(PolicyDefaults {
+            kem: Some(Algorithm::MlKem1024),
+            signature: Some(Algorithm::MlDsa87),
+        })
     })
     .expect("built-in strict policy must validate")
 }
@@ -693,6 +800,165 @@ impl PolicyStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn full_capability_openssl() -> ProviderDescriptor {
+        let mut capabilities = Vec::new();
+        for a in Algorithm::ALL {
+            for o in Operation::ALL {
+                if o.applies_to(a.family()) {
+                    capabilities.push((a, o));
+                }
+            }
+        }
+        ProviderDescriptor {
+            id: OPENSSL,
+            version: Version(3, 5, 10),
+            class: ProviderClass::Operational,
+            capabilities,
+        }
+    }
+
+    /// The default document plus explicit allow rules for the category-1 parameter sets, which
+    /// `min_category = 3` must still refuse (G4 before G5).
+    fn restricted_allowed_below_minimum() -> Policy {
+        let mut doc = default_operational().document().clone();
+        doc.id = "test-below-minimum".into();
+        for a in [Algorithm::MlKem512, Algorithm::MlDsa44] {
+            doc.rules.push(Rule {
+                effect: Effect::Allow,
+                algorithm: a,
+                operations: Operation::ALL
+                    .iter()
+                    .copied()
+                    .filter(|o| o.applies_to(a.family()))
+                    .collect(),
+            });
+        }
+        Policy::new(doc).unwrap()
+    }
+
+    #[test]
+    fn rules_permit_agrees_with_evaluate_on_every_pair() {
+        // The provider-free gate used to validate defaults must not drift from `evaluate`: with a
+        // full-capability accepted provider and an active generated key, the two agree exactly.
+        let desc = full_capability_openssl();
+        for p in [
+            default_operational(),
+            strict_operational(),
+            restricted_allowed_below_minimum(),
+        ] {
+            let mut allowed = 0;
+            for a in Algorithm::ALL {
+                for op in Operation::ALL {
+                    let key = needs_key(op).then_some(KeyContext {
+                        algorithm: a,
+                        state: KeyState::Active,
+                        origin: KeyOrigin::Generated,
+                    });
+                    let eval = matches!(
+                        p.evaluate(&Request {
+                            algorithm: a,
+                            operation: op,
+                            provider: &desc,
+                            key,
+                            now: None,
+                        }),
+                        Decision::Allow(_)
+                    );
+                    assert_eq!(p.rules_permit(a, op), eval, "{:?} {a:?} {op:?}", p.doc.id);
+                    allowed += usize::from(eval);
+                }
+            }
+            assert!(allowed > 0);
+        }
+    }
+
+    #[test]
+    fn built_in_profiles_publish_named_defaults() {
+        let d = default_operational();
+        assert_eq!(d.default_kem(), Some(Algorithm::MlKem768));
+        assert_eq!(d.default_signature(), Some(Algorithm::MlDsa65));
+        let s = strict_operational();
+        assert_eq!(s.default_kem(), Some(Algorithm::MlKem1024));
+        assert_eq!(s.default_signature(), Some(Algorithm::MlDsa87));
+        // A document built by hand declares none until the author attaches them.
+        let bare = Policy::new(d.document().clone()).unwrap();
+        assert_eq!(bare.default_kem(), None);
+        assert_eq!(bare.default_signature(), None);
+    }
+
+    #[test]
+    fn defaults_must_be_of_the_right_family_and_authorized() {
+        let bare = || Policy::new(default_operational().document().clone()).unwrap();
+        let kem = |a| PolicyDefaults {
+            kem: Some(a),
+            signature: None,
+        };
+        let sig = |a| PolicyDefaults {
+            kem: None,
+            signature: Some(a),
+        };
+        for (defaults, bad) in [
+            (kem(Algorithm::Aes256Gcm), Algorithm::Aes256Gcm),
+            (kem(Algorithm::MlDsa65), Algorithm::MlDsa65),
+            (sig(Algorithm::MlKem768), Algorithm::MlKem768),
+            (kem(Algorithm::X25519MlKem768), Algorithm::X25519MlKem768),
+            // Category 1, below the default profile's minimum of 3.
+            (kem(Algorithm::MlKem512), Algorithm::MlKem512),
+            (sig(Algorithm::MlDsa44), Algorithm::MlDsa44),
+            // Disabled and legacy.
+            (sig(Algorithm::SlhDsaSha2_128s), Algorithm::SlhDsaSha2_128s),
+            (sig(Algorithm::Ed25519), Algorithm::Ed25519),
+        ] {
+            assert_eq!(
+                bare().with_defaults(defaults),
+                Err(PolicyError::InvalidDefault(bad))
+            );
+        }
+        // Allowed by a rule, but below the minimum category.
+        for (defaults, bad) in [
+            (kem(Algorithm::MlKem512), Algorithm::MlKem512),
+            (sig(Algorithm::MlDsa44), Algorithm::MlDsa44),
+        ] {
+            assert_eq!(
+                restricted_allowed_below_minimum().with_defaults(defaults),
+                Err(PolicyError::InvalidDefault(bad))
+            );
+        }
+        // Not in the strict profile's rules.
+        let strict = Policy::new(strict_operational().document().clone()).unwrap();
+        assert_eq!(
+            strict.with_defaults(kem(Algorithm::MlKem768)),
+            Err(PolicyError::InvalidDefault(Algorithm::MlKem768))
+        );
+        // One explicitly denied operation is enough to refuse the default.
+        let mut doc = default_operational().document().clone();
+        for r in &mut doc.rules {
+            if r.algorithm == Algorithm::MlKem1024 {
+                r.operations.retain(|&o| o != Operation::Decapsulate);
+            }
+        }
+        doc.rules.push(Rule {
+            effect: Effect::Deny,
+            algorithm: Algorithm::MlKem1024,
+            operations: vec![Operation::Decapsulate],
+        });
+        assert_eq!(
+            Policy::new(doc)
+                .unwrap()
+                .with_defaults(kem(Algorithm::MlKem1024)),
+            Err(PolicyError::InvalidDefault(Algorithm::MlKem1024))
+        );
+        // Valid defaults are accepted and change nothing that `evaluate` decides.
+        let ok = bare()
+            .with_defaults(PolicyDefaults {
+                kem: Some(Algorithm::MlKem1024),
+                signature: Some(Algorithm::MlDsa87),
+            })
+            .unwrap();
+        assert_eq!(ok.default_kem(), Some(Algorithm::MlKem1024));
+        assert_eq!(ok.document(), bare().document());
+    }
 
     #[test]
     fn strict_policy_validates() {

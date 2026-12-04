@@ -89,3 +89,25 @@ Requirement IDs NK-CRYPTO-050..058, NK-ARCH-002, 003. Follow-up: C-6 FFI list fr
 ## Review requirements
 
 Owner acceptance. Agent 02 confirms C-6 (FFI list) before implementation of the FFI module.
+
+## Proposed amendment A1 (implementation divergence; owner decision required)
+
+Recorded by Agent 03 on 2026-12-04 at head `6c256a9`. The decision text above is unchanged. This section
+records how the implementation actually binds to OpenSSL; it is not an acceptance of anything.
+
+- **Binding as implemented:** `nokitty-openssl` depends on `openssl-sys =0.9.118` only.
+  - `Cargo.lock` contains no `openssl` crate.
+  - Every OpenSSL call goes through the owned module `crates/nokitty-openssl/src/ffi/mod.rs`.
+  - `docs/development/PROVIDER_CRATES.md` §5.1 states that the `openssl` crate is "not needed".
+- **Conflict with this ADR:** this is alternative 1 above ("hand-written FFI for everything"), which the
+  decision rejected because it enlarges the `unsafe` surface.
+- **Evidence available:** `docs/security/FFI_REVIEW.md`. Its O-14 review found that the declared externs
+  match the 3.5.10 headers. §6 gives the `Send`/`Sync` evidence. For `Pkey`, that evidence is the general
+  rule in `openssl-threads(7)` plus concurrency tests; no ThreadSanitizer run was made.
+- **Options for the owner:**
+  - (a) Amend decision 2 to the owned-FFI binding, accepting the larger `unsafe` surface on the strength of
+    the FFI review.
+  - (b) Require the `openssl` crate for key types, seeds, AES-GCM, digests and HKDF, keeping owned FFI only
+    for encapsulate and decapsulate, as decided above.
+
+  Option (b) is a provider-lane change. Neither option changes the provider contract or the facade.

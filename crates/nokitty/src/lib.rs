@@ -38,8 +38,8 @@ pub use ops::{Aead, Digest, Hasher, Kdf, Kem, MAX_SIGNATURE_MESSAGE, MAX_XOF_OUT
 /// Built-in policy profiles (`POLICY_ENGINE.md` §8).
 pub mod policy {
     pub use nokitty_core::policy::{
-        Effect, Mode, OPENSSL, OPENSSL_ACCEPTED, Policy, PolicyDocument, ProviderClass,
-        ProviderRequirement, Rule, VersionRange,
+        Effect, Mode, OPENSSL, OPENSSL_ACCEPTED, Policy, PolicyDefaults, PolicyDocument,
+        ProviderClass, ProviderRequirement, Rule, VersionRange,
     };
 
     /// A built-in operational profile.

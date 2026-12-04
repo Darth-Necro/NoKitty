@@ -52,7 +52,13 @@ transitions use the `KEY_LIFECYCLE.md` state machine with the owner as actor, an
 part of every policy request.
 
 Typed wrappers: `SigningKey`, `VerifyingKey`, `EncapsulationKey`, `DecapsulationKey`, `AeadKey`
-(owns the `InvocationBudget`), `Ciphertext`, `Signature`, `SharedSecret`, `Sealed`.
+(owns the `InvocationBudget`), `KemSharedSecret`, `Sealed`.
+
+KEM ciphertexts and signatures are plain `Vec<u8>` in v0.1, and their exact lengths are checked:
+- `sign` checks the length the provider returns;
+- `verify` checks the signature length before the provider is called;
+- `encapsulate` checks the length the provider returns;
+- `decapsulate` checks the ciphertext length before the provider is called.
 
 None of these types implements `Clone` where it holds secret capability: `SigningKey`,
 `DecapsulationKey`, `AeadKey`. They have no `serde` and a redacted `Debug`.
@@ -77,8 +83,9 @@ There is no provider search at call time, no retry and no fallback
    at the CLI or configuration edge, through `Algorithm::from_canonical_id`, which is exact.
 2. **No nonce parameters.**
 3. **No "auto" or "best available" selection.** The caller names the algorithm, or uses the policy's
-   explicit default *as a named policy value* (`ctx.policy().default_kem()`), which is visible and
-   versioned.
+   explicit default *as a named policy value* (`ctx.policy().default_kem()`,
+   `ctx.policy().default_signature()`; `POLICY_ENGINE.md` §3), which is visible (`nokitty policy show`)
+   and versioned with the policy.
 4. **Verification needs an expected algorithm** (`DIGITAL_SIGNATURES.md` §5).
 5. **The signature context is mandatory.** Empty contexts come only through the explicitly named
    constructor.
