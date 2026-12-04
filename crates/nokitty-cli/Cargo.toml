@@ -1,6 +1,6 @@
 [package]
 name = "nokitty-cli"
-description = "NoKitty command-line interface (experimental; no cryptographic operations implemented)"
+description = "NoKitty command-line interface (experimental development)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -21,6 +21,7 @@ name = "nokitty_cli"
 path = "src/lib.rs"
 
 [dependencies]
+nokitty = { version = "0.1.0", path = "../nokitty" }
 
 [lints]
 workspace = true

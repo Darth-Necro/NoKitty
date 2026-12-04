@@ -86,6 +86,17 @@ fn err(kind: ErrorKind, ctx: &'static str) -> Error {
     Error::new(kind, ctx)
 }
 
+/// Pointer for an optional input buffer: NULL when empty. The liboqs header (`sig.h`, `ctx_str` parameter of
+/// `OQS_SIG_sign_with_ctx_str` / `OQS_SIG_verify_with_ctx_str`) documents NULL with length 0 for "no context
+/// string", whereas the dangling pointer of an empty Rust slice is not a documented value.
+fn opt_ptr(b: &[u8]) -> *const u8 {
+    if b.is_empty() {
+        std::ptr::null()
+    } else {
+        b.as_ptr()
+    }
+}
+
 fn need(len: usize, want: usize) -> Result<(), Error> {
     if len == want {
         Ok(())
@@ -308,7 +319,7 @@ impl Sig {
                 &raw mut sl,
                 msg.as_ptr(),
                 msg.len(),
-                ctx.as_ptr(),
+                opt_ptr(ctx),
                 ctx.len(),
                 sk.as_ptr(),
             )
@@ -345,11 +356,55 @@ impl Sig {
                 msg.len(),
                 sig.as_ptr(),
                 sig.len(),
-                ctx.as_ptr(),
+                opt_ptr(ctx),
                 ctx.len(),
                 pk.as_ptr(),
             )
         };
         Ok(st == 0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{RawKem, RawSig};
+    use std::mem::offset_of;
+
+    /// Offsets from `oqs/kem.h` (`struct OQS_KEM`) for liboqs 0.16.0 on LP64, confirmed with `offsetof` by the C
+    /// compiler (`docs/security/FFI_REVIEW.md`). A field reorder in a future liboqs would change them.
+    #[test]
+    #[cfg(target_pointer_width = "64")]
+    fn raw_kem_prefix_matches_kem_h() {
+        assert_eq!(offset_of!(RawKem, method_name), 0);
+        assert_eq!(offset_of!(RawKem, alg_version), 8);
+        assert_eq!(offset_of!(RawKem, claimed_nist_level), 16);
+        assert_eq!(offset_of!(RawKem, ind_cca), 17);
+        assert_eq!(offset_of!(RawKem, length_public_key), 24);
+        assert_eq!(offset_of!(RawKem, length_secret_key), 32);
+        assert_eq!(offset_of!(RawKem, length_ciphertext), 40);
+        assert_eq!(offset_of!(RawKem, length_shared_secret), 48);
+        assert_eq!(offset_of!(RawKem, length_keypair_seed), 56);
+        assert_eq!(offset_of!(RawKem, length_encaps_seed), 64);
+    }
+
+    /// Offsets from `oqs/sig.h` (`struct OQS_SIG`) for liboqs 0.16.0 on LP64.
+    #[test]
+    #[cfg(target_pointer_width = "64")]
+    fn raw_sig_prefix_matches_sig_h() {
+        assert_eq!(offset_of!(RawSig, method_name), 0);
+        assert_eq!(offset_of!(RawSig, alg_version), 8);
+        assert_eq!(offset_of!(RawSig, claimed_nist_level), 16);
+        assert_eq!(offset_of!(RawSig, euf_cma), 17);
+        assert_eq!(offset_of!(RawSig, suf_cma), 18);
+        assert_eq!(offset_of!(RawSig, sig_with_ctx_support), 19);
+        assert_eq!(offset_of!(RawSig, length_public_key), 24);
+        assert_eq!(offset_of!(RawSig, length_secret_key), 32);
+        assert_eq!(offset_of!(RawSig, length_signature), 40);
+    }
+
+    #[test]
+    fn opt_ptr_is_null_exactly_for_empty() {
+        assert!(super::opt_ptr(&[]).is_null());
+        assert!(!super::opt_ptr(&[1]).is_null());
     }
 }

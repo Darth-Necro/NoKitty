@@ -533,7 +533,11 @@ impl AeadOps for OpenSslProvider {
             ));
         }
         let mut key = [0u8; 32];
-        ffi::random_bytes(&self.lib, &mut key)?;
+        if let Err(e) = ffi::random_bytes(&self.lib, &mut key) {
+            // A failed RNG call may have written part of the buffer; do not leave it on the stack.
+            key.zeroize();
+            return Err(e);
+        }
         let k = Secret::new(key);
         key.zeroize();
         Ok(Box::new(AesKey { key: k }))

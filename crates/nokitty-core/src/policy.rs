@@ -245,6 +245,28 @@ pub enum DenyReason {
 /// Proof that `evaluate` allowed a specific request. Fields are private and
 /// there is no public constructor: only this module can issue a grant, so a
 /// provider cannot be invoked through the contract without one (NK-INV-002).
+///
+/// A grant cannot be built by struct literal:
+///
+/// ```compile_fail
+/// use nokitty_core::policy::{Grant, OPENSSL};
+/// use nokitty_core::ids::{Algorithm, Operation};
+/// let _g = Grant {
+///     policy_id: String::new(),
+///     policy_version: 1,
+///     algorithm: Algorithm::MlKem768,
+///     operation: Operation::Encapsulate,
+///     provider: OPENSSL,
+/// };
+/// ```
+///
+/// A grant is not `Clone`, so one authorization cannot be replayed:
+///
+/// ```compile_fail
+/// use nokitty_core::policy::Grant;
+/// fn needs_clone<T: Clone>() {}
+/// needs_clone::<Grant>();
+/// ```
 #[derive(Debug, PartialEq, Eq)]
 pub struct Grant {
     policy_id: String,

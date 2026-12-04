@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# OpenSSL-only provider tests (no liboqs). Blocking CI path; also usable locally.
+# Usage: OPENSSL_DIR=<prefix of OpenSSL in [3.5.0,3.6.0) or [4.0.0,4.2.0)> scripts/ci-provider-openssl.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${OPENSSL_DIR:?set OPENSSL_DIR to an OpenSSL >= 3.5 install prefix}"
+export LD_LIBRARY_PATH="$OPENSSL_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+step() { echo; echo "==> $*"; "$@"; }
+
+step cargo test -p nokitty-core --locked
+# --include-ignored runs the tests that require OpenSSL >= 3.5 at runtime.
+step cargo test -p nokitty-openssl --locked -- --include-ignored
+# Facade and CLI against the real provider: enforcement path, negative tests, `openssl` CLI interop.
+step cargo test -p nokitty --locked -- --include-ignored
+step cargo test -p nokitty-cli --locked -- --include-ignored
+echo
+echo "ci-provider-openssl.sh: all steps passed"

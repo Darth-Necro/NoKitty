@@ -13,7 +13,7 @@ Status: PROPOSED (ADR-0106; pending owner acceptance; an agent does not accept i
 | OneAsymmetricKey / PKCS#8 (DER) | RFC 5958 (obsoletes RFC 5208) | **Private-key interchange format** |
 | ML-KEM private key in PKCS#8 | RFC 9935 private-key `CHOICE` | **`seed` form only** (64 bytes). `expandedKey` and `both` are **rejected on import** and never produced. |
 | ML-DSA private key in PKCS#8 | RFC 9881 private-key `CHOICE` | **`seed` form only** (32 bytes). `expandedKey` and `both` are rejected and never produced. |
-| PEM | RFC 7468 (§10 SPKI `PUBLIC KEY`; §11 PKCS#8 `PRIVATE KEY`) | Approved as textual armor. Strict: exact labels, base64 per RFC 4648 with no other characters, one object per file. Verified erratum 4508 applies: BEGIN/END labels are matched case-sensitively. |
+| PEM | RFC 7468 (§10 SPKI `PUBLIC KEY`; §11 PKCS#8 `PRIVATE KEY`) | Approved as textual armor. Strict: exact labels, base64 per RFC 4648 with no other characters, one object per file. Verified erratum 4508 applies: BEGIN/END labels are matched case-sensitively. Decoding accepts only the canonical form the encoder writes: LF line endings, 64-character lines (last 1 to 64), mandatory padding, zero trailing bits, one final LF (C-11). |
 | Encrypted PKCS#8 (PBES2) | RFC 5958 / RFC 8018 | **Deferred** (v0.2, after a password-KDF decision: scrypt is not NIST-approved; PBKDF2 parameters need policy) |
 | Raw FIPS encodings | FIPS 203/204 | Provider boundary only (`PROVIDER_CONTRACT.md` §1) and the CLI flag `--raw` for interop testing |
 | Provider-specific forms (OpenSSL `seed-priv`, `priv-only`, `oqskeypair`, `bare-*`) | OpenSSL `EVP_PKEY-ML-KEM(7)`, `EVP_PKEY-ML-DSA(7)` | Never accepted, never produced |

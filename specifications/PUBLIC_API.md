@@ -30,17 +30,26 @@ ctx.signature().verify(Algorithm::MlDsa65, &kp.verifying, msg, &c, &sig)?;   // 
 
 // KEM
 let kp      = ctx.kem().generate(Algorithm::MlKem768)?;
-let (ct, k) = ctx.kem().encapsulate(&kp.encapsulation)?;         // (Ciphertext, SharedSecret)
+let (ct, k) = ctx.kem().encapsulate(&kp.encapsulation)?;         // (Vec<u8>, KemSharedSecret)
 let k2      = ctx.kem().decapsulate(&kp.decapsulation, &ct)?;    // SharedSecret (implicit rejection)
 
 // KDF -> AEAD
-let key = ctx.kdf().derive_aead_key(Algorithm::HkdfSha256, &k, Salt::none(), &info_fields)?;
+let key = ctx.kdf().derive_aead_key(Algorithm::HkdfSha256, k, None, &info_fields)?; // consumes k
 let sealed = ctx.aead().seal(&key, aad, plaintext)?;             // nonce chosen internally
 let pt  = ctx.aead().open(&key, &sealed, aad)?;                  // Secret<Vec<u8>>, after tag check only
 
 // Inspection
 ctx.capabilities();   ctx.policy().document();   ctx.provider_identity(Algorithm::MlKem768);
 ```
+
+`KemSharedSecret` has no public constructor and is not `Clone`; `derive_aead_key` consumes it. A key
+derived from an encapsulation secret has origin `Generated` and may seal under the default policy; a key
+derived from a decapsulation secret (reproducible from the ciphertext) has origin `Imported` and may only
+open unless the policy sets `allow_seal_with_imported_symmetric_key` (`AUTHENTICATED_ENCRYPTION.md` §2).
+
+Every typed key exposes `state()` and `transition(to)`. The facade activates a key on creation; later
+transitions use the `KEY_LIFECYCLE.md` state machine with the owner as actor, and the current state is
+part of every policy request.
 
 Typed wrappers: `SigningKey`, `VerifyingKey`, `EncapsulationKey`, `DecapsulationKey`, `AeadKey`
 (owns the `InvocationBudget`), `Ciphertext`, `Signature`, `SharedSecret`, `Sealed`.

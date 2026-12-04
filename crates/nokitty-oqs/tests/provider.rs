@@ -508,3 +508,111 @@ fn cross_provider_ml_dsa_interoperability() {
 
 #[allow(dead_code)]
 fn _assert_object_safe(_: &dyn KeyHandle) {}
+
+/// FFI review: the empty (interoperability) context is passed to liboqs as NULL with length 0, the form the
+/// `sig.h` documentation names. Sign/verify must round-trip with it, reject a mismatched context, and agree
+/// with the non-empty path.
+#[test]
+fn empty_interoperability_context_round_trips_through_null_pointer() {
+    let q = OqsProvider::initialize().unwrap();
+    let m = Minter::new(q.as_ref(), Mode::Research);
+    let sig = q.signature().unwrap();
+    let empty = SignatureContext::empty_for_interoperability();
+    let named = SignatureContext::new(b"named").unwrap();
+    for a in DSAS {
+        let kp = sig.generate(&m.g(a, Operation::GenerateKey), a).unwrap();
+        for msg in [&b""[..], &b"m"[..]] {
+            let s = sig
+                .sign(&m.g(a, Operation::Sign), kp.private.as_ref(), msg, &empty)
+                .unwrap();
+            let v = |c: &SignatureContext, x: &[u8]| {
+                sig.verify(&m.g(a, Operation::Verify), kp.public.as_ref(), msg, c, x)
+            };
+            assert!(v(&empty, &s).is_ok());
+            assert_eq!(kind(v(&named, &s)), ErrorKind::InvalidSignature);
+        }
+    }
+}
+
+/// FFI review: shared immutable keys are used from several threads, each call constructing its own
+/// `OQS_KEM` / `OQS_SIG` (the `Send`/`Sync` claims on those types are exercised under real concurrency).
+#[test]
+fn concurrent_use_of_shared_liboqs_keys() {
+    type FourKeys = (
+        Box<dyn KeyHandle>,
+        Box<dyn KeyHandle>,
+        Box<dyn KeyHandle>,
+        Box<dyn KeyHandle>,
+    );
+    use std::sync::Arc;
+    let q = OqsProvider::initialize().unwrap();
+    let m = Arc::new(Minter::new(q.as_ref(), Mode::Research));
+    let ka = Algorithm::MlKem768;
+    let da = Algorithm::MlDsa44;
+    let kem_kp = q
+        .kem()
+        .unwrap()
+        .generate(&m.g(ka, Operation::GenerateKey), ka)
+        .unwrap();
+    let dsa_kp = q
+        .signature()
+        .unwrap()
+        .generate(&m.g(da, Operation::GenerateKey), da)
+        .unwrap();
+    let keys: Arc<FourKeys> =
+        Arc::new((kem_kp.public, kem_kp.private, dsa_kp.public, dsa_kp.private));
+    let handles: Vec<_> = (0..6)
+        .map(|_| {
+            let (q, m, keys) = (Arc::clone(&q), Arc::clone(&m), Arc::clone(&keys));
+            std::thread::spawn(move || {
+                let ctx = SignatureContext::new(b"threads").unwrap();
+                for _ in 0..10 {
+                    let kem = q.kem().unwrap();
+                    let (ct, ss) = kem
+                        .encapsulate(&m.g(ka, Operation::Encapsulate), keys.0.as_ref())
+                        .unwrap();
+                    let ss2 = kem
+                        .decapsulate(&m.g(ka, Operation::Decapsulate), keys.1.as_ref(), &ct)
+                        .unwrap();
+                    assert_eq!(ss.expose_secret(), ss2.expose_secret());
+                    let sg = q.signature().unwrap();
+                    let s = sg
+                        .sign(&m.g(da, Operation::Sign), keys.3.as_ref(), b"m", &ctx)
+                        .unwrap();
+                    sg.verify(&m.g(da, Operation::Verify), keys.2.as_ref(), b"m", &ctx, &s)
+                        .unwrap();
+                }
+            })
+        })
+        .collect();
+    for h in handles {
+        h.join().unwrap();
+    }
+}
+
+/// FFI review: neither the provider nor a secret wrapper prints key material through `Debug`.
+#[test]
+fn debug_output_never_contains_secret_bytes() {
+    let q = OqsProvider::initialize().unwrap();
+    let m = Minter::new(q.as_ref(), Mode::Research);
+    let a = Algorithm::MlKem768;
+    let seed: nokitty_core::provider::MlKemSeed = Secret::new([0xA7u8; 64]);
+    let key = q
+        .kem()
+        .unwrap()
+        .import_decapsulation_key_seed(&m.g(a, Operation::ImportPrivateKey), a, &seed)
+        .unwrap();
+    let exported = q
+        .kem()
+        .unwrap()
+        .export_decapsulation_key_seed(&m.g(a, Operation::ExportPrivateKey), key.as_ref())
+        .unwrap();
+    for text in [
+        format!("{q:?}"),
+        format!("{seed:?}"),
+        format!("{exported:?}"),
+    ] {
+        assert!(!text.contains("167"), "decimal byte leaked: {text}");
+        assert!(!text.to_lowercase().contains("a7a7"), "hex leaked: {text}");
+    }
+}

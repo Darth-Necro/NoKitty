@@ -17,6 +17,24 @@ use zeroize::Zeroize;
 /// Owned secret value. Not `Clone`, not `Copy`, no `Display`, `Debug` is
 /// redacted, no serialization. Access is only through the explicitly named
 /// `expose_secret`. The value is zeroized on drop.
+///
+/// ```compile_fail
+/// use nokitty_core::provider::Secret;
+/// fn needs_clone<T: Clone>() {}
+/// needs_clone::<Secret<Vec<u8>>>();
+/// ```
+///
+/// ```compile_fail
+/// use nokitty_core::provider::Secret;
+/// let s = Secret::new(vec![1u8]);
+/// println!("{}", s);
+/// ```
+///
+/// ```compile_fail
+/// use nokitty_core::provider::Secret;
+/// let s = Secret::new(vec![1u8]);
+/// let _v = s.inner;
+/// ```
 pub struct Secret<T: Zeroize> {
     inner: T,
 }

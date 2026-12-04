@@ -787,3 +787,112 @@ fn concurrent_use_of_shared_keys() {
         h.join().unwrap();
     }
 }
+
+/// FFI review (`docs/security/FFI_REVIEW.md`): the shared-key concurrency claim also has to hold for the
+/// operations that create a per-call `EVP_PKEY_CTX` from one shared `EVP_PKEY` (signing with a shared private
+/// key, encapsulation and decapsulation with shared keys), not only for verification.
+#[test]
+#[ignore = "requires OpenSSL >= 3.5 at runtime"]
+fn concurrent_sign_encapsulate_decapsulate_on_shared_keys() {
+    let e = Arc::new(env());
+    let da = Algorithm::MlDsa44;
+    let ka = Algorithm::MlKem768;
+    let sig = e.p.signature().unwrap();
+    let kem = e.p.kem().unwrap();
+    let dsa_kp = sig.generate(&e.g(da, Operation::GenerateKey), da).unwrap();
+    let kem_kp = kem.generate(&e.g(ka, Operation::GenerateKey), ka).unwrap();
+    type Shared = Arc<Box<dyn KeyHandle>>;
+    let (dsa_pub, dsa_priv): (Shared, Shared) = (Arc::new(dsa_kp.public), Arc::new(dsa_kp.private));
+    let (kem_pub, kem_priv): (Shared, Shared) = (Arc::new(kem_kp.public), Arc::new(kem_kp.private));
+    let handles: Vec<_> = (0..8u8)
+        .map(|t: u8| {
+            let (e, dp, ds, kp, ks) = (
+                Arc::clone(&e),
+                Arc::clone(&dsa_pub),
+                Arc::clone(&dsa_priv),
+                Arc::clone(&kem_pub),
+                Arc::clone(&kem_priv),
+            );
+            std::thread::spawn(move || {
+                let ctx = SignatureContext::new(b"threads").unwrap();
+                for i in 0..20u8 {
+                    let msg = [t, i];
+                    let s =
+                        e.p.signature()
+                            .unwrap()
+                            .sign(&e.g(da, Operation::Sign), ds.as_ref().as_ref(), &msg, &ctx)
+                            .unwrap();
+                    e.p.signature()
+                        .unwrap()
+                        .verify(
+                            &e.g(da, Operation::Verify),
+                            dp.as_ref().as_ref(),
+                            &msg,
+                            &ctx,
+                            &s,
+                        )
+                        .unwrap();
+                    let kem = e.p.kem().unwrap();
+                    let (ct, ss) = kem
+                        .encapsulate(&e.g(ka, Operation::Encapsulate), kp.as_ref().as_ref())
+                        .unwrap();
+                    let ss2 = kem
+                        .decapsulate(&e.g(ka, Operation::Decapsulate), ks.as_ref().as_ref(), &ct)
+                        .unwrap();
+                    assert_eq!(ss.expose_secret(), ss2.expose_secret());
+                }
+            })
+        })
+        .collect();
+    for h in handles {
+        h.join().unwrap();
+    }
+}
+
+/// Drop order (FFI review): keys created from the private library context own an `Arc` to it, so dropping the
+/// provider and its policy environment before the keys must not free the context under them. A use-after-free
+/// would be reported by Valgrind.
+#[test]
+#[ignore = "requires OpenSSL >= 3.5 at runtime"]
+fn keys_outlive_the_provider() {
+    let e = env();
+    let a = Algorithm::MlKem512;
+    let kem = e.p.kem().unwrap();
+    let kp = kem.generate(&e.g(a, Operation::GenerateKey), a).unwrap();
+    let da = Algorithm::MlDsa44;
+    let dkp =
+        e.p.signature()
+            .unwrap()
+            .generate(&e.g(da, Operation::GenerateKey), da)
+            .unwrap();
+    drop(e);
+    drop(kp.private);
+    drop(dkp.public);
+    drop(kp.public);
+    drop(dkp.private);
+}
+
+/// No `Debug` output of the provider or a secret wrapper may contain key material.
+#[test]
+#[ignore = "requires OpenSSL >= 3.5 at runtime"]
+fn debug_output_never_contains_secret_bytes() {
+    let e = env();
+    let a = Algorithm::MlKem768;
+    let kem = e.p.kem().unwrap();
+    let seed: nokitty_core::provider::MlKemSeed = Secret::new([0xA7u8; 64]);
+    let key = kem
+        .import_decapsulation_key_seed(&e.g(a, Operation::ImportPrivateKey), a, &seed)
+        .unwrap();
+    let exported = kem
+        .export_decapsulation_key_seed(&e.g(a, Operation::ExportPrivateKey), key.as_ref())
+        .unwrap();
+    for text in [
+        format!("{:?}", e.p),
+        format!("{seed:?}"),
+        format!("{exported:?}"),
+    ] {
+        assert!(!text.contains("167"), "decimal byte leaked: {text}");
+        assert!(!text.to_lowercase().contains("a7a7"), "hex leaked: {text}");
+        assert!(!text.contains("0xa7"), "hex leaked: {text}");
+    }
+}

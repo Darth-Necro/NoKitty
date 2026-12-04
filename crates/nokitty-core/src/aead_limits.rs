@@ -75,6 +75,14 @@ impl InvocationBudget {
     }
 }
 
+impl InvocationBudget {
+    /// Invocations reserved so far. Never decreases.
+    #[must_use]
+    pub fn used(&self) -> u64 {
+        self.used.load(Ordering::Acquire)
+    }
+}
+
 impl Default for InvocationBudget {
     fn default() -> Self {
         Self::new()

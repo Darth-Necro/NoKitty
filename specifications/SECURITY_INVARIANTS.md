@@ -384,8 +384,9 @@ Each entry gives: **Statement**, **Scope**, **Preconditions**, **Expected behavi
   Port.
 - **Negative tests.** Budget with a small limit, reserved concurrently from many threads.
 - **Limitations.** The budget is per in-memory key object. Two independent `AeadKey` objects holding the same key bytes
-  have independent budgets. v0.1 prevents this by deriving AEAD keys only (no raw import for sealing:
-  `allow_seal_with_imported_symmetric_key = false`). Cross-process budgets need persistent state (v0.2+).
+  have independent budgets. v0.1 prevents this: raw imports cannot seal
+  (`allow_seal_with_imported_symmetric_key = false`), and `derive_aead_key` consumes a `KemSharedSecret`
+  that only encapsulation (fresh, `Generated`) or decapsulation (reproducible, `Imported`) creates. Cross-process budgets need persistent state (v0.2+).
   The random-nonce collision probability is ≈ q²/2^97 for q seals, about 2^-33 at q = 2^32.
 
 ---

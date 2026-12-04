@@ -30,11 +30,15 @@ version = "0.1.0"
 dependencies = [
  "nokitty-core",
  "nokitty-openssl",
+ "zeroize",
 ]
 
 [[package]]
 name = "nokitty-cli"
 version = "0.1.0"
+dependencies = [
+ "nokitty",
+]
 
 [[package]]
 name = "nokitty-core"

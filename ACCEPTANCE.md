@@ -98,3 +98,103 @@ This verifies NK-FND-009 for the commands listed in GETTING_STARTED.md sections 
 ## Blockers referenced here
 
 See `PROJECT_STATUS.md`, section "Known blockers" (B-1 through B-5).
+
+## PROMPT CODE 004 reconciliation (2026-12-04)
+
+Current evidence, by requirement. Documentation-only commits after `8beab83` did not change any code; their tree
+differs from the verified tree only in documents, as stated per commit below.
+
+| Commit | Content change | Verification |
+|---|---|---|
+| `8beab83` | Merge of `main` into foundation; identical tree to `d144436` | CI and Supply chain green (runs 47342822115, 47342841850, 47342822194, 47342841789) |
+| `2e2a775` | ACCEPTANCE.md only | Runs green (47343331487, 47343331540, 47343339995, 47343339974) |
+| `e6d889e` | ACCEPTANCE.md, PROJECT_STATUS.md, PROVIDER_READINESS.md only | Runs green (Verify and SBOM and cargo-deny, all success) |
+| `47b9b81` | ADR status and PROJECT_STATUS only | Runs green (47345070392, 47345070041, 47345080666, 47345080795) |
+
+Commit `47b9b81` was the PR #2 head. PR #2 was merged into `main` as `829f36d` on 2026-12-04 at 13:35:24Z. Its CI covers the same code as `d144436`, plus documentation. CI on `829f36d`: Verify, CycloneDX SBOM, and cargo-deny all `success`.
+
+Post-merge status commits on the session branch (documentation only; no code, workflow, or dependency change):
+
+| Commit | Change | CI (push and pull_request) | Local verification |
+|---|---|---|---|
+| `1094571` | PROJECT_STATUS.md, AGENT_COORDINATION.md | Verify, SBOM, cargo-deny: all `success` | `scripts/verify.sh` exit 0; `check-docs.sh` exit 0 |
+| `50518c0` | ACCEPTANCE.md | Verify, SBOM, cargo-deny: all `success` | `check-docs.sh` exit 0; `git diff --check` clean |
+
+Limitation: `50518c0` is the head of draft PR #4 at the time this row was written. A row recording the CI of the commit that contains this row cannot exist in the file itself; the PR's check runs are the evidence for that commit.
+Repository description and topics were re-attempted on 2026-12-04 and refused by the proxy (HTTP 403, "Repository settings writes are not permitted through this proxy"). The repository has no description and no topics.
+
+| ID | Status now | Basis |
+|---|---|---|
+| NK-FND-013 | IMPLEMENTED | Policy is complete. The reporting channel is **disabled** (API verified 2026-12-04). Owner action required. |
+| NK-FND-015 | IMPLEMENTED | PR #2 exists and is ready for review. Merge is not done. |
+| NK-FND-016 | IMPLEMENTED | `PROJECT_STATUS.md` reconciled 2026-12-04. |
+| NK-FND-020 | VERIFIED_CI | Identity, branch, PR, and CI verified on `47b9b81`. Default branch still the session branch (owner action B-1). |
+
+Dependabot pull requests (not merged; CI evidence only):
+
+| PR | Change | Head | CI | Compatibility note |
+|---|---|---|---|---|
+| #1 | `actions/upload-artifact` 6.0.0 → 7.0.2 (`cf430e03…`) | `2773bb3` | CI and Supply chain success | Release notes unreachable (HTTP 403). Compatibility is established by the SBOM job on that head only. |
+| #3 | `actions/checkout` 6.0.3 → 7.0.1 (`3d3c42e5…`) | `b7e37e7` | CI and Supply chain success | Release notes unreachable (HTTP 403). Compatibility is established by the Verify and cargo-deny jobs on that head only. |
+
+Both SHAs were verified against `git ls-remote --tags` on 2026-12-04 (tags `v7.0.1` and `v7.0.2`, lightweight). Both PRs
+target the session branch. Retarget them to `main` after the default-branch change.
+
+## v0.1 acceptance reconciliation, Agent 02 view (S1 to S17)
+
+Criteria are from `specifications/RELEASE_V0_1.md`. Each row states only what was run in the working tree
+on branch `claude/provider-crates-1796391909` (uncommitted at the time of writing; commit denied by the
+permission classifier). Nothing here is marked verified without a recorded command. Statuses use the vocabulary above. `IN_PROGRESS` means
+some evidence exists and a gap is listed; none of these rows is `VERIFIED_LOCAL` for the whole criterion. No criterion is claimed complete; v0.1 is not ready.
+
+| ID | Status | Evidence (command and result) | Gap |
+|---|---|---|---|
+| S1 | IN_PROGRESS | `cargo clippy --workspace --all-targets --locked -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `cargo test --workspace --locked` 115 passed, 0 failed | CI has not run on this head; `cargo doc` and `cargo deny` not re-run after the facade was added |
+| S2 | IN_PROGRESS | CLI commands `providers`, `policy show`, `registry`, `hash`, `sign keygen/create/verify`, `kem keygen/encapsulate/decapsulate` exercised manually; exit codes 3 and 7 observed | `cargo install --path` not run; full exit-code matrix not tested |
+| S3 | IN_PROGRESS | `nokitty-core` provider contract is `contract.rs` plus zeroizing `Secret`; compile-fail doctests for `Grant` (2) and `Secret` (3) pass | `Sealed` and `AeadKey` compile-fail tests not written; doctests not checked for failing for the intended reason |
+| S4 | IN_PROGRESS | Version gate rejects system OpenSSL 3.0.13; provider tests pass on 4.1.1 and 3.5.10 (`scripts/provider-verify.sh`, exit 0 in the FFI review run) | Level 3 KATs for every S6 to S8 algorithm not evidenced |
+| S5 | IN_PROGRESS | `nokitty providers` implemented; `nk_inv_002_*` ported (facade: 2 tests, core: exhaustive capability test) all pass | CLI output not captured as a record |
+| S6 | IN_PROGRESS | ML-KEM-768/1024 round trips and SPKI/PKCS#8 interop with `openssl` CLI (4 ignored interop tests pass on 4.1.1) | ACVP keyGen/encapDecap not run; implicit-rejection test not evidenced; ML-KEM-512 restricted path only mock-tested. Implicit rejection and length checks: `cargo test -p nokitty --test openssl_e2e -- --ignored` 7 passed on OpenSSL 4.1.1 and 3.5.10 |
+| S7 | IN_PROGRESS | ML-DSA-65/87 sign/verify with context and import/export interop with `openssl` CLI on 4.1.1 | ACVP keyGen/sigGen/sigVer not run; deterministic KAT build not evidenced |
+| S8 | IN_PROGRESS | AEAD budget, imported-key seal gate and open-failure uniformity tested against a mock provider only | SHA-256 and SHA3-256 `abc` vectors, AES-GCM tamper suite and HKDF purpose binding pass in the `openssl_e2e` run (7 passed on 4.1.1 and 3.5.10); full ACVP or SP 800-38D vector sets and RFC 5869 Appendix A not run |
+| S9 | IN_PROGRESS | 15 core invariants and 22 facade enforcement tests ported and passing | Migration and recovery tests remain in the reference model by design; port status for those is not decided here (Agent 03) |
+| S10 | IN_PROGRESS | `bash scripts/check-no-research.sh` exit 0: no `oqs` crate in default `nokitty-cli` graph (H-5), no liboqs strings in release binary (H-6) | `research-oqs` feature is an empty stub; not wired to `nokitty-oqs`; CI assertion not yet added |
+| S11 | IN_PROGRESS | `Secret<T>` zeroize test, redaction tests, compile-fail doctests pass | "No serde or logging dependency in core crates" not checked by a command |
+| S12 | IN_PROGRESS | Negative tests: wrong length, wrong context, mode-0644 key refused, SPKI/PKCS#8 truncation and trailing bytes, cross-type import, strict-PEM rejections (`openssl_e2e`, 7 passed on 4.1.1 and 3.5.10) | Level-5 suite in `VERIFICATION_STRATEGY.md` section 3 not complete; malformed-DER facade tests not written |
+| S13 | NOT_STARTED | None | No vector provenance manifest |
+| S14 | IN_PROGRESS | (a) `cargo test -p nokitty-cli --test interop -- --ignored` 4 passed on OpenSSL 4.1.1 | (a) not run on 3.5.10; (b) OpenSSL to liboqs cross-test not run |
+| S15 | NOT_STARTED | Agent 01 owns `SECURITY_LIMITATIONS.md` | Not reviewed here |
+| S16 | IMPLEMENTED | `scripts/ci-build-openssl.sh` verifies the pinned commit SHA | Tarball SHA-256 and signature check not evidenced |
+| S17 | IN_PROGRESS | `cargo deny --locked check advisories bans licenses sources` passed in `scripts/verify.sh` on the docs branch (no facade crate) | Not re-run with the facade and new dependencies; OpenSSL and liboqs attribution not reviewed |
+
+## Agent 03 integration record (2026-12-04)
+
+Single facade after reconciling the two competing `crates/nokitty` implementations: Agent 02's facade,
+CLI, end-to-end and interop tests are the base; Agent 03's hardened core codecs (`kdf_info`,
+`key_formats`, `oid`), strict profile and known-answer tests are kept; Agent 03's duplicate facade and
+PEM codec are retired. Changes made by Agent 03 in the reconciled facade:
+
+- C-10 resolved: `KemSharedSecret` (no public constructor, not `Clone`, consumed by `derive_aead_key`);
+  derived-key origin follows the secret's provenance.
+- Key lifecycle (O-06): every typed key carries an atomic state; `transition` uses
+  `key_lifecycle::transition` as owner; the state enters every policy request.
+- Policy clock: the context supplies `now` when the policy has `not_after` (previously always `None`, so
+  any expiring policy failed with `TimeRequired`).
+- Duplicate provider identifiers refused at build; family check before policy on every key import;
+  `verifying_key` and `encapsulation_key` derive public keys from private ones; `MAX_XOF_OUTPUT` and digest
+  output-length checks; `generate_key_with_limit`.
+
+Verification on the reconciled tree, OpenSSL 3.5.10 at runtime (`OPENSSL_DIR`, `LD_LIBRARY_PATH` set):
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | exit 0 |
+| `cargo clippy --workspace --all-targets --locked -- -D warnings` | exit 0 |
+| `cargo test --workspace --locked -- --include-ignored` | 171 passed, 0 failed |
+| `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked` | exit 0 |
+| `bash scripts/check-docs.sh` | exit 0 |
+| `cargo test -p nokitty --locked --test acvp -- --include-ignored` | 8 passed: ACVP ML-DSA keyGen (75), ML-KEM keyGen (75), ML-DSA sigVer pure (45), GCM (4), digests (7), KEM-HKDF-AEAD under the default policy, FIPS 203 §7.2 modulus check, family confusion |
+| Mutation checks (state ignored in key context; unchecked lifecycle transition; derived-key provenance dropped; family check removed; AEAD budget not reserved) | 5 of 5 detected by the test suite |
+
+Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
+Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.
