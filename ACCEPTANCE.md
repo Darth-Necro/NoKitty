@@ -223,5 +223,16 @@ or a one-bit-flipped `publicKey` is `InvalidKey`, `publicKey` in v1 and `attribu
 `MalformedEncoding`, version 2 is `UnsupportedFormatVersion`). Removing the derived-versus-embedded
 comparison in either the ML-DSA or the ML-KEM import path fails this test.
 
+S11 dependency rule enforced by `crates/nokitty-core/tests/dependency_policy.rs` (3 tests): parses the
+workspace `Cargo.lock`, refuses any `serde*`, `log`, `tracing*`, `slog*`, `env_logger`, `log4rs`, `fern`,
+`oqs`, `oqs-sys` or `nokitty-oqs` package, and requires the `nokitty-core` closure to be exactly
+{`nokitty-core`, `zeroize`}. Mutation: a `serde` edge injected into `nokitty-core` in the lock (test binary
+run directly, so cargo cannot rewrite the lock first) fails 2 of 3 tests; the restored lock passes 3 of 3.
+
+S2 install: `cargo install --path crates/nokitty-cli --locked --root <scratch>` exit 0; the installed
+`nokitty providers` exit 0 (OpenSSL 3.5.10, 56 self-tested capabilities, bound by policy);
+`printf abc | nokitty hash --alg sha-256` printed
+`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` (FIPS 180-4 example value), exit 0.
+
 Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.
