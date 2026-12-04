@@ -111,7 +111,7 @@ differs from the verified tree only in documents, as stated per commit below.
 | `e6d889e` | ACCEPTANCE.md, PROJECT_STATUS.md, PROVIDER_READINESS.md only | Runs green (Verify and SBOM and cargo-deny, all success) |
 | `47b9b81` | ADR status and PROJECT_STATUS only | Runs green (47345070392, 47345070041, 47345080666, 47345080795) |
 
-Commit `47b9b81` is the current PR #2 head. Its CI covers the same code as `d144436`, plus documentation.
+Commit `47b9b81` was the PR #2 head. PR #2 was merged into `main` as `829f36d` on 2026-12-04 at 13:35:24Z. Its CI covers the same code as `d144436`, plus documentation. CI on `829f36d`: Verify, CycloneDX SBOM, and cargo-deny all `success`.
 
 | ID | Status now | Basis |
 |---|---|---|
