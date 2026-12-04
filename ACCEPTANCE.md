@@ -234,5 +234,18 @@ S2 install: `cargo install --path crates/nokitty-cli --locked --root <scratch>` 
 `printf abc | nokitty hash --alg sha-256` printed
 `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` (FIPS 180-4 example value), exit 0.
 
+Further known answers through the facade (`crates/nokitty/tests/acvp.rs`, 11 tests in all):
+`acvp_mlkem_encapsulation_key_check` (ACVP encapDecap encapsulationKeyCheck, 30 cases, 15 valid imported
+and 15 invalid refused with `InvalidKey`, codec and import agreeing on every case);
+`independent_mlkem_kat_decapsulation_and_implicit_rejection_from_seeds` (post-quantum-cryptography/KAT,
+three parameter sets: seed to `pk`, `ct` to `ss`, invalid `ct_n` to the implicit-rejection secret `ss_n`);
+`independent_mldsa_kat_seed_import_and_verification` (same source, deterministic and hedged for each
+parameter set: seed to `pk`, KAT signature verifies, other context or message is `InvalidSignature`).
+`python3 -I tools/extract_vectors.py <cached sources> <out>` reproduces every committed vector file byte
+for byte, and each `derived_sha256` matches. A one-digit change to `ss_n` or to an ekcheck verdict in a
+working copy fails the corresponding test. ACVP encapsulation with fixed `m` and ML-DSA sigGen remain
+unrun: they need a deterministic-randomness hook in the provider (provider lane).
+`cargo test --workspace --locked -- --include-ignored`: 216 passed, 0 failed.
+
 Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.

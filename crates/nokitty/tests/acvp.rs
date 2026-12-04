@@ -1,6 +1,8 @@
 //! Known-answer tests through the facade over the real OpenSSL provider.
 //!
-//! Primary source: NIST ACVP-Server vectors (ML-DSA keyGen, ML-DSA sigVer pure, ML-KEM keyGen). Secondary:
+//! Primary source: NIST ACVP-Server vectors (ML-DSA keyGen, ML-DSA sigVer pure, ML-KEM keyGen, ML-KEM
+//! encapsulationKeyCheck). Independent secondary: post-quantum-cryptography/KAT (ML-KEM decapsulation and
+//! implicit rejection from seeds; ML-DSA pure, deterministic and hedged). Secondary:
 //! the McGrew-Viega GCM and FIPS 180-4 / FIPS 202 example values as carried in OpenSSL's test data. Each file
 //! in `vectors/` has a `.provenance.toml` naming the pinned upstream file, its SHA-256 and the SHA-256 of the
 //! derived file; `tools/extract_vectors.py` regenerates them byte for byte. It selects and reformats; it never
@@ -443,4 +445,130 @@ fn keys_of_the_wrong_family_are_refused() {
         ),
         ErrorKind::KeyUsageViolation
     );
+}
+
+#[test]
+#[ignore = "needs a supported OpenSSL at runtime"]
+fn acvp_mlkem_encapsulation_key_check() {
+    // ACVP encapDecap, function = encapsulationKeyCheck: FIPS 203 section 7.2 on keys chosen by NIST.
+    let c = ctx(kat_policy());
+    let recs = records(include_str!("vectors/acvp_mlkem_ekcheck.txt"));
+    assert_eq!(recs.len(), 30);
+    let (mut valid, mut invalid) = (0, 0);
+    for r in &recs {
+        let a = alg(&r["set"]);
+        let ek = hex(&r["ek"]);
+        let label = format!("{} tcid {}", r["set"], r["tcid"]);
+        // The SPKI wrapper comes from a generated key of the same parameter set; only the key bytes differ,
+        // because the encoder itself refuses an invalid key.
+        let template = {
+            let kp = c.kem().generate(a).unwrap();
+            c.kem().export_encapsulation_key(&kp.encapsulation).unwrap()
+        };
+        let at = template.len() - ek.len();
+        let mut spki = template.clone();
+        spki[at..].copy_from_slice(&ek);
+        let got = c.kem().import_encapsulation_key(&spki);
+        if r["valid"] == "1" {
+            assert!(encode_spki(a, &ek).is_ok(), "{label}");
+            let k = got.unwrap_or_else(|e| panic!("{label}: {e:?}"));
+            assert_eq!(c.kem().export_encapsulation_key(&k).unwrap(), spki);
+            valid += 1;
+        } else {
+            assert!(encode_spki(a, &ek).is_err(), "{label}");
+            assert_eq!(got.unwrap_err().kind(), ErrorKind::InvalidKey, "{label}");
+            invalid += 1;
+        }
+    }
+    assert_eq!((valid, invalid), (15, 15));
+}
+
+#[test]
+#[ignore = "needs a supported OpenSSL at runtime"]
+fn independent_mlkem_kat_decapsulation_and_implicit_rejection_from_seeds() {
+    // post-quantum-cryptography/KAT, generated independently of NIST: seed d || z gives pk; ct decapsulates
+    // to ss; the invalid ciphertext ct_n decapsulates to the implicit-rejection secret ss_n.
+    let c = ctx(kat_policy());
+    let recs = records(include_str!("vectors/pqkat_mlkem.txt"));
+    assert_eq!(recs.len(), 3);
+    for r in &recs {
+        let a = alg(&r["set"]);
+        let mut seed = hex(&r["d"]);
+        seed.extend(hex(&r["z"]));
+        let der = encode_pkcs8_seed(a, &seed).unwrap();
+        let dk = c
+            .kem()
+            .import_decapsulation_key(der.expose_secret())
+            .unwrap();
+        let ek = c.kem().encapsulation_key(&dk).unwrap();
+        let spki = c.kem().export_encapsulation_key(&ek).unwrap();
+        assert_eq!(
+            decode_spki(&spki).unwrap().key,
+            hex(&r["pk"]),
+            "{}",
+            r["set"]
+        );
+        let ss = c.kem().decapsulate(&dk, &hex(&r["ct"])).unwrap();
+        assert_eq!(
+            ss.expose_secret().as_slice(),
+            hex(&r["ss"]),
+            "{} ss",
+            r["set"]
+        );
+        let ss_n = c.kem().decapsulate(&dk, &hex(&r["ct_n"])).unwrap();
+        assert_eq!(
+            ss_n.expose_secret().as_slice(),
+            hex(&r["ss_n"]),
+            "{} ss_n",
+            r["set"]
+        );
+        assert!(!ss_n.is_from_encapsulation());
+    }
+}
+
+#[test]
+#[ignore = "needs a supported OpenSSL at runtime"]
+fn independent_mldsa_kat_seed_import_and_verification() {
+    // post-quantum-cryptography/KAT ML-DSA pure, deterministic and hedged: seed xi gives pk; the KAT
+    // signature over (msg, ctx) verifies, and fails with any other context or message.
+    let c = ctx(kat_policy());
+    let recs = records(include_str!("vectors/pqkat_mldsa_pure.txt"));
+    assert_eq!(recs.len(), 6);
+    for r in &recs {
+        let a = alg(&r["set"]);
+        let label = format!("{} {}", r["set"], r["mode"]);
+        let der = encode_pkcs8_seed(a, &hex(&r["xi"])).unwrap();
+        let sk = c
+            .signature()
+            .import_signing_key(der.expose_secret())
+            .unwrap();
+        let vk = c.signature().verifying_key(&sk).unwrap();
+        let spki = c.signature().export_verifying_key(&vk).unwrap();
+        assert_eq!(decode_spki(&spki).unwrap().key, hex(&r["pk"]), "{label}");
+        let msg = hex(&r["msg"]);
+        let cx = sctx(&hex(&r["ctx"]));
+        let sig = hex(&r["sig"]);
+        c.signature()
+            .verify(a, &vk, &msg, &cx, &sig)
+            .unwrap_or_else(|e| panic!("{label}: {e:?}"));
+        assert_eq!(
+            c.signature()
+                .verify(a, &vk, &msg, &sctx(b"other"), &sig)
+                .unwrap_err()
+                .kind(),
+            ErrorKind::InvalidSignature
+        );
+        let mut m2 = msg.clone();
+        m2.push(0);
+        assert_eq!(
+            c.signature()
+                .verify(a, &vk, &m2, &cx, &sig)
+                .unwrap_err()
+                .kind(),
+            ErrorKind::InvalidSignature
+        );
+        // A fresh hedged signature from the imported seed also verifies under the KAT public key.
+        let mine = c.signature().sign(&sk, &msg, &cx).unwrap();
+        c.signature().verify(a, &vk, &msg, &cx, &mine).unwrap();
+    }
 }
