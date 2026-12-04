@@ -46,38 +46,45 @@ selected by `rust-toolchain.toml` (confirmed by `rustup show active-toolchain`).
 
 | ID | Acceptance condition | Verification method | Evidence location | Status | Responsible |
 |---|---|---|---|---|---|
-| NK-FND-001 | Workspace builds with a committed lockfile | L3, L4, `cargo metadata --locked` | `Cargo.toml`, `Cargo.lock` | VERIFIED_LOCAL | Agent 01 |
-| NK-FND-002 | CLI supports `--help` and `--version`, performs no crypto | L7, L8, integration tests | `crates/nokitty-cli/` | VERIFIED_LOCAL | Agent 01 |
-| NK-FND-003 | Toolchain pinned and active | `rustup show active-toolchain` | `rust-toolchain.toml`, ADR-0002 | VERIFIED_LOCAL | Agent 01 |
-| NK-FND-004 | Formatting check passes | L2 | `rustfmt.toml`, CI `ci.yml` | VERIFIED_LOCAL | Agent 01 |
-| NK-FND-005 | Clippy passes with warnings denied | L4 | `Cargo.toml` `[workspace.lints]`, CI | VERIFIED_LOCAL | Agent 01 |
-| NK-FND-006 | Unit and integration tests pass | L5 | `crates/nokitty-cli/src/lib.rs`, `tests/cli.rs` | VERIFIED_LOCAL | Agent 01 |
-| NK-FND-007 | Advisory check configured and passes; no advisory ignored | L11, L14 | `deny.toml`, `supply-chain.yml` | VERIFIED_LOCAL | Agent 01 |
-| NK-FND-008 | License check configured and passes | L11, L14 | `deny.toml`, `docs/legal/LICENSING.md` | VERIFIED_LOCAL | Agent 01 |
+| NK-FND-001 | Workspace builds with a committed lockfile | L3, L4, `cargo metadata --locked` | `Cargo.toml`, `Cargo.lock` | VERIFIED_CI | Agent 01 |
+| NK-FND-002 | CLI supports `--help` and `--version`, performs no crypto | L7, L8, integration tests | `crates/nokitty-cli/` | VERIFIED_CI | Agent 01 |
+| NK-FND-003 | Toolchain pinned and active | `rustup show active-toolchain` | `rust-toolchain.toml`, ADR-0002 | VERIFIED_CI | Agent 01 |
+| NK-FND-004 | Formatting check passes | L2 | `rustfmt.toml`, CI `ci.yml` | VERIFIED_CI | Agent 01 |
+| NK-FND-005 | Clippy passes with warnings denied | L4 | `Cargo.toml` `[workspace.lints]`, CI | VERIFIED_CI | Agent 01 |
+| NK-FND-006 | Unit and integration tests pass | L5 | `crates/nokitty-cli/src/lib.rs`, `tests/cli.rs` | VERIFIED_CI | Agent 01 |
+| NK-FND-007 | Advisory check configured and passes; no advisory ignored | L11, L14 | `deny.toml`, `supply-chain.yml` | VERIFIED_CI | Agent 01 |
+| NK-FND-008 | License check configured and passes | L11, L14 | `deny.toml`, `docs/legal/LICENSING.md` | VERIFIED_CI | Agent 01 |
 | NK-FND-009 | Setup documentation sufficient for a new contributor | Clean-clone build and test (section "Clean clone test") | `docs/development/GETTING_STARTED.md` | VERIFIED_LOCAL | Agent 01 |
 | NK-FND-010 | Apache-2.0 `LICENSE` unmodified; `NOTICE` limited; licensing analysis | SHA-256 of `LICENSE` recorded; review | `LICENSE`, `NOTICE`, `docs/legal/LICENSING.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-011 | Attribution framework exists with rules | Review | `THIRD_PARTY_LICENSES.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-012 | Authority matrix, rules, handoffs | Review | `AGENTS.md`, `docs/governance/AGENT_COORDINATION.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-013 | Policy, limitations, and disclosure route; open item recorded | Review; B-2 recorded | `SECURITY.md`, `docs/security/SECURITY_LIMITATIONS.md` | IMPLEMENTED | Agent 01 |
-| NK-FND-014 | Maturity declared consistently | Integration test asserts maturity text | `crates/nokitty-cli/tests/cli.rs` | VERIFIED_LOCAL | Agent 01 |
+| NK-FND-014 | Maturity declared consistently | Integration test asserts maturity text | `crates/nokitty-cli/tests/cli.rs` | VERIFIED_CI | Agent 01 |
 | NK-FND-015 | PR template and contribution rules | Review; PR creation pending (see NK-FND-020) | `.github/pull_request_template.md`, `CONTRIBUTING.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-016 | Status ledger and acceptance ledger exist | Review | `PROJECT_STATUS.md`, this file | IMPLEMENTED | Agent 01 |
 | NK-FND-017 | Provider readiness with sources and verification date | Review of cited sources (2026-12-04) | `docs/development/PROVIDER_READINESS.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-018 | Branding restrictions documented; no final artwork | Review | `branding/BRAND_GUIDELINES.md` | IMPLEMENTED | Agent 01 |
-| NK-FND-019 | CycloneDX SBOM generated | L10 | `.github/workflows/supply-chain.yml` (`sbom` job) | VERIFIED_LOCAL | Agent 01 |
+| NK-FND-019 | CycloneDX SBOM generated | L10 | `.github/workflows/supply-chain.yml` (`sbom` job) | VERIFIED_CI | Agent 01 |
 | NK-FND-020 | Identity verified; branch and PR state recorded | `gh api` and `git ls-remote` results in final report | `PROJECT_STATUS.md`, final report | IN_PROGRESS | Agent 01 |
-| NK-FND-021 | `unsafe` denied; undocumented `unsafe` denied; panic patterns warned | L4 (lint configuration applied to all targets) | `Cargo.toml` `[workspace.lints]` | VERIFIED_LOCAL | Agent 01 |
-| NK-FND-022 | Required-file and link check runs and passes | L12, L13, L14 | `scripts/check-docs.sh`, `ci.yml` | VERIFIED_LOCAL | Agent 01 |
+| NK-FND-021 | `unsafe` denied; undocumented `unsafe` denied; panic patterns warned | L4 (lint configuration applied to all targets) | `Cargo.toml` `[workspace.lints]` | VERIFIED_CI | Agent 01 |
+| NK-FND-022 | Required-file and link check runs and passes | L12, L13, L14 | `scripts/check-docs.sh`, `ci.yml` | VERIFIED_CI | Agent 01 |
 | NK-FND-023 | ADRs exist for each M0 engineering decision | Review | `docs/decisions/` | IMPLEMENTED | Agent 01 |
 
 ### CI status
 
-| Workflow | Commit | Run | Result | Status |
-|---|---|---|---|---|
-| `ci.yml` | recorded in final report | pending | pending | Not VERIFIED_CI until a run completes successfully |
-| `supply-chain.yml` | recorded in final report | pending | pending | Not VERIFIED_CI until a run completes successfully |
+Recorded for head commit `8beab83` (PR #2, `https://github.com/Darth-Necro/NoKitty/pull/2`). The tree is identical to
+the foundation commit `d144436`; this ledger-only commit changes `ACCEPTANCE.md` alone.
 
-No requirement is `VERIFIED_CI` at the time of this writing.
+| Workflow | Event | Run | Result |
+|---|---|---|---|
+| `ci.yml` (Verify, ubuntu-24.04) | pull_request | https://github.com/Darth-Necro/NoKitty/actions/runs/47342841850 | success |
+| `ci.yml` (Verify, ubuntu-24.04) | push | https://github.com/Darth-Necro/NoKitty/actions/runs/47342822115 | success |
+| `supply-chain.yml` (cargo-deny, cargo-cyclonedx) | pull_request | https://github.com/Darth-Necro/NoKitty/actions/runs/47342841789 | success |
+| `supply-chain.yml` (cargo-deny, cargo-cyclonedx) | push | https://github.com/Darth-Necro/NoKitty/actions/runs/47342822194 | success |
+
+Requirements at `VERIFIED_CI` are those whose acceptance condition is exercised by these green jobs:
+NK-FND-001 to 008, 014, 019, 021, 022. NK-FND-009 remains `VERIFIED_LOCAL` (clean-clone test).
+NK-FND-020 remains `IN_PROGRESS` until the PR is merged or the owner accepts the base branch.
 
 ## Clean clone test
 
