@@ -313,5 +313,10 @@ Mutation, each run against the tests above and then reverted (all detected):
 0 failed. fmt, clippy `-D warnings` (workspace, and `nokitty-openssl --features kat-internal`), rustdoc
 `-D warnings` and `check-docs.sh`: OK.
 
-Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
+Not run locally: `cargo deny` (tool not installed in this environment) and OpenSSL 4.1.1. Both ran in CI
+on `3bc3a8f`, and all 7 jobs succeeded:
+- native OpenSSL 4.1.1 (job 145371570156) and 3.5.10 (job 145371570167): 227 passed, 0 failed, 0 ignored,
+  including the 2 `kat_internal` and 2 `release_features` tests;
+- `Verify`: 166 passed, 61 ignored (the native-runtime tests);
+- cargo-deny, refmodel, SBOM and liboqs research jobs: success.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.
