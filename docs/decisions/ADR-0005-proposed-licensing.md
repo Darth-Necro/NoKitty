@@ -1,6 +1,6 @@
 # ADR-0005: Proposed licensing
 
-- **Status:** Proposed
+- **Status:** Accepted (owner approval, 2026-12-04)
 - **Date:** 2026-12-04
 - **Author:** Agent 01 (Foundation)
 - **Review required from:** owner; counsel for items L-2 and L-3 in `docs/legal/LICENSING.md`

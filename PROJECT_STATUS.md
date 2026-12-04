@@ -43,7 +43,7 @@ Recorded in `ACCEPTANCE.md` (per requirement) and in the M0 final report.
 
 | ID | Blocker | Type | Required action | Owner |
 |---|---|---|---|---|
-| B-1 | Resolved 2026-12-04: `main` created as a README-only base commit (`27bc49a`); PR #2 opened against it. Owner to confirm this base. | Resolved; owner confirmation pending | Project owner | Project owner |
+| B-1 | Resolved 2026-12-04: `main` created as a README-only base commit (`27bc49a`); PR #2 opened against it. Owner to confirm this base. | Resolved; base confirmed by owner 2026-12-04 | Project owner | Project owner |
 | B-2 | No security reporting channel has been configured. | External | Enable GitHub private vulnerability reporting or designate a contact | Project owner |
 | B-3 | Upstream OpenSSL release-support policy not verified (network restriction). | External (environment) | Verify when network allows | Agent 01 |
 | B-4 | Export-control and trademark review not performed. | Legal | Counsel review | Project owner |

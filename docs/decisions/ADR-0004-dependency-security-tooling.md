@@ -1,6 +1,6 @@
 # ADR-0004: Dependency security tooling
 
-- **Status:** Proposed
+- **Status:** Accepted (owner approval, 2026-12-04)
 - **Date:** 2026-12-04
 - **Author:** Agent 01 (Foundation)
 - **Review required from:** owner

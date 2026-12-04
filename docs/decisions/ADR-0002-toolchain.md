@@ -1,6 +1,6 @@
 # ADR-0002: Development toolchain selection
 
-- **Status:** Proposed
+- **Status:** Accepted (owner approval, 2026-12-04)
 - **Date:** 2026-12-04
 - **Author:** Agent 01 (Foundation)
 - **Review required from:** owner
