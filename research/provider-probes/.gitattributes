@@ -1,0 +1,3 @@
+# Raw captured tool output: trailing whitespace is part of the evidence.
+evidence/* -whitespace
+fixtures/* -whitespace

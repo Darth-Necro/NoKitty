@@ -30,4 +30,4 @@ No requirement is marked VERIFIED for anything that was not executed. "Implement
 | NK-PROV-021 | Reproducible provider build instructions | **VERIFIED** for Linux x86-64 | `tools/build_providers.sh` (SHA-pinned) — end-to-end execution recorded in PROVIDER_VERIFICATION. Other platforms not claimed. |
 | NK-PROV-022 | Architecture handoff to Opus | **DOCUMENTED** | SONNET_HANDOFF §A. |
 | NK-PROV-023 | Verification handoff to Haiku | **DOCUMENTED** | SONNET_HANDOFF §B. |
-| NK-PROV-024 | GitHub integration | **see SONNET_HANDOFF §D** | Updated after push/PR verification. |
+| NK-PROV-024 | GitHub integration | **PARTIAL** | Branch pushed (sha256 repo), `origin/main` merged without rewrite, draft PR opened; CI result recorded in SONNET_HANDOFF §D / PR. Branch name deviates from the prompt (`sonnet/002-provider-engineering`). |
