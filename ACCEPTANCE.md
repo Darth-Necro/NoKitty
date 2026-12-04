@@ -217,7 +217,11 @@ doctests in `crates/nokitty/src/keys.rs` pin that (each snippet compiled separat
 E0308; the corrected snippet compiles). Mutation checks: accepting a non-minimal `81` or `82` length,
 removing the key-state gate and removing the G4 minimum-category gate each fail exactly one test.
 `cargo test --workspace --locked -- --include-ignored`: 205 passed, 0 failed; clippy `-D warnings` and fmt
-exit 0.
+exit 0. Added after: `n12_pkcs8_v2_embedded_public_key_must_match_the_seed` (`KEY_FORMATS.md` §3 rules 5
+and 6, all six parameter sets, hand-built RFC 5958 v2 structures; a matching key imports, another key's
+or a one-bit-flipped `publicKey` is `InvalidKey`, `publicKey` in v1 and `attributes` are
+`MalformedEncoding`, version 2 is `UnsupportedFormatVersion`). Removing the derived-versus-embedded
+comparison in either the ML-DSA or the ML-KEM import path fails this test.
 
 Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.

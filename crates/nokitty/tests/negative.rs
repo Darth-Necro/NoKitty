@@ -681,7 +681,171 @@ fn n12_der_non_minimal_lengths_trailing_and_truncated_through_import() {
     // Version INTEGER 0 encoded with a redundant leading zero octet: `02 02 00 00`.
     let mut nm = vec![0x30, 0x35, 0x02, 0x02, 0x00, 0x00];
     nm.extend(&p8[5..]);
-    assert!(p8_import(&nm).is_err(), "non-minimal INTEGER accepted");
+    malformed(p8_import(&nm), "PKCS#8 non-minimal version INTEGER");
+}
+
+/// DER TLV with a minimal definite length (at most two length octets).
+fn tlv(tag: u8, content: &[u8]) -> Vec<u8> {
+    let mut out = vec![tag];
+    let n = content.len();
+    if n < 0x80 {
+        out.push(u8::try_from(n).unwrap());
+    } else if n < 0x100 {
+        out.extend([0x81, u8::try_from(n).unwrap()]);
+    } else {
+        out.push(0x82);
+        out.extend(u16::try_from(n).unwrap().to_be_bytes());
+    }
+    out.extend(content);
+    out
+}
+
+/// RFC 5958 `OneAsymmetricKey` with the seed-only `privateKey` choice, built field by field so that a v2
+/// `publicKey` (`[1] IMPLICIT BIT STRING`) and stray `attributes` (`[0]`) can be placed.
+fn one_asymmetric_key(
+    version: u8,
+    algorithm_identifier: &[u8],
+    seed: &[u8],
+    attributes: bool,
+    public_key: Option<&[u8]>,
+) -> Vec<u8> {
+    let mut body = tlv(0x02, &[version]);
+    body.extend(algorithm_identifier);
+    body.extend(tlv(0x04, &tlv(0x80, seed)));
+    if attributes {
+        body.extend(tlv(0xa0, &[]));
+    }
+    if let Some(pk) = public_key {
+        let mut bits = vec![0u8];
+        bits.extend(pk);
+        body.extend(tlv(0x81, &bits));
+    }
+    tlv(0x30, &body)
+}
+
+#[test]
+#[ignore = "needs a supported OpenSSL at runtime"]
+fn n12_pkcs8_v2_embedded_public_key_must_match_the_seed() {
+    // KEY_FORMATS.md section 3 rules 5 and 6: a v2 `publicKey` must have the exact length and equal the
+    // public key derived from the seed; v1 may not carry one; `attributes` are refused.
+    let c = ctx(all_params());
+    for a in KEMS.into_iter().chain(DSAS) {
+        let kem = KEMS.contains(&a);
+        let (v1, spki, other_spki) = if kem {
+            let kp = c.kem().generate(a).unwrap();
+            let other = c.kem().generate(a).unwrap();
+            (
+                c.kem()
+                    .export_private_key_pkcs8_seed(&kp.decapsulation)
+                    .unwrap()
+                    .expose_secret()
+                    .clone(),
+                c.kem().export_encapsulation_key(&kp.encapsulation).unwrap(),
+                c.kem()
+                    .export_encapsulation_key(&other.encapsulation)
+                    .unwrap(),
+            )
+        } else {
+            let kp = c.signature().generate(a).unwrap();
+            let other = c.signature().generate(a).unwrap();
+            (
+                c.signature()
+                    .export_private_key_pkcs8_seed(&kp.signing)
+                    .unwrap()
+                    .expose_secret()
+                    .clone(),
+                c.signature().export_verifying_key(&kp.verifying).unwrap(),
+                c.signature()
+                    .export_verifying_key(&other.verifying)
+                    .unwrap(),
+            )
+        };
+        let import = |der: &[u8]| -> Result<Vec<u8>, ErrorKind> {
+            if kem {
+                let dk = c
+                    .kem()
+                    .import_decapsulation_key(der)
+                    .map_err(|e| e.kind())?;
+                let ek = c.kem().encapsulation_key(&dk).unwrap();
+                Ok(c.kem().export_encapsulation_key(&ek).unwrap())
+            } else {
+                let sk = c
+                    .signature()
+                    .import_signing_key(der)
+                    .map_err(|e| e.kind())?;
+                let vk = c.signature().verifying_key(&sk).unwrap();
+                Ok(c.signature().export_verifying_key(&vk).unwrap())
+            }
+        };
+        let seed_len = if kem { 64 } else { 32 };
+        // v1 seed-only as exported: `30 LL | 02 01 00 | 30 0b <OID> | 04 .. 80 .. <seed>`.
+        assert_eq!(&v1[2..7], &[0x02, 0x01, 0x00, 0x30, 0x0b]);
+        let alg_id = &v1[5..18];
+        let seed = &v1[v1.len() - seed_len..];
+        let pk = decode_spki(&spki).unwrap().key;
+        let other_pk = decode_spki(&other_spki).unwrap().key;
+        assert_ne!(pk, other_pk);
+
+        // The builder reproduces the exporter's v1 bytes exactly, so the cases below differ only where stated.
+        assert_eq!(one_asymmetric_key(0, alg_id, seed, false, None), v1);
+        assert_eq!(import(&v1).unwrap(), spki);
+
+        let v2_ok = one_asymmetric_key(1, alg_id, seed, false, Some(&pk));
+        assert_eq!(import(&v2_ok).unwrap(), spki, "{a:?}: v2 with matching key");
+        assert_eq!(
+            import(&one_asymmetric_key(1, alg_id, seed, false, None)).unwrap(),
+            spki,
+            "{a:?}: v2 without publicKey"
+        );
+        assert_eq!(
+            import(&one_asymmetric_key(1, alg_id, seed, false, Some(&other_pk))),
+            Err(ErrorKind::InvalidKey),
+            "{a:?}: v2 with another key's publicKey"
+        );
+        let mut flipped = pk.clone();
+        let last = flipped.len() - 1;
+        flipped[last] ^= 0x01;
+        assert_eq!(
+            import(&one_asymmetric_key(1, alg_id, seed, false, Some(&flipped))),
+            Err(ErrorKind::InvalidKey),
+            "{a:?}: v2 with one bit of publicKey flipped"
+        );
+        assert_eq!(
+            import(&one_asymmetric_key(
+                1,
+                alg_id,
+                seed,
+                false,
+                Some(&pk[..pk.len() - 1])
+            )),
+            Err(ErrorKind::InvalidKey),
+            "{a:?}: v2 with a short publicKey"
+        );
+        if kem {
+            let mut bad = pk.clone();
+            set_coefficient(&mut bad, 0, 3329);
+            assert_eq!(
+                import(&one_asymmetric_key(1, alg_id, seed, false, Some(&bad))),
+                Err(ErrorKind::InvalidKey),
+                "{a:?}: v2 publicKey failing FIPS 203 7.2"
+            );
+        }
+        assert_eq!(
+            import(&one_asymmetric_key(0, alg_id, seed, false, Some(&pk))),
+            Err(ErrorKind::MalformedEncoding),
+            "{a:?}: publicKey in v1"
+        );
+        assert_eq!(
+            import(&one_asymmetric_key(1, alg_id, seed, true, Some(&pk))),
+            Err(ErrorKind::MalformedEncoding),
+            "{a:?}: attributes"
+        );
+        assert_eq!(
+            import(&one_asymmetric_key(2, alg_id, seed, false, None)),
+            Err(ErrorKind::UnsupportedFormatVersion),
+            "{a:?}: version 2"
+        );
+    }
 }
 
 #[test]
