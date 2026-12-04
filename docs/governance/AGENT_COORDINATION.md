@@ -70,10 +70,10 @@ the owner of the decision, and proceeds with independent work.
 
 ## Integration baseline (PROMPT CODE 004, 2026-12-04)
 
-- **Authoritative integration branch:** `main`. It holds the README-only base (`27bc49a`) and, once PR #2 merges, the foundation.
+- **Authoritative integration branch:** `main`. It holds the README-only base (`27bc49a`) and the foundation (merge of PR #2 at `829f36d`, 2026-12-04).
   Until the owner changes the default branch, the repository default remains the session branch `claude/dreamy-cerf-22mhbs`.
   Target `main` explicitly in every pull request.
-- **Current foundation commit:** `47b9b81` on `claude/dreamy-cerf-22mhbs` (PR #2). CI green on that commit.
+- **Current foundation commit:** `829f36d` on `main` (merge of PR #2; PR #2 head was `47b9b81`). CI green on `829f36d`.
 - **Toolchain:** `rust-toolchain.toml` pins 1.97.0. Use the pinned toolchain; do not change the pin without an ADR.
 - **Verification before any PR:** `bash scripts/verify.sh`. It runs formatting, check, Clippy with warnings denied, tests,
   rustdoc, the CLI smoke tests, the documentation checker, and `cargo deny`.

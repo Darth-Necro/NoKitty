@@ -14,12 +14,12 @@ Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md).
 | Repository | `Darth-Necro/NoKitty`, public | `GET repos/Darth-Necro/NoKitty` |
 | Default branch | `claude/dreamy-cerf-22mhbs` (session branch). **Not yet `main`.** Owner action B-1. | `default_branch` field |
 | `main` | `829f36d`, merge of PR #2 (foundation). CI on that commit: CI, SBOM, cargo-deny, Verify all success. | `GET branches`, check runs |
-| Foundation branch head | `47b9b81` (owner acceptance of ADRs and base confirmation) | `GET branches`, `git ls-remote` |
+| Foundation PR #2 head (merged) | `47b9b81` (owner acceptance of ADRs and base confirmation); merged into `main` as `829f36d` | `GET pulls/2`, `git ls-remote` |
 | PR #2 (foundation) | **Merged** into `main` at 2026-12-04 13:35:24Z (merge commit `829f36d`) by account `Darth-Necro`. Not merged by this agent. Marked ready for review at 13:35:04Z by the same account. | PR #2 API (`merged: true`) |
 | CI on `47b9b81` | CI and Supply chain, push and pull_request: all success | Actions runs 47345070392, 47345070041, 47345080666, 47345080795 |
-| Session branch head | `5f17bb8` carries post-merge status documents not yet on `main`; submitted as a separate draft PR to `main`. | `git ls-remote` |
-| PR #1 (Dependabot) | `actions/upload-artifact` 6.0.0 → 7.0.2. Base: session branch. CI success on head `2773bb3`. Not merged. | PR listing; check runs |
-| PR #3 (Dependabot) | `actions/checkout` 6.0.3 → 7.0.1. Base: session branch. CI success on head `b7e37e7`. Not merged. | PR listing; check runs |
+| Session branch head | Carries post-merge status documents not yet on `main`. Submitted as draft PR #4 to `main` (CI green on PR #4 head `cb1555f`, the pre-reconciliation head). | `git ls-remote`; `GET pulls/4` |
+| PR #1 (Dependabot) | `actions/upload-artifact` 6.0.0 → 7.0.2. Base: `main` (retargeted from the session branch on 2026-12-04). CI success on head `2773bb3`. Not merged. | `GET pulls/1`; check runs |
+| PR #3 (Dependabot) | `actions/checkout` 6.0.3 → 7.0.1. Base: `main` (retargeted from the session branch on 2026-12-04). CI success on head `b7e37e7`. Not merged. | `GET pulls/3`; check runs |
 | Private vulnerability reporting | **Disabled** (`enabled: false`) | `GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` |
 | Repository description and topics | Not set. Owner-specified values were not applied; the proxy refused the settings write. | `GET repos/Darth-Necro/NoKitty` |
 
@@ -29,9 +29,9 @@ Assignment is distinct from verified implementation.
 
 | Agent | Assignment | Status | Verified implementation |
 |---|---|---|---|
-| Agent 01 (Haiku) | M0 foundation (PROMPT CODE 001, 004) | IMPLEMENTED; CI-verified on `47b9b81` | Repository on `47b9b81` |
+| Agent 01 (Haiku) | M0 foundation (PROMPT CODE 001, 004) | IMPLEMENTED; merged into `main`; CI-verified on `829f36d` | `main` at `829f36d` |
 | Agent 02 (Sonnet) | PROMPT CODE 002: provider engineering | ASSIGNED. No branch visible on the remote as of 2026-12-04. | None in repository |
-| Agent 03 (Opus) | PROMPT CODE 003: cryptographic architecture | ASSIGNED. No branch visible on the remote as of 2026-12-04. | None in repository |
+| Agent 03 (Opus) | PROMPT CODE 003: cryptographic architecture | IN_PROGRESS. Remote branch `claude/zealous-ramanujan-g2gesj` (commit `e29dcc5`, "Add executable architectural reference model") exists. Not on `main`; not reviewed or verified by Agent 01; not modified by Agent 01. | Reference model on a remote branch only. Not integrated. |
 | Owner | Release authority, default branch, repository settings | ACTIVE | — |
 
 ## Completed requirements
@@ -48,7 +48,7 @@ implemented. Those at `VERIFIED_CI` have a green run on `8beab83` or on `47b9b81
 
 | ID | Blocker | Type | Required action | Owner |
 |---|---|---|---|---|
-| B-1 | Default branch is still the session branch. `main` exists (`27bc49a`) but is not the default. | Owner action | Change default branch to `main` (see "Owner actions") | Project owner |
+| B-1 | Default branch is still the session branch. `main` (`829f36d`) holds the foundation but is not the default. | Owner action | Change default branch to `main` (see "Owner actions") | Project owner |
 | B-2 | Private vulnerability reporting is disabled. | Owner action | Enable it (see "Owner actions") | Project owner |
 | B-3 | OpenSSL release-support policy unverifiable: `openssl-library.org` and `docs.openssl.org` refused by the egress proxy (HTTP 403). | External (environment) | Owner decides on a network allowlist change | Project owner |
 | B-4 | Trademark and export-control review not performed. | Legal | Counsel review | Project owner |
@@ -73,7 +73,7 @@ Owner acceptance of ADR-0001 to ADR-0006 and confirmation of `main` as the base 
 
 These cannot be done from this agent session. Exact steps:
 
-**B-1 — default branch.** Settings → Branches → Default branch → select `main` → Update → confirm. Pull requests #1 and #3 target the session branch; retarget them to `main` before merging, or close them and let Dependabot reopen them.
+**B-1 — default branch.** Settings → Branches → Default branch → select `main` → Update → confirm. Pull requests #1 and #3 were retargeted to `main` on 2026-12-04. Nothing further is required for them under B-1.
 Equivalent API (requires admin): `gh api -X PATCH repos/Darth-Necro/NoKitty -f default_branch=main`
 
 **B-2 — private vulnerability reporting.** Settings → Code security → Private vulnerability reporting → Enable.
@@ -94,7 +94,7 @@ Equivalent API (requires admin): `gh api -X PUT repos/Darth-Necro/NoKitty/privat
 ## Next integration dependencies
 
 1. Owner default-branch change to `main` (B-1).
-2. Merge of the post-merge status PR into `main` (submitted by this agent; owner approval).
-3. Dependabot PRs #1 and #3 retargeted to `main`, then reviewed.
+2. Merge of the post-merge status PR (draft PR #4, base `main`) into `main`. Owner approval required.
+3. Dependabot PRs #1 and #3 (base `main`): owner review and decision. Not auto-merged.
 4. Agent 03 decision on the liboqs runtime role (blocks any liboqs integration).
-5. Sonnet and Opus branches: none visible yet. Their work is not represented as present in the repository.
+5. Agent 03 branch `claude/zealous-ramanujan-g2gesj` is not integrated. Integration requires an accepted ADR or contract and a pull request under AGENT_COORDINATION.md. Sonnet: no branch visible on the remote.
