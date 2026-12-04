@@ -3,9 +3,47 @@
 use crate::policy::DenyReason;
 use std::fmt;
 
-/// Public error categories. `#[non_exhaustive]` in production.
+/// Public error categories.
+///
+/// Non-exhaustive (`PUBLIC_API.md` §5): a match outside `nokitty-core` that names every variant still
+/// needs a wildcard arm, so adding a variant is not a breaking change.
+///
+/// ```compile_fail,E0004
+/// fn f(x: nokitty_core::errors::ErrorKind) -> u8 {
+///     match x {
+/// #       nokitty_core::errors::ErrorKind::ProviderUnavailable => 0,
+/// #       nokitty_core::errors::ErrorKind::ProviderInitialization => 0,
+/// #       nokitty_core::errors::ErrorKind::ProviderVersionRejected => 0,
+/// #       nokitty_core::errors::ErrorKind::ProviderNotAuthorized => 0,
+/// #       nokitty_core::errors::ErrorKind::ProviderMismatch => 0,
+/// #       nokitty_core::errors::ErrorKind::UnsupportedAlgorithm => 0,
+/// #       nokitty_core::errors::ErrorKind::UnauthorizedAlgorithm => 0,
+/// #       nokitty_core::errors::ErrorKind::UnsupportedOperation => 0,
+/// #       nokitty_core::errors::ErrorKind::InvalidKey => 0,
+/// #       nokitty_core::errors::ErrorKind::KeyUsageViolation => 0,
+/// #       nokitty_core::errors::ErrorKind::KeyStateViolation => 0,
+/// #       nokitty_core::errors::ErrorKind::KeyInvocationLimitReached => 0,
+/// #       nokitty_core::errors::ErrorKind::InvalidInputLength => 0,
+/// #       nokitty_core::errors::ErrorKind::MalformedEncoding => 0,
+/// #       nokitty_core::errors::ErrorKind::UnknownAlgorithmIdentifier => 0,
+/// #       nokitty_core::errors::ErrorKind::UnsupportedFormatVersion => 0,
+/// #       nokitty_core::errors::ErrorKind::AuthenticationFailed => 0,
+/// #       nokitty_core::errors::ErrorKind::InvalidSignature => 0,
+/// #       nokitty_core::errors::ErrorKind::RandomnessFailure => 0,
+/// #       nokitty_core::errors::ErrorKind::ResourceLimitExceeded => 0,
+/// #       nokitty_core::errors::ErrorKind::InternalProviderFailure => 0,
+/// #       nokitty_core::errors::ErrorKind::InvalidPolicy => 0,
+/// #       nokitty_core::errors::ErrorKind::PolicyDenied => 0,
+/// #       nokitty_core::errors::ErrorKind::PolicyExpired => 0,
+/// #       nokitty_core::errors::ErrorKind::UnauthorizedMigration => 0,
+/// #       nokitty_core::errors::ErrorKind::UnauthorizedRecovery => 0,
+/// #       nokitty_core::errors::ErrorKind::Internal => 0,
+///     }
+/// }
+/// ```
 #[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ErrorKind {
     ProviderUnavailable,
     ProviderInitialization,

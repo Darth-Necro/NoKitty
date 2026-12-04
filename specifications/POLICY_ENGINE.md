@@ -1,6 +1,6 @@
 # Cryptographic Policy Engine
 
-Status: PROPOSED (ADR-0107; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Executable form: `reference-models/nokitty-refmodel/src/policy.rs`.
+Status: PROPOSED (ADR-0107; governing ADR accepted by the owner 2026-12-04; this document itself is not separately accepted). Executable form: `reference-models/nokitty-refmodel/src/policy.rs`.
 Tests: `tests/invariants.rs` (`nk_pol_*`, `nk_inv_002/004/013/016/017/018`, `nk_arch_004`).
 
 ## 1. Distinctions the engine enforces
@@ -44,6 +44,17 @@ algorithm × operation × key state) [NK-ARCH-004].
 
 **Rules never use wildcards.** Each rule names one concrete algorithm, so a future registry entry can
 never become authorized implicitly.
+
+**Named defaults** (`PolicyDefaults`, attached with `Policy::with_defaults`). These are optional. A policy
+may name a default KEM and a default signature algorithm, which callers read through `default_kem()` and
+`default_signature()` and then pass explicitly (`PUBLIC_API.md` §4 rule 3). A default is rejected
+(`InvalidDefault`) unless it belongs to the right family and the policy's own gates G1, G2, G4 and G5
+authorize it:
+- a default KEM needs `GenerateKey`, `Encapsulate` and `Decapsulate`;
+- a default signature algorithm needs `GenerateKey`, `Sign` and `Verify`.
+
+`evaluate` never reads the defaults, so they cannot authorize anything. A document built with
+`Policy::new` has none.
 
 ## 4. Validation (reject ambiguous or impossible configurations)
 
@@ -115,8 +126,8 @@ or signature that "says" it uses some algorithm has no effect on the decision.
 
 | Profile | Contents |
 |---|---|
-| `nokitty-default` v1 | Operational mode. `min_category = 3`. Provider `openssl` with versions [3.5.0, 3.6.0) ∪ [4.0.0, 4.2.0). Allow every applicable operation for each `in_default_policy` algorithm (`ALGORITHM_REGISTRY.md` §3.1). Imported-key seal: false. |
-| `nokitty-strict` v1 | As default, but `min_category = 5`. KEM `ml-kem-1024` only; signatures `ml-dsa-87` only; hashes SHA-384/512 and SHA3-512; HKDF-SHA-384/512. |
+| `nokitty-default` v1 | Operational mode. `min_category = 3`. Provider `openssl` with versions [3.5.0, 3.6.0) ∪ [4.0.0, 4.2.0). Allow every applicable operation for each `in_default_policy` algorithm (`ALGORITHM_REGISTRY.md` §3.1). Imported-key seal: false. Defaults: KEM `ml-kem-768`, signature `ml-dsa-65`. |
+| `nokitty-strict` v1 | As default, but `min_category = 5`. KEM `ml-kem-1024` only; signatures `ml-dsa-87` only; hashes SHA-384/512 and SHA3-512; HKDF-SHA-384/512. Defaults: KEM `ml-kem-1024`, signature `ml-dsa-87`. |
 | `nokitty-research` v1 (feature `research`) | Research mode, provider `liboqs` (Research class). Rules name ML-KEM and ML-DSA sets plus `x25519-ml-kem-768`. A separate lineage, so it can never be installed over an operational policy (`InstallError::ModeChange` / `LineageMismatch`). |
 
 v0.1 accepts **no externally supplied policy files**. Applications construct policies through the

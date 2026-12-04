@@ -1,6 +1,6 @@
 # Crate Architecture
 
-Status: PROPOSED (ADR-0108; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Supersedes the provisional subsystem list proposed in PROMPT CODE 003
+Status: PROPOSED (ADR-0108; governing ADR accepted by the owner 2026-12-04; this document itself is not separately accepted). Supersedes the provisional subsystem list proposed in PROMPT CODE 003
 §43 for v0.1. Workspace scaffolding is Agent 01's (ADR-0001). This document fixes *boundaries*.
 
 ## 1. Review of the proposed 14 crates

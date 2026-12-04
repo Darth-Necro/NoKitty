@@ -1,0 +1,11 @@
+# VERIFICATION_STRATEGY.md section 4.2 provenance manifest.
+role           = "secondary"
+original       = "NIST FIPS 180-4 and FIPS 202 example values"
+sources        = [
+  { url = "https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/test/recipes/30-test_evp_data/evpmd_sha.txt", sha256 = "1cdaa355477300fd3c0ad453d2f6c13f528f3b127af83ff03dbfbf2bf33029c4" },
+]
+license        = ["Apache-2.0 (OpenSSL 3.x)"]
+retrieved      = "2026-12-04"
+transformation = "tools/extract_vectors.py (selection and layout only)"
+derived_sha256 = "c217dda1918ed30e61488e2d7d33524a1367556ede01ceb30e1daf18e5b85f35"
+reviewed_by    = "Agent 03 (pending independent review)"

@@ -90,7 +90,12 @@ pub enum FormatError {
 
 impl From<FormatError> for ErrorKind {
     fn from(e: FormatError) -> ErrorKind {
-        use FormatError::*;
+        use FormatError::{
+            AlgorithmNotAllowed, AttributesRejected, BadLength, BadTag, BitStringUnusedBits,
+            BothFormRejected, EncapsulationKeyCheck, ExpandedKeyRejected, MalformedOid,
+            ParametersPresent, PublicKeyInV1, TooLarge, TrailingData, Truncated, UnknownOid,
+            UnsupportedVersion, WrongKeyLength,
+        };
         match e {
             TooLarge => ErrorKind::ResourceLimitExceeded,
             Truncated | BadTag | BadLength | TrailingData | ParametersPresent
@@ -254,6 +259,10 @@ fn check_public_key(alg: Algorithm, key: &[u8], expected: usize) -> Result<(), F
 }
 
 /// Decode a DER `SubjectPublicKeyInfo`.
+///
+/// # Errors
+///
+/// A [`FormatError`] for any deviation from the rules in the module documentation.
 pub fn decode_spki(der: &[u8]) -> Result<SubjectPublicKey, FormatError> {
     let mut r = Reader::new(single(der, TAG_SEQUENCE)?);
     let (algorithm, pk_len, _) = algorithm_identifier(&mut r)?;
@@ -267,6 +276,10 @@ pub fn decode_spki(der: &[u8]) -> Result<SubjectPublicKey, FormatError> {
 }
 
 /// Decode a DER seed-only `OneAsymmetricKey`.
+///
+/// # Errors
+///
+/// A [`FormatError`] for any deviation from the rules in the module documentation.
 pub fn decode_pkcs8_seed(der: &[u8]) -> Result<SeedPrivateKey, FormatError> {
     let mut r = Reader::new(single(der, TAG_SEQUENCE)?);
 
@@ -320,56 +333,65 @@ pub fn decode_pkcs8_seed(der: &[u8]) -> Result<SeedPrivateKey, FormatError> {
     })
 }
 
-fn push_tlv(out: &mut Vec<u8>, tag: u8, content: &[u8]) {
+fn push_tlv(out: &mut Vec<u8>, tag: u8, content: &[u8]) -> Result<(), FormatError> {
     out.push(tag);
-    let n = content.len();
-    if n < 0x80 {
-        out.push(u8::try_from(n).expect("< 0x80"));
-    } else if n < 0x100 {
-        out.extend([0x81, u8::try_from(n).expect("< 0x100")]);
-    } else {
-        let n16 = u16::try_from(n).expect("bounded by MAX_DER");
-        out.push(0x82);
-        out.extend(n16.to_be_bytes());
+    match (u8::try_from(content.len()), u16::try_from(content.len())) {
+        (Ok(n), _) if n < 0x80 => out.push(n),
+        (Ok(n), _) => out.extend([0x81, n]),
+        (Err(_), Ok(n)) => {
+            out.push(0x82);
+            out.extend(n.to_be_bytes());
+        }
+        (Err(_), Err(_)) => return Err(FormatError::TooLarge),
     }
     out.extend_from_slice(content);
+    Ok(())
 }
 
-fn algorithm_identifier_der(alg: Algorithm) -> Vec<u8> {
-    let oid_tlv = oid::encode(alg.oid().expect("key_lengths() implies an OID"));
+fn algorithm_identifier_der(alg: Algorithm) -> Result<Vec<u8>, FormatError> {
+    let arcs = alg.oid().ok_or(FormatError::AlgorithmNotAllowed)?;
+    let oid_tlv = oid::encode(arcs).map_err(|_| FormatError::MalformedOid)?;
     let mut out = Vec::new();
-    push_tlv(&mut out, TAG_SEQUENCE, &oid_tlv);
-    out
+    push_tlv(&mut out, TAG_SEQUENCE, &oid_tlv)?;
+    Ok(out)
 }
 
 /// Encode a `SubjectPublicKeyInfo`. Validates the key exactly as [`decode_spki`] does.
+///
+/// # Errors
+///
+/// `AlgorithmNotAllowed`, `WrongKeyLength` or `EncapsulationKeyCheck`.
 pub fn encode_spki(alg: Algorithm, key: &[u8]) -> Result<Vec<u8>, FormatError> {
     let (pk_len, _) = key_lengths(alg).ok_or(FormatError::AlgorithmNotAllowed)?;
     check_public_key(alg, key, pk_len)?;
     let mut bits = Vec::with_capacity(key.len() + 1);
     bits.push(0);
     bits.extend_from_slice(key);
-    let mut body = algorithm_identifier_der(alg);
-    push_tlv(&mut body, TAG_BIT_STRING, &bits);
+    let mut body = algorithm_identifier_der(alg)?;
+    push_tlv(&mut body, TAG_BIT_STRING, &bits)?;
     let mut out = Vec::new();
-    push_tlv(&mut out, TAG_SEQUENCE, &body);
+    push_tlv(&mut out, TAG_SEQUENCE, &body)?;
     Ok(out)
 }
 
 /// Encode a v1 seed-only `OneAsymmetricKey` (the only private form `NoKitty` produces,
 /// `KEY_FORMATS.md` §4 rule 2). Output is deterministic.
+///
+/// # Errors
+///
+/// `AlgorithmNotAllowed` or `WrongKeyLength`.
 pub fn encode_pkcs8_seed(alg: Algorithm, seed: &[u8]) -> Result<SecretVec, FormatError> {
     let (_, seed_len) = key_lengths(alg).ok_or(FormatError::AlgorithmNotAllowed)?;
     if seed.len() != seed_len {
         return Err(FormatError::WrongKeyLength);
     }
     let mut choice = Vec::with_capacity(seed_len + 2);
-    push_tlv(&mut choice, TAG_SEED, seed);
+    push_tlv(&mut choice, TAG_SEED, seed)?;
     let mut body = vec![TAG_INTEGER, 0x01, 0x00];
-    body.extend(algorithm_identifier_der(alg));
-    push_tlv(&mut body, TAG_OCTET_STRING, &choice);
+    body.extend(algorithm_identifier_der(alg)?);
+    push_tlv(&mut body, TAG_OCTET_STRING, &choice)?;
     let mut out = Vec::new();
-    push_tlv(&mut out, TAG_SEQUENCE, &body);
+    push_tlv(&mut out, TAG_SEQUENCE, &body)?;
     Ok(Secret::new(out))
 }
 
@@ -504,25 +526,25 @@ mod tests {
 
     fn pkcs8_with_choice(alg: Algorithm, choice: &[u8]) -> Vec<u8> {
         let mut body = vec![TAG_INTEGER, 1, 0];
-        body.extend(algorithm_identifier_der(alg));
-        push_tlv(&mut body, TAG_OCTET_STRING, choice);
+        body.extend(algorithm_identifier_der(alg).unwrap());
+        push_tlv(&mut body, TAG_OCTET_STRING, choice).unwrap();
         let mut out = Vec::new();
-        push_tlv(&mut out, TAG_SEQUENCE, &body);
+        push_tlv(&mut out, TAG_SEQUENCE, &body).unwrap();
         out
     }
 
     fn expanded_form(alg: Algorithm) -> Vec<u8> {
         let mut choice = Vec::new();
-        push_tlv(&mut choice, TAG_OCTET_STRING, &vec![0u8; expanded_len(alg)]);
+        push_tlv(&mut choice, TAG_OCTET_STRING, &vec![0u8; expanded_len(alg)]).unwrap();
         pkcs8_with_choice(alg, &choice)
     }
 
     fn both_form(alg: Algorithm) -> Vec<u8> {
         let mut inner = Vec::new();
-        push_tlv(&mut inner, TAG_OCTET_STRING, &seed_for(alg));
-        push_tlv(&mut inner, TAG_OCTET_STRING, &vec![0u8; expanded_len(alg)]);
+        push_tlv(&mut inner, TAG_OCTET_STRING, &seed_for(alg)).unwrap();
+        push_tlv(&mut inner, TAG_OCTET_STRING, &vec![0u8; expanded_len(alg)]).unwrap();
         let mut choice = Vec::new();
-        push_tlv(&mut choice, TAG_SEQUENCE, &inner);
+        push_tlv(&mut choice, TAG_SEQUENCE, &inner).unwrap();
         pkcs8_with_choice(alg, &choice)
     }
 
@@ -606,20 +628,20 @@ mod tests {
 
         // NULL parameters in AlgorithmIdentifier.
         let mut body = vec![TAG_INTEGER, 1, 0];
-        let mut algid = oid::encode(Algorithm::MlKem768.oid().unwrap());
+        let mut algid = oid::encode(Algorithm::MlKem768.oid().unwrap()).unwrap();
         algid.extend([0x05, 0x00]);
-        push_tlv(&mut body, TAG_SEQUENCE, &algid);
+        push_tlv(&mut body, TAG_SEQUENCE, &algid).unwrap();
         let mut choice = Vec::new();
-        push_tlv(&mut choice, TAG_SEED, &seed_for(Algorithm::MlKem768));
-        push_tlv(&mut body, TAG_OCTET_STRING, &choice);
+        push_tlv(&mut choice, TAG_SEED, &seed_for(Algorithm::MlKem768)).unwrap();
+        push_tlv(&mut body, TAG_OCTET_STRING, &choice).unwrap();
         let mut np = Vec::new();
-        push_tlv(&mut np, TAG_SEQUENCE, &body);
+        push_tlv(&mut np, TAG_SEQUENCE, &body).unwrap();
         assert_eq!(decode_pkcs8_seed(&np).unwrap_err(), ParametersPresent);
 
         // Seed one byte short and one byte long.
         for n in [63usize, 65] {
             let mut c = Vec::new();
-            push_tlv(&mut c, TAG_SEED, &vec![7u8; n]);
+            push_tlv(&mut c, TAG_SEED, &vec![7u8; n]).unwrap();
             let d = pkcs8_with_choice(Algorithm::MlKem768, &c);
             assert_eq!(decode_pkcs8_seed(&d).unwrap_err(), WrongKeyLength);
         }
@@ -630,7 +652,7 @@ mod tests {
 
         // Trailing bytes inside the CHOICE OCTET STRING.
         let mut c = Vec::new();
-        push_tlv(&mut c, TAG_SEED, &seed_for(Algorithm::MlKem768));
+        push_tlv(&mut c, TAG_SEED, &seed_for(Algorithm::MlKem768)).unwrap();
         c.push(0);
         let d = pkcs8_with_choice(Algorithm::MlKem768, &c);
         assert_eq!(decode_pkcs8_seed(&d).unwrap_err(), TrailingData);
@@ -647,20 +669,20 @@ mod tests {
         let seed = seed_for(alg);
         let build = |version: &[u8], tail: &[u8]| {
             let mut body = Vec::new();
-            push_tlv(&mut body, TAG_INTEGER, version);
-            body.extend(algorithm_identifier_der(alg));
+            push_tlv(&mut body, TAG_INTEGER, version).unwrap();
+            body.extend(algorithm_identifier_der(alg).unwrap());
             let mut choice = Vec::new();
-            push_tlv(&mut choice, TAG_SEED, &seed);
-            push_tlv(&mut body, TAG_OCTET_STRING, &choice);
+            push_tlv(&mut choice, TAG_SEED, &seed).unwrap();
+            push_tlv(&mut body, TAG_OCTET_STRING, &choice).unwrap();
             body.extend_from_slice(tail);
             let mut out = Vec::new();
-            push_tlv(&mut out, TAG_SEQUENCE, &body);
+            push_tlv(&mut out, TAG_SEQUENCE, &body).unwrap();
             out
         };
         let mut pk_field = Vec::new();
         let mut bits = vec![0u8];
         bits.extend(zero_key(alg));
-        push_tlv(&mut pk_field, TAG_PUBLIC_KEY, &bits);
+        push_tlv(&mut pk_field, TAG_PUBLIC_KEY, &bits).unwrap();
 
         // v2 with a correctly sized publicKey is accepted and surfaced for comparison.
         let k = decode_pkcs8_seed(&build(&[1], &pk_field)).unwrap();
@@ -675,7 +697,7 @@ mod tests {
         );
         // Wrong-length publicKey.
         let mut short = Vec::new();
-        push_tlv(&mut short, TAG_PUBLIC_KEY, &bits[..bits.len() - 1]);
+        push_tlv(&mut short, TAG_PUBLIC_KEY, &bits[..bits.len() - 1]).unwrap();
         assert_eq!(
             decode_pkcs8_seed(&build(&[1], &short)).unwrap_err(),
             WrongKeyLength
@@ -714,12 +736,13 @@ mod tests {
         push_tlv(
             &mut algid,
             TAG_SEQUENCE,
-            &oid::encode(&[2, 16, 840, 1, 101, 3, 4, 4, 4]),
-        );
+            &oid::encode(&[2, 16, 840, 1, 101, 3, 4, 4, 4]).unwrap(),
+        )
+        .unwrap();
         body.extend(&algid);
-        push_tlv(&mut body, TAG_BIT_STRING, &[0u8; 801]);
+        push_tlv(&mut body, TAG_BIT_STRING, &[0u8; 801]).unwrap();
         let mut der = Vec::new();
-        push_tlv(&mut der, TAG_SEQUENCE, &body);
+        push_tlv(&mut der, TAG_SEQUENCE, &body).unwrap();
         assert_eq!(decode_spki(&der).unwrap_err(), UnknownOid);
         assert_eq!(
             ErrorKind::from(UnknownOid),
@@ -738,10 +761,15 @@ mod tests {
                 AlgorithmNotAllowed
             );
             let mut body = Vec::new();
-            push_tlv(&mut body, TAG_SEQUENCE, &oid::encode(alg.oid().unwrap()));
-            push_tlv(&mut body, TAG_BIT_STRING, &[0u8; 33]);
+            push_tlv(
+                &mut body,
+                TAG_SEQUENCE,
+                &oid::encode(alg.oid().unwrap()).unwrap(),
+            )
+            .unwrap();
+            push_tlv(&mut body, TAG_BIT_STRING, &[0u8; 33]).unwrap();
             let mut der = Vec::new();
-            push_tlv(&mut der, TAG_SEQUENCE, &body);
+            push_tlv(&mut der, TAG_SEQUENCE, &body).unwrap();
             assert_eq!(decode_spki(&der).unwrap_err(), AlgorithmNotAllowed);
         }
 
@@ -780,17 +808,17 @@ mod tests {
     /// (`NoKitty` itself only produces v1; this oracle covers accepted v2 inputs too.)
     fn reencode(k: &SeedPrivateKey) -> Vec<u8> {
         let mut body = vec![TAG_INTEGER, 1, k.version];
-        body.extend(algorithm_identifier_der(k.algorithm));
+        body.extend(algorithm_identifier_der(k.algorithm).unwrap());
         let mut choice = Vec::new();
-        push_tlv(&mut choice, TAG_SEED, k.seed.expose_secret());
-        push_tlv(&mut body, TAG_OCTET_STRING, &choice);
+        push_tlv(&mut choice, TAG_SEED, k.seed.expose_secret()).unwrap();
+        push_tlv(&mut body, TAG_OCTET_STRING, &choice).unwrap();
         if let Some(pk) = &k.embedded_public_key {
             let mut bits = vec![0u8];
             bits.extend(pk);
-            push_tlv(&mut body, TAG_PUBLIC_KEY, &bits);
+            push_tlv(&mut body, TAG_PUBLIC_KEY, &bits).unwrap();
         }
         let mut out = Vec::new();
-        push_tlv(&mut out, TAG_SEQUENCE, &body);
+        push_tlv(&mut out, TAG_SEQUENCE, &body).unwrap();
         out
     }
 

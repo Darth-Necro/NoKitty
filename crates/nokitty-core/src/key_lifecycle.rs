@@ -118,18 +118,20 @@ pub const fn is_edge(from: KeyState, to: KeyState) -> bool {
 
 /// Restrictive (safety-direction) transitions may be requested by more actors
 /// than permissive ones. Activation is the only permissive edge.
+///
+/// # Errors
+///
+/// A `LifecycleError` for an edge that does not exist or an actor not permitted on it.
 pub fn transition(from: KeyState, to: KeyState, actor: Actor) -> Result<KeyState, LifecycleError> {
     use KeyState::{Active, Compromised, Destroyed, Generated, Retired, Retiring, Revoked};
     if !is_edge(from, to) {
         return Err(LifecycleError::ProhibitedTransition { from, to });
     }
     let allowed = match (to, actor) {
-        (_, Actor::Untrusted) => false,
-        (Active, a) => a == Actor::Owner,
-        (Retiring | Retired | Destroyed, a) => a == Actor::Owner,
+        (_, Actor::Untrusted) | (Generated, _) => false,
+        (Active | Retiring | Retired | Destroyed, a) => a == Actor::Owner,
         (Revoked, a) => matches!(a, Actor::Owner | Actor::TrustAuthority),
         (Compromised, _) => true,
-        (Generated, _) => false,
     };
     if allowed {
         Ok(to)

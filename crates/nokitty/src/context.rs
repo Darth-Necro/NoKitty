@@ -64,7 +64,16 @@ impl ContextBuilder {
         let policy = self
             .policy
             .ok_or_else(|| Error::new(ErrorKind::InvalidPolicy, "no policy was set"))?;
-        for p in &self.providers {
+        for (i, p) in self.providers.iter().enumerate() {
+            if self.providers[..i]
+                .iter()
+                .any(|q| q.identity().id == p.identity().id)
+            {
+                return Err(Error::new(
+                    ErrorKind::ProviderInitialization,
+                    "two providers with the same identifier",
+                ));
+            }
             if p.identity().contract_version.major != CONTRACT_VERSION.major {
                 return Err(Error::new(
                     ErrorKind::ProviderInitialization,
@@ -115,25 +124,41 @@ impl Context {
     pub fn providers(&self) -> Vec<ProviderReport> {
         self.providers
             .iter()
-            .map(|p| {
-                let i = p.identity();
-                let v = i.implementation_version;
-                ProviderReport {
-                    id: i.id.0,
-                    implementation: i.implementation,
-                    version: (v.0, v.1, v.2),
-                    class: i.class,
-                    build_info: i.build_info.clone(),
-                    capabilities: p.capabilities().to_vec(),
-                    bound_by_policy: self
-                        .policy
-                        .document()
-                        .providers
-                        .iter()
-                        .any(|r| r.id == i.id),
-                }
-            })
+            .map(|p| self.report(p.as_ref()))
             .collect()
+    }
+
+    /// The provider that would execute operations on `alg`: the bound provider (first in policy order that
+    /// is loaded), reported only if it passed a self-test for at least one operation on `alg`. There is no
+    /// per-algorithm routing and no fallback, so the answer never names a second provider.
+    ///
+    /// This is inspection, not authorization: the policy may still deny every operation on `alg`.
+    #[must_use]
+    pub fn provider_identity(&self, alg: Algorithm) -> Option<ProviderReport> {
+        let p = self.bound_provider().ok()?;
+        p.capabilities()
+            .iter()
+            .any(|&(a, _)| a == alg)
+            .then(|| self.report(p.as_ref()))
+    }
+
+    fn report(&self, p: &dyn Provider) -> ProviderReport {
+        let i = p.identity();
+        let v = i.implementation_version;
+        ProviderReport {
+            id: i.id.0,
+            implementation: i.implementation,
+            version: (v.0, v.1, v.2),
+            class: i.class,
+            build_info: i.build_info.clone(),
+            capabilities: p.capabilities().to_vec(),
+            bound_by_policy: self
+                .policy
+                .document()
+                .providers
+                .iter()
+                .any(|r| r.id == i.id),
+        }
     }
 
     /// Self-tested capabilities of the bound provider.
@@ -173,7 +198,7 @@ impl Context {
             operation: op,
             provider: &d,
             key,
-            now: None,
+            now: self.now(),
         }) {
             Decision::Allow(g) => Ok((p, g)),
             Decision::Deny(r) => Err(Error::new(
@@ -181,6 +206,19 @@ impl Context {
                 "policy evaluation denied the request",
             )),
         }
+    }
+}
+
+impl Context {
+    /// Wall-clock time in Unix seconds, supplied to the policy only when the policy has a `not_after` bound
+    /// (`POLICY_ENGINE.md` G0). A clock before the epoch yields `None`, which the policy refuses with
+    /// `TimeRequired`: an unreadable clock fails closed.
+    fn now(&self) -> Option<u64> {
+        self.policy.document().not_after?;
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()
+            .map(|d| d.as_secs())
     }
 }
 

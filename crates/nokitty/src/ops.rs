@@ -2,12 +2,12 @@
 
 use crate::context::Context;
 use crate::keys::{
-    AeadKey, DecapsulationKey, EncapsulationKey, KemKeyPair, SignatureKeyPair, SigningKey,
-    VerifyingKey,
+    AeadKey, DecapsulationKey, EncapsulationKey, KemKeyPair, KemSharedSecret, SignatureKeyPair,
+    SigningKey, VerifyingKey,
 };
-use nokitty_core::aead_limits::{self, LimitError};
+use nokitty_core::aead_limits::{self, InvocationBudget, LimitError};
 use nokitty_core::errors::{Error, ErrorKind};
-use nokitty_core::ids::{Algorithm, Operation};
+use nokitty_core::ids::{Algorithm, Family, Operation};
 use nokitty_core::kdf_info::{self, InfoFields};
 use nokitty_core::key_formats::{self, SeedPrivateKey};
 use nokitty_core::key_lifecycle::KeyState;
@@ -60,6 +60,9 @@ fn limit_error(e: LimitError) -> Error {
 /// ML-DSA one-shot message limit (`RESOURCE_LIMITS.md` §2). Above it the facade errors; it never truncates.
 pub const MAX_SIGNATURE_MESSAGE: usize = 64 * 1024 * 1024;
 
+/// Largest extendable-output (SHAKE) length the facade requests in one call (`RESOURCE_LIMITS.md` §2).
+pub const MAX_XOF_OUTPUT: usize = 64 * 1024;
+
 fn unsupported(what: &'static str) -> Error {
     Error::new(ErrorKind::UnsupportedAlgorithm, what)
 }
@@ -101,6 +104,19 @@ fn to_seed<const N: usize>(seed: &SecretVec) -> Result<Secret<[u8; N]>, Error> {
     }
     a.copy_from_slice(src);
     Ok(Secret::new(a))
+}
+
+/// An encoding names its algorithm; a key of the wrong family is refused before policy and provider
+/// (NK-INV-009: the operation, not the data, decides which family is acceptable).
+fn require_family(alg: Algorithm, family: Family) -> Result<(), Error> {
+    if alg.family() == family {
+        Ok(())
+    } else {
+        Err(Error::new(
+            ErrorKind::KeyUsageViolation,
+            "the encoded key belongs to another algorithm family",
+        ))
+    }
 }
 
 fn fmt_err(e: key_formats::FormatError) -> Error {
@@ -245,6 +261,7 @@ impl Signatures<'_> {
     pub fn import_verifying_key(&self, spki_der: &[u8]) -> Result<VerifyingKey, Error> {
         let spk = key_formats::decode_spki(spki_der).map_err(fmt_err)?;
         let alg = spk.algorithm;
+        require_family(alg, Family::Signature)?;
         let (p, grant) = self.0.authorize(alg, Operation::ImportPublicKey, None)?;
         let ops = p
             .signature()
@@ -270,6 +287,7 @@ impl Signatures<'_> {
             embedded_public_key,
             ..
         } = key_formats::decode_pkcs8_seed(pkcs8_der).map_err(fmt_err)?;
+        require_family(alg, Family::Signature)?;
         let seed: MlDsaSeed = to_seed::<32>(&seed)?;
         let (p, grant) = self.0.authorize(alg, Operation::ImportPrivateKey, None)?;
         let ops = p
@@ -322,6 +340,29 @@ impl Signatures<'_> {
     }
 
     /// Export a verification key as PEM (`PUBLIC KEY`).
+    /// The verification key that belongs to `key`, derived by the provider from the private key. Needs
+    /// `ExportPublicKey` on the signing key and `ImportPublicKey` for its algorithm.
+    pub fn verifying_key(&self, key: &SigningKey) -> Result<VerifyingKey, Error> {
+        let bound = self.0.bound_provider()?;
+        check_own(key.handle.as_ref(), bound)?;
+        let alg = key.algorithm();
+        let (p, g) = self
+            .0
+            .authorize(alg, Operation::ExportPublicKey, Some(key.key_context()))?;
+        let ops = p
+            .signature()
+            .ok_or_else(|| unsupported("provider has no signatures"))?;
+        let raw = ops
+            .export_verification_key(&g, key.handle.as_ref())
+            .map_err(normalize)?;
+        let (p, g) = self.0.authorize(alg, Operation::ImportPublicKey, None)?;
+        let h = ops
+            .import_verification_key(&g, alg, &raw)
+            .map_err(normalize)?;
+        check_new_handle(h.as_ref(), p, alg, KeyKind::Public)?;
+        Ok(VerifyingKey::new(h, key.origin))
+    }
+
     pub fn export_verifying_key_pem(&self, key: &VerifyingKey) -> Result<String, Error> {
         let der = self.export_verifying_key(key)?;
         let p = pem::encode(pem::LABEL_PUBLIC_KEY, &der)?;
@@ -373,7 +414,7 @@ impl Kem<'_> {
     }
 
     /// Encapsulate to a public key. The algorithm comes from the key, never from message metadata.
-    pub fn encapsulate(&self, ek: &EncapsulationKey) -> Result<(Vec<u8>, SharedSecret), Error> {
+    pub fn encapsulate(&self, ek: &EncapsulationKey) -> Result<(Vec<u8>, KemSharedSecret), Error> {
         let alg = ek.algorithm();
         let bound = self.0.bound_provider()?;
         check_own(ek.handle.as_ref(), bound)?;
@@ -385,7 +426,13 @@ impl Kem<'_> {
             .encapsulate(&grant, ek.handle.as_ref())
             .map_err(normalize)?;
         match sizes::mlkem_sizes(alg) {
-            Some((_, _, ct_len, _)) if ct.len() == ct_len => Ok((ct, ss)),
+            Some((_, _, ct_len, _)) if ct.len() == ct_len => Ok((
+                ct,
+                KemSharedSecret {
+                    secret: ss,
+                    origin: KeyOrigin::Generated,
+                },
+            )),
             _ => Err(Error::new(
                 ErrorKind::InternalProviderFailure,
                 "provider returned a ciphertext of the wrong length",
@@ -395,7 +442,7 @@ impl Kem<'_> {
 
     /// Decapsulate. The ciphertext length is checked before the provider is reached. A tampered ciphertext of
     /// the right length succeeds with a different secret (implicit rejection, FIPS 203).
-    pub fn decapsulate(&self, dk: &DecapsulationKey, ct: &[u8]) -> Result<SharedSecret, Error> {
+    pub fn decapsulate(&self, dk: &DecapsulationKey, ct: &[u8]) -> Result<KemSharedSecret, Error> {
         let alg = dk.algorithm();
         match sizes::mlkem_sizes(alg) {
             Some((_, _, ct_len, _)) if ct.len() == ct_len => {}
@@ -412,8 +459,13 @@ impl Kem<'_> {
             .0
             .authorize(alg, Operation::Decapsulate, Some(dk.key_context()))?;
         let ops = p.kem().ok_or_else(|| unsupported("provider has no KEM"))?;
-        ops.decapsulate(&grant, dk.handle.as_ref(), ct)
-            .map_err(normalize)
+        let secret = ops
+            .decapsulate(&grant, dk.handle.as_ref(), ct)
+            .map_err(normalize)?;
+        Ok(KemSharedSecret {
+            secret,
+            origin: KeyOrigin::Imported,
+        })
     }
 
     /// Import an encapsulation key from strict SPKI DER (FIPS 203 §7.2 checks run in the codec and again in
@@ -421,6 +473,7 @@ impl Kem<'_> {
     pub fn import_encapsulation_key(&self, spki_der: &[u8]) -> Result<EncapsulationKey, Error> {
         let spk = key_formats::decode_spki(spki_der).map_err(fmt_err)?;
         let alg = spk.algorithm;
+        require_family(alg, Family::Kem)?;
         let (p, grant) = self.0.authorize(alg, Operation::ImportPublicKey, None)?;
         let ops = p.kem().ok_or_else(|| unsupported("provider has no KEM"))?;
         let h = ops
@@ -444,6 +497,7 @@ impl Kem<'_> {
             embedded_public_key,
             ..
         } = key_formats::decode_pkcs8_seed(pkcs8_der).map_err(fmt_err)?;
+        require_family(alg, Family::Kem)?;
         let seed: MlKemSeed = to_seed::<64>(&seed)?;
         let (p, grant) = self.0.authorize(alg, Operation::ImportPrivateKey, None)?;
         let ops = p.kem().ok_or_else(|| unsupported("provider has no KEM"))?;
@@ -494,6 +548,28 @@ impl Kem<'_> {
     }
 
     /// Export an encapsulation key as PEM.
+    /// The encapsulation key that belongs to `key`, derived by the provider from the private key. Needs
+    /// `ExportPublicKey` on the decapsulation key and `ImportPublicKey` for its algorithm; the derived key
+    /// passes the FIPS 203 §7.2 import checks like any other.
+    pub fn encapsulation_key(&self, key: &DecapsulationKey) -> Result<EncapsulationKey, Error> {
+        let bound = self.0.bound_provider()?;
+        check_own(key.handle.as_ref(), bound)?;
+        let alg = key.algorithm();
+        let (p, g) = self
+            .0
+            .authorize(alg, Operation::ExportPublicKey, Some(key.key_context()))?;
+        let ops = p.kem().ok_or_else(|| unsupported("provider has no KEM"))?;
+        let raw = ops
+            .export_encapsulation_key(&g, key.handle.as_ref())
+            .map_err(normalize)?;
+        let (p, g) = self.0.authorize(alg, Operation::ImportPublicKey, None)?;
+        let h = ops
+            .import_encapsulation_key(&g, alg, &raw)
+            .map_err(normalize)?;
+        check_new_handle(h.as_ref(), p, alg, KeyKind::Public)?;
+        Ok(EncapsulationKey::new(h, key.origin))
+    }
+
     pub fn export_encapsulation_key_pem(&self, key: &EncapsulationKey) -> Result<String, Error> {
         let der = self.export_encapsulation_key(key)?;
         let p = pem::encode(pem::LABEL_PUBLIC_KEY, &der)?;
@@ -535,8 +611,14 @@ impl Kem<'_> {
 pub struct Aead<'a>(&'a Context);
 
 impl Aead<'_> {
-    /// Generate a key from the provider DRBG.
+    /// Generate a key from the provider DRBG, with the SP 800-38D budget of 2^32 seal invocations.
     pub fn generate_key(&self) -> Result<AeadKey, Error> {
+        self.generate_key_with_limit(aead_limits::SP800_38D_RANDOM_IV_LIMIT)
+    }
+
+    /// As [`generate_key`](Self::generate_key), with a lower invocation budget (a value above 2^32 is
+    /// clamped to 2^32). For applications that rotate keys sooner.
+    pub fn generate_key_with_limit(&self, limit: u64) -> Result<AeadKey, Error> {
         let alg = Algorithm::Aes256Gcm;
         let (p, grant) = self.0.authorize(alg, Operation::GenerateKey, None)?;
         let ops = p
@@ -544,12 +626,26 @@ impl Aead<'_> {
             .ok_or_else(|| unsupported("provider has no AEAD"))?;
         let h = ops.generate_key(&grant, alg).map_err(normalize)?;
         check_new_handle(h.as_ref(), p, alg, KeyKind::Symmetric)?;
-        Ok(AeadKey::new(h, KeyOrigin::Generated))
+        Ok(AeadKey::new(
+            h,
+            KeyOrigin::Generated,
+            InvocationBudget::with_limit(limit),
+        ))
     }
 
     /// Import raw key bytes. Imported keys cannot seal unless the policy says so
     /// (`allow_seal_with_imported_symmetric_key`).
     pub fn import_key(&self, key: &Aes256Key) -> Result<AeadKey, Error> {
+        self.import_with_origin(key, KeyOrigin::Imported)
+    }
+
+    /// Import key bytes with the given origin. Only `Kdf::derive_aead_key` passes `Generated`, for a key
+    /// derived from a consumed encapsulation secret (`KemSharedSecret`).
+    pub(crate) fn import_with_origin(
+        &self,
+        key: &Aes256Key,
+        origin: KeyOrigin,
+    ) -> Result<AeadKey, Error> {
         let alg = Algorithm::Aes256Gcm;
         let (p, grant) = self.0.authorize(alg, Operation::ImportPrivateKey, None)?;
         let ops = p
@@ -557,7 +653,7 @@ impl Aead<'_> {
             .ok_or_else(|| unsupported("provider has no AEAD"))?;
         let h = ops.import_key(&grant, alg, key).map_err(normalize)?;
         check_new_handle(h.as_ref(), p, alg, KeyKind::Symmetric)?;
-        Ok(AeadKey::new(h, KeyOrigin::Imported))
+        Ok(AeadKey::new(h, origin, InvocationBudget::new()))
     }
 
     fn key_checks(&self, key: &AeadKey) -> Result<&Arc<dyn Provider>, Error> {
@@ -693,13 +789,17 @@ impl Kdf<'_> {
         Ok(out)
     }
 
-    /// Derive an AES-256-GCM key. The key is marked `Imported` (coordination item C-10): the policy cannot
-    /// know how often the same derivation is repeated, so sealing with it is denied unless the policy sets
-    /// `allow_seal_with_imported_symmetric_key`. `Open` is always permitted.
+    /// Derive an AES-256-GCM key from an ML-KEM shared secret, which this call consumes (coordination item
+    /// C-10, resolved). The key's origin is the secret's provenance (see [`KemSharedSecret`]): a key derived
+    /// from a fresh **encapsulation** secret is `Generated` and may seal under the default policy, because
+    /// exactly one key object can ever hold it; a key derived from a **decapsulation** secret is `Imported`,
+    /// because decapsulating the same ciphertext again reproduces it, so it seals only under a policy with
+    /// `allow_seal_with_imported_symmetric_key`. `Open` is always permitted. `fields` must name
+    /// `aes-256-gcm` and request 32 bytes.
     pub fn derive_aead_key(
         &self,
         alg: Algorithm,
-        ikm: &SharedSecret,
+        secret: KemSharedSecret,
         salt: Option<&[u8]>,
         fields: &InfoFields<'_>,
     ) -> Result<AeadKey, Error> {
@@ -709,12 +809,21 @@ impl Kdf<'_> {
                 "AES-256-GCM keys are 32 bytes",
             ));
         }
-        let derived = self.derive(alg, ikm, salt, fields)?;
+        // The target algorithm is bound into `info` (`KEY_DERIVATION.md` §5).
+        if !fields.algorithms.contains(&Algorithm::Aes256Gcm) {
+            return Err(Error::new(
+                ErrorKind::KeyUsageViolation,
+                "KDF info for an AES-256-GCM key must name aes-256-gcm",
+            ));
+        }
+        let derived = self.derive(alg, secret.as_ikm(), salt, fields)?;
+        let origin = secret.origin;
+        drop(secret);
         let mut bytes = [0u8; 32];
         bytes.copy_from_slice(derived.expose_secret());
         let key: Aes256Key = Secret::new(bytes);
         bytes.zeroize();
-        Aead(self.0).import_key(&key)
+        Aead(self.0).import_with_origin(&key, origin)
     }
 }
 
@@ -779,7 +888,26 @@ impl Hasher {
 
     /// Finish with an explicit output length (required for SHAKE).
     pub fn finish_xof(self, out_len: usize) -> Result<Vec<u8>, Error> {
-        self.inner.finish(out_len).map_err(normalize)
+        if out_len == 0 || out_len > MAX_XOF_OUTPUT {
+            return Err(Error::new(
+                ErrorKind::InvalidInputLength,
+                "digest output length out of range",
+            ));
+        }
+        if Digest::output_len(self.alg).is_some_and(|n| n != out_len) {
+            return Err(Error::new(
+                ErrorKind::InvalidInputLength,
+                "fixed-length digest requested with another length",
+            ));
+        }
+        let out = self.inner.finish(out_len).map_err(normalize)?;
+        if out.len() != out_len {
+            return Err(Error::new(
+                ErrorKind::InternalProviderFailure,
+                "provider returned a digest of the wrong length",
+            ));
+        }
+        Ok(out)
     }
 }
 

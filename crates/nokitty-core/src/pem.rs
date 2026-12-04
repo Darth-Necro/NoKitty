@@ -121,7 +121,8 @@ fn b64_decode(body: &[u8], out: &mut Vec<u8>) -> Result<(), Error> {
             };
             n = (n << 6) | v;
         }
-        let bytes = [(n >> 16) as u8, (n >> 8) as u8, n as u8];
+        let [_, b0, b1, b2] = n.to_be_bytes();
+        let bytes = [b0, b1, b2];
         match pad {
             0 => out.extend_from_slice(&bytes),
             1 => {
@@ -245,7 +246,9 @@ mod tests {
     #[test]
     fn round_trip_all_lengths_and_line_wrapping() {
         for n in 1..300usize {
-            let der: Vec<u8> = (0..n).map(|i| (i * 7 + 3) as u8).collect();
+            let der: Vec<u8> = (0..n)
+                .map(|i| u8::try_from((i * 7 + 3) % 256).unwrap())
+                .collect();
             let pem = encode(LABEL_PRIVATE_KEY, &der).unwrap();
             for line in pem.expose_secret().split(|&b| b == b'\n') {
                 assert!(line.len() <= 64 || line.starts_with(b"-----"));

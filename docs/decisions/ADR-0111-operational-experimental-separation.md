@@ -1,6 +1,6 @@
 # ADR-0111: Separation of operational and experimental cryptography
 
-- **Status:** Proposed (Agent 03 recommendation; owner acceptance required; an agent does not accept its own ADR)
+- **Status:** Accepted (owner approval, 2026-12-04)
 - **Date:** 2026-12-04
 - **Author:** Agent 03 (cryptographic architecture)
 - **Review required from:** owner; Agent 01 (CI enforcement)
