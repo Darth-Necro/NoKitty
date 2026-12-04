@@ -4,7 +4,7 @@
 |---|---|
 | Document | `specifications/PROVIDER_CONTRACT.md` |
 | Contract version | 0.1 (`CONTRACT_VERSION { major: 0, minor: 1 }`) |
-| Status | PROPOSED by Agent 03 (ADR-0101, ADR-0103; pending owner acceptance) |
+| Status | PROPOSED by Agent 03 (ADR-0101, ADR-0103: accepted by the owner 2026-12-04; this document itself is not separately accepted) |
 | Normative Rust text | `reference-models/nokitty-refmodel/src/contract.rs` (compiler-checked) |
 | Implementer | Agent 02 (`nokitty-openssl`, `nokitty-oqs`) |
 

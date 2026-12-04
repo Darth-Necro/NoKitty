@@ -326,3 +326,12 @@ on `3bc3a8f`, and all 7 jobs succeeded:
 - `Verify`: 166 passed, 61 ignored (the native-runtime tests);
 - cargo-deny, refmodel, SBOM and liboqs research jobs: success.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.
+
+Owner decisions, 2026-12-04 (given in the Agent 03 session; recorded here, not made by an agent):
+- ADR-0101 to ADR-0111: accepted.
+- ADR-0101 amendment A1, option (a): the binding is `openssl-sys =0.9.118` plus the owned FFI module.
+- ADR-0103 amendment A1: accepted.
+- Non-author review of the `kat-internal` FFI change: assigned to Agent 02.
+- PR #6: to be marked ready for review. Merging remains the owner's action.
+
+Specification documents that only cite an accepted ADR remain PROPOSED as documents.

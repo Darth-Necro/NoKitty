@@ -1,6 +1,6 @@
 # ADR-0101: Operational provider strategy and Rust binding
 
-- **Status:** Proposed (Agent 03 recommendation; owner acceptance required; an agent does not accept its own ADR)
+- **Status:** Accepted with amendment A1 (owner approval, 2026-12-04)
 - **Date:** 2026-12-04
 - **Author:** Agent 03 (cryptographic architecture)
 - **Review required from:** owner; Agent 02 (implementation feasibility)
@@ -90,10 +90,14 @@ Requirement IDs NK-CRYPTO-050..058, NK-ARCH-002, 003. Follow-up: C-6 FFI list fr
 
 Owner acceptance. Agent 02 confirms C-6 (FFI list) before implementation of the FFI module.
 
-## Proposed amendment A1 (implementation divergence; owner decision required)
+## Amendment A1 (implementation divergence; accepted by the owner, 2026-12-04, option (a))
 
-Recorded by Agent 03 on 2026-12-04 at head `6c256a9`. The decision text above is unchanged. This section
-records how the implementation actually binds to OpenSSL; it is not an acceptance of anything.
+**Owner decision (2026-12-04): option (a).** Decision 2 is amended. The operational binding is
+`openssl-sys =0.9.118` plus the owned FFI module `crates/nokitty-openssl/src/ffi/mod.rs`. The larger
+`unsafe` surface is accepted on the strength of `docs/security/FFI_REVIEW.md`. Where decision 2 above
+names the `openssl` crate, this amendment governs.
+
+Recorded by Agent 03 on 2026-12-04 at head `6c256a9`. The text below is the record put to the owner.
 
 - **Binding as implemented:** `nokitty-openssl` depends on `openssl-sys =0.9.118` only.
   - `Cargo.lock` contains no `openssl` crate.

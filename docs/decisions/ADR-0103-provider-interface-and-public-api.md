@@ -1,6 +1,6 @@
 # ADR-0103: Provider interface and public API shape
 
-- **Status:** Proposed (Agent 03 recommendation; owner acceptance required; an agent does not accept its own ADR)
+- **Status:** Accepted with amendment A1 (owner approval, 2026-12-04)
 - **Date:** 2026-12-04
 - **Author:** Agent 03 (cryptographic architecture)
 - **Review required from:** owner; Agent 02
@@ -73,7 +73,10 @@ If a provider cannot implement a method without violating the contract, or if th
 
 Owner acceptance; Agent 02 confirms implementability (no open C-item blocking).
 
-## Proposed amendment A1 (owner decision required)
+## Amendment A1 (accepted by the owner, 2026-12-04)
+
+**Owner decision (2026-12-04):** accepted with ADR-0103 and with ADR-0101 amendment A1 (option (a)).
+Items 1 and 2 below are part of the accepted decision.
 
 Recorded by Agent 03 on 2026-12-04 at head `6c256a9`; the decision text above is unchanged.
 

@@ -3,8 +3,12 @@
 Implements `docs/development/OPUS_TO_SONNET_CONTRACT.md` (Agent 03, branch `claude/zealous-ramanujan-g2gesj`,
 PR #6, **not merged at the time of writing**).
 
-**Approval gate.** That contract is marked PROPOSED and becomes binding only when the owner accepts ADR-0101 to
-ADR-0111; ADR-0101 (OpenSSL as the operational provider and the Rust binding) is itself *Proposed*. `CLAUDE.md`
+**Approval gate.** *Update 2026-12-04:* the owner accepted ADR-0101 to ADR-0111. ADR-0101 was accepted with
+amendment A1, option (a): the `openssl-sys` plus owned-FFI binding that these crates use. The contract is
+therefore binding, and the OpenSSL dependency has an approved ADR. ADR-0111 governs liboqs (research
+only). The original gate text follows. That contract was marked PROPOSED and became binding only when the
+owner accepted ADR-0101 to ADR-0111; ADR-0101 (OpenSSL as the operational provider and the Rust binding)
+was itself *Proposed*. `CLAUDE.md`
 forbids dependencies on OpenSSL or liboqs without an approved ADR. This change therefore must not be merged
 until the owner has accepted ADR-0101 (OpenSSL dependency) and, for the research provider, the ADR that governs
 liboqs. The crates were built against the proposed text so that its feasibility is evidenced (ADR-0101 lists

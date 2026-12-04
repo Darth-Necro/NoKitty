@@ -1,6 +1,6 @@
 # Cryptographic Policy Engine
 
-Status: PROPOSED (ADR-0107; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Executable form: `reference-models/nokitty-refmodel/src/policy.rs`.
+Status: PROPOSED (ADR-0107; governing ADR accepted by the owner 2026-12-04; this document itself is not separately accepted). Executable form: `reference-models/nokitty-refmodel/src/policy.rs`.
 Tests: `tests/invariants.rs` (`nk_pol_*`, `nk_inv_002/004/013/016/017/018`, `nk_arch_004`).
 
 ## 1. Distinctions the engine enforces

@@ -1,6 +1,6 @@
 # Key Representation and Serialization
 
-Status: PROPOSED (ADR-0106; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). No proprietary key format is introduced.
+Status: PROPOSED (ADR-0106; governing ADR accepted by the owner 2026-12-04; this document itself is not separately accepted). No proprietary key format is introduced.
 
 ## 1. Evaluated representations
 
