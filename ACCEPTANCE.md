@@ -333,7 +333,19 @@ Owner decisions, 2026-12-04 (given in the Agent 03 session; recorded here, not m
 - ADR-0101 to ADR-0111: accepted.
 - ADR-0101 amendment A1, option (a): the binding is `openssl-sys =0.9.118` plus the owned FFI module.
 - ADR-0103 amendment A1: accepted.
-- Non-author review of the `kat-internal` FFI change: assigned to Agent 02.
+- Non-author review of the `kat-internal` FFI change: assigned to Agent 02. Agent 02 reviewed `3bc3a8f` in
+  its own session ("NoKitty cryptographic provider engineering", 2026-12-04) and found **no defects**:
+  - the `ikme` and `test-entropy` buffers and parameter arrays outlive their calls;
+  - `None` keeps the previous NULL behaviour;
+  - `&[u8; 32]` enforces the FIPS 203/204 lengths;
+  - production and `kat_*` share the same checks.
+
+  Agent 02 has not posted the verdict on GitHub, pending the owner's confirmation of the assignment.
+
+  Its caution: a workspace-wide `--all-targets` build enables `kat-internal` through the dev-dependency, so
+  release artifacts must come from `-p nokitty-cli` or `cargo install`. Every release-style build in the
+  repository does so (`check-no-research.sh`: `cargo build --release -p nokitty-cli`;
+  `verify-install.sh`: `cargo install --path crates/nokitty-cli`). No release workflow exists yet.
 - PR #6: to be marked ready for review. Merging remains the owner's action.
 
 Specification documents that only cite an accepted ADR remain PROPOSED as documents.
