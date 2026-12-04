@@ -329,7 +329,15 @@ impl Migration {
     }
     /// Abort before execution begins.
     pub fn abort(&mut self) -> Result<(), MigrationError> {
-        if self.phase > Phase::TransitionPrepared && self.phase != Phase::Failed {
+        // Abort is only for migrations that changed nothing yet. A migration
+        // that failed while executing must be resumed or rolled back, never
+        // abandoned in a partially migrated state.
+        let effective = if self.phase == Phase::Failed {
+            self.failed_at.unwrap_or(Phase::Proposed)
+        } else {
+            self.phase
+        };
+        if effective > Phase::TransitionPrepared {
             return Err(MigrationError::WrongPhase(self.phase));
         }
         self.phase = Phase::Aborted;

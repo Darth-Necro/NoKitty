@@ -1,6 +1,6 @@
 # Digital Signature Architecture
 
-Status: ACCEPTED (ADR-0102). Standards: FIPS 204 (ML-DSA, final 2024-08-13), FIPS 205 (SLH-DSA,
+Status: PROPOSED (ADR-0102; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Standards: FIPS 204 (ML-DSA, final 2024-08-13), FIPS 205 (SLH-DSA,
 v0.2), RFC 8032 (Ed25519, legacy verification only).
 
 **Errata notice.** The FIPS 204 errata spreadsheet was last revised 2026-07-31. The reported items are

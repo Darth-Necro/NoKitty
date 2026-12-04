@@ -4,7 +4,7 @@
 |---|---|
 | Issued by | Agent 03 (cryptographic architecture) |
 | For | Agent 02 (provider and systems implementation) |
-| Status | ACTIVE. The interfaces are stable enough to implement now. |
+| Status | PROPOSED (binding once the owner accepts ADR-0101 to ADR-0111). Agent 02 may implement against it now; changes before acceptance are announced in this file. |
 | Date | 2026-12-04 |
 | Baseline | Agent 01 foundation PR #2 (`claude/dreamy-cerf-22mhbs`): edition 2024, Rust 1.97.0, workspace lints `unsafe_code = "deny"`, clippy pedantic |
 

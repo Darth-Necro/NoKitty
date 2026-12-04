@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | **PROPOSED by Agent 03 — FROZEN pending owner authorization** (ADR-0110). Scope is owner authority (PROMPT CODE 003 §5). |
-| Maturity at release | *Development* (`SECURITY_CLAIMS.md` §2). Not production-suitable. |
+| Maturity at release | *Experimental development* (ADR-0006, owner-accepted; `SECURITY_CLAIMS.md` §2). Not production-suitable. |
 | Date | 2026-12-04 |
 
 ## 1. In scope (complete list)

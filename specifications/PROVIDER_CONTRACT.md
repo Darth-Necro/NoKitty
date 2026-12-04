@@ -4,7 +4,7 @@
 |---|---|
 | Document | `specifications/PROVIDER_CONTRACT.md` |
 | Contract version | 0.1 (`CONTRACT_VERSION { major: 0, minor: 1 }`) |
-| Status | ACCEPTED by Agent 03 (ADR-0101, ADR-0103) |
+| Status | PROPOSED by Agent 03 (ADR-0101, ADR-0103; pending owner acceptance) |
 | Normative Rust text | `reference-models/nokitty-refmodel/src/contract.rs` (compiler-checked) |
 | Implementer | Agent 02 (`nokitty-openssl`, `nokitty-oqs`) |
 
@@ -116,8 +116,8 @@ cited in §3.1 and §3.2.
 5. **Handle failures.** See §6. A provider never retries on another provider, and never with other
    parameters.
 6. **Release.** `Drop` frees native objects. Secret-bearing native objects are freed through the
-   provider's clearing free function (`EVP_PKEY_free` / `EVP_CIPHER_CTX_free`, which clear key material
-   in OpenSSL 3). `SECRET_HANDLING.md` §6 states the limits.
+   provider's free function (`EVP_PKEY_free` / `EVP_CIPHER_CTX_free`). That these functions clear ML-KEM
+   and ML-DSA key material is **expected but not yet confirmed** (coordination item C-5). `SECRET_HANDLING.md` §6 states the limits.
 
 ## 5. Rust interface (normative)
 

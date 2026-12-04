@@ -1,6 +1,6 @@
 # Foreign-Function Interface Security
 
-Status: ACCEPTED (ADR-0101). Applies to `nokitty-openssl` and `nokitty-oqs` only.
+Status: PROPOSED (ADR-0101; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Applies to `nokitty-openssl` and `nokitty-oqs` only.
 
 ## 1. Binding decision
 

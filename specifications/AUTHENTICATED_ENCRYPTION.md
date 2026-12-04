@@ -1,6 +1,6 @@
 # Authenticated Encryption (AES-256-GCM)
 
-Status: ACCEPTED (ADR-0102). Standards: FIPS 197 (FIPS 197-upd1, 2023-05-09), SP 800-38D (2007).
+Status: PROPOSED (ADR-0102; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Standards: FIPS 197 (FIPS 197-upd1, 2023-05-09), SP 800-38D (2007).
 
 **Revision watch.** NIST is revising SP 800-38D. The second pre-draft call (2026-06-01) proposes
 removing tags shorter than 96 bits and adding a wide variant, wGCM, with 192-bit IVs. No draft text

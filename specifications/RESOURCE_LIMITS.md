@@ -1,6 +1,6 @@
 # Resource Limits for Untrusted Input
 
-Status: ACCEPTED. Executable form: `reference-models/nokitty-refmodel/src/sizes.rs`, `aead_limits.rs`, `oid.rs`, `kdf_info.rs`.
+Status: PROPOSED (pending owner acceptance). Executable form: `reference-models/nokitty-refmodel/src/sizes.rs`, `aead_limits.rs`, `oid.rs`, `kdf_info.rs`.
 
 Every limit below is derived from a standard or from a stated architectural decision. Limits are
 checked **before** any allocation that depends on the input and before any provider call [NK-INV-011].

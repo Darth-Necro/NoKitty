@@ -1,6 +1,6 @@
 # Secret-Handling Architecture
 
-Status: ACCEPTED (ADR-0104). Normative type text: `reference-models/nokitty-refmodel/src/contract.rs` (`Secret<T>`).
+Status: PROPOSED (ADR-0104; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Normative type text: `reference-models/nokitty-refmodel/src/contract.rs` (`Secret<T>`).
 
 ## 1. Secret inventory
 

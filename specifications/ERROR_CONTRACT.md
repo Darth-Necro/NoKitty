@@ -1,6 +1,6 @@
 # Cryptographic Error Contract
 
-Status: ACCEPTED (ADR-0105). Executable form: `reference-models/nokitty-refmodel/src/errors.rs`.
+Status: PROPOSED (ADR-0105; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Executable form: `reference-models/nokitty-refmodel/src/errors.rs`.
 
 ## 1. Representation
 

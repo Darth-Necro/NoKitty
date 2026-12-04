@@ -1,6 +1,6 @@
 # Public API and SDK Contract (Rust)
 
-Status: ACCEPTED (ADR-0103) for v0.1 shape. Enforcement model: `reference-models/nokitty-refmodel/src/dispatch.rs`.
+Status: PROPOSED (ADR-0103; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`) for v0.1 shape. Enforcement model: `reference-models/nokitty-refmodel/src/dispatch.rs`.
 
 ## 1. Interface tiers
 

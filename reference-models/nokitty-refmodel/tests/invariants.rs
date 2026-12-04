@@ -1214,3 +1214,55 @@ fn nk_inv_002_classification_table_snapshot() {
         ]
     );
 }
+
+#[test]
+fn nk_inv_014_partially_executed_migration_cannot_be_aborted() {
+    let s1 = Suite {
+        kem: Some(Algorithm::MlKem768),
+        signature: None,
+        aead: None,
+    };
+    let s2 = Suite {
+        kem: Some(Algorithm::MlKem1024),
+        signature: None,
+        aead: None,
+    };
+    let mut ledger = Ledger {
+        last_sequence: 0,
+        authorities: vec![1],
+        compromised: vec![],
+    };
+    let mut m = Migration::propose(9, Kind::AlgorithmReplacement, s1, s2, 2);
+    m.assess().unwrap();
+    m.validate(&ledger).unwrap();
+    let a = Authorization {
+        migration_id: 9,
+        sequence: 1,
+        from: s1,
+        to: s2,
+        authority: 1,
+        downgrade_exception: false,
+    };
+    m.authorize(&mut ledger, &a).unwrap();
+    m.establish_keys().unwrap();
+    m.prepare().unwrap();
+    m.execute_item(0).unwrap();
+    m.fail().unwrap();
+    // Partially migrated: abandoning it would leave mixed state.
+    assert_eq!(
+        m.abort(),
+        Err(MigrationError::WrongPhase(migration::Phase::Failed))
+    );
+    // It must be resumed (or rolled back) instead.
+    m.resume().unwrap();
+    assert_eq!(m.phase(), migration::Phase::Executing);
+    m.execute_item(1).unwrap();
+    m.verify().unwrap();
+
+    // A migration that failed before changing anything may be aborted.
+    let mut m2 = Migration::propose(10, Kind::AlgorithmReplacement, s1, s2, 1);
+    m2.assess().unwrap();
+    m2.fail().unwrap();
+    m2.abort().unwrap();
+    assert_eq!(m2.phase(), migration::Phase::Aborted);
+}
