@@ -1,9 +1,17 @@
 //! Private-key file handling for the CLI (`PUBLIC_API.md` §6, `STATE_MODELS.md`, NK-CRYPTO-058).
 //!
 //! Reading refuses any file with a group or other permission bit set (`mode & 0o077 != 0`), checked with `fstat` on
-//! the **open descriptor** so that the check and the read refer to the same file. Input is bounded with
-//! `take(limit + 1)`. Writing creates the file with mode `0600` and `O_CREAT | O_EXCL`; an existing path is
-//! refused. Unix only: on other platforms both functions return `UnsupportedOperation` (no weaker fallback).
+//! the **open descriptor** so that the check and the read refer to the same file. A symbolic link is refused:
+//! the path is inspected with `lstat` first, and the opened descriptor must name the same device and inode, so
+//! a link swapped in between the two calls is detected. Input is bounded with `take(limit + 1)`.
+//!
+//! Writing creates the file with mode `0600` and `O_CREAT | O_EXCL` (which does not follow a symbolic link in
+//! the final component, even a dangling one); an existing path is refused. The data is flushed with `fsync`;
+//! if writing or flushing fails, the partial file is removed, so a failure never leaves a truncated secret.
+//!
+//! Limitations: Unix only (on other platforms both functions return `UnsupportedOperation`; no weaker
+//! fallback). File ownership is not checked (that needs `geteuid`, which `std` does not expose); a symbolic
+//! link in a parent directory is followed, as with any path.
 
 use crate::errors::{Error, ErrorKind};
 use crate::provider::Secret;
@@ -17,7 +25,16 @@ use std::path::Path;
 #[cfg(unix)]
 pub fn read_private_key_file(path: &Path, limit: usize) -> Result<Secret<Vec<u8>>, Error> {
     use std::io::Read;
+    use std::os::unix::fs::MetadataExt;
     use std::os::unix::fs::PermissionsExt;
+    let link = std::fs::symlink_metadata(path)
+        .map_err(|_| Error::new(ErrorKind::InvalidKey, "private key file cannot be opened"))?;
+    if link.file_type().is_symlink() {
+        return Err(Error::new(
+            ErrorKind::InvalidKey,
+            "private key path is a symbolic link",
+        ));
+    }
     let file = std::fs::File::open(path)
         .map_err(|_| Error::new(ErrorKind::InvalidKey, "private key file cannot be opened"))?;
     let meta = file.metadata().map_err(|_| {
@@ -30,6 +47,12 @@ pub fn read_private_key_file(path: &Path, limit: usize) -> Result<Secret<Vec<u8>
         return Err(Error::new(
             ErrorKind::InvalidKey,
             "private key path is not a regular file",
+        ));
+    }
+    if meta.dev() != link.dev() || meta.ino() != link.ino() {
+        return Err(Error::new(
+            ErrorKind::InvalidKey,
+            "private key path changed while it was opened",
         ));
     }
     if meta.permissions().mode() & 0o077 != 0 {
@@ -67,7 +90,6 @@ pub fn read_private_key_file(path: &Path, limit: usize) -> Result<Secret<Vec<u8>
 /// `InvalidKey` ("output file exists or cannot be created") if the path exists or creation fails.
 #[cfg(unix)]
 pub fn create_private_key_file(path: &Path, bytes: &[u8]) -> Result<(), Error> {
-    use std::io::Write;
     use std::os::unix::fs::OpenOptionsExt;
     let mut f = std::fs::OpenOptions::new()
         .write(true)
@@ -80,8 +102,27 @@ pub fn create_private_key_file(path: &Path, bytes: &[u8]) -> Result<(), Error> {
                 "output file exists or cannot be created",
             )
         })?;
-    f.write_all(bytes)
-        .map_err(|_| Error::new(ErrorKind::InvalidKey, "private key file cannot be written"))
+    write_or_remove(&mut f, path, bytes, std::fs::File::sync_all)
+}
+
+/// Write `bytes`, then `flush` (`fsync` for a file). On any failure remove `path`, so no partial secret
+/// remains, and report the failure.
+#[cfg(unix)]
+fn write_or_remove<W: std::io::Write>(
+    w: &mut W,
+    path: &Path,
+    bytes: &[u8],
+    flush: impl FnOnce(&W) -> std::io::Result<()>,
+) -> Result<(), Error> {
+    if w.write_all(bytes).is_ok() && flush(w).is_ok() {
+        return Ok(());
+    }
+    // Best effort: if removal also fails the caller still gets the error, and the file was created 0600.
+    let _ = std::fs::remove_file(path);
+    Err(Error::new(
+        ErrorKind::InvalidKey,
+        "private key file cannot be written; the partial file was removed",
+    ))
 }
 
 /// Unsupported platform: refuse rather than weaken the check.
@@ -180,6 +221,75 @@ mod tests {
                 .kind(),
             ErrorKind::InvalidKey
         );
+    }
+
+    #[test]
+    fn symbolic_links_are_refused_for_reading_and_writing() {
+        let target = tmp("target");
+        std::fs::write(&target, b"key").unwrap();
+        mode(&target, 0o600);
+        assert!(read_private_key_file(&target, 100).is_ok());
+        let link = tmp("link");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+        let e = read_private_key_file(&link, 100).unwrap_err();
+        assert_eq!(e.kind(), ErrorKind::InvalidKey);
+        assert!(e.to_string().contains("symbolic link"));
+        // O_EXCL refuses a link in the final component, dangling or not, and the target is untouched.
+        assert!(create_private_key_file(&link, b"new").is_err());
+        let dangling = tmp("dangling");
+        std::os::unix::fs::symlink(tmp("nowhere"), &dangling).unwrap();
+        assert!(create_private_key_file(&dangling, b"new").is_err());
+        assert_eq!(std::fs::read(&target).unwrap(), b"key");
+        for p in [&link, &dangling, &target] {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+
+    struct FailingWriter {
+        accept: usize,
+    }
+    impl std::io::Write for FailingWriter {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            if self.accept == 0 {
+                return Err(std::io::Error::other("disk full"));
+            }
+            let n = buf.len().min(self.accept);
+            self.accept -= n;
+            Ok(n)
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_failed_write_or_flush_removes_the_partial_file() {
+        let p = tmp("partial");
+        std::fs::write(&p, b"par").unwrap();
+        let e = write_or_remove(&mut FailingWriter { accept: 3 }, &p, b"secret", |_| Ok(()))
+            .unwrap_err();
+        assert_eq!(e.kind(), ErrorKind::InvalidKey);
+        assert!(!p.exists(), "partial file must be removed");
+        std::fs::write(&p, b"secret").unwrap();
+        let e = write_or_remove(&mut FailingWriter { accept: 100 }, &p, b"secret", |_| {
+            Err(std::io::Error::other("fsync failed"))
+        })
+        .unwrap_err();
+        assert_eq!(e.kind(), ErrorKind::InvalidKey);
+        assert!(!p.exists(), "unflushed file must be removed");
+        // Success leaves the file.
+        std::fs::write(&p, b"").unwrap();
+        assert!(
+            write_or_remove(
+                &mut FailingWriter { accept: 100 },
+                &p,
+                b"secret",
+                |_| Ok(())
+            )
+            .is_ok()
+        );
+        assert!(p.exists());
+        let _ = std::fs::remove_file(&p);
     }
 
     #[test]

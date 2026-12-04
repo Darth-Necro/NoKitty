@@ -241,3 +241,24 @@ and re-declarations of the eleven `OQS_*` functions with the prototypes given in
 * O-2: decide whether to drop `unsafe impl Send/Sync` on `Kem`/`Sig` (section 6) since nothing needs them.
 * O-3: the `RawKem`/`RawSig` mirrors are valid for liboqs 0.16.0 only; if other liboqs versions are accepted,
   the mirror needs a version gate or a generated-bindings step. Not decided here.
+
+## Independent review by Agent 03 (2026-12-04, O-14)
+
+Non-author review of the hand-declared OpenSSL externs in `crates/nokitty-openssl/src/ffi/mod.rs` against
+the installed OpenSSL 3.5.10 headers (`include/openssl/*.h`), extracted with `grep` at review time.
+
+| Extern | Header prototype | Rust declaration | Result |
+|---|---|---|---|
+| `EVP_PKEY_CTX_new_from_pkey` | `(OSSL_LIB_CTX *, EVP_PKEY *, const char *) -> EVP_PKEY_CTX *` | `(*mut OSSL_LIB_CTX, *mut EVP_PKEY, *const c_char) -> *mut EVP_PKEY_CTX` | Match |
+| `OSSL_PARAM_construct_utf8_string` | `(const char *, char *, size_t) -> OSSL_PARAM` (by value) | `(*const c_char, *mut c_char, usize) -> OSSL_PARAM` | Match; `openssl-sys` 0.9.118 `OSSL_PARAM` is `#[repr(C)]` with the five fields of `struct ossl_param_st` in order |
+| `RAND_bytes_ex` | `(OSSL_LIB_CTX *, unsigned char *, size_t, unsigned int) -> int` | `(*mut OSSL_LIB_CTX, *mut u8, usize, c_uint) -> c_int` | Match; only `r == 1` is success |
+| `EVP_DigestSignInit_ex` | `(EVP_MD_CTX *, EVP_PKEY_CTX **, const char *, OSSL_LIB_CTX *, const char *, EVP_PKEY *, const OSSL_PARAM[]) -> int`, `__owur` | same order and mutability | Match; `<= 0` is an error |
+| `EVP_DigestVerifyInit_ex` | as above | same | Match; `<= 0` is an error |
+| `OPENSSL_version_major/minor/patch` | `(void) -> unsigned int` | `() -> c_uint` | Match |
+
+`EVP_DigestVerify` is accepted only on exactly `1`; `0` is a clean `false` with the error queue cleared, and
+any other value is `InternalProviderFailure`, so a negative return can never be read as success.
+`Send`/`Sync` for `LibCtx` and `Pkey` rest on OpenSSL's documented thread safety for a library context and
+for read-only use of a constructed `EVP_PKEY` (a fresh `EVP_PKEY_CTX` per operation); `Digest` is `Send`
+only. Verdict: no defect found. The reviewer did not author this code; this is not an independent
+third-party security review.

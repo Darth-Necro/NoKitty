@@ -196,5 +196,14 @@ Verification on the reconciled tree, OpenSSL 3.5.10 at runtime (`OPENSSL_DIR`, `
 | `cargo test -p nokitty --locked --test acvp -- --include-ignored` | 8 passed: ACVP ML-DSA keyGen (75), ML-KEM keyGen (75), ML-DSA sigVer pure (45), GCM (4), digests (7), KEM-HKDF-AEAD under the default policy, FIPS 203 §7.2 modulus check, family confusion |
 | Mutation checks (state ignored in key context; unchecked lifecycle transition; derived-key provenance dropped; family check removed; AEAD budget not reserved) | 5 of 5 detected by the test suite |
 
+Follow-up on the same branch: `keyfile` refuses symbolic links (lstat, then device/inode match on the
+open descriptor) and removes a partial file when writing or `fsync` fails (tests
+`symbolic_links_are_refused_for_reading_and_writing`, `a_failed_write_or_flush_removes_the_partial_file`);
+`crates/nokitty-cli/tests/exit_codes.rs` drives the binary through exit statuses 0, 2, 3, 5, 6, 7 and 8,
+checks 0600 modes and that the KEM secret never reaches stdout or stderr (exit 4 has no CLI path in v0.1:
+there is no AEAD command; 9, 10 and 70 cannot be provoked without fault injection). After these changes:
+`cargo test --workspace --locked -- --include-ignored` 174 passed, 0 failed; clippy, fmt, rustdoc and
+`check-docs` exit 0. O-14 FFI review recorded in `docs/security/FFI_REVIEW.md`.
+
 Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.
