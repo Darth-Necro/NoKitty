@@ -2,8 +2,20 @@
 
 **Not your keys. Not your data. Not your pot pie.**
 
+A chicken pot pie is cooling on the kitchen counter. It is valuable, unguarded, and the
+operator has just left the room. Somewhere in the house, a cat has started planning.
+
+The cat is not stupid. It waits for the right moment, it has no interest in your threat model
+beyond walking across it, and it has never once respected an access control. The cat is a
+fictional adversary, designated KITTY-001. Its real-world counterpart is the problem this
+project is about: attackers improve, algorithms weaken, and a system with one hard-coded
+defense has to be rebuilt when the defense falls. NoKitty's intended scope is replaceable
+cryptographic defenses. That scope is a plan, not a feature. The pot pie is not yet protected.
+
 NoKitty is an open-source cryptographic engineering and research project developed by
-Grey Hat Cartel LLC. It is licensed under the Apache License 2.0.
+Grey Hat Cartel LLC. It is licensed under the Apache License 2.0. The fictional threat
+intelligence file is [docs/community/KITTY-001.md](docs/community/KITTY-001.md). It is humor and is
+not a security disclosure.
 
 > **Status: Experimental development (milestone M0, Foundation).**
 > NoKitty does not yet provide any cryptographic functionality. Do not use it to protect
