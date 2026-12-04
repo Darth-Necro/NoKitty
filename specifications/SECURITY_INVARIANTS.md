@@ -105,12 +105,25 @@ Each entry gives: **Statement**, **Scope**, **Preconditions**, **Expected behavi
 - **Failure conditions.** Any partial plaintext observable on failure; acceptance of a tag shorter
   than 16 bytes (Agent 02 finding F4 shows OpenSSL accepts shorter tags if asked).
 - **Component.** `nokitty-openssl` (AEAD), `nokitty` (`open`).
-- **Verification.** Level 5 tamper suite (`AUTHENTICATED_ENCRYPTION.md` §7). Not in the refmodel: it
-  is a provider-level property. **Status: specified, not yet verified in NoKitty code.** Agent 02 probes
-  executed the tamper behavior on raw OpenSSL (Findings §2.4).
+- **Verification.** Two layers.
+  - **Facade layer** (refmodel, `dispatch::Context::{seal, open}`):
+    - the `Sealed` type fixes the nonce at 12 bytes and the tag at 16, so a truncated tag cannot be
+      expressed (compile-fail doctests in `lib.rs`);
+    - every provider failure during `open` becomes `AuthenticationFailed` with one fixed text, and
+      provider detail is not leaked (`nk_inv_005_every_open_failure_is_uniform_and_releases_nothing`);
+    - a provider "success" whose plaintext length differs from the ciphertext length is not released
+      (`nk_inv_005_wrong_length_plaintext_from_provider_is_never_released`);
+    - size checks precede the provider (`nk_inv_011_aead_size_and_key_checks_precede_the_provider`).
+  - **Provider layer:** the Level 5 tamper suite (`AUTHENTICATED_ENCRYPTION.md` §7), whether OpenSSL
+    verifies the tag before NoKitty receives any byte. Agent 02's probes executed this on raw OpenSSL
+    (Findings §2.4).
+  - **Status:** the facade layer is verified in the refmodel; the provider layer is not yet verified in
+    NoKitty code.
 - **Negative tests.** Flip each byte of the ciphertext, tag, nonce and AAD; truncated tag (15, 12, 1, 0
   bytes); truncated ciphertext; wrong key; empty AAD versus missing AAD.
-- **Limitations.** Applies to the one-shot API only. No streaming API exists in v0.1.
+- **Limitations.** Applies to the one-shot API only. No streaming API exists in v0.1. The facade
+  cannot detect a provider that returns `Ok` with plaintext for a forged tag; that is what the
+  provider-layer tests are for.
 
 ### NK-INV-006: Invalid signatures never verify
 
@@ -385,7 +398,7 @@ Each entry gives: **Statement**, **Scope**, **Preconditions**, **Expected behavi
 | 002 | yes (+compile-fail) | yes | — | Verified in refmodel |
 | 003 | yes | yes | — | Verified in refmodel |
 | 004 | yes | yes | H-5, H-6 | Verified in refmodel; CI pending |
-| 005 | no | — | Level 5 | Specified; provider-level |
+| 005 | yes, facade layer (+compile-fail) | yes | Level 5 (provider layer) | Facade verified in refmodel; provider layer pending |
 | 006 | yes | yes | Levels 3, 5 | Verified in refmodel |
 | 007 | yes (+compile-fail) | yes | H-7 | Verified in refmodel |
 | 008 | yes | yes | — | Verified in refmodel |

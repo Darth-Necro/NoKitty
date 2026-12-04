@@ -5,8 +5,9 @@
 
 #![allow(clippy::many_single_char_names)]
 
+use nokitty_refmodel::aead_limits::InvocationBudget;
 use nokitty_refmodel::contract::*;
-use nokitty_refmodel::dispatch::{Context, PublicKey};
+use nokitty_refmodel::dispatch::{AeadKey, Context, PublicKey};
 use nokitty_refmodel::errors::{Error, ErrorKind};
 use nokitty_refmodel::ids::{Algorithm, Direction, Operation};
 use nokitty_refmodel::key_lifecycle::KeyState;
@@ -48,6 +49,10 @@ struct MockProvider {
     calls: AtomicUsize,
     fail: bool,
     verify_result: Result<(), ErrorKind>,
+    /// AEAD `open` outcome: `Ok(())` returns a plaintext of the ciphertext's length.
+    open_result: Result<(), ErrorKind>,
+    /// When set, `seal` and `open` return output one byte short (a provider fault).
+    short_output: bool,
 }
 
 impl MockProvider {
@@ -70,6 +75,8 @@ impl MockProvider {
             calls: AtomicUsize::new(0),
             fail: false,
             verify_result: Ok(()),
+            open_result: Ok(()),
+            short_output: false,
         }
     }
     fn calls(&self) -> usize {
@@ -191,6 +198,53 @@ impl SignatureOps for MockProvider {
     }
 }
 
+impl AeadOps for MockProvider {
+    fn generate_key(&self, _: &Grant, _: Algorithm) -> Result<Box<dyn KeyHandle>, Error> {
+        unreachable!()
+    }
+    fn import_key(
+        &self,
+        _: &Grant,
+        _: Algorithm,
+        _: &Aes256Key,
+    ) -> Result<Box<dyn KeyHandle>, Error> {
+        unreachable!()
+    }
+    fn seal(&self, g: &Grant, key: &dyn KeyHandle, _: &[u8], pt: &[u8]) -> Result<Sealed, Error> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        check_grant(g, self.ident.id, key.algorithm(), Operation::Seal)?;
+        if self.fail {
+            return Err(Error::new(
+                ErrorKind::InternalProviderFailure,
+                "mock failure",
+            ));
+        }
+        let n = pt.len() - usize::from(self.short_output && !pt.is_empty());
+        // Placeholder bytes, not cryptographic.
+        Ok(Sealed {
+            nonce: [0u8; 12],
+            ciphertext: vec![0u8; n],
+            tag: [0u8; 16],
+        })
+    }
+    fn open(
+        &self,
+        g: &Grant,
+        key: &dyn KeyHandle,
+        _: &[u8; 12],
+        _: &[u8],
+        ct: &[u8],
+        _: &[u8; 16],
+    ) -> Result<SecretVec, Error> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        check_grant(g, self.ident.id, key.algorithm(), Operation::Open)?;
+        self.open_result
+            .map_err(|k| Error::new(k, "mock provider detail that must not leak"))?;
+        let n = ct.len() - usize::from(self.short_output && !ct.is_empty());
+        Ok(Secret::new(vec![0u8; n]))
+    }
+}
+
 impl Provider for MockProvider {
     fn identity(&self) -> &ProviderIdentity {
         &self.ident
@@ -202,6 +256,9 @@ impl Provider for MockProvider {
         Some(self)
     }
     fn signature(&self) -> Option<&dyn SignatureOps> {
+        Some(self)
+    }
+    fn aead(&self) -> Option<&dyn AeadOps> {
         Some(self)
     }
 }
@@ -220,6 +277,23 @@ fn pk(p: &MockProvider, alg: Algorithm) -> PublicKey {
         handle: p.key(alg, KeyKind::Public),
         state: KeyState::Active,
         origin: nokitty_refmodel::policy::KeyOrigin::Imported,
+    }
+}
+
+fn aead_key(p: &MockProvider, origin: KeyOrigin, limit: u64) -> AeadKey {
+    AeadKey {
+        handle: p.key(Algorithm::Aes256Gcm, KeyKind::Symmetric),
+        state: KeyState::Active,
+        origin,
+        budget: InvocationBudget::with_limit(limit),
+    }
+}
+
+fn sealed(ct_len: usize) -> Sealed {
+    Sealed {
+        nonce: [0u8; 12],
+        ciphertext: vec![0u8; ct_len],
+        tag: [0u8; 16],
     }
 }
 
@@ -1265,4 +1339,167 @@ fn nk_inv_014_partially_executed_migration_cannot_be_aborted() {
     m2.fail().unwrap();
     m2.abort().unwrap();
     assert_eq!(m2.phase(), migration::Phase::Aborted);
+}
+
+// ---------------------------------------------------------------- AEAD facade (NK-INV-005)
+
+#[test]
+fn nk_inv_005_every_open_failure_is_uniform_and_releases_nothing() {
+    let mut reference: Option<String> = None;
+    for kind in [
+        ErrorKind::AuthenticationFailed,
+        ErrorKind::InternalProviderFailure,
+        ErrorKind::InvalidInputLength,
+        ErrorKind::RandomnessFailure,
+        ErrorKind::Internal,
+    ] {
+        let mut m = MockProvider::new(
+            OPENSSL,
+            Version(3, 5, 10),
+            ProviderClass::Operational,
+            all_caps(),
+        );
+        m.open_result = Err(kind);
+        let m = Arc::new(m);
+        let ctx = Context::new(default_operational(), vec![m.clone()]).unwrap();
+        let key = aead_key(&m, KeyOrigin::Generated, 10);
+        // The only way to obtain plaintext is the Ok variant; it is absent here.
+        let e = ctx.open(&key, &sealed(32), b"aad").unwrap_err();
+        assert_eq!(e.kind(), ErrorKind::AuthenticationFailed, "{kind:?}");
+        assert_eq!(m.calls(), 1, "exactly one provider call");
+        let text = e.to_string();
+        assert!(
+            !text.contains("mock provider detail"),
+            "provider detail leaked"
+        );
+        // Same kind and same text whatever the provider-side cause.
+        match &reference {
+            None => reference = Some(text),
+            Some(r) => assert_eq!(&text, r),
+        }
+    }
+}
+
+#[test]
+fn nk_inv_005_wrong_length_plaintext_from_provider_is_never_released() {
+    let mut m = MockProvider::new(
+        OPENSSL,
+        Version(3, 5, 10),
+        ProviderClass::Operational,
+        all_caps(),
+    );
+    m.short_output = true;
+    let m = Arc::new(m);
+    let ctx = Context::new(default_operational(), vec![m.clone()]).unwrap();
+    let key = aead_key(&m, KeyOrigin::Generated, 10);
+    let e = ctx.open(&key, &sealed(32), b"").unwrap_err();
+    assert_eq!(e.kind(), ErrorKind::InternalProviderFailure);
+    let e = ctx.seal(&key, b"", &[1u8; 32]).unwrap_err();
+    assert_eq!(e.kind(), ErrorKind::InternalProviderFailure);
+}
+
+#[test]
+fn nk_inv_005_successful_open_returns_exactly_the_ciphertext_length() {
+    let p = openssl_mock();
+    let ctx = Context::new(default_operational(), vec![p.clone()]).unwrap();
+    let key = aead_key(&p, KeyOrigin::Imported, 10);
+    // Open with an imported key is permitted (only Seal is gated).
+    let pt = ctx.open(&key, &sealed(0), b"").unwrap();
+    assert!(pt.expose_secret().is_empty());
+    let pt = ctx.open(&key, &sealed(100), b"aad").unwrap();
+    assert_eq!(pt.expose_secret().len(), 100);
+}
+
+#[test]
+fn nk_inv_011_aead_size_and_key_checks_precede_the_provider() {
+    use nokitty_refmodel::aead_limits::{NOKITTY_AAD_MAX, NOKITTY_ONE_SHOT_MAX};
+    let p = openssl_mock();
+    let ctx = Context::new(default_operational(), vec![p.clone()]).unwrap();
+    let key = aead_key(&p, KeyOrigin::Generated, 10);
+    let big_aad = vec![0u8; usize::try_from(NOKITTY_AAD_MAX).unwrap() + 1];
+    let e = ctx.open(&key, &sealed(1), &big_aad).unwrap_err();
+    assert_eq!(e.kind(), ErrorKind::ResourceLimitExceeded);
+    let e = ctx
+        .open(
+            &key,
+            &sealed(usize::try_from(NOKITTY_ONE_SHOT_MAX).unwrap() + 1),
+            b"",
+        )
+        .unwrap_err();
+    assert_eq!(e.kind(), ErrorKind::ResourceLimitExceeded);
+    let e = ctx.seal(&key, &big_aad, b"x").unwrap_err();
+    assert_eq!(e.kind(), ErrorKind::ResourceLimitExceeded);
+    // A non-AES key handle is refused before the provider.
+    let wrong = AeadKey {
+        handle: p.key(Algorithm::MlKem768, KeyKind::Symmetric),
+        state: KeyState::Active,
+        origin: KeyOrigin::Generated,
+        budget: InvocationBudget::new(),
+    };
+    assert_eq!(
+        ctx.open(&wrong, &sealed(1), b"").unwrap_err().kind(),
+        ErrorKind::KeyUsageViolation
+    );
+    assert_eq!(p.calls(), 0, "no check above may reach the provider");
+}
+
+#[test]
+fn aead_budget_is_reserved_before_the_call_and_never_returned() {
+    let mut m = MockProvider::new(
+        OPENSSL,
+        Version(3, 5, 10),
+        ProviderClass::Operational,
+        all_caps(),
+    );
+    m.fail = true;
+    let m = Arc::new(m);
+    let ctx = Context::new(default_operational(), vec![m.clone()]).unwrap();
+    let key = aead_key(&m, KeyOrigin::Generated, 2);
+    // Two failed provider calls still consume the budget.
+    for _ in 0..2 {
+        assert_eq!(
+            ctx.seal(&key, b"", b"x").unwrap_err().kind(),
+            ErrorKind::InternalProviderFailure
+        );
+    }
+    assert_eq!(m.calls(), 2);
+    assert_eq!(
+        ctx.seal(&key, b"", b"x").unwrap_err().kind(),
+        ErrorKind::KeyInvocationLimitReached
+    );
+    assert_eq!(m.calls(), 2, "an exhausted key never reaches the provider");
+    // Open does not consume the budget.
+    let ok = openssl_mock();
+    let ctx = Context::new(default_operational(), vec![ok.clone()]).unwrap();
+    let key = aead_key(&ok, KeyOrigin::Generated, 1);
+    for _ in 0..5 {
+        ctx.open(&key, &sealed(4), b"").unwrap();
+    }
+    ctx.seal(&key, b"", b"x").unwrap();
+    assert_eq!(
+        ctx.seal(&key, b"", b"x").unwrap_err().kind(),
+        ErrorKind::KeyInvocationLimitReached
+    );
+}
+
+#[test]
+fn aead_policy_denial_consumes_no_budget_and_reaches_no_provider() {
+    let p = openssl_mock();
+    let ctx = Context::new(default_operational(), vec![p.clone()]).unwrap();
+    let imported = aead_key(&p, KeyOrigin::Imported, 1);
+    for _ in 0..3 {
+        let e = ctx.seal(&imported, b"", b"x").unwrap_err();
+        assert_eq!(
+            e.kind(),
+            ErrorKind::from(DenyReason::ImportedSymmetricKeySealForbidden)
+        );
+    }
+    assert_eq!(p.calls(), 0);
+    // The single budget unit is still available to an authorized operation.
+    let generated = AeadKey {
+        origin: KeyOrigin::Generated,
+        ..imported
+    };
+    ctx.seal(&generated, b"", b"x").unwrap();
+    assert_eq!(p.calls(), 1);
 }

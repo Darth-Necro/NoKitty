@@ -4,7 +4,8 @@
 //! the single provider bound to the algorithm. No provider search at call
 //! time, no retry on another provider, no fallback algorithm.
 
-use crate::contract::{KeyHandle, Provider, SharedSecret, SignatureContext};
+use crate::aead_limits::{self, InvocationBudget, LimitError};
+use crate::contract::{KeyHandle, Provider, Sealed, SecretVec, SharedSecret, SignatureContext};
 use crate::errors::{Error, ErrorKind};
 use crate::ids::{Algorithm, Operation};
 use crate::key_lifecycle::KeyState;
@@ -26,6 +27,32 @@ pub struct PublicKey {
     pub state: KeyState,
     /// Origin.
     pub origin: KeyOrigin,
+}
+
+/// AES-256-GCM key wrapper (`PUBLIC_API.md` §2 `AeadKey`). It owns the per-key
+/// SP 800-38D invocation budget (`AUTHENTICATED_ENCRYPTION.md` §2) and is not `Clone`,
+/// so one budget covers every use of the key in the process.
+pub struct AeadKey {
+    /// Provider-owned handle.
+    pub handle: Box<dyn KeyHandle>,
+    /// Lifecycle state.
+    pub state: KeyState,
+    /// Origin (imported keys cannot seal by default, `POLICY_ENGINE.md`).
+    pub origin: KeyOrigin,
+    /// Invocation budget, reserved before every provider `seal` call.
+    pub budget: InvocationBudget,
+}
+
+fn limit_error(e: LimitError) -> Error {
+    match e {
+        LimitError::KeyExhausted => Error::new(
+            ErrorKind::KeyInvocationLimitReached,
+            "AEAD key invocation budget exhausted",
+        ),
+        LimitError::PlaintextTooLarge | LimitError::AadTooLarge => {
+            Error::new(ErrorKind::ResourceLimitExceeded, "AEAD input too large")
+        }
+    }
 }
 
 fn descriptor(p: &dyn Provider) -> ProviderDescriptor {
@@ -174,6 +201,106 @@ impl Context {
             Err(_) => Err(Error::new(
                 ErrorKind::InvalidSignature,
                 "signature verification failed",
+            )),
+        }
+    }
+
+    fn aead_key_checks(&self, key: &AeadKey) -> Result<(Algorithm, &Arc<dyn Provider>), Error> {
+        let alg = key.handle.algorithm();
+        if alg != Algorithm::Aes256Gcm {
+            return Err(Error::new(
+                ErrorKind::KeyUsageViolation,
+                "key is not an AES-256-GCM key",
+            ));
+        }
+        let p = self.bound_provider(alg)?;
+        if key.handle.provider() != p.identity().id {
+            return Err(Error::new(
+                ErrorKind::ProviderMismatch,
+                "key handle from another provider",
+            ));
+        }
+        Ok((alg, p))
+    }
+
+    /// AEAD seal (`PUBLIC_API.md` §3): algorithm from the key, size checks, policy,
+    /// budget reservation, exactly one provider call. The nonce is chosen by the
+    /// provider; there is no nonce parameter.
+    pub fn seal(&self, key: &AeadKey, aad: &[u8], plaintext: &[u8]) -> Result<Sealed, Error> {
+        let (alg, p) = self.aead_key_checks(key)?;
+        aead_limits::check_sizes(plaintext.len() as u64, aad.len() as u64).map_err(limit_error)?;
+        let grant = self.authorize(
+            p.as_ref(),
+            alg,
+            Operation::Seal,
+            Some(KeyContext {
+                algorithm: alg,
+                state: key.state,
+                origin: key.origin,
+            }),
+        )?;
+        let ops = p.aead().ok_or(Error::new(
+            ErrorKind::UnsupportedAlgorithm,
+            "provider has no AEAD",
+        ))?;
+        // Reserved before the call and never returned, even if the call fails.
+        key.budget.reserve().map_err(limit_error)?;
+        let sealed = ops
+            .seal(&grant, key.handle.as_ref(), aad, plaintext)
+            .map_err(|e| match e.kind() {
+                ErrorKind::PolicyDenied => e,
+                _ => Error::new(ErrorKind::InternalProviderFailure, "seal failed"),
+            })?;
+        if sealed.ciphertext.len() != plaintext.len() {
+            return Err(Error::new(
+                ErrorKind::InternalProviderFailure,
+                "provider returned a ciphertext of the wrong length",
+            ));
+        }
+        Ok(sealed)
+    }
+
+    /// AEAD open (NK-INV-005). Nonce and tag sizes are fixed by the `Sealed` type, so a
+    /// truncated tag cannot be expressed. Plaintext is returned only from a successful
+    /// provider call; every provider failure is `AuthenticationFailed` with one fixed
+    /// context (`ERROR_CONTRACT.md` §3 rule 3). A success whose plaintext length differs
+    /// from the ciphertext length is a provider fault: the plaintext is dropped, never
+    /// returned.
+    pub fn open(&self, key: &AeadKey, sealed: &Sealed, aad: &[u8]) -> Result<SecretVec, Error> {
+        let (alg, p) = self.aead_key_checks(key)?;
+        aead_limits::check_sizes(sealed.ciphertext.len() as u64, aad.len() as u64)
+            .map_err(limit_error)?;
+        let grant = self.authorize(
+            p.as_ref(),
+            alg,
+            Operation::Open,
+            Some(KeyContext {
+                algorithm: alg,
+                state: key.state,
+                origin: key.origin,
+            }),
+        )?;
+        let ops = p.aead().ok_or(Error::new(
+            ErrorKind::UnsupportedAlgorithm,
+            "provider has no AEAD",
+        ))?;
+        match ops.open(
+            &grant,
+            key.handle.as_ref(),
+            &sealed.nonce,
+            aad,
+            &sealed.ciphertext,
+            &sealed.tag,
+        ) {
+            Ok(pt) if pt.expose_secret().len() == sealed.ciphertext.len() => Ok(pt),
+            Ok(_) => Err(Error::new(
+                ErrorKind::InternalProviderFailure,
+                "provider returned a plaintext of the wrong length",
+            )),
+            Err(e) if e.kind() == ErrorKind::PolicyDenied => Err(e),
+            Err(_) => Err(Error::new(
+                ErrorKind::AuthenticationFailed,
+                "authentication failed",
             )),
         }
     }

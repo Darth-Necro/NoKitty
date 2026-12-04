@@ -9,7 +9,7 @@
 //! | [`registry`] | `ALGORITHM_REGISTRY.md` §3 (v0.1 classifications) |
 //! | [`policy`] | `POLICY_ENGINE.md` (deterministic authorization, grants, policy store) |
 //! | [`contract`] | `PROVIDER_CONTRACT.md` §5 (normative Rust interface, compiler-checked) |
-//! | [`dispatch`] | `PUBLIC_API.md` §3 (facade enforcement path, no fallback) |
+//! | [`dispatch`] | `PUBLIC_API.md` §3 (facade enforcement path, no fallback; KEM, signature verification, AEAD seal/open with budget) |
 //! | [`errors`] | `ERROR_CONTRACT.md` |
 //! | [`key_lifecycle`] | `KEY_LIFECYCLE.md` |
 //! | [`migration`] | `MIGRATION_ENGINE.md`, `DOWNGRADE_RESISTANCE.md` |
@@ -42,6 +42,23 @@
 //! ```compile_fail,E0277
 //! let s = nokitty_refmodel::contract::Secret::new([0u8; 32]);
 //! println!("{}", s);
+//! ```
+//!
+//! A sealed message cannot carry a truncated tag or a short nonce (NK-INV-005;
+//! `AUTHENTICATED_ENCRYPTION.md` §1):
+//! ```compile_fail,E0308
+//! let s = nokitty_refmodel::contract::Sealed {
+//!     nonce: [0u8; 12], ciphertext: Vec::new(), tag: [0u8; 15] };
+//! ```
+//! ```compile_fail,E0308
+//! let s = nokitty_refmodel::contract::Sealed {
+//!     nonce: [0u8; 8], ciphertext: Vec::new(), tag: [0u8; 16] };
+//! ```
+//!
+//! An `AeadKey` (and therefore its invocation budget) cannot be cloned:
+//! ```compile_fail,E0308
+//! use nokitty_refmodel::dispatch::AeadKey;
+//! fn f(k: &AeadKey) -> AeadKey { k.clone() }
 //! ```
 //!
 //! A `Grant` cannot be cloned (one evaluation, one grant):

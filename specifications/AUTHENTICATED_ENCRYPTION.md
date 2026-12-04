@@ -29,7 +29,10 @@ plaintexts. Nonce uniqueness is therefore a **hard architectural requirement**:
 2. **Per-key invocation budget.** Each facade-level AEAD key wrapper owns an `InvocationBudget`
    (`aead_limits.rs`):
    - an atomic counter capped at 2^32;
-   - the budget is reserved *before* the provider call and never returned, even on failure;
+   - the budget is reserved *before* the provider call and never returned, even on failure. It is
+     reserved *after* policy evaluation, so a denied request consumes nothing
+     (`aead_budget_is_reserved_before_the_call_and_never_returned`,
+     `aead_policy_denial_consumes_no_budget_and_reaches_no_provider`);
    - exhaustion is `KeyInvocationLimitReached`.
 
    It is tested for exactness under 8-thread contention.
@@ -61,7 +64,11 @@ transcript hash.
 2. The provider decrypts into a zeroizing buffer and calls `EVP_DecryptFinal_ex`. **Only** if that
    succeeds is the buffer moved into the returned `Secret<Vec<u8>>`.
 3. On failure the buffer is zeroized, and `AuthenticationFailed` is returned with a fixed context.
-   The same error is returned for a wrong key, nonce, AAD, ciphertext or tag.
+   The same error is returned for a wrong key, nonce, AAD, ciphertext or tag. The facade maps **every**
+   provider error during `open` to that same `AuthenticationFailed` (only `PolicyDenied` passes
+   through). A provider `Ok` whose plaintext length differs from the ciphertext length is a provider
+   fault: the plaintext is dropped and `InternalProviderFailure` is returned. Reference model:
+   `dispatch::Context::open` and the `nk_inv_005_*` tests.
 4. Unauthenticated plaintext is never observable by NoKitty callers, including partial plaintext and
    plaintext length differences. The ciphertext length is public and equals the plaintext length.
 
