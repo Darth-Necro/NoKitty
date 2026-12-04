@@ -12,11 +12,12 @@ Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md).
 | Item | Current state | Verified by |
 |---|---|---|
 | Repository | `Darth-Necro/NoKitty`, public | `GET repos/Darth-Necro/NoKitty` |
-| Default branch | `claude/dreamy-cerf-22mhbs` (session branch). **Not yet `main`.** | `default_branch` field |
-| `main` | `27bc49a`, README-only base commit | `GET branches` |
+| Default branch | `claude/dreamy-cerf-22mhbs` (session branch). **Not yet `main`.** Owner action B-1. | `default_branch` field |
+| `main` | `829f36d`, merge of PR #2 (foundation). CI on that commit: CI, SBOM, cargo-deny, Verify all success. | `GET branches`, check runs |
 | Foundation branch head | `47b9b81` (owner acceptance of ADRs and base confirmation) | `GET branches`, `git ls-remote` |
-| PR #2 (foundation) | Base `main`, head `47b9b81`, **not draft**. Marked ready for review 2026-12-04 13:35:04Z by account `Darth-Necro`; not by this agent. | PR timeline |
+| PR #2 (foundation) | **Merged** into `main` at 2026-12-04 13:35:24Z (merge commit `829f36d`) by account `Darth-Necro`. Not merged by this agent. Marked ready for review at 13:35:04Z by the same account. | PR #2 API (`merged: true`) |
 | CI on `47b9b81` | CI and Supply chain, push and pull_request: all success | Actions runs 47345070392, 47345070041, 47345080666, 47345080795 |
+| Session branch head | `5f17bb8` carries post-merge status documents not yet on `main`; submitted as a separate draft PR to `main`. | `git ls-remote` |
 | PR #1 (Dependabot) | `actions/upload-artifact` 6.0.0 → 7.0.2. Base: session branch. CI success on head `2773bb3`. Not merged. | PR listing; check runs |
 | PR #3 (Dependabot) | `actions/checkout` 6.0.3 → 7.0.1. Base: session branch. CI success on head `b7e37e7`. Not merged. | PR listing; check runs |
 | Private vulnerability reporting | **Disabled** (`enabled: false`) | `GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` |
@@ -82,7 +83,7 @@ Equivalent API (requires admin): `gh api -X PUT repos/Darth-Necro/NoKitty/privat
 - Description: `Open-source post-quantum cryptography and cryptographic resilience engineering in Rust. Experimental development.`
 - Topics: `cryptography`, `post-quantum-cryptography`, `crypto-agility`, `cryptographic-research`, `rust`, `openssl`, `liboqs`, `cybersecurity`, `open-source`
 
-**PR #2.** Already ready for review. Merge is an owner decision; nothing has been merged.
+**PR #2.** Merged by the owner's account at 13:35:24Z. Nothing further required for it.
 
 **ADRs.** Accepted by the owner on 2026-12-04 (commit `47b9b81`).
 
@@ -92,8 +93,8 @@ Equivalent API (requires admin): `gh api -X PUT repos/Darth-Necro/NoKitty/privat
 
 ## Next integration dependencies
 
-1. Owner merge decision for PR #2 (into `main`), or approval to merge.
-2. Owner default-branch change to `main` (B-1), after PR #2 merges.
-3. Dependabot PRs #1 and #3 retargeted to `main` after step 2.
+1. Owner default-branch change to `main` (B-1).
+2. Merge of the post-merge status PR into `main` (submitted by this agent; owner approval).
+3. Dependabot PRs #1 and #3 retargeted to `main`, then reviewed.
 4. Agent 03 decision on the liboqs runtime role (blocks any liboqs integration).
 5. Sonnet and Opus branches: none visible yet. Their work is not represented as present in the repository.
