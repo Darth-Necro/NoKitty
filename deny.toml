@@ -1,0 +1,62 @@
+# cargo-deny policy for NoKitty. Pinned tool version: 0.22.3 (see .github/workflows/supply-chain.yml).
+#
+# Policy principles:
+# - Advisories are never ignored silently. Every exception must be listed below with
+#   an identifier, a reason, a reviewer, and a review date. The list is empty.
+# - Licenses are allow-listed. Copyleft licenses are denied by default; adding one
+#   requires a reviewed entry in docs/legal/LICENSING.md.
+# - Only the crates.io registry is permitted. Git and path sources of unknown origin
+#   are denied.
+
+[graph]
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+]
+all-features = true
+no-default-features = false
+
+[advisories]
+version = 2
+# Yanked crates are denied, not warned.
+yanked = "deny"
+# Vulnerabilities are always denied by cargo-deny; no ignore entries exist.
+ignore = []
+
+[licenses]
+version = 2
+confidence-threshold = 0.93
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
+# Every entry must justify itself in docs/legal/LICENSING.md.
+exceptions = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+# No crates are banned yet. OpenSSL and liboqs are not dependencies (see
+# docs/development/PROVIDER_READINESS.md). A ban or wrapper policy for them is
+# proposed for Agent 03 review before their first integration.
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
