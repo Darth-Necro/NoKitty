@@ -1,44 +1,43 @@
 
 ==> cargo test -p nokitty-core --locked
-   Compiling nokitty-core v0.1.0 (/home/user/NoKitty/crates/nokitty-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
      Running unittests src/lib.rs (target/debug/deps/nokitty_core-ce2aac79b911d207)
 
 running 32 tests
+test aead_limits::tests::sizes ... ok
+test fips203::tests::all_ff_rho_is_not_checked ... ok
 test aead_limits::tests::budget_is_exact_and_never_exceeds_standard ... ok
 test aead_limits::tests::constants_match_standard ... ok
-test aead_limits::tests::sizes ... ok
-test fips203::tests::boundary_values ... ok
-test fips203::tests::pack12_is_little_endian_bit_order ... ok
 test fips203::tests::non_mlkem_rejected ... ok
-test fips203::tests::all_ff_rho_is_not_checked ... ok
-test fips203::tests::type_check_rejects_every_wrong_length ... ok
-test ids::tests::canonical_ids_are_unique_and_roundtrip ... ok
+test fips203::tests::pack12_is_little_endian_bit_order ... ok
 test aead_limits::tests::budget_holds_under_concurrency ... ok
+test ids::tests::canonical_ids_are_unique_and_roundtrip ... ok
 test ids::tests::every_algorithm_has_at_least_one_applicable_operation ... ok
 test ids::tests::oids_are_unique ... ok
 test ids::tests::parse_is_exact_no_aliases ... ok
-test key_lifecycle::tests::destroyed_is_terminal_and_inert ... ok
 test key_lifecycle::tests::compromise_can_be_declared_by_any_trusted_actor ... ok
+test key_lifecycle::tests::destroyed_is_terminal_and_inert ... ok
 test key_lifecycle::tests::exhaustive_reachability_from_compromised ... ok
 test key_lifecycle::tests::no_path_back_to_usable_states ... ok
 test key_lifecycle::tests::only_owner_activates ... ok
 test key_lifecycle::tests::producing_ops_never_allowed_outside_active_retiring ... ok
 test key_lifecycle::tests::untrusted_actor_can_take_no_edge ... ok
-test keyfile::tests::non_regular_and_missing_paths_are_refused ... ok
+test fips203::tests::type_check_rejects_every_wrong_length ... ok
 test keyfile::tests::input_is_bounded_at_limit_plus_one ... ok
 test keyfile::tests::creation_is_exclusive_and_mode_0600 ... ok
-test keyfile::tests::mode_0644_is_refused_and_0600_is_accepted ... ok
-test registry::tests::hybrid_without_final_spec_is_research_only ... ok
+test keyfile::tests::non_regular_and_missing_paths_are_refused ... ok
 test registry::tests::defaults_are_only_approved ... ok
+test registry::tests::hybrid_without_final_spec_is_research_only ... ok
 test registry::tests::quantum_vulnerable_algorithms_are_never_approved_for_production ... ok
 test registry::tests::registry_covers_every_algorithm_exactly_once ... ok
 test sizes::tests::max_object_is_the_true_maximum ... ok
+test keyfile::tests::mode_0644_is_refused_and_0600_is_accepted ... ok
 test sizes::tests::mldsa_sizes_match_fips204_formulas ... ok
 test sizes::tests::mlkem_sizes_match_fips203_formulas ... ok
 test sizes::tests::slhdsa_sizes_match_fips205_formulas ... ok
+test fips203::tests::boundary_values ... ok
 
-test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Doc-tests nokitty_core
 
@@ -50,7 +49,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 ==> cargo test -p nokitty-openssl --locked -- --include-ignored
    Compiling openssl-sys v0.9.118
    Compiling nokitty-openssl v0.1.0 (/home/user/NoKitty/crates/nokitty-openssl)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.92s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.08s
      Running unittests src/lib.rs (target/debug/deps/nokitty_openssl-056a28c6cd7e6e00)
 
 running 0 tests
@@ -63,23 +62,30 @@ running 2 tests
 test openssl_seed_only_pkcs8_and_spki_match_nokitty_encoding ... ok
 test nokitty_encodings_are_accepted_by_openssl ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/fork_safety.rs (target/debug/deps/fork_safety-c139ff808ee78d91)
+
+running 1 test
+test child_after_fork_does_not_repeat_parent_random_output ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/provider.rs (target/debug/deps/provider-f3d642b73304d32a)
 
 running 10 tests
-test digest_and_hkdf_known_answers ... ok
 test aead_suite ... ok
 test capabilities_reported_after_selftest ... ok
+test digest_and_hkdf_known_answers ... ok
 test grants_and_foreign_handles ... ok
-test ml_dsa_acvp_keygen_and_roundtrip ... ok
-test ml_kem_acvp_keygen_from_seed ... ok
 test ml_dsa_negative_suite ... ok
-test concurrent_use_of_shared_keys ... ok
-test version_gate_is_consistent ... ok
+test ml_kem_acvp_keygen_from_seed ... ok
 test ml_kem_negative_suite ... ok
+test version_gate_is_consistent ... ok
+test ml_dsa_acvp_keygen_and_roundtrip ... ok
+test concurrent_use_of_shared_keys ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
    Doc-tests nokitty_openssl
 
@@ -91,16 +97,16 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 ==> cargo fmt -- --check
 
 ==> cargo clippy --all-targets --locked -- -D warnings
-    Checking nokitty-core v0.1.0 (/home/user/NoKitty/crates/nokitty-core)
+   Compiling openssl-sys v0.9.118
     Checking nokitty-openssl v0.1.0 (/home/user/NoKitty/crates/nokitty-openssl)
     Checking nokitty-oqs v0.1.0 (/home/user/NoKitty/crates/nokitty-oqs)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.36s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.66s
 
 ==> cargo test --locked
-   Compiling nokitty-core v0.1.0 (/home/user/NoKitty/crates/nokitty-core)
+   Compiling openssl-sys v0.9.118
    Compiling nokitty-openssl v0.1.0 (/home/user/NoKitty/crates/nokitty-openssl)
    Compiling nokitty-oqs v0.1.0 (/home/user/NoKitty/crates/nokitty-oqs)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.75s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
      Running unittests src/lib.rs (target/debug/deps/nokitty_oqs-7394f7326d0b5878)
 
 running 0 tests
@@ -111,13 +117,13 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 6 tests
 test dsa_round_trip_and_f1_short_signature_is_rejected_before_liboqs ... ok
-test kem_round_trip_negative_and_implicit_rejection ... ok
-test foreign_handle_is_provider_mismatch ... ok
-test research_class_and_isolation_from_operational_policy ... ok
 test cross_provider_ml_kem_interoperability ... ok
+test kem_round_trip_negative_and_implicit_rejection ... ok
+test research_class_and_isolation_from_operational_policy ... ok
+test foreign_handle_is_provider_mismatch ... ok
 test cross_provider_ml_dsa_interoperability ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Doc-tests nokitty_oqs
 
