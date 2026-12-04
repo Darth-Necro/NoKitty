@@ -1,0 +1,19 @@
+bitflags 2.13.2 license=MIT OR Apache-2.0 repo=https://github.com/bitflags/bitflags
+cc 1.13.0 license=MIT OR Apache-2.0 repo=https://github.com/rust-lang/cc-rs
+cfg-if 1.0.5 license=MIT OR Apache-2.0 repo=https://github.com/rust-lang/cfg-if
+find-msvc-tools 0.1.17 license=MIT OR Apache-2.0 repo=https://github.com/rust-lang/cc-rs
+foreign-types 0.3.2 license=MIT/Apache-2.0 repo=https://github.com/sfackler/foreign-types
+foreign-types-shared 0.1.1 license=MIT/Apache-2.0 repo=https://github.com/sfackler/foreign-types
+libc 0.2.191 license=MIT OR Apache-2.0 repo=https://github.com/rust-lang/libc
+nokitty-provider-probes 0.0.1 license=Apache-2.0 repo=None
+openssl 0.10.82 license=Apache-2.0 repo=https://github.com/rust-openssl/rust-openssl
+openssl-macros 0.1.1 license=MIT/Apache-2.0 repo=None
+openssl-sys 0.9.118 license=MIT repo=https://github.com/rust-openssl/rust-openssl
+pkg-config 0.3.34 license=MIT OR Apache-2.0 repo=https://github.com/rust-lang/pkg-config-rs
+proc-macro2 1.0.107 license=MIT OR Apache-2.0 repo=https://github.com/dtolnay/proc-macro2
+quote 1.0.47 license=MIT OR Apache-2.0 repo=https://github.com/dtolnay/quote
+shlex 2.0.1 license=MIT OR Apache-2.0 repo=https://github.com/comex/rust-shlex
+syn 2.0.119 license=MIT OR Apache-2.0 repo=https://github.com/dtolnay/syn
+unicode-ident 1.0.27 license=(MIT OR Apache-2.0) AND Unicode-3.0 repo=https://github.com/dtolnay/unicode-ident
+vcpkg 0.2.15 license=MIT/Apache-2.0 repo=https://github.com/mcgoo/vcpkg-rs
+zeroize 1.9.2 license=Apache-2.0 OR MIT repo=https://github.com/RustCrypto/utils
