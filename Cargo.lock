@@ -30,6 +30,7 @@ version = "0.1.0"
 dependencies = [
  "nokitty-core",
  "nokitty-openssl",
+ "nokitty-oqs",
  "zeroize",
 ]
 
@@ -53,6 +54,14 @@ version = "0.1.0"
 dependencies = [
  "nokitty-core",
  "openssl-sys",
+ "zeroize",
+]
+
+[[package]]
+name = "nokitty-oqs"
+version = "0.1.0"
+dependencies = [
+ "nokitty-core",
  "zeroize",
 ]
 

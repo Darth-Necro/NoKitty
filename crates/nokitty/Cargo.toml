@@ -15,12 +15,13 @@ default = ["openssl"]
 # Operational provider. On by default (ADR-0101).
 openssl = ["dep:nokitty-openssl"]
 # Research-class liboqs provider. Never in `default` (ADR-0111, NK-INV-004).
-research-oqs = []
+research-oqs = ["dep:nokitty-oqs"]
 
 [dependencies]
 nokitty-core = { version = "0.1.0", path = "../nokitty-core" }
 zeroize = "=1.9.2"
 nokitty-openssl = { version = "0.1.0", path = "../nokitty-openssl", optional = true }
+nokitty-oqs = { version = "0.1.0", path = "../nokitty-oqs", optional = true }
 
 [lints]
 workspace = true
