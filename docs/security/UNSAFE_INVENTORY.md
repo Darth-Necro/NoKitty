@@ -14,7 +14,7 @@ Every `unsafe` block carries a `// SAFETY:` comment; `clippy::undocumented_unsaf
 `unsafe` is enabled only by `#![allow(unsafe_code)]` at the top of those two modules; every other module in the
 three crates is under the workspace `deny` (and `nokitty-oqs`'s own `deny`).
 
-Test code: `crates/nokitty-openssl/tests/fork_safety.rs` is a test-only exception (not shipped in the library). It carries
+Test code: `crates/nokitty-core/tests/secret_zeroize.rs` is a second test-only exception (`#![allow(unsafe_code)]`; 3 `unsafe {}` expressions: one volatile-read helper and two in-place drops of a `ManuallyDrop` slot; no `unsafe extern`). `crates/nokitty-openssl/tests/fork_safety.rs` is a test-only exception (not shipped in the library). It carries
 `#![allow(unsafe_code)]` and declares libc `fork`, `pipe`, `read`, `write`, `waitpid`, `alarm` and `_exit` by hand to
 exercise contract assumption C-4; it has 7 `unsafe {}` expressions and 1 `unsafe extern`.
 
