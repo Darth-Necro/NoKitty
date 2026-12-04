@@ -69,7 +69,10 @@ call-time search and no retry. The enforcement model is `dispatch.rs`.
 
 ## 5. Provider initialization requirements (OpenSSL)
 
-1. `openssl` ≥ 0.10.79 and `openssl-sys` ≥ 0.9.118. Build against OpenSSL ≥ 3.5 (`cfg(ossl350)`).
+1. `openssl` ≥ 0.10.79 and `openssl-sys` ≥ 0.9.118, pinned exactly (`=0.10.82` and `=0.9.118` are the
+   versions Agent 02 executed). Build against OpenSSL ≥ 3.5 (`cfg(ossl350)`). Use the safe APIs that exist:
+   `PKey::private_key_from_seed` (takes a `LibCtxRef` and a property query), `seed_into`,
+   `PkeyCtxRef::set_context_string`. These are verified in the 0.10.82 source (`AGENT_03_REVIEW.md` RV-1).
 2. Create a private `OSSL_LIB_CTX` and load the `default` provider into it. Every fetch uses the
    property query `"provider=default"`. If a rust-openssl API cannot take a library context plus a
    property query for some operation, use `openssl-sys` in `src/ffi/` for that call
@@ -94,7 +97,9 @@ call-time search and no retry. The enforcement model is `dispatch.rs`.
 - `UNSAFE_INVENTORY.md` is maintained.
 
 The expected FFI surface is `EVP_PKEY_encapsulate_init`, `EVP_PKEY_encapsulate`,
-`EVP_PKEY_decapsulate_init`, `EVP_PKEY_decapsulate`, plus library-context fetch helpers if required.
+`EVP_PKEY_decapsulate_init`, `EVP_PKEY_decapsulate`, `EVP_PKEY_CTX_new_from_pkey` (not declared by
+`openssl-sys` 0.9.118; Agent 02 declared it by hand in the probes), plus any library-context fetch helper
+that C-6 identifies.
 
 ## 8. Input validation requirements
 
@@ -205,7 +210,27 @@ Each of these requires Agent 03.
 |---|---|---|---|
 | C-1 | Port the reference model into `nokitty-core` (policy, registry, codecs, tests) once Agent 01's workspace merges | Agent 03 | Blocks S9 only. Agent 02 can start S4/S6–S8 against `contract.rs` with a local copy. |
 | C-2 | RFC 9881 / RFC 9935 private-key `CHOICE` tags: implement from the RFC text; cross-check against OpenSSL seed-only output; report any discrepancy | Agent 02 → Agent 03 | Blocks the S6/S7 key export only |
-| C-3 | Confirm that `ikme` (ML-KEM encaps KAT) and `test-entropy`/`deterministic` (ML-DSA) exist in the pinned OpenSSL | Agent 02 | Blocks the Level-3 KATs for encaps and sigGen |
+| C-3 | Confirm that `ikme` (ML-KEM encaps KAT) and `test-entropy`/`deterministic` (ML-DSA) exist in the pinned OpenSSL | Agent 02 | **Evidence supplied** by the probes (ACVP encaps and deterministic sigGen KATs pass on 3.5.10 and 4.1.1: Findings §2.3). Close when re-run through `nokitty-openssl`. |
 | C-4 | Confirm fork-safe reseeding (U-RND-1) and the CTR_DRBG default (U-RND-2) | Agent 02 | Non-blocking (documented assumption) |
 | C-5 | Confirm OpenSSL clears ML-KEM and ML-DSA key material on free (`SECRET_HANDLING.md` §4) | Agent 02 | Non-blocking |
 | C-6 | Whether rust-openssl exposes library-context-aware constructors for every needed operation; if not, list the FFI additions for Agent 03 review | Agent 02 | Blocks the FFI review |
+| C-7 | Confirm whether `cfg(ossl350)` was active in the probe build (RV-1). The safe seed and context APIs are gated on it. | Agent 02 | Non-blocking |
+| C-8 | Agent 02 handoff §A.12 questions (a)–(g) are answered in `AGENT_03_REVIEW.md` RV-5. Raise any disagreement as a new C-item. | Agent 02 | Non-blocking |
+
+## 21. Reconciliation with Agent 02's PROMPT CODE 002 evidence
+
+Agent 02's executed evidence (PR #5) is adopted as listed in `AGENT_03_REVIEW.md` §2. Where this contract
+and Agent 02's proposal in `PROVIDER_COMPATIBILITY.md` §4 differ, this contract governs, for these
+reasons:
+
+| Topic | Agent 02 proposal | This contract | Reason |
+|---|---|---|---|
+| Authorization | Policy layer filters capabilities | Unforgeable `Grant` argument on every provider method | Structural enforcement (ADR-0103) |
+| Threading | `!Send + !Sync` adapters | `Send + Sync` traits | Evidence in the `openssl` crate source (RV-3) |
+| Error taxonomy | 9 kinds | 27 kinds (`ERROR_CONTRACT.md`) | Superset. Every Agent 02 kind maps to one. |
+| Private keys | Open question | Seed-only PKCS#8 | ADR-0106; finding F5 |
+| AEAD nonce | Open question | Internal random nonces, 2^32 budget, 16-byte tag | `AUTHENTICATED_ENCRYPTION.md`; finding F4 |
+| liboqs | Research, process isolation recommended | Research-only feature, process isolation for tools, dynamic linking | ADR-0111; findings F1, F2, F7 |
+
+The investigations Agent 02 has already completed are not to be repeated. The open work is the
+implementation of the crates against this contract, plus C-2, C-6 and C-7.

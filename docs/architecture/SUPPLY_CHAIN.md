@@ -42,14 +42,18 @@
 | Requirement | Detail |
 |---|---|
 | Version | Latest patch release of an accepted line at release time (3.5.x LTS or 4.1.x). Agent 02's builds of 3.5.10 and 4.1.1 both passed all 187 probes. |
-| Source verification | SHA-256 of the tarball compared with the value committed in the build script, **and** the detached PGP signature verified against the published release keys. Either failure aborts the build. |
+| Source verification | One of two accepted methods. Either failure aborts the build. (a) **Tarball:** SHA-256 compared with the value committed in the build script, **and** the detached PGP signature verified against the published release keys. (b) **Git:** clone of the release tag, commit id compared with the committed pin (Agent 02's current method), **and** `git verify-tag` against the release keys. Method (a) is preferred for releases because the tarball is the artifact upstream signs for distribution. |
 | Configuration | `./Configure --prefix=… --libdir=lib shared` (add `enable-fips` only if the owner chooses a FIPS profile; NoKitty makes no FIPS claim). No `enable-weak-ssl-ciphers`; no legacy provider loaded. |
 | Linking | Dynamic by default. If static linking is chosen, never together with a static liboqs (F7). |
 | Runtime check | `nokitty-openssl` verifies the runtime version against its allowlist (`STATE_MODELS.md` §1), which detects a different `libcrypto` loaded through the library path. |
 | Caching | CI caches the build keyed on the tarball SHA-256 and the configuration string. |
 
-Agent 02's `research/provider-probes/tools/build_providers.sh` is the starting point. It is SHA-pinned
-and verified end to end (Agent 02 handoff §B). It does not yet verify PGP signatures. That is an H-3 gap.
+Agent 02's `research/provider-probes/tools/build_providers.sh` is the starting point. It clones the
+release tags and aborts if the commit id differs from the pin (OpenSSL `e6d19b7e…`, liboqs `5a1a854b…`).
+Agent 02 verified it end to end (handoff §B). It does not verify tag or tarball signatures. That is the
+H-3 gap. Git commit ids in these upstream repositories are SHA-1 (collision-detection hardened in Git).
+A signature check adds publisher authentication, which the pin alone does not give: the pin was itself
+taken from the network.
 
 ## 4. Reproducibility
 
