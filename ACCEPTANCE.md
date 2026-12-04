@@ -98,3 +98,44 @@ This verifies NK-FND-009 for the commands listed in GETTING_STARTED.md sections 
 ## Blockers referenced here
 
 See `PROJECT_STATUS.md`, section "Known blockers" (B-1 through B-5).
+
+## PROMPT CODE 004 reconciliation (2026-12-04)
+
+Current evidence, by requirement. Documentation-only commits after `8beab83` did not change any code; their tree
+differs from the verified tree only in documents, as stated per commit below.
+
+| Commit | Content change | Verification |
+|---|---|---|
+| `8beab83` | Merge of `main` into foundation; identical tree to `d144436` | CI and Supply chain green (runs 47342822115, 47342841850, 47342822194, 47342841789) |
+| `2e2a775` | ACCEPTANCE.md only | Runs green (47343331487, 47343331540, 47343339995, 47343339974) |
+| `e6d889e` | ACCEPTANCE.md, PROJECT_STATUS.md, PROVIDER_READINESS.md only | Runs green (Verify and SBOM and cargo-deny, all success) |
+| `47b9b81` | ADR status and PROJECT_STATUS only | Runs green (47345070392, 47345070041, 47345080666, 47345080795) |
+
+Commit `47b9b81` was the PR #2 head. PR #2 was merged into `main` as `829f36d` on 2026-12-04 at 13:35:24Z. Its CI covers the same code as `d144436`, plus documentation. CI on `829f36d`: Verify, CycloneDX SBOM, and cargo-deny all `success`.
+
+Post-merge status commits on the session branch (documentation only; no code, workflow, or dependency change):
+
+| Commit | Change | CI (push and pull_request) | Local verification |
+|---|---|---|---|
+| `1094571` | PROJECT_STATUS.md, AGENT_COORDINATION.md | Verify, SBOM, cargo-deny: all `success` | `scripts/verify.sh` exit 0; `check-docs.sh` exit 0 |
+| `50518c0` | ACCEPTANCE.md | Verify, SBOM, cargo-deny: all `success` | `check-docs.sh` exit 0; `git diff --check` clean |
+
+Limitation: `50518c0` is the head of draft PR #4 at the time this row was written. A row recording the CI of the commit that contains this row cannot exist in the file itself; the PR's check runs are the evidence for that commit.
+Repository description and topics were re-attempted on 2026-12-04 and refused by the proxy (HTTP 403, "Repository settings writes are not permitted through this proxy"). The repository has no description and no topics.
+
+| ID | Status now | Basis |
+|---|---|---|
+| NK-FND-013 | IMPLEMENTED | Policy is complete. The reporting channel is **disabled** (API verified 2026-12-04). Owner action required. |
+| NK-FND-015 | IMPLEMENTED | PR #2 exists and is ready for review. Merge is not done. |
+| NK-FND-016 | IMPLEMENTED | `PROJECT_STATUS.md` reconciled 2026-12-04. |
+| NK-FND-020 | VERIFIED_CI | Identity, branch, PR, and CI verified on `47b9b81`. Default branch still the session branch (owner action B-1). |
+
+Dependabot pull requests (not merged; CI evidence only):
+
+| PR | Change | Head | CI | Compatibility note |
+|---|---|---|---|---|
+| #1 | `actions/upload-artifact` 6.0.0 → 7.0.2 (`cf430e03…`) | `2773bb3` | CI and Supply chain success | Release notes unreachable (HTTP 403). Compatibility is established by the SBOM job on that head only. |
+| #3 | `actions/checkout` 6.0.3 → 7.0.1 (`3d3c42e5…`) | `b7e37e7` | CI and Supply chain success | Release notes unreachable (HTTP 403). Compatibility is established by the Verify and cargo-deny jobs on that head only. |
+
+Both SHAs were verified against `git ls-remote --tags` on 2026-12-04 (tags `v7.0.1` and `v7.0.2`, lightweight). Both PRs
+target the session branch. Retarget them to `main` after the default-branch change.

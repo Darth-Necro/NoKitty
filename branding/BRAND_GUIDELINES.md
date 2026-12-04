@@ -14,6 +14,13 @@ at M0.** This document defines requirements for future original design work.
 NoKitty is an independent open-source cryptographic engineering project. It is not a commercial
 product, and it is not part of the Grey Hat Security ecosystem.
 
+- **Supporting slogan (in use):** *Serious cryptography. Questionable threat actor.*
+- **Proposed alternate secondary tagline (not adopted):** *Zero trust. Nine lives.* Adoption requires
+  a pull request that updates this file and the README.
+
+Taglines are used selectively. Technical documents (`SECURITY.md`, `docs/security/`, `docs/architecture/`,
+`docs/decisions/`, `ACCEPTANCE.md`, `PROJECT_STATUS.md`) do not carry taglines or fictional content.
+
 ## 2. Original concept
 
 The brand concept is an original fictional scenario: a guardian protects a chicken pot pie from an
@@ -59,6 +66,20 @@ screenshot, audio, font, or other protected creative work.
 
 Third-party brand assets, fonts, or icons may be used only with a recorded license and attribution in
 `THIRD_PARTY_LICENSES.md`. None are used at M0.
+
+## 6A. Voice and fiction
+
+- Introductory and community-facing text (README introduction, `docs/community/`) may be humorous.
+  Formal security, legal, and engineering documents remain professional.
+- The fictional threat actor is KITTY-001 (`docs/community/KITTY-001.md`). All fictional threat
+  intelligence must be labeled as humor and must not be placed in `SECURITY.md`, a security advisory
+  location, or any document that records a real vulnerability.
+- Fictional advisories use the `NOKITTY-FICTION-NNN` identifier. They must not carry a CVE identifier.
+- Cultural inspiration is recognized, not named or explained. Public documentation does not name, quote,
+  or describe the scenes of any third-party television work, and does not reproduce its characters,
+  dialogue, or likenesses.
+- Humor must not make unsubstantiated security claims, mock any group of people, or imply that the
+  project is audited, certified, or production-ready.
 
 ## 7. Use of the name
 
