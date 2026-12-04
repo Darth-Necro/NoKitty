@@ -65,7 +65,7 @@ selected by `rust-toolchain.toml` (confirmed by `rustup show active-toolchain`).
 | NK-FND-017 | Provider readiness with sources and verification date | Review of cited sources (2026-12-04) | `docs/development/PROVIDER_READINESS.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-018 | Branding restrictions documented; no final artwork | Review | `branding/BRAND_GUIDELINES.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-019 | CycloneDX SBOM generated | L10 | `.github/workflows/supply-chain.yml` (`sbom` job) | VERIFIED_CI | Agent 01 |
-| NK-FND-020 | Identity verified; branch and PR state recorded | `gh api` and `git ls-remote` results in final report | `PROJECT_STATUS.md`, final report | IN_PROGRESS | Agent 01 |
+| NK-FND-020 | Identity verified; branch pushed; PR opened; CI observed on PR head | `gh api repos/Darth-Necro/NoKitty` (owner, empty-repo state, push permission); `git ls-remote`; PR #2 at https://github.com/Darth-Necro/NoKitty/pull/2; CI runs listed below | `PROJECT_STATUS.md`, this file, PR #2 | VERIFIED_CI | Agent 01 |
 | NK-FND-021 | `unsafe` denied; undocumented `unsafe` denied; panic patterns warned | L4 (lint configuration applied to all targets) | `Cargo.toml` `[workspace.lints]` | VERIFIED_CI | Agent 01 |
 | NK-FND-022 | Required-file and link check runs and passes | L12, L13, L14 | `scripts/check-docs.sh`, `ci.yml` | VERIFIED_CI | Agent 01 |
 | NK-FND-023 | ADRs exist for each M0 engineering decision | Review | `docs/decisions/` | IMPLEMENTED | Agent 01 |
@@ -83,8 +83,9 @@ the foundation commit `d144436`; this ledger-only commit changes `ACCEPTANCE.md`
 | `supply-chain.yml` (cargo-deny, cargo-cyclonedx) | push | https://github.com/Darth-Necro/NoKitty/actions/runs/47342822194 | success |
 
 Requirements at `VERIFIED_CI` are those whose acceptance condition is exercised by these green jobs:
-NK-FND-001 to 008, 014, 019, 021, 022. NK-FND-009 remains `VERIFIED_LOCAL` (clean-clone test).
-NK-FND-020 remains `IN_PROGRESS` until the PR is merged or the owner accepts the base branch.
+NK-FND-001 to 008, 014, 019, 020, 021, 022. NK-FND-009 remains `VERIFIED_LOCAL` (clean-clone test).
+
+Current head `2e2a775`: all four runs (CI and Supply chain, push and pull_request) completed with success; PR #2 `mergeable: true`, `mergeable_state: clean`.
 
 ## Clean clone test
 

@@ -139,7 +139,7 @@ Compatibility statements above concern license text only. They are not legal adv
 
 | ID | Item | Required action | Owner |
 |---|---|---|---|
-| U-1 | OpenSSL release-support policy and end-of-life dates | Fetch `openssl-library.org` policy or `SUPPORT`/`VERSION_STRATEGY` from an unrestricted network | Agent 01 or Agent 03 when network allows |
+| U-1 | OpenSSL release-support policy and end-of-life dates | Retried 2026-12-04: `openssl-library.org` and `docs.openssl.org` refused by the egress proxy (HTTP 403, host not allowed). GitHub `VERSION_STRATEGY` paths returned 404. `SUPPORT.md` on `master` fetched; it contains no release-support dates. Requires owner decision on network allowlist. | Owner (network allowlist), then Agent 01 |
 | U-2 | OpenSSL component-level licenses | Enumerate from source at incorporation time | Agent 01 at incorporation |
 | U-3 | OpenSSL build prerequisites (Perl version, compiler minimums) | Read `NOTES-UNIX.md` and `NOTES-PERL.md` | Agent 02 when integrating |
 | U-4 | OpenSSL PQC algorithm exposure per release | Read release notes and provider documentation for the selected baseline | Agent 03 |

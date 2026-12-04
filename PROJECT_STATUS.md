@@ -12,6 +12,7 @@ Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md).
 - Default branch `main` did **not exist** at the start of this assignment. The repository had no commits and no
   branches (verified 2026-12-04 via `git ls-remote origin` returning no refs and the GitHub REST API returning
   "This repository is empty").
+- PR #2 (draft): https://github.com/Darth-Necro/NoKitty/pull/2 (head `2e2a775`, mergeable, CI green).
 - Foundation work is on branch `claude/dreamy-cerf-22mhbs`, the branch assigned to this session. The assignment
   named `haiku/001-foundation`; the deviation is recorded in the M0 final report.
 - No pull request existed at the start of this assignment.
@@ -42,7 +43,7 @@ Recorded in `ACCEPTANCE.md` (per requirement) and in the M0 final report.
 
 | ID | Blocker | Type | Required action | Owner |
 |---|---|---|---|---|
-| B-1 | The default branch `main` does not exist. A pull request against it cannot be opened until it exists. | External | Owner creates `main` or designates the base branch | Project owner |
+| B-1 | Resolved 2026-12-04: `main` created as a README-only base commit (`27bc49a`); PR #2 opened against it. Owner to confirm this base. | Resolved; owner confirmation pending | Project owner | Project owner |
 | B-2 | No security reporting channel has been configured. | External | Enable GitHub private vulnerability reporting or designate a contact | Project owner |
 | B-3 | Upstream OpenSSL release-support policy not verified (network restriction). | External (environment) | Verify when network allows | Agent 01 |
 | B-4 | Export-control and trademark review not performed. | Legal | Counsel review | Project owner |
