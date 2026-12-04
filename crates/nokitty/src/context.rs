@@ -124,25 +124,41 @@ impl Context {
     pub fn providers(&self) -> Vec<ProviderReport> {
         self.providers
             .iter()
-            .map(|p| {
-                let i = p.identity();
-                let v = i.implementation_version;
-                ProviderReport {
-                    id: i.id.0,
-                    implementation: i.implementation,
-                    version: (v.0, v.1, v.2),
-                    class: i.class,
-                    build_info: i.build_info.clone(),
-                    capabilities: p.capabilities().to_vec(),
-                    bound_by_policy: self
-                        .policy
-                        .document()
-                        .providers
-                        .iter()
-                        .any(|r| r.id == i.id),
-                }
-            })
+            .map(|p| self.report(p.as_ref()))
             .collect()
+    }
+
+    /// The provider that would execute operations on `alg`: the bound provider (first in policy order that
+    /// is loaded), reported only if it passed a self-test for at least one operation on `alg`. There is no
+    /// per-algorithm routing and no fallback, so the answer never names a second provider.
+    ///
+    /// This is inspection, not authorization: the policy may still deny every operation on `alg`.
+    #[must_use]
+    pub fn provider_identity(&self, alg: Algorithm) -> Option<ProviderReport> {
+        let p = self.bound_provider().ok()?;
+        p.capabilities()
+            .iter()
+            .any(|&(a, _)| a == alg)
+            .then(|| self.report(p.as_ref()))
+    }
+
+    fn report(&self, p: &dyn Provider) -> ProviderReport {
+        let i = p.identity();
+        let v = i.implementation_version;
+        ProviderReport {
+            id: i.id.0,
+            implementation: i.implementation,
+            version: (v.0, v.1, v.2),
+            class: i.class,
+            build_info: i.build_info.clone(),
+            capabilities: p.capabilities().to_vec(),
+            bound_by_policy: self
+                .policy
+                .document()
+                .providers
+                .iter()
+                .any(|r| r.id == i.id),
+        }
     }
 
     /// Self-tested capabilities of the bound provider.

@@ -1298,3 +1298,43 @@ fn typed_keys_have_redacted_debug() {
         "AeadKey { algorithm: Aes256Gcm, state: Active, .. }"
     );
 }
+
+#[test]
+fn provider_identity_names_only_the_bound_provider_and_only_for_tested_algorithms() {
+    // The bound provider lacks every ML-KEM-512 capability; a second, unbound provider has all of them.
+    let mut bound = openssl_mock();
+    bound.caps.retain(|&(a, _)| a != Algorithm::MlKem512);
+    let unbound = MockProvider::new(
+        ProviderId("other"),
+        Version(3, 5, 10),
+        ProviderClass::Operational,
+    );
+    let ctx = Context::builder()
+        .policy(default_operational())
+        .provider(Arc::new(bound))
+        .provider(Arc::new(unbound))
+        .build()
+        .unwrap();
+
+    let r = ctx.provider_identity(Algorithm::MlKem768).unwrap();
+    assert_eq!(r.id, "openssl");
+    assert!(r.bound_by_policy);
+    assert_eq!(r.version, (3, 5, 10));
+    // Never routed to the unbound provider, even though it has the capability.
+    assert!(ctx.provider_identity(Algorithm::MlKem512).is_none());
+
+    let all = ctx.providers();
+    assert_eq!(all.len(), 2);
+    assert_eq!(
+        all.iter()
+            .map(|r| (r.id, r.bound_by_policy))
+            .collect::<Vec<_>>(),
+        vec![("openssl", true), ("other", false)]
+    );
+    // Inspection is not authorization: ML-KEM-512 is outside the default policy, and the identity query
+    // above made no provider call.
+    assert_eq!(
+        ctx.kem().generate(Algorithm::MlKem512).unwrap_err().kind(),
+        ErrorKind::PolicyDenied
+    );
+}
