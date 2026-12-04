@@ -362,8 +362,9 @@ Each entry gives: **Statement**, **Scope**, **Preconditions**, **Expected behavi
 - **Failure conditions.** A release binary that can sign deterministically or encapsulate with fixed
   entropy.
 - **Component.** `nokitty-openssl`; Agent 01 CI.
-- **Verification.** CI: H-6. Port: `cargo build --release` feature resolution check. **Status: specified,
-  not yet verified.**
+- **Verification.** CI: H-6. Port: `cargo build --release` feature resolution check. **Status: port check
+  verified** by `crates/nokitty-cli/tests/release_features.rs` (runs in every `cargo test --workspace`;
+  evidence in `ACCEPTANCE.md`). The H-6 release-binary job is not yet in CI.
 - **Negative tests.** CI job builds the CLI and asserts `kat-internal` is not in the resolved feature
   set (`cargo tree -e features`).
 - **Limitations.** Applications that depend on `nokitty-openssl` directly with the feature can enable it.

@@ -275,9 +275,43 @@ Fixed-randomness known answers (`crates/nokitty/tests/acvp_runtime.rs`, 2 tests)
   then verifies through the facade.
 
 A one-digit change to `k` or `sig` in a working copy fails each test. Scope: these cases check NoKitty's
-key encodings and the runtime's algorithms against ACVP and the KAT. They do not exercise the provider's
-own encapsulate or sign calls with fixed randomness, because the provider has no such hook (requested on
-PR #7).
+key encodings and the runtime's algorithms against ACVP and the KAT. The provider's own paths are covered
+by the next section.
+
+Fixed-randomness known answers through the provider's own code paths (owner-approved `kat-internal` hook,
+RANDOMNESS section 5, NK-INV-019, NK-CRYPTO-016, NK-CRYPTO-021):
+- `nokitty-openssl` feature `kat-internal` (never default). It adds `OpenSslProvider::kat_encapsulate`
+  (OpenSSL `ikme`) and `kat_sign` (OpenSSL `test-entropy`; `rnd = 0^32` is the deterministic variant).
+  Both share one implementation with `KemOps::encapsulate` and `SignatureOps::sign`: grant check,
+  algorithm and key-kind checks, and the same FFI call. Production passes `None`. The feature is enabled
+  only by the `nokitty` crate's dev-dependency.
+- `crates/nokitty/tests/kat_internal.rs`, 2 tests:
+  - `acvp_mlkem_encapsulation_with_fixed_m_through_the_provider`: all 75 ACVP ML-KEM `encapsulation` AFT
+    cases (25 per parameter set). Each `ek` is imported through the provider contract, including the
+    FIPS 203 section 7.2 checks. `c` and `k` match exactly. A grant for Decapsulate or for another
+    parameter set is refused with `PolicyDenied`. Two production encapsulations under the same key differ.
+  - `mldsa_kat_signatures_through_the_provider`: the six post-quantum-cryptography/KAT ML-DSA pure records
+    (3 deterministic, 3 hedged with the KAT `rnd`). Imported seed, exported public key equals `pk`, the
+    signature equals `sig` and verifies. A Verify grant cannot sign. Two production signatures of the same
+    input differ, and neither equals the fixed-randomness answer.
+- `crates/nokitty-cli/tests/release_features.rs`, 2 tests: `cargo tree -p nokitty-cli -e
+  normal,build,features` does not list `kat-internal`. A positive control shows the query does see it in
+  the `nokitty` test graph.
+- `cargo build --release -p nokitty-cli`, then `nm -C` on the binary: 0 symbols matching `kat_encapsulate`
+  or `kat_sign`.
+
+Mutation, each run against the tests above and then reverted (all detected):
+- M1: `ikme` dropped from the init call.
+- M2: `test-entropy` never set.
+- M3: production signing given `rnd = 0^32`.
+- M4: grant check removed from the shared encapsulate.
+- M5: production encapsulation given a fixed `m`. This first survived, because production output was only
+  compared with the KAT answer; the test now also requires two production calls to differ.
+- M6: `default = ["kat-internal"]` in `nokitty-openssl`, which fails the release-feature test.
+
+`Cargo.lock` is unchanged. `cargo test --workspace --locked -- --include-ignored` (OpenSSL 3.5.10): 227 passed,
+0 failed. fmt, clippy `-D warnings` (workspace, and `nokitty-openssl --features kat-internal`), rustdoc
+`-D warnings` and `check-docs.sh`: OK.
 
 Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.

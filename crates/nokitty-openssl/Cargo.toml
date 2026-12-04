@@ -15,5 +15,10 @@ nokitty-core = { version = "0.1.0", path = "../nokitty-core" }
 openssl-sys = "=0.9.118"
 zeroize = "=1.9.2"
 
+[features]
+# Test-only known-answer hooks that fix encapsulation and signing randomness. Never default; enabled only
+# by the `nokitty` crate's dev-dependency, so no release build contains them.
+kat-internal = []
+
 [lints]
 workspace = true

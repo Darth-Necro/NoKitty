@@ -9,8 +9,9 @@
 //! values and then checked again through the facade.
 //!
 //! This test establishes that `NoKitty`'s key encodings carry the exact key and that the bound runtime's
-//! ML-KEM encapsulation and ML-DSA signing match ACVP and the independent KAT. It does not exercise the
-//! provider's own encapsulate or sign paths with fixed randomness, because the provider has no hook for that.
+//! ML-KEM encapsulation and ML-DSA signing match ACVP and the independent KAT. The provider's own
+//! encapsulate and sign paths run the same answers in `kat_internal.rs`, through the test-only
+//! `kat-internal` feature.
 //!
 //! Needs `OPENSSL_DIR` (OpenSSL >= 3.5 with `bin/openssl`) at runtime; `#[ignore]`d.
 

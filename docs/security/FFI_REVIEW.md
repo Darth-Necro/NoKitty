@@ -54,7 +54,8 @@ types agree. This is a spot check, not a review of `openssl-sys`.
 Notes that do not change a verdict:
 
 * `octet_param` converts `*const u8` to `*mut c_void` with `cast_mut`. The header constructor takes `void *buf`.
-  The buffers are only read by the operations used (import, context string, KDF inputs), as the SAFETY comment
+  The buffers are only read by the operations used (import, context string, KDF inputs, and the test-only
+  `kat-internal` parameters `ikme` and `test-entropy`), as the SAFETY comment
   states; this relies on provider behaviour for `EVP_PKEY_fromdata` (non-const `param`) and is unproven for
   third-party providers. Only the `default` provider is loaded.
 * `EVP_PKEY_CTX_new_from_pkey` and the `*_Init_ex` calls take `*mut EVP_PKEY`; the key is never mutated by this

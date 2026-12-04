@@ -22,5 +22,9 @@ nokitty-core = { version = "0.1.0", path = "../nokitty-core" }
 zeroize = "=1.9.2"
 nokitty-openssl = { version = "0.1.0", path = "../nokitty-openssl", optional = true }
 
+[dev-dependencies]
+# Test builds only: the provider's known-answer hooks (fixed encapsulation and signing randomness).
+nokitty-openssl = { version = "0.1.0", path = "../nokitty-openssl", features = ["kat-internal"] }
+
 [lints]
 workspace = true
