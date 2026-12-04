@@ -1,0 +1,20 @@
+[package]
+name = "nokitty"
+description = "NoKitty public facade (experimental): typed keys, policy enforcement, one bound provider per call."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+nokitty-core = { version = "0.1.0", path = "../nokitty-core" }
+
+[dev-dependencies]
+nokitty-openssl = { version = "0.1.0", path = "../nokitty-openssl" }
+
+[lints]
+workspace = true

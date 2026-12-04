@@ -552,6 +552,61 @@ pub fn default_operational() -> Policy {
     .expect("built-in default policy must validate")
 }
 
+/// Algorithms authorized by the built-in `nokitty-strict` v1 profile (`POLICY_ENGINE.md` §8).
+pub const STRICT_ALGORITHMS: [Algorithm; 8] = [
+    Algorithm::MlKem1024,
+    Algorithm::MlDsa87,
+    Algorithm::Aes256Gcm,
+    Algorithm::Sha384,
+    Algorithm::Sha512,
+    Algorithm::Sha3_512,
+    Algorithm::HkdfSha384,
+    Algorithm::HkdfSha512,
+];
+
+/// Built-in strict operational policy `nokitty-strict` v1 (`POLICY_ENGINE.md` §8): as the default
+/// profile, but `min_category = 5` and only the algorithms in [`STRICT_ALGORITHMS`]. It is a separate
+/// lineage, so `PolicyStore::install` refuses to replace one profile with the other.
+///
+/// # Panics
+///
+/// Never in practice: the document is a compile-time constant, and the test
+/// `strict_policy_validates` proves that it passes [`Policy::new`].
+#[must_use]
+#[allow(
+    clippy::expect_used,
+    reason = "constant input, validated by the strict_policy_validates test"
+)]
+pub fn strict_operational() -> Policy {
+    let rules = STRICT_ALGORITHMS
+        .iter()
+        .map(|&a| Rule {
+            effect: Effect::Allow,
+            algorithm: a,
+            operations: Operation::ALL
+                .iter()
+                .copied()
+                .filter(|o| o.applies_to(a.family()))
+                .collect(),
+        })
+        .collect();
+    Policy::new(PolicyDocument {
+        id: "nokitty-strict".into(),
+        version: 1,
+        mode: Mode::Operational,
+        min_category: 5,
+        providers: vec![ProviderRequirement {
+            id: OPENSSL,
+            class: ProviderClass::Operational,
+            accepted: OPENSSL_ACCEPTED,
+        }],
+        rules,
+        allow_seal_with_imported_symmetric_key: false,
+        not_after: None,
+    })
+    .expect("built-in strict policy must validate")
+}
+
 /// Holds the active policy; enforces monotonic, lineage-preserving,
 /// mode-preserving replacement (`DOWNGRADE_RESISTANCE.md` §4.3).
 #[derive(Debug)]
@@ -616,6 +671,23 @@ impl PolicyStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn strict_policy_validates() {
+        let p = strict_operational();
+        let doc = p.document().clone();
+        assert_eq!(doc.id, "nokitty-strict");
+        assert_eq!(doc.min_category, 5);
+        assert!(Policy::new(doc.clone()).is_ok());
+        // Every strict algorithm is also in the default profile, and nothing else is allowed.
+        for r in &doc.rules {
+            assert!(STRICT_ALGORITHMS.contains(&r.algorithm));
+            assert!(registry::entry(r.algorithm).is_some_and(|e| e.in_default_policy));
+        }
+        // A strict policy cannot be installed over the default lineage (or vice versa).
+        let mut store = PolicyStore::new(default_operational());
+        assert!(store.install(p).is_err());
+    }
 
     #[test]
     fn default_policy_validates() {

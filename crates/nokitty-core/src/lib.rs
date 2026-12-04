@@ -19,6 +19,7 @@
 //! | [`fips203`] | FIPS 203 §7.2 encapsulation-key modulus check |
 //! | [`oid`] | `KEY_FORMATS.md` §3 strict DER OID handling |
 //! | [`key_formats`] | `KEY_FORMATS.md` §3-§4 strict SPKI and seed-only PKCS#8 codec |
+//! | [`pem`] | `KEY_FORMATS.md` §1 strict RFC 7468 PEM armor |
 //! | [`kdf_info`] | `KEY_DERIVATION.md` §5 canonical HKDF info encoding |
 //! | [`aead_limits`] | `AUTHENTICATED_ENCRYPTION.md` §4-§5 |
 //!
@@ -59,6 +60,7 @@ pub mod key_lifecycle;
 pub mod keyfile;
 pub mod migration;
 pub mod oid;
+pub mod pem;
 pub mod policy;
 pub mod provider;
 pub mod recovery;
