@@ -2,7 +2,8 @@
 //!
 //! Primary source: NIST ACVP-Server vectors (ML-DSA keyGen, ML-DSA sigVer pure, ML-KEM keyGen, ML-KEM
 //! encapsulationKeyCheck). Independent secondary: post-quantum-cryptography/KAT (ML-KEM decapsulation and
-//! implicit rejection from seeds; ML-DSA pure, deterministic and hedged). Secondary:
+//! implicit rejection from seeds; ML-DSA pure, deterministic and hedged). HKDF: RFC 5869 A.1 and Wycheproof.
+//! Secondary:
 //! the McGrew-Viega GCM and FIPS 180-4 / FIPS 202 example values as carried in OpenSSL's test data. Each file
 //! in `vectors/` has a `.provenance.toml` naming the pinned upstream file, its SHA-256 and the SHA-256 of the
 //! derived file; `tools/extract_vectors.py` regenerates them byte for byte. It selects and reformats; it never
@@ -570,5 +571,90 @@ fn independent_mldsa_kat_seed_import_and_verification() {
         // A fresh hedged signature from the imported seed also verifies under the KAT public key.
         let mine = c.signature().sign(&sk, &msg, &cx).unwrap();
         c.signature().verify(a, &vk, &msg, &cx, &mine).unwrap();
+    }
+}
+
+#[test]
+#[ignore = "needs a supported OpenSSL at runtime"]
+fn hkdf_known_answers_at_the_provider_contract() {
+    // The facade only accepts the canonical `info` encoding (KEY_DERIVATION.md section 5), so RFC 5869 and
+    // Wycheproof inputs go through the provider contract instead, with a grant that the policy issued.
+    use nokitty_core::policy::{Decision, KeyContext, KeyOrigin, ProviderDescriptor, Request};
+    let p = nokitty::openssl_provider().expect(NEEDS);
+    let id = p.identity();
+    let desc = ProviderDescriptor {
+        id: id.id,
+        version: id.implementation_version,
+        class: id.class,
+        capabilities: p.capabilities().to_vec(),
+    };
+    let policy = kat_policy();
+    let grant = |a: Algorithm| match policy.evaluate(&Request {
+        algorithm: a,
+        operation: Operation::Derive,
+        provider: &desc,
+        // The same key context the facade's `Kdf::derive` supplies.
+        key: Some(KeyContext {
+            algorithm: a,
+            state: nokitty::KeyState::Active,
+            origin: KeyOrigin::Generated,
+        }),
+        now: None,
+    }) {
+        Decision::Allow(g) => g,
+        Decision::Deny(r) => panic!("{a:?}: {r:?}"),
+    };
+    let kdf = p.kdf().expect("provider has HKDF");
+    let recs = records(include_str!("vectors/hkdf.txt"));
+    assert_eq!(recs.len(), 3);
+    for r in &recs {
+        // The file keeps the upstream spelling (`hkdf-sha256`); the canonical identifier is `hkdf-sha-256`.
+        let a = alg(&r["alg"].replacen("hkdf-sha", "hkdf-sha-", 1));
+        let want = hex(&r["okm"]);
+        let got = kdf
+            .hkdf(
+                &grant(a),
+                a,
+                &hex(&r["ikm"]),
+                &hex(&r["salt"]),
+                &hex(&r["info"]),
+                want.len(),
+            )
+            .unwrap();
+        assert_eq!(got.expose_secret(), &want, "{} {}", r["alg"], r["source"]);
+        // A grant for another HKDF variant does not cover this one (NK-INV-002 at the real provider).
+        let other = if a == Algorithm::HkdfSha256 {
+            Algorithm::HkdfSha512
+        } else {
+            Algorithm::HkdfSha256
+        };
+        assert_eq!(
+            kdf.hkdf(&grant(other), a, b"k", b"", b"", 32)
+                .unwrap_err()
+                .kind(),
+            ErrorKind::PolicyDenied
+        );
+        // RFC 5869 section 2.3 bounds: 0 < L <= 255 * HashLen.
+        let max = 255
+            * match a {
+                Algorithm::HkdfSha256 => 32,
+                Algorithm::HkdfSha384 => 48,
+                _ => 64,
+            };
+        let g = grant(a);
+        assert_eq!(
+            kdf.hkdf(&g, a, b"k", b"", b"", max)
+                .unwrap()
+                .expose_secret()
+                .len(),
+            max
+        );
+        for bad in [0, max + 1] {
+            assert_eq!(
+                kdf.hkdf(&g, a, b"k", b"", b"", bad).unwrap_err().kind(),
+                ErrorKind::InvalidInputLength,
+                "{a:?} L = {bad}"
+            );
+        }
     }
 }

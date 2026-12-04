@@ -245,7 +245,12 @@ parameter set: seed to `pk`, KAT signature verifies, other context or message is
 for byte, and each `derived_sha256` matches. A one-digit change to `ss_n` or to an ekcheck verdict in a
 working copy fails the corresponding test. ACVP encapsulation with fixed `m` and ML-DSA sigGen remain
 unrun: they need a deterministic-randomness hook in the provider (provider lane).
-`cargo test --workspace --locked -- --include-ignored`: 216 passed, 0 failed.
+`hkdf_known_answers_at_the_provider_contract`: RFC 5869 Appendix A.1 (HKDF-SHA-256) and Wycheproof
+tcId 11 (HKDF-SHA-384, HKDF-SHA-512) through `KdfOps::hkdf` with a grant issued by `Policy::evaluate` (the
+facade accepts only canonical `info`, so raw RFC inputs cannot pass through it); a grant for another HKDF
+variant is `PolicyDenied`; L = 255 * HashLen succeeds; L = 0 and 255 * HashLen + 1 are `InvalidInputLength`.
+A one-digit change to an expected OKM in a working copy fails the test.
+`cargo test --workspace --locked -- --include-ignored`: 217 passed, 0 failed.
 
 Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.

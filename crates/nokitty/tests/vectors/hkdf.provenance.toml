@@ -1,0 +1,13 @@
+# VERIFICATION_STRATEGY.md section 4.2 provenance manifest.
+role           = "secondary"
+original       = "RFC 5869 Appendix A.1; C2SP Wycheproof"
+sources        = [
+  { url = "https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/test/recipes/30-test_evp_data/evpkdf_hkdf.txt", sha256 = "23ada7293032361dd635a8eb27a4ddc06c742b954d42d535a3b9df1414384f46" },
+  { url = "https://github.com/C2SP/wycheproof/blob/c0cfeee0654850a5f407628a00381e6e685227cd/testvectors_v1/hkdf_sha384_test.json", sha256 = "69ff6ea3657bb9c1b8cdffbbb4e7832353d08fd15c0d9997b03f7a6b180e3678" },
+  { url = "https://github.com/C2SP/wycheproof/blob/c0cfeee0654850a5f407628a00381e6e685227cd/testvectors_v1/hkdf_sha512_test.json", sha256 = "bb9a21f4e86041caf5d7792b030349f8ff289087f195b2fbc0fc0afc39deca6f" },
+]
+license        = ["Apache-2.0 (C2SP/wycheproof)", "Apache-2.0 (OpenSSL 3.x)"]
+retrieved      = "2026-12-04"
+transformation = "tools/extract_vectors.py (selection and layout only)"
+derived_sha256 = "a0b607dc8c0a10af5ffa29c64642454580f0fa1d9610f1a2285d6725cfb01001"
+reviewed_by    = "Agent 03 (pending independent review)"
