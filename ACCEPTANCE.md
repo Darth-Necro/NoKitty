@@ -205,5 +205,19 @@ there is no AEAD command; 9, 10 and 70 cannot be provoked without fault injectio
 `cargo test --workspace --locked -- --include-ignored` 174 passed, 0 failed; clippy, fmt, rustdoc and
 `check-docs` exit 0. O-14 FFI review recorded in `docs/security/FFI_REVIEW.md`.
 
+Level-5 negative suite (`VERIFICATION_STRATEGY.md` §3) against the real provider:
+`crates/nokitty/tests/negative.rs`, 12 tests covering N-1 to N-9, N-12 and N-15 for all three ML-KEM and
+ML-DSA parameter sets (FIPS 203 §7.2 coefficient 3329 at the first and last index and 4095 in the middle,
+each accepted at 3328; implicit rejection stable across calls; all-zero and foreign-key signatures;
+every nonce, ciphertext and AAD byte and all 128 tag bits; non-minimal, three-octet and indefinite DER
+lengths in SPKI and PKCS#8; producing operations in Retired, Revoked, Compromised and Destroyed). N-10,
+N-11, N-13 and N-14 were already covered (core `invariants.rs`, provider tests, `pem.rs`,
+`exit_codes.rs`). The AES key, nonce and tag lengths are fixed by type; three `compile_fail,E0308`
+doctests in `crates/nokitty/src/keys.rs` pin that (each snippet compiled separately and failed with
+E0308; the corrected snippet compiles). Mutation checks: accepting a non-minimal `81` or `82` length,
+removing the key-state gate and removing the G4 minimum-category gate each fail exactly one test.
+`cargo test --workspace --locked -- --include-ignored`: 205 passed, 0 failed; clippy `-D warnings` and fmt
+exit 0.
+
 Not run here: `cargo deny` (tool not installed in this environment); CI on this head; OpenSSL 4.1.1.
 Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.

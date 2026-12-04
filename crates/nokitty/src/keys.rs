@@ -47,6 +47,21 @@
 //!     s.origin == nokitty_core::policy::KeyOrigin::Generated
 //! }
 //! ```
+//!
+//! AEAD lengths are fixed by type (`VERIFICATION_STRATEGY.md` N-1, N-6): a truncated tag, a short nonce or a
+//! short key cannot be passed to `open` or `import_key`.
+//!
+//! ```compile_fail,E0308
+//! let s = nokitty::Sealed { nonce: [0u8; 12], ciphertext: Vec::new(), tag: [0u8; 15] };
+//! ```
+//!
+//! ```compile_fail,E0308
+//! let s = nokitty::Sealed { nonce: [0u8; 11], ciphertext: Vec::new(), tag: [0u8; 16] };
+//! ```
+//!
+//! ```compile_fail,E0308
+//! let k: nokitty::Aes256Key = nokitty::Secret::new([0u8; 31]);
+//! ```
 
 use nokitty_core::aead_limits::InvocationBudget;
 use nokitty_core::errors::{Error, ErrorKind};
