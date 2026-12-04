@@ -2,6 +2,8 @@
 resolver = "3"
 members = [
     "crates/nokitty-cli",
+    "crates/nokitty-core",
+    "crates/nokitty-openssl",
 ]
 
 [workspace.package]

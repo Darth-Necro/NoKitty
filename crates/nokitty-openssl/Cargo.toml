@@ -1,0 +1,19 @@
+[package]
+name = "nokitty-openssl"
+description = "NoKitty OpenSSL provider (operational). Implements the nokitty-core provider contract against OpenSSL 3.5 / 4.0-4.1 via a private library context."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+nokitty-core = { path = "../nokitty-core" }
+openssl-sys = "=0.9.118"
+zeroize = "=1.9.2"
+
+[lints]
+workspace = true

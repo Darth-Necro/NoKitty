@@ -3,7 +3,9 @@
 Separate technical record; does not overwrite or alias the foundation requirement registry.
 
 States: **VERIFIED** (executed, evidence cited) · **PARTIAL** (executed in part; gap stated) · **DOCUMENTED** (analysis/proposal only, no executable verification) · **BLOCKED** (external restriction) · **PENDING** (not yet done).
-No requirement is marked VERIFIED for anything that was not executed. "Implemented" is not claimed for any production crate — none exists (architecture contracts were unavailable).
+No requirement is marked VERIFIED for anything that was not executed.
+
+**Update (second pass):** Agent 03's contract became available. `crates/nokitty-core` (provisional skeleton), `crates/nokitty-openssl` and the standalone `crates/nokitty-oqs` now exist; see [PROVIDER_CRATES.md](PROVIDER_CRATES.md). The states below that this changes are listed in the table at the end of this file.
 
 | ID | Requirement | State | Evidence / gap |
 |---|---|---|---|
@@ -31,3 +33,13 @@ No requirement is marked VERIFIED for anything that was not executed. "Implement
 | NK-PROV-022 | Architecture handoff to Opus | **DOCUMENTED** | SONNET_HANDOFF §A. |
 | NK-PROV-023 | Verification handoff to Haiku | **DOCUMENTED** | SONNET_HANDOFF §B. |
 | NK-PROV-024 | GitHub integration | **PARTIAL** | Branch pushed (sha256 repo), `origin/main` merged without rewrite, draft PR opened; CI result recorded in SONNET_HANDOFF §D / PR. Branch name deviates from the prompt (`sonnet/002-provider-engineering`). |
+
+## Update after the second pass (provider crates)
+
+| ID | New state | Basis |
+|---|---|---|
+| NK-PROV-015 | **PARTIAL** (implemented against Agent 03's normative contract, not mine) | `nokitty-openssl` and `nokitty-oqs` implement `nokitty_core::provider`; the contract itself is Agent 03's and unmerged. |
+| NK-PROV-014 | **PARTIAL** | `unsafe` confined to `src/ffi`, inventory in `docs/security/UNSAFE_INVENTORY.md`; still no ASan, Miri, fuzzing or Valgrind over the new crates. |
+| NK-PROV-018 | **PARTIAL** (extended) | Contract section 13 items 1-8 executed for ML-KEM, ML-DSA and AES-256-GCM; items 9 (DER) and 10 (CLI file mode) not implemented. |
+| NK-PROV-016 | **PARTIAL** (extended) | Cross-provider interop through the contract executed for ML-KEM and ML-DSA, including seed-derived key equality; DER/PEM still not executed. |
+| NK-PROV-021 | **PARTIAL** | `scripts/provider-verify.sh` runs the suites; the product CI does not (see PROVIDER_CRATES section 4). |

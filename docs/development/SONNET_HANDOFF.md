@@ -53,3 +53,9 @@ Numbers refer to prompt §28.
 * No force-push, no deletions, no merges of others' work, no settings changes. After my first push, `main` gained Haiku's M0 foundation (PR #2 merged: workspace, CI, ADRs, `docs/development/PROVIDER_READINESS.md`). I merged `origin/main` into this branch with `--allow-unrelated-histories` (no rewrite). `scripts/verify.sh` (fmt, check, clippy, test, doc, CLI smoke, `check-docs.sh`) exits 0 on the merged tree; `cargo-deny` was not installed locally, so the dependency policy is unverified here. `research/provider-probes` is not a member of the root workspace and is not exercised by root CI; a provider CI job is Haiku's decision.
 * Reconciliation: Haiku's readiness report marks OpenSSL PQC exposure (U-4), liboqs releases (U-7) and Rust binding approaches (U-9) unverified; this work supplies executed evidence for them (Findings §1, OPENSSL_INTEGRATION, LIBOQS_INTEGRATION). Opus's reference model on `claude/zealous-ramanujan-g2gesj` was not integrated or compared against PROVIDER_COMPATIBILITY §4; Opus should reconcile.
 * Final valgrind status at the probe commit: `research/provider-probes/evidence/valgrind-memcheck-stderr-final.txt`.
+
+## E. Second pass (provider crates)
+
+Agent 03's `OPUS_TO_SONNET_CONTRACT.md` is now available, so the provider crates were implemented. Details, evidence, deviations and open items: [PROVIDER_CRATES.md](PROVIDER_CRATES.md); unsafe inventory: [../security/UNSAFE_INVENTORY.md](../security/UNSAFE_INVENTORY.md).
+
+Revised verdict: **PROVIDER_ENGINEERING_IMPLEMENTED_CI_PENDING** for the provider scope of the contract (ML-KEM, ML-DSA, AES-256-GCM, digests, HKDF; liboqs research provider). It is not "complete": the `nokitty` facade, DER/SPKI/PKCS#8 codecs, the CLI key-file checks, and a CI job that executes the native-library tests do not exist, and `nokitty-core` is a provisional skeleton pending Agent 03's port (C-1). The verdict assumes CI on the pull request head is green.
