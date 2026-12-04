@@ -1,0 +1,33 @@
+[package]
+name = "nokitty-oqs"
+description = "NoKitty liboqs RESEARCH provider (never operational). Standalone package: needs a liboqs install prefix (NK_LIBOQS_DIR) and is therefore not a member of the product workspace."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.0"
+license = "Apache-2.0"
+repository = "https://github.com/Darth-Necro/NoKitty"
+publish = false
+
+# Standalone on purpose (OPUS_TO_SONNET_CONTRACT.md section 12: research provider isolation). Building it
+# requires liboqs, which the product CI image does not have. An empty [workspace] makes this manifest its
+# own root so `cargo ... --workspace` in the product workspace never touches it.
+[workspace]
+
+[dependencies]
+nokitty-core = { version = "0.1.0", path = "../nokitty-core" }
+zeroize = "=1.9.2"
+
+[dev-dependencies]
+nokitty-openssl = { version = "0.1.0", path = "../nokitty-openssl" }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
