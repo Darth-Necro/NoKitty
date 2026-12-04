@@ -209,7 +209,7 @@ Each of these requires Agent 03.
 | ID | Item | Owner | Blocking? |
 |---|---|---|---|
 | C-1 | Port the reference model into `nokitty-core` (policy, registry, codecs, tests) once Agent 01's workspace merges | Agent 03 | Blocks S9 only. Agent 02 can start S4/S6–S8 against `contract.rs` with a local copy. |
-| C-2 | RFC 9881 / RFC 9935 private-key `CHOICE` tags: implement from the RFC text; cross-check against OpenSSL seed-only output; report any discrepancy | Agent 02 → Agent 03 | Blocks the S6/S7 key export only |
+| C-2 | RFC 9881 / RFC 9935 private-key `CHOICE` tags. **Agent 03 part done:** tags read from the LAMPS working-group ASN.1 modules and executed in `key_formats.rs`, which reproduces the published seed-only examples exactly (`KEY_FORMATS.md` §1). **Remaining (Agent 02):** cross-check against OpenSSL seed-only output and report any discrepancy. | Agent 02 → Agent 03 | Blocks the S6/S7 key export only |
 | C-3 | Confirm that `ikme` (ML-KEM encaps KAT) and `test-entropy`/`deterministic` (ML-DSA) exist in the pinned OpenSSL | Agent 02 | **Evidence supplied** by the probes (ACVP encaps and deterministic sigGen KATs pass on 3.5.10 and 4.1.1: Findings §2.3). Close when re-run through `nokitty-openssl`. |
 | C-4 | Confirm fork-safe reseeding (U-RND-1) and the CTR_DRBG default (U-RND-2) | Agent 02 | Non-blocking (documented assumption) |
 | C-5 | Confirm OpenSSL clears ML-KEM and ML-DSA key material on free (`SECRET_HANDLING.md` §4) | Agent 02 | Non-blocking |

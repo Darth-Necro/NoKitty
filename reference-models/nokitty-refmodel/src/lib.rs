@@ -16,7 +16,8 @@
 //! | [`recovery`] | `RECOVERY_ENGINE.md` |
 //! | [`sizes`] | FIPS 203/204/205 object sizes, formula-checked |
 //! | [`fips203`] | FIPS 203 §7.2 encapsulation-key modulus check |
-//! | [`oid`] | `KEY_FORMATS.md` §4 strict DER OID handling |
+//! | [`oid`] | `KEY_FORMATS.md` §3 strict DER OID handling |
+//! | [`key_formats`] | `KEY_FORMATS.md` §3-§4 strict SPKI and seed-only PKCS#8 codec |
 //! | [`kdf_info`] | `KEY_DERIVATION.md` §5 canonical HKDF info encoding |
 //! | [`aead_limits`] | `AUTHENTICATED_ENCRYPTION.md` §4-§5 |
 //!
@@ -55,6 +56,7 @@ pub mod errors;
 pub mod fips203;
 pub mod ids;
 pub mod kdf_info;
+pub mod key_formats;
 pub mod key_lifecycle;
 pub mod migration;
 pub mod oid;

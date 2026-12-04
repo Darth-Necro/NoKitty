@@ -18,12 +18,30 @@ Status: PROPOSED (ADR-0106; pending owner acceptance; an agent does not accept i
 | Raw FIPS encodings | FIPS 203/204 | Provider boundary only (`PROVIDER_CONTRACT.md` §1) and the CLI flag `--raw` for interop testing |
 | Provider-specific forms (OpenSSL `seed-priv`, `priv-only`, `oqskeypair`, `bare-*`) | OpenSSL `EVP_PKEY-ML-KEM(7)`, `EVP_PKEY-ML-DSA(7)` | Never accepted, never produced |
 
-**Verification limitation.** The ASN.1 module text of RFC 9881 and RFC 9935, including the exact
-private-key `CHOICE` tags, could not be fetched in this session: rfc-editor.org was unreachable, and
-publication was confirmed through search results only. Agent 02 MUST implement the private-key
-`CHOICE` encoding from the RFC text itself, and test it against OpenSSL's seed-only PKCS#8 output
-(`ml-kem.output_formats=seed-only`), which implements the same RFCs. Mismatch → stop and escalate
-(OPUS_TO_SONNET_CONTRACT.md §8, item C-2).
+**Source of the private-key `CHOICE`.** rfc-editor.org was unreachable from the session, so the
+published RFC text has not been read (RFC numbers: method S, `STANDARDS_REGISTER.md` §4). The ASN.1
+modules were read instead from the IETF LAMPS working group's source repositories for these
+documents (method G, 2026-12-04): `lamps-wg/dilithium-certificates` `X509-ML-DSA-2025.asn` and
+`lamps-wg/kyber-certificates` `X509-ML-KEM-2025.asn`. They define:
+
+```
+ML-KEM-768-PrivateKey ::= CHOICE {          -- likewise 512 (1632), 1024 (3168)
+  seed [0] OCTET STRING (SIZE (64)),
+  expandedKey OCTET STRING (SIZE (2400)),
+  both SEQUENCE { seed OCTET STRING (SIZE (64)), expandedKey OCTET STRING (SIZE (2400)) } }
+ML-DSA-65-PrivateKey ::= CHOICE {          -- likewise 44 (2560), 87 (4896)
+  seed [0] OCTET STRING (SIZE (32)),
+  expandedKey OCTET STRING (SIZE (4032)),
+  both SEQUENCE { seed OCTET STRING (SIZE (32)), expandedKey OCTET STRING (SIZE (4032)) } }
+```
+
+The documents state the identifier octets: `0x80` (`[0] IMPLICIT`) for `seed`, `0x04` for
+`expandedKey`, `0x30` for `both`. The `privateKey` OCTET STRING of `OneAsymmetricKey` contains the DER
+of this `CHOICE`. The reference model (`reference-models/nokitty-refmodel/src/key_formats.rs`)
+implements it and reproduces, byte for byte, the working group's published seed-only example keys for
+all six parameter sets, and the header octets of their SPKI, `expandedKey` and `both` examples.
+Remaining checks (C-2): confirm against the published RFC text (H-9) and against OpenSSL's seed-only
+output (`ml-kem.output_formats=seed-only`, Level 4). Mismatch → stop and escalate.
 
 ## 2. Why seed-only private keys
 
@@ -59,10 +77,23 @@ publication was confirmed through search results only. Agent 02 MUST implement t
 5. **Private-key validation.** The seed length must be exact. After import, NoKitty derives the public
    key and, when the caller supplied an expected public key, compares the two (`KeyPairMismatch` →
    `InvalidKey`).
-6. **PKCS#8 `version`.** v1 (0) or v2 (1) per RFC 5958. With v2, an embedded `publicKey` MUST equal the
-   derived public key, or the key is rejected.
+6. **PKCS#8 `version`.** v1 (0) or v2 (1) per RFC 5958. Any other value → `UnsupportedFormatVersion`.
+   A `publicKey` field (`[1]`, identifier `0x81`) is accepted only in v2, and must have the exact
+   public-key length; with v2, an embedded `publicKey` MUST equal the derived public key, or the key is
+   rejected. `attributes` (`[0]`, identifier `0xA0`) are rejected (`MalformedEncoding`): no v0.1
+   operation consumes them, and accepting them unread would admit unknown fields.
 7. **Unsupported encodings** (encrypted PKCS#8, expanded keys, raw keys without the `--raw` flag)
    produce a specific error. They are never silently converted.
+8. **Error mapping** (`ERROR_CONTRACT.md`), as executed by the reference model:
+
+   | Condition | `ErrorKind` |
+   |---|---|
+   | Input above 64 KiB | `ResourceLimitExceeded` |
+   | Tag, length, truncation, trailing data, parameters present, BIT STRING unused bits, malformed OID, `attributes`, `publicKey` in v1 | `MalformedEncoding` |
+   | Well-formed OID that names no algorithm | `UnknownAlgorithmIdentifier` |
+   | Registered algorithm without a v0.1 key format (SLH-DSA, HashML-DSA, Ed25519, ...) | `UnsupportedAlgorithm` |
+   | Wrong key or seed length; FIPS 203 §7.2 failure; `expandedKey` or `both` form | `InvalidKey` |
+   | PKCS#8 version not 0 or 1 | `UnsupportedFormatVersion` |
 
 ## 4. Export rules
 

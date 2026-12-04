@@ -144,6 +144,7 @@ Each test asserts:
 | SHA-2, SHA-3, SHAKE | ACVP-Server SHA2/SHA3/SHAKE directories; or the FIPS 180-4 / FIPS 202 example values published by NIST CSRC | OpenSSL test data |
 | AES-256-GCM | ACVP-Server AES-GCM directory | McGrew–Viega GCM specification test cases (TC13–TC18 are AES-256) |
 | HKDF | RFC 5869 Appendix A (A.1–A.3 for SHA-256) | ACVP KDA HKDF where available |
+| SPKI and PKCS#8 encodings | Example keys of RFC 9881 / RFC 9935 (to be confirmed at rfc-editor.org, H-9) | IETF LAMPS working-group source repositories (used by the reference model, `key_formats.rs`); OpenSSL seed-only output (Level 4) |
 
 Wycheproof (C2SP) vector sets MAY be added for negative coverage once their presence for ML-KEM and ML-DSA
 is confirmed at pin time. Their presence is not asserted here.

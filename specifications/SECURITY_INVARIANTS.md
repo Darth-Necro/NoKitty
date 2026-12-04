@@ -195,11 +195,16 @@ Each entry gives: **Statement**, **Scope**, **Preconditions**, **Expected behavi
   private keys accepted where seed-only is required; coefficient ≥ 3329 accepted.
 - **Component.** `nokitty-core::{oid, keys, fips203}`.
 - **Verification.** Refmodel: `oid::tests::strictness`, `oid::tests::matches_externally_published_encodings`,
-  `fips203::tests::*`. Level 5 (malformed DER list, contract §13 item 9). Level 6 (fuzzing).
-  Port.
-- **Negative tests.** Contract §13 item 9.
-- **Limitations.** The SPKI and PKCS#8 codecs are specified (`KEY_FORMATS.md`) but are not in the
-  refmodel. Only OID encoding is executable today.
+  `fips203::tests::*`, and `key_formats::tests::*`. The last group checks the SPKI and seed-only PKCS#8
+  codec against the IETF LAMPS working group's published example keys (`KEY_FORMATS.md` §1). It also
+  checks that every truncation is rejected, and that every single-byte mutation of a valid encoding is
+  either rejected or re-encodes to identical bytes (no normalization). Level 5 (malformed DER list,
+  contract §13 item 9). Level 6 (fuzzing). Port.
+- **Negative tests.** Contract §13 item 9; `key_formats::tests::{structural_strictness,
+  version_attributes_and_embedded_public_key, algorithm_binding, spki_bit_string_and_modulus_check}`.
+- **Limitations.** PEM (RFC 7468) is not in the refmodel. The `publicKey` equality check of
+  `KEY_FORMATS.md` §3 rule 6 needs key derivation, which is provider-level. The SPKI tests use the
+  published header octets, not the published key bodies, because the model cannot derive keys.
 
 ### NK-INV-011: Resource bounds precede allocation and provider calls
 
@@ -385,7 +390,7 @@ Each entry gives: **Statement**, **Scope**, **Preconditions**, **Expected behavi
 | 007 | yes (+compile-fail) | yes | H-7 | Verified in refmodel |
 | 008 | yes | yes | — | Verified in refmodel |
 | 009 | yes | yes | — | Verified in refmodel |
-| 010 | partial (OID, FIPS 203 §7.2) | yes | Levels 5, 6 | Partial |
+| 010 | yes (OID, SPKI, seed-only PKCS#8, FIPS 203 §7.2); PEM not modeled | yes | Levels 5, 6 | Verified in refmodel except PEM |
 | 011 | yes | yes | Level 6 | Verified in refmodel |
 | 012 | yes | at implementation | — | Verified in refmodel |
 | 013 | yes | yes | — | Verified in refmodel |

@@ -89,8 +89,8 @@ No Internet-Draft is ever cited as an RFC.
 | RFC 5958 | Asymmetric Key Packages (PKCS#8 v2) | Standards Track; obsoletes RFC 5208 | S | N |
 | RFC 5280 | X.509 / SPKI | Standards Track | K | N (SPKI structure only) |
 | RFC 7468 | Textual encodings (PEM) | Standards Track | K | N |
-| RFC 9881 | ML-DSA in X.509 | Published October 2025 | S | N (`KEY_FORMATS.md`) |
-| RFC 9935 | ML-KEM in X.509 | Published March 2026 | S | N |
+| RFC 9881 | ML-DSA in X.509 | Published October 2025 (S). ASN.1 module and example keys read from the working group's source, `lamps-wg/dilithium-certificates` (G, 2026-12-04). | S, G | N (`KEY_FORMATS.md`) |
+| RFC 9935 | ML-KEM in X.509 | Published March 2026 (S). ASN.1 module and example keys read from `lamps-wg/kyber-certificates` (G, 2026-12-04). | S, G | N |
 | RFC 9936 | ML-KEM in CMS | Published March 2026 | S | D (`ENCRYPTED_DATA_FORMATS.md`) |
 | RFC 9909 | SLH-DSA in X.509 | Published December 2025 | S | D |
 | RFC 9629 | CMS KEMRecipientInfo | Published | K | D |
@@ -124,6 +124,7 @@ but the citation must be corrected.
 | OpenSSL `test/recipes/30-test_evp_data` at tag `openssl-4.1.1` | Apache-2.0 | G (Agent 02) | Secondary vectors |
 | NIST CSOR algorithm registration (OIDs 2.16.840.1.101.3.4.*) | Registry | K, plus external encodings tested | N: OID table; re-verify (H-9) |
 | C2SP Wycheproof | Public | U for ML-KEM/ML-DSA coverage | Optional |
+| IETF LAMPS WG example keys (`lamps-wg/dilithium-certificates` `examples/`, `lamps-wg/kyber-certificates` `example/`), fetched 2026-12-04 from the `main` branch; commit not resolved (GitHub API for that organization unreachable); per-file SHA-256 in `key_formats.rs` | IETF contribution (BCP 78) | G | N: key-format vectors (seed-only DER reproduced exactly; header octets only for SPKI, `expandedKey`, `both`) |
 
 ## 7. Upstream implementations (version facts)
 
