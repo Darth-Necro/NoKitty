@@ -28,8 +28,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      # Must equal the number of #[ignore]d tests in crates/nokitty-openssl/tests (13 at this revision).
-      EXPECTED_IGNORED_RUN: "13"
+      # Must equal the total "passed" count of `cargo test -p nokitty-openssl -- --include-ignored`
+      # summed over every test target (unit tests in src/ and the files in tests/). At this revision:
+      # 20 = 18 #[ignore]d + 2 not ignored (src 4, der_interop 2, fork_safety 1, provider 13).
+      EXPECTED_IGNORED_RUN: "20"
     steps:
       - name: Check out repository
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
