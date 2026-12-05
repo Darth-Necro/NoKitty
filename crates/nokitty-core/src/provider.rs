@@ -1,11 +1,5 @@
-//! NORMATIVE provider contract for `nokitty-core` (`PROVIDER_CONTRACT.md` §5).
-//!
-//! This file exists so that the interface text in the specification is
-//! compiler-checked. When `crates/nokitty-core` is created, these definitions
-//! are copied verbatim, with exactly two permitted substitutions:
-//! 1. `Secret<T>` gains `zeroize::Zeroize`/`ZeroizeOnDrop` (this model has no
-//!    dependencies, so it cannot demonstrate zeroization; see `SECRET_HANDLING.md`).
-//! 2. `Grant` is imported from `nokitty_core::policy` instead of `crate::policy`.
+//! Provider contract (`PROVIDER_CONTRACT.md` §5), ported from the reference model with
+//! the one permitted substitution: `Secret<T>` is zeroized on drop (`SECRET_HANDLING.md`).
 //!
 //! No cryptography is implemented here.
 
@@ -22,7 +16,7 @@ use zeroize::Zeroize;
 
 /// Owned secret value. Not `Clone`, not `Copy`, no `Display`, `Debug` is
 /// redacted, no serialization. Access is only through the explicitly named
-/// `expose_secret`. Production: zeroized on drop via the `zeroize` crate.
+/// `expose_secret`. The value is zeroized on drop.
 ///
 /// ```compile_fail
 /// use nokitty_core::provider::Secret;
@@ -92,6 +86,10 @@ impl SignatureContext {
     /// Maximum length (FIPS 204 Alg. 2 / FIPS 205 Alg. 22: |ctx| <= 255).
     pub const MAX_LEN: usize = 255;
     /// Non-empty context, at most 255 bytes.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidInputLength` if `ctx` is empty or longer than 255 bytes.
     pub fn new(ctx: &[u8]) -> Result<Self, Error> {
         if ctx.is_empty() || ctx.len() > Self::MAX_LEN {
             return Err(Error::new(
@@ -208,9 +206,17 @@ pub struct Sealed {
 /// ML-KEM (FIPS 203). Raw FIPS encodings only; DER/PEM live in nokitty-core.
 pub trait KemOps: Send + Sync {
     /// ML-KEM.KeyGen.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn generate(&self, grant: &Grant, alg: Algorithm) -> Result<KeyPair, Error>;
     /// Import encapsulation key; MUST perform the FIPS 203 §7.2 type and
     /// modulus checks and fail with `InvalidKey`.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn import_encapsulation_key(
         &self,
         grant: &Grant,
@@ -218,6 +224,10 @@ pub trait KemOps: Send + Sync {
         ek: &[u8],
     ) -> Result<Box<dyn KeyHandle>, Error>;
     /// Import decapsulation key from its 64-byte seed (seed-only form).
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn import_decapsulation_key_seed(
         &self,
         grant: &Grant,
@@ -225,18 +235,30 @@ pub trait KemOps: Send + Sync {
         seed: &MlKemSeed,
     ) -> Result<Box<dyn KeyHandle>, Error>;
     /// Export encapsulation key (raw, FIPS 203 `ByteEncode`).
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn export_encapsulation_key(
         &self,
         grant: &Grant,
         key: &dyn KeyHandle,
     ) -> Result<Vec<u8>, Error>;
     /// Export decapsulation-key seed. `Unsupported` if the provider did not retain it.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn export_decapsulation_key_seed(
         &self,
         grant: &Grant,
         key: &dyn KeyHandle,
     ) -> Result<MlKemSeed, Error>;
     /// ML-KEM.Encaps. Returns (ciphertext, shared secret).
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn encapsulate(
         &self,
         grant: &Grant,
@@ -244,6 +266,10 @@ pub trait KemOps: Send + Sync {
     ) -> Result<(Vec<u8>, SharedSecret), Error>;
     /// ML-KEM.Decaps. MUST implement implicit rejection: a correctly sized but
     /// invalid ciphertext yields a pseudorandom secret, NOT an error.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn decapsulate(
         &self,
         grant: &Grant,
@@ -255,8 +281,16 @@ pub trait KemOps: Send + Sync {
 /// ML-DSA (FIPS 204), pure mode only in v0.1. Hedged signing only.
 pub trait SignatureOps: Send + Sync {
     /// ML-DSA.KeyGen.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn generate(&self, grant: &Grant, alg: Algorithm) -> Result<KeyPair, Error>;
     /// Import verification key (raw pk).
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn import_verification_key(
         &self,
         grant: &Grant,
@@ -264,6 +298,10 @@ pub trait SignatureOps: Send + Sync {
         pk: &[u8],
     ) -> Result<Box<dyn KeyHandle>, Error>;
     /// Import signing key from 32-byte seed.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn import_signing_key_seed(
         &self,
         grant: &Grant,
@@ -271,15 +309,27 @@ pub trait SignatureOps: Send + Sync {
         seed: &MlDsaSeed,
     ) -> Result<Box<dyn KeyHandle>, Error>;
     /// Export verification key (raw pk).
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn export_verification_key(&self, grant: &Grant, key: &dyn KeyHandle)
     -> Result<Vec<u8>, Error>;
     /// Export signing-key seed.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn export_signing_key_seed(
         &self,
         grant: &Grant,
         key: &dyn KeyHandle,
     ) -> Result<MlDsaSeed, Error>;
     /// ML-DSA.Sign (hedged; FIPS 204 Alg. 2 with fresh rnd).
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn sign(
         &self,
         grant: &Grant,
@@ -288,6 +338,10 @@ pub trait SignatureOps: Send + Sync {
         ctx: &SignatureContext,
     ) -> Result<Vec<u8>, Error>;
     /// ML-DSA.Verify. `Ok(())` iff valid; otherwise `ErrorKind::InvalidSignature`.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn verify(
         &self,
         grant: &Grant,
@@ -301,8 +355,16 @@ pub trait SignatureOps: Send + Sync {
 /// AES-256-GCM (SP 800-38D), one-shot only in v0.1.
 pub trait AeadOps: Send + Sync {
     /// Generate a key from the provider DRBG.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn generate_key(&self, grant: &Grant, alg: Algorithm) -> Result<Box<dyn KeyHandle>, Error>;
     /// Import raw key bytes.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn import_key(
         &self,
         grant: &Grant,
@@ -310,6 +372,10 @@ pub trait AeadOps: Send + Sync {
         key: &Aes256Key,
     ) -> Result<Box<dyn KeyHandle>, Error>;
     /// Encrypt; nonce generated internally from the provider DRBG.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn seal(
         &self,
         grant: &Grant,
@@ -319,6 +385,10 @@ pub trait AeadOps: Send + Sync {
     ) -> Result<Sealed, Error>;
     /// Decrypt. Plaintext MUST NOT leave the provider unless the tag verified;
     /// on failure, internal buffers are zeroized and `AuthenticationFailed` returned.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn open(
         &self,
         grant: &Grant,
@@ -333,14 +403,26 @@ pub trait AeadOps: Send + Sync {
 /// Incremental hash state (hashing is not authentication; streaming is safe).
 pub trait Hasher: Send {
     /// Absorb.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn update(&mut self, data: &[u8]) -> Result<(), Error>;
     /// Finish (fixed-output) or squeeze `out_len` bytes (XOF).
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn finish(self: Box<Self>, out_len: usize) -> Result<Vec<u8>, Error>;
 }
 
 /// SHA-2 / SHA-3 / SHAKE.
 pub trait DigestOps: Send + Sync {
     /// Start an incremental computation.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn hasher(&self, grant: &Grant, alg: Algorithm) -> Result<Box<dyn Hasher>, Error>;
 }
 
@@ -348,6 +430,10 @@ pub trait DigestOps: Send + Sync {
 pub trait KdfOps: Send + Sync {
     /// Extract-then-expand. `info` MUST already be the canonical encoding from
     /// `KEY_DERIVATION.md` §5; providers do not interpret it.
+    ///
+    /// # Errors
+    ///
+    /// `PolicyDenied` if the grant does not cover this call; otherwise the kinds that `ERROR_CONTRACT.md` §2 lists for this operation.
     fn hkdf(
         &self,
         grant: &Grant,
@@ -389,6 +475,10 @@ pub trait Provider: Send + Sync + 'static {
 }
 
 /// Provider-side grant check helper (every operation method calls this first).
+///
+/// # Errors
+///
+/// `PolicyDenied` if the grant does not cover this provider, algorithm and operation.
 pub fn check_grant(
     grant: &Grant,
     me: ProviderId,

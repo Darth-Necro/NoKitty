@@ -146,7 +146,7 @@ but the citation must be corrected.
 |---|---|---|---|
 | CVE-2025-15469, CVE-2026-2673 | OpenSSL application/TLS code (as reported) | S | No NoKitty code path affected; recorded for H-3 version floor review |
 | CVE-2024-36405 (secret-dependent timing in Kyber decapsulation introduced by some Clang optimization levels, as reported), CVE-2024-54137, CVE-2025-48946, CVE-2025-52473 | liboqs (various) | S | Reinforce research-only classification |
-| Agent 02 finding F1 | liboqs 0.16.0 SLH-DSA verify ignores `signature_len` | G (reproduced by Agent 02) | Not yet reported upstream. Owner decision on disclosure (`SECURITY_CLAIMS.md` §6). |
+| Agent 02 finding F1 | liboqs 0.16.0 SLH-DSA verify ignores `signature_len` | G (reproduced by Agent 02) | Not yet reported upstream. Owner decided (2026-12-04) on a private coordinated report, filed by the owner (`SECURITY_CLAIMS.md` §6). |
 
 ## 9. Maintenance
 

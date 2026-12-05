@@ -3,8 +3,12 @@
 Implements `docs/development/OPUS_TO_SONNET_CONTRACT.md` (Agent 03, branch `claude/zealous-ramanujan-g2gesj`,
 PR #6, **not merged at the time of writing**).
 
-**Approval gate.** That contract is marked PROPOSED and becomes binding only when the owner accepts ADR-0101 to
-ADR-0111; ADR-0101 (OpenSSL as the operational provider and the Rust binding) is itself *Proposed*. `CLAUDE.md`
+**Approval gate.** *Update 2026-12-04:* the owner accepted ADR-0101 to ADR-0111. ADR-0101 was accepted with
+amendment A1, option (a): the `openssl-sys` plus owned-FFI binding that these crates use. The contract is
+therefore binding, and the OpenSSL dependency has an approved ADR. ADR-0111 governs liboqs (research
+only). The original gate text follows. That contract was marked PROPOSED and became binding only when the
+owner accepted ADR-0101 to ADR-0111; ADR-0101 (OpenSSL as the operational provider and the Rust binding)
+was itself *Proposed*. `CLAUDE.md`
 forbids dependencies on OpenSSL or liboqs without an approved ADR. This change therefore must not be merged
 until the owner has accepted ADR-0101 (OpenSSL dependency) and, for the research provider, the ADR that governs
 liboqs. The crates were built against the proposed text so that its feasibility is evidenced (ADR-0101 lists
@@ -90,9 +94,9 @@ decision or an ADR note before ADR-0101..0111 are accepted.
 |---|---|---|---|
 | C-1 | Reference model to core port | `oid`, `kdf_info`, `key_formats`, policy, `Grant` and `Secret` ported; 15 core invariants and 22 facade enforcement tests pass; migration and recovery stay in the reference model | Confirm that scope of port is acceptable for S9 |
 | C-6 | FFI review | All 8 OpenSSL externs and the liboqs externs match the headers (`docs/security/FFI_REVIEW.md`) | Open items O-1 to O-3 in that document |
-| C-9 | `Derive` needs a key context under `needs_key(op)` | The facade passes a synthetic key context (Active, Generated, bound to the HKDF algorithm) | Either accept this, or set `needs_key(Derive)` to false |
-| C-10 | Origin of keys from `derive_aead_key` | Marked `Imported`, so sealing is denied by default and opening is allowed | Whether a `KeyOrigin::Derived` variant is wanted |
-| C-11 | PEM strictness | Decoding accepts only canonical form: LF only, 64-column lines, mandatory padding, zero trailing bits, case-sensitive labels, one object | The spec does not state LF-only; confirm or relax |
+| C-9 | `Derive` needs a key context under `needs_key(op)` | The facade passes a synthetic key context (Active, Generated, bound to the HKDF algorithm) | Agent 03: accepted. The synthetic context carries no secret and only lets G4 run; `needs_key(Derive)` stays true |
+| C-10 | Origin of keys from `derive_aead_key` | Resolved by Agent 03: `derive_aead_key` consumes a `KemSharedSecret`, which only `encapsulate`/`decapsulate` create. Encapsulation secrets give `Generated` keys (seal allowed by default); decapsulation secrets give `Imported` keys (open only by default) | No `KeyOrigin::Derived` variant: provenance of the secret, not derivation, decides. Tests `kdf_derive_is_authorized_and_derived_aead_key_origin_follows_the_kem_secret`, `kem_to_hkdf_to_aead_under_the_default_policy` |
+| C-11 | PEM strictness | Decoding accepts only canonical form: LF only, 64-column lines, mandatory padding, zero trailing bits, case-sensitive labels, one object | Agent 03: accepted; `KEY_FORMATS.md` §1 now states the canonical LF-only form |
 | C-12 | `research-oqs` feature | Declared and empty in the facade; not wired to `nokitty-oqs`, which keeps its own `[workspace]` | Decide workspace layout (exclude entry versus joining the workspace) |
 
 Evidence for the items above is in `ACCEPTANCE.md` (v0.1 reconciliation table) and the test names in

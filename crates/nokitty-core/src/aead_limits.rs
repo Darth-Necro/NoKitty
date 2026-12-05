@@ -54,6 +54,10 @@ impl InvocationBudget {
     /// Reserve one invocation BEFORE calling the provider. A reservation is
     /// never returned, even if the provider call fails (a failed call may
     /// still have consumed a nonce).
+    ///
+    /// # Errors
+    ///
+    /// `LimitError::KeyExhausted` once the key's budget is used up.
     pub fn reserve(&self) -> Result<u64, LimitError> {
         let mut cur = self.used.load(Ordering::Relaxed);
         loop {
@@ -71,6 +75,14 @@ impl InvocationBudget {
     }
 }
 
+impl InvocationBudget {
+    /// Invocations reserved so far. Never decreases.
+    #[must_use]
+    pub fn used(&self) -> u64 {
+        self.used.load(Ordering::Acquire)
+    }
+}
+
 impl Default for InvocationBudget {
     fn default() -> Self {
         Self::new()
@@ -78,6 +90,10 @@ impl Default for InvocationBudget {
 }
 
 /// Pre-provider size check for Seal / Open.
+///
+/// # Errors
+///
+/// `PlaintextTooLarge` or `AadTooLarge` when a length exceeds its limit.
 pub fn check_sizes(plaintext_or_ct_len: u64, aad_len: u64) -> Result<(), LimitError> {
     if plaintext_or_ct_len > NOKITTY_ONE_SHOT_MAX || plaintext_or_ct_len > SP800_38D_MAX_PLAINTEXT {
         return Err(LimitError::PlaintextTooLarge);

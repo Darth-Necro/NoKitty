@@ -362,8 +362,9 @@ Each entry gives: **Statement**, **Scope**, **Preconditions**, **Expected behavi
 - **Failure conditions.** A release binary that can sign deterministically or encapsulate with fixed
   entropy.
 - **Component.** `nokitty-openssl`; Agent 01 CI.
-- **Verification.** CI: H-6. Port: `cargo build --release` feature resolution check. **Status: specified,
-  not yet verified.**
+- **Verification.** CI: H-6. Port: `cargo build --release` feature resolution check. **Status: port check
+  verified** by `crates/nokitty-cli/tests/release_features.rs` (runs in every `cargo test --workspace`;
+  evidence in `ACCEPTANCE.md`). The H-6 release-binary job is not yet in CI.
 - **Negative tests.** CI job builds the CLI and asserts `kat-internal` is not in the resolved feature
   set (`cargo tree -e features`).
 - **Limitations.** Applications that depend on `nokitty-openssl` directly with the feature can enable it.
@@ -384,8 +385,9 @@ Each entry gives: **Statement**, **Scope**, **Preconditions**, **Expected behavi
   Port.
 - **Negative tests.** Budget with a small limit, reserved concurrently from many threads.
 - **Limitations.** The budget is per in-memory key object. Two independent `AeadKey` objects holding the same key bytes
-  have independent budgets. v0.1 prevents this by deriving AEAD keys only (no raw import for sealing:
-  `allow_seal_with_imported_symmetric_key = false`). Cross-process budgets need persistent state (v0.2+).
+  have independent budgets. v0.1 prevents this: raw imports cannot seal
+  (`allow_seal_with_imported_symmetric_key = false`), and `derive_aead_key` consumes a `KemSharedSecret`
+  that only encapsulation (fresh, `Generated`) or decapsulation (reproducible, `Imported`) creates. Cross-process budgets need persistent state (v0.2+).
   The random-nonce collision probability is ≈ q²/2^97 for q seals, about 2^-33 at q = 2^32.
 
 ---

@@ -277,10 +277,22 @@ impl KdfOps for MockProvider {
     }
 }
 
-struct NoDigest;
-impl DigestOps for NoDigest {
-    fn hasher(&self, _: &Grant, _: Algorithm) -> Result<Box<dyn Hasher>, Error> {
-        unreachable!()
+/// Placeholder hasher: absorbs nothing and squeezes zero bytes of the requested length.
+struct ZeroHasher;
+impl Hasher for ZeroHasher {
+    fn update(&mut self, _: &[u8]) -> Result<(), Error> {
+        Ok(())
+    }
+    fn finish(self: Box<Self>, out_len: usize) -> Result<Vec<u8>, Error> {
+        Ok(vec![0u8; out_len])
+    }
+}
+
+impl DigestOps for MockProvider {
+    fn hasher(&self, g: &Grant, alg: Algorithm) -> Result<Box<dyn Hasher>, Error> {
+        self.hit();
+        check_grant(g, self.ident.id, alg, Operation::Digest)?;
+        Ok(Box::new(ZeroHasher))
     }
 }
 
@@ -304,8 +316,7 @@ impl Provider for MockProvider {
         Some(self)
     }
     fn digest(&self) -> Option<&dyn DigestOps> {
-        let _ = NoDigest;
-        None
+        Some(self)
     }
 }
 
@@ -334,11 +345,11 @@ fn sk(p: &MockProvider, alg: Algorithm) -> SigningKey {
     SigningKey::new(p.key(alg, KeyKind::Private), KeyOrigin::Imported)
 }
 fn aead_key(p: &MockProvider, origin: KeyOrigin, limit: u64) -> AeadKey {
-    AeadKey {
-        handle: p.key(Algorithm::Aes256Gcm, KeyKind::Symmetric),
+    AeadKey::new(
+        p.key(Algorithm::Aes256Gcm, KeyKind::Symmetric),
         origin,
-        budget: InvocationBudget::with_limit(limit),
-    }
+        InvocationBudget::with_limit(limit),
+    )
 }
 fn sealed(ct_len: usize) -> Sealed {
     Sealed {
@@ -817,11 +828,11 @@ fn nk_inv_011_aead_size_and_key_checks_precede_the_provider() {
         ctx.aead().seal(&key, &big_aad, b"x").unwrap_err().kind(),
         ErrorKind::ResourceLimitExceeded
     );
-    let wrong = AeadKey {
-        handle: p.key(Algorithm::MlKem768, KeyKind::Symmetric),
-        origin: KeyOrigin::Generated,
-        budget: InvocationBudget::new(),
-    };
+    let wrong = AeadKey::new(
+        p.key(Algorithm::MlKem768, KeyKind::Symmetric),
+        KeyOrigin::Generated,
+        InvocationBudget::new(),
+    );
     assert_eq!(
         ctx.aead().open(&wrong, &sealed(1), b"").unwrap_err().kind(),
         ErrorKind::KeyUsageViolation
@@ -874,10 +885,7 @@ fn aead_policy_denial_consumes_no_budget_and_reaches_no_provider() {
         );
     }
     assert_eq!(p.calls(), 0);
-    let generated = AeadKey {
-        origin: KeyOrigin::Generated,
-        ..imported
-    };
+    let generated = AeadKey::new(imported.handle, KeyOrigin::Generated, imported.budget);
     ctx.aead().seal(&generated, b"", b"x").unwrap();
     assert_eq!(p.calls(), 1);
 }
@@ -896,7 +904,7 @@ fn generated_keys_seal_and_imported_keys_do_not_under_the_default_policy() {
 // ------------------------------------------------------------------------------------------- KDF
 
 #[test]
-fn kdf_derive_is_authorized_binds_info_and_marks_derived_aead_keys_imported() {
+fn kdf_derive_is_authorized_and_derived_aead_key_origin_follows_the_kem_secret() {
     let p = Arc::new(openssl_mock());
     let ctx = ctx_for(&p);
     let ikm: SharedSecret = Secret::new([7u8; 32]);
@@ -912,26 +920,79 @@ fn kdf_derive_is_authorized_binds_info_and_marks_derived_aead_keys_imported() {
         .derive(Algorithm::HkdfSha256, &ikm, None, &fields)
         .unwrap();
     assert_eq!(out.expose_secret().len(), 32);
+
+    // Encapsulation secret: fresh, consumed once -> Generated -> may seal under the default policy.
+    let (_, enc) = ctx.kem().encapsulate(&ek(&p, Algorithm::MlKem768)).unwrap();
+    assert!(enc.is_from_encapsulation());
     let key = ctx
         .kdf()
-        .derive_aead_key(Algorithm::HkdfSha256, &ikm, None, &fields)
+        .derive_aead_key(Algorithm::HkdfSha256, enc, None, &fields)
         .unwrap();
-    // Derived keys are marked Imported: sealing is denied by default, opening is allowed.
-    assert!(ctx.aead().seal(&key, b"", b"x").is_err());
+    assert!(ctx.aead().seal(&key, b"", b"x").is_ok());
     assert!(ctx.aead().open(&key, &sealed(1), b"").is_ok());
-    // A wrong output length and invalid info are refused before the provider.
+
+    // Decapsulation secret: reproducible -> Imported -> seal denied by default, open allowed.
+    let dec = ctx
+        .kem()
+        .decapsulate(&dk(&p, Algorithm::MlKem768), &[0u8; 1088])
+        .unwrap();
+    assert!(!dec.is_from_encapsulation());
+    let key = ctx
+        .kdf()
+        .derive_aead_key(Algorithm::HkdfSha256, dec, None, &fields)
+        .unwrap();
     let before = p.calls();
+    assert_eq!(
+        ctx.aead().seal(&key, b"", b"x").unwrap_err().kind(),
+        ErrorKind::from(DenyReason::ImportedSymmetricKeySealForbidden)
+    );
+    assert_eq!(
+        p.calls(),
+        before,
+        "a denied seal never reaches the provider"
+    );
+    assert_eq!(
+        key.invocations_used(),
+        0,
+        "a denied seal consumes no budget"
+    );
+    assert!(ctx.aead().open(&key, &sealed(1), b"").is_ok());
+
+    // A wrong output length, an info block that does not name AES-256-GCM, and invalid info are all refused
+    // before the provider.
+    let before = p.calls();
+    let fresh = |ctx: &Context| {
+        ctx.kem()
+            .encapsulate(&ek(&p, Algorithm::MlKem768))
+            .unwrap()
+            .1
+    };
     let short = InfoFields {
         output_len: 16,
         ..fields.clone()
     };
+    let s1 = fresh(&ctx);
+    let before_short = p.calls();
     assert_eq!(
         ctx.kdf()
-            .derive_aead_key(Algorithm::HkdfSha256, &ikm, None, &short)
+            .derive_aead_key(Algorithm::HkdfSha256, s1, None, &short)
             .map(|_| ())
             .unwrap_err()
             .kind(),
         ErrorKind::InvalidInputLength
+    );
+    let unbound = InfoFields {
+        algorithms: &[Algorithm::MlKem768],
+        ..fields.clone()
+    };
+    let s2 = fresh(&ctx);
+    assert_eq!(
+        ctx.kdf()
+            .derive_aead_key(Algorithm::HkdfSha256, s2, None, &unbound)
+            .map(|_| ())
+            .unwrap_err()
+            .kind(),
+        ErrorKind::KeyUsageViolation
     );
     let bad = InfoFields {
         purpose: "BAD PURPOSE",
@@ -945,7 +1006,238 @@ fn kdf_derive_is_authorized_binds_info_and_marks_derived_aead_keys_imported() {
             .kind(),
         ErrorKind::InvalidInputLength
     );
+    // Only the two encapsulations reached the provider.
+    assert_eq!(before_short, before + 1);
+    assert_eq!(p.calls(), before + 2);
+}
+
+#[test]
+fn lifecycle_state_gates_every_operation_before_the_provider() {
+    use crate::KeyState;
+    let p = Arc::new(openssl_mock());
+    let ctx = ctx_for(&p);
+    let alg = Algorithm::MlDsa65;
+    let key = sk(&p, alg);
+    let pk = vk(&p, alg);
+    assert_eq!(key.state(), KeyState::Active);
+    assert!(ctx.signature().sign(&key, b"m", &sctx()).is_ok());
+
+    // Retired: may no longer sign; the verifying key may still verify.
+    assert_eq!(key.transition(KeyState::Retired), Ok(KeyState::Retired));
+    let before = p.calls();
+    assert_eq!(
+        ctx.signature()
+            .sign(&key, b"m", &sctx())
+            .unwrap_err()
+            .kind(),
+        ErrorKind::KeyStateViolation
+    );
+    assert_eq!(
+        p.calls(),
+        before,
+        "a state denial never reaches the provider"
+    );
+    // No edge returns to Active (NK-INV-014).
+    assert_eq!(
+        key.transition(KeyState::Active).unwrap_err().kind(),
+        ErrorKind::KeyStateViolation
+    );
+    assert_eq!(key.state(), KeyState::Retired);
+
+    // Revoked verification key: verification is denied (`KeyState::permits`).
+    assert_eq!(pk.transition(KeyState::Revoked), Ok(KeyState::Revoked));
+    let sig = vec![0u8; nokitty_core::sizes::mldsa_sizes(alg).unwrap().2];
+    let before = p.calls();
+    assert_eq!(
+        ctx.signature()
+            .verify(alg, &pk, b"m", &sctx(), &sig)
+            .unwrap_err()
+            .kind(),
+        ErrorKind::KeyStateViolation
+    );
     assert_eq!(p.calls(), before);
+
+    // Destroyed AEAD key (Active -> Retired -> Destroyed; there is no direct edge from Active): neither seal
+    // nor open; no budget consumed.
+    let a = aead_key(&p, KeyOrigin::Generated, 10);
+    assert_eq!(
+        a.transition(KeyState::Destroyed).unwrap_err().kind(),
+        ErrorKind::KeyStateViolation
+    );
+    assert_eq!(a.state(), KeyState::Active);
+    assert_eq!(a.transition(KeyState::Retired), Ok(KeyState::Retired));
+    assert_eq!(a.transition(KeyState::Destroyed), Ok(KeyState::Destroyed));
+    let before = p.calls();
+    assert_eq!(
+        ctx.aead().seal(&a, b"", b"x").unwrap_err().kind(),
+        ErrorKind::KeyStateViolation
+    );
+    assert_eq!(
+        ctx.aead().open(&a, &sealed(1), b"").unwrap_err().kind(),
+        ErrorKind::KeyStateViolation
+    );
+    assert_eq!(p.calls(), before);
+    assert_eq!(a.invocations_used(), 0);
+    // Destroyed is terminal.
+    for to in [
+        KeyState::Generated,
+        KeyState::Active,
+        KeyState::Retiring,
+        KeyState::Retired,
+        KeyState::Revoked,
+        KeyState::Compromised,
+    ] {
+        assert!(a.transition(to).is_err(), "Destroyed -> {to:?}");
+    }
+
+    // Compromised decapsulation key: may still decapsulate (owner recovery), may not export its seed.
+    let d = dk(&p, Algorithm::MlKem768);
+    assert_eq!(
+        d.transition(KeyState::Compromised),
+        Ok(KeyState::Compromised)
+    );
+    assert!(ctx.kem().decapsulate(&d, &[0u8; 1088]).is_ok());
+    let before = p.calls();
+    assert_eq!(
+        ctx.kem()
+            .export_private_key_pkcs8_seed(&d)
+            .map(|_| ())
+            .unwrap_err()
+            .kind(),
+        ErrorKind::KeyStateViolation
+    );
+    assert_eq!(p.calls(), before);
+}
+
+#[test]
+fn lifecycle_transitions_are_atomic_under_contention() {
+    use crate::KeyState;
+    let p = Arc::new(openssl_mock());
+    let key = Arc::new(aead_key(&p, KeyOrigin::Generated, 10));
+    // Eight threads race Active -> Retiring -> Retired; each edge is taken at most once and the final state is
+    // Retired regardless of interleaving.
+    let wins: Vec<usize> = std::thread::scope(|s| {
+        let hs: Vec<_> = (0..8)
+            .map(|_| {
+                let k = Arc::clone(&key);
+                s.spawn(move || {
+                    usize::from(k.transition(KeyState::Retiring).is_ok())
+                        + usize::from(k.transition(KeyState::Retired).is_ok())
+                })
+            })
+            .collect();
+        hs.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+    assert_eq!(key.state(), KeyState::Retired);
+    // Retiring -> Retiring is not an edge, so exactly one thread wins the first step. Retired -> Retired is
+    // not an edge either, so exactly one thread wins the second.
+    assert_eq!(wins.iter().sum::<usize>(), 2);
+}
+
+#[test]
+fn aead_budget_is_exact_under_concurrent_seals_through_the_facade() {
+    let p = Arc::new(openssl_mock());
+    let ctx = ctx_for(&p);
+    let key = aead_key(&p, KeyOrigin::Generated, 1000);
+    let ok: usize = std::thread::scope(|s| {
+        let hs: Vec<_> = (0..8)
+            .map(|_| {
+                s.spawn(|| {
+                    (0..200)
+                        .filter(|_| ctx.aead().seal(&key, b"", b"x").is_ok())
+                        .count()
+                })
+            })
+            .collect();
+        hs.into_iter().map(|h| h.join().unwrap()).sum()
+    });
+    assert_eq!(ok, 1000, "exactly the budget succeeds");
+    assert_eq!(key.invocations_used(), 1000);
+    assert_eq!(p.calls(), 1000, "exhausted seals never reach the provider");
+    assert_eq!(
+        ctx.aead().seal(&key, b"", b"x").unwrap_err().kind(),
+        ErrorKind::KeyInvocationLimitReached
+    );
+}
+
+#[test]
+fn policy_expiry_is_enforced_with_the_wall_clock() {
+    let p = Arc::new(openssl_mock());
+    let with_expiry = |not_after: u64| {
+        let mut d = default_operational().document().clone();
+        d.not_after = Some(not_after);
+        Context::builder()
+            .policy(crate::Policy::new(d).unwrap())
+            .provider(p.clone())
+            .build()
+            .unwrap()
+    };
+    let past = with_expiry(1);
+    let before = p.calls();
+    assert_eq!(
+        past.digest()
+            .hash(Algorithm::Sha256, b"x")
+            .unwrap_err()
+            .kind(),
+        ErrorKind::PolicyExpired
+    );
+    assert_eq!(p.calls(), before);
+    let future = with_expiry(u64::MAX);
+    assert!(future.digest().hash(Algorithm::Sha256, b"x").is_ok());
+}
+
+#[test]
+fn duplicate_provider_identifiers_are_refused() {
+    let a: Arc<dyn Provider> = Arc::new(openssl_mock());
+    let b: Arc<dyn Provider> = Arc::new(openssl_mock());
+    assert_eq!(
+        Context::builder()
+            .policy(default_operational())
+            .provider(a)
+            .provider(b)
+            .build()
+            .unwrap_err()
+            .kind(),
+        ErrorKind::ProviderInitialization
+    );
+}
+
+#[test]
+fn digest_output_lengths_are_bounded_and_checked() {
+    let p = Arc::new(openssl_mock());
+    let ctx = ctx_for(&p);
+    let h = ctx.digest().hasher(Algorithm::Sha256).unwrap();
+    assert_eq!(
+        h.finish_xof(31).unwrap_err().kind(),
+        ErrorKind::InvalidInputLength
+    );
+    // SHAKE is approved-restricted and outside the default policy; this test policy allows it for Digest.
+    let mut d = default_operational().document().clone();
+    d.rules.push(nokitty_core::policy::Rule {
+        effect: nokitty_core::policy::Effect::Allow,
+        algorithm: Algorithm::Shake256,
+        operations: vec![Operation::Digest],
+    });
+    let ctx = Context::builder()
+        .policy(crate::Policy::new(d).unwrap())
+        .provider(p.clone())
+        .build()
+        .unwrap();
+    let h = ctx.digest().hasher(Algorithm::Shake256).unwrap();
+    assert_eq!(
+        h.finish_xof(crate::MAX_XOF_OUTPUT + 1).unwrap_err().kind(),
+        ErrorKind::InvalidInputLength
+    );
+    let h = ctx.digest().hasher(Algorithm::Shake256).unwrap();
+    assert_eq!(
+        h.finish_xof(0).unwrap_err().kind(),
+        ErrorKind::InvalidInputLength
+    );
+    let h = ctx.digest().hasher(Algorithm::Shake256).unwrap();
+    assert_eq!(
+        h.finish_xof(crate::MAX_XOF_OUTPUT).unwrap().len(),
+        crate::MAX_XOF_OUTPUT
+    );
 }
 
 #[test]
@@ -993,4 +1285,56 @@ fn typed_keys_have_redacted_debug() {
     let p = openssl_mock();
     let s = format!("{:?}", sk(&p, Algorithm::MlDsa65));
     assert!(s.contains("SigningKey") && !s.contains("Private"));
+    // The KEM shared secret prints its provenance only; the mock's secret bytes are 0x2a.
+    let p = Arc::new(p);
+    let ctx = ctx_for(&p);
+    let (_, ss) = ctx.kem().encapsulate(&ek(&p, Algorithm::MlKem768)).unwrap();
+    let s = format!("{ss:?}");
+    assert_eq!(s, "KemSharedSecret { from_encapsulation: true, .. }");
+    // Exact equality: no byte of the secret, in any rendering, is part of the output.
+    let a = aead_key(&p, KeyOrigin::Generated, 1);
+    assert_eq!(
+        format!("{a:?}"),
+        "AeadKey { algorithm: Aes256Gcm, state: Active, .. }"
+    );
+}
+
+#[test]
+fn provider_identity_names_only_the_bound_provider_and_only_for_tested_algorithms() {
+    // The bound provider lacks every ML-KEM-512 capability; a second, unbound provider has all of them.
+    let mut bound = openssl_mock();
+    bound.caps.retain(|&(a, _)| a != Algorithm::MlKem512);
+    let unbound = MockProvider::new(
+        ProviderId("other"),
+        Version(3, 5, 10),
+        ProviderClass::Operational,
+    );
+    let ctx = Context::builder()
+        .policy(default_operational())
+        .provider(Arc::new(bound))
+        .provider(Arc::new(unbound))
+        .build()
+        .unwrap();
+
+    let r = ctx.provider_identity(Algorithm::MlKem768).unwrap();
+    assert_eq!(r.id, "openssl");
+    assert!(r.bound_by_policy);
+    assert_eq!(r.version, (3, 5, 10));
+    // Never routed to the unbound provider, even though it has the capability.
+    assert!(ctx.provider_identity(Algorithm::MlKem512).is_none());
+
+    let all = ctx.providers();
+    assert_eq!(all.len(), 2);
+    assert_eq!(
+        all.iter()
+            .map(|r| (r.id, r.bound_by_policy))
+            .collect::<Vec<_>>(),
+        vec![("openssl", true), ("other", false)]
+    );
+    // Inspection is not authorization: ML-KEM-512 is outside the default policy, and the identity query
+    // above made no provider call.
+    assert_eq!(
+        ctx.kem().generate(Algorithm::MlKem512).unwrap_err().kind(),
+        ErrorKind::PolicyDenied
+    );
 }

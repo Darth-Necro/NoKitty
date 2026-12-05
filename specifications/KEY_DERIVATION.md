@@ -1,6 +1,6 @@
 # Key Derivation and Domain Separation
 
-Status: PROPOSED (ADR-0102; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Executable form: `reference-models/nokitty-refmodel/src/kdf_info.rs`.
+Status: PROPOSED (ADR-0102; governing ADR accepted by the owner 2026-12-04; this document itself is not separately accepted). Executable form: `reference-models/nokitty-refmodel/src/kdf_info.rs`.
 
 ## 1. Permitted KDFs
 

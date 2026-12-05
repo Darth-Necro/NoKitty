@@ -1,6 +1,6 @@
 # Post-Quantum Key Establishment (ML-KEM)
 
-Status: PROPOSED (ADR-0102; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`). Standard: FIPS 203 (final 2024-08-13). Guidance: NIST SP 800-227
+Status: PROPOSED (ADR-0102; governing ADR accepted by the owner 2026-12-04; this document itself is not separately accepted). Standard: FIPS 203 (final 2024-08-13). Guidance: NIST SP 800-227
 (final 2025-09-18), *Recommendations for Key-Encapsulation Mechanisms*.
 
 **Errata notice.** On 2025-11-17 NIST noted an issue in FIPS 203 that will be corrected in a future

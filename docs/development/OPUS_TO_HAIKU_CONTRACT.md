@@ -4,7 +4,7 @@
 |---|---|
 | Issued by | Agent 03 (cryptographic architecture) |
 | For | Agent 01 (infrastructure, CI, dependency and license tooling, verification infrastructure) |
-| Status | PROPOSED (binding once the owner accepts ADR-0101 to ADR-0111). Items marked *independent* may be implemented now. |
+| Status | BINDING: the owner accepted ADR-0101 to ADR-0111 on 2026-12-04. |
 | Date | 2026-12-04 |
 | Baseline | `main` after PR #2 (Agent 01 M0) and PR #5 (Agent 02 probes) |
 

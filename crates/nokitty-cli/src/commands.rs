@@ -221,6 +221,13 @@ pub(crate) fn policy_show(rest: &[&str]) -> CmdResult {
     let _ = writeln!(out, "policy {} v{} ({:?} mode)", d.id, d.version, d.mode);
     let _ = writeln!(out, "registry version: v0.1");
     let _ = writeln!(out, "minimum security category: {}", d.min_category);
+    let name = |a: Option<Algorithm>| a.map_or("none", Algorithm::canonical_id);
+    let _ = writeln!(out, "default kem: {}", name(policy.default_kem()));
+    let _ = writeln!(
+        out,
+        "default signature: {}",
+        name(policy.default_signature())
+    );
     let _ = writeln!(
         out,
         "seal with imported symmetric key: {}",

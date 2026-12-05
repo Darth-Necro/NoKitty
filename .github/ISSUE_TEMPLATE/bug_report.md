@@ -5,6 +5,8 @@ title: "[bug] "
 labels: ["bug"]
 ---
 
+> Found something broken in the kitchen? Good. Tell us below. First, what **not** to post here:
+>
 > **Do not post any of the following in this issue:**
 > - Private cryptographic keys, key material, or seeds
 > - Credentials, passwords, or authentication tokens

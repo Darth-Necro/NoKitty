@@ -334,15 +334,30 @@ fn hkdf_binds_purpose_and_digests_match_known_answers() {
     };
     let a = c
         .kdf()
-        .derive(Algorithm::HkdfSha256, &ss, None, &f("nokitty.aead-key.v1"))
+        .derive(
+            Algorithm::HkdfSha256,
+            ss.as_ikm(),
+            None,
+            &f("nokitty.aead-key.v1"),
+        )
         .unwrap();
     let a2 = c
         .kdf()
-        .derive(Algorithm::HkdfSha256, &ss, None, &f("nokitty.aead-key.v1"))
+        .derive(
+            Algorithm::HkdfSha256,
+            ss.as_ikm(),
+            None,
+            &f("nokitty.aead-key.v1"),
+        )
         .unwrap();
     let b = c
         .kdf()
-        .derive(Algorithm::HkdfSha256, &ss, None, &f("nokitty.other.v1"))
+        .derive(
+            Algorithm::HkdfSha256,
+            ss.as_ikm(),
+            None,
+            &f("nokitty.other.v1"),
+        )
         .unwrap();
     assert_eq!(a.expose_secret(), a2.expose_secret());
     assert_ne!(a.expose_secret(), b.expose_secret());

@@ -29,9 +29,16 @@ pub enum OidError {
 }
 
 /// Encode arcs as a complete DER TLV.
-#[must_use]
-pub fn encode(arcs: &[u64]) -> Vec<u8> {
-    assert!(arcs.len() >= 2 && arcs[0] <= 2 && (arcs[0] == 2 || arcs[1] < 40));
+///
+/// # Errors
+///
+/// `Empty` for fewer than two arcs or an invalid first/second arc (X.690 §8.19.4);
+/// `TooLong` if the content would exceed [`MAX_OID_CONTENT`].
+pub fn encode(arcs: &[u64]) -> Result<Vec<u8>, OidError> {
+    let valid_head = arcs.len() >= 2 && arcs[0] <= 2 && (arcs[0] == 2 || arcs[1] < 40);
+    if !valid_head {
+        return Err(OidError::Empty);
+    }
     let mut body = Vec::new();
     let mut push = |mut v: u64| {
         let mut tmp = [0u8; 10];
@@ -53,13 +60,20 @@ pub fn encode(arcs: &[u64]) -> Vec<u8> {
     for &a in &arcs[2..] {
         push(a);
     }
-    assert!(body.len() < 128);
-    let mut out = vec![0x06, u8::try_from(body.len()).expect("asserted < 128")];
+    let len = u8::try_from(body.len()).map_err(|_| OidError::TooLong)?;
+    if usize::from(len) > MAX_OID_CONTENT {
+        return Err(OidError::TooLong);
+    }
+    let mut out = vec![0x06, len];
     out.extend(body);
-    out
+    Ok(out)
 }
 
 /// Decode a complete DER TLV into arcs (strict; short-form length only).
+///
+/// # Errors
+///
+/// An `OidError` for any non-canonical or out-of-limit encoding.
 pub fn decode(der: &[u8]) -> Result<Vec<u64>, OidError> {
     if der.first() != Some(&0x06) {
         return Err(OidError::WrongTag);
@@ -113,6 +127,10 @@ pub fn decode(der: &[u8]) -> Result<Vec<u64>, OidError> {
 }
 
 /// Map a DER OID to an algorithm by exact arc equality.
+///
+/// # Errors
+///
+/// An `OidError`; `Unknown` for a well-formed OID that names no algorithm.
 pub fn algorithm_from_der(der: &[u8]) -> Result<Algorithm, OidError> {
     let arcs = decode(der)?;
     Algorithm::ALL
@@ -131,19 +149,19 @@ mod tests {
         // id-sha256: RFC 8017 §9.2 Note 1 DigestInfo prefix contains
         // 06 09 60 86 48 01 65 03 04 02 01.
         assert_eq!(
-            encode(Algorithm::Sha256.oid().unwrap()),
+            encode(Algorithm::Sha256.oid().unwrap()).unwrap(),
             vec![
                 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01
             ]
         );
         // id-Ed25519: RFC 8410 §3 / Appendix: 06 03 2B 65 70.
         assert_eq!(
-            encode(Algorithm::Ed25519.oid().unwrap()),
+            encode(Algorithm::Ed25519.oid().unwrap()).unwrap(),
             vec![0x06, 0x03, 0x2B, 0x65, 0x70]
         );
         // id-X25519: 06 03 2B 65 6E.
         assert_eq!(
-            encode(Algorithm::X25519.oid().unwrap()),
+            encode(Algorithm::X25519.oid().unwrap()).unwrap(),
             vec![0x06, 0x03, 0x2B, 0x65, 0x6E]
         );
     }
@@ -152,7 +170,7 @@ mod tests {
     fn roundtrip_all_registered_oids() {
         for a in Algorithm::ALL {
             if let Some(arcs) = a.oid() {
-                let der = encode(arcs);
+                let der = encode(arcs).unwrap();
                 assert_eq!(decode(&der).unwrap(), arcs);
                 assert_eq!(algorithm_from_der(&der), Ok(a));
             }
@@ -189,10 +207,10 @@ mod tests {
     #[test]
     fn unknown_but_wellformed_oid_is_rejected_not_guessed() {
         // 2.16.840.1.101.3.4.4.4 (one past ML-KEM-1024) must not map to anything.
-        let der = encode(&[2, 16, 840, 1, 101, 3, 4, 4, 4]);
+        let der = encode(&[2, 16, 840, 1, 101, 3, 4, 4, 4]).unwrap();
         assert_eq!(algorithm_from_der(&der), Err(OidError::Unknown));
         // Prefix of a real OID must not match.
-        let der = encode(&[2, 16, 840, 1, 101, 3, 4, 4]);
+        let der = encode(&[2, 16, 840, 1, 101, 3, 4, 4]).unwrap();
         assert_eq!(algorithm_from_der(&der), Err(OidError::Unknown));
     }
 }

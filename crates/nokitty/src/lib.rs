@@ -21,20 +21,26 @@ mod tests;
 
 pub use context::{Context, ContextBuilder, ProviderReport};
 pub use keys::{
-    AeadKey, DecapsulationKey, EncapsulationKey, KemKeyPair, SignatureKeyPair, SigningKey,
-    VerifyingKey,
+    AeadKey, DecapsulationKey, EncapsulationKey, KemKeyPair, KemSharedSecret, SignatureKeyPair,
+    SigningKey, VerifyingKey,
 };
 pub use nokitty_core::errors::{Error, ErrorKind};
 pub use nokitty_core::ids::{Algorithm, Operation};
 pub use nokitty_core::kdf_info::InfoFields;
+pub use nokitty_core::key_lifecycle::KeyState;
 pub use nokitty_core::policy::Policy;
-pub use nokitty_core::provider::{Provider, Sealed, SecretVec, SharedSecret, SignatureContext};
+pub use nokitty_core::provider::{
+    Aes256Key, Provider, Sealed, Secret, SecretVec, SharedSecret, SignatureContext,
+};
 pub use nokitty_core::{keyfile, registry};
-pub use ops::{Aead, Digest, Hasher, Kdf, Kem, MAX_SIGNATURE_MESSAGE, Signatures};
+pub use ops::{Aead, Digest, Hasher, Kdf, Kem, MAX_SIGNATURE_MESSAGE, MAX_XOF_OUTPUT, Signatures};
 
 /// Built-in policy profiles (`POLICY_ENGINE.md` §8).
 pub mod policy {
-    pub use nokitty_core::policy::{Mode, Policy, PolicyDocument};
+    pub use nokitty_core::policy::{
+        Effect, Mode, OPENSSL, OPENSSL_ACCEPTED, Policy, PolicyDefaults, PolicyDocument,
+        ProviderClass, ProviderRequirement, Rule, VersionRange,
+    };
 
     /// A built-in operational profile.
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -81,5 +87,13 @@ pub mod formats {
 #[cfg(feature = "openssl")]
 pub fn openssl_provider() -> Result<std::sync::Arc<dyn Provider>, Error> {
     let p: std::sync::Arc<dyn Provider> = nokitty_openssl::OpenSslProvider::initialize()?;
+    Ok(p)
+}
+
+/// Bind the liboqs RESEARCH provider (feature `research-oqs`, never default). A context built with the
+/// operational policy refuses it (research provider class, NK-INV-004); use a research-mode policy.
+#[cfg(feature = "research-oqs")]
+pub fn research_oqs_provider() -> Result<std::sync::Arc<dyn Provider>, Error> {
+    let p: std::sync::Arc<dyn Provider> = nokitty_oqs::OqsProvider::initialize()?;
     Ok(p)
 }

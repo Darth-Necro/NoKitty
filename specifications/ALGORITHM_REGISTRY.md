@@ -4,7 +4,7 @@
 |---|---|
 | Document | `specifications/ALGORITHM_REGISTRY.md` |
 | Registry version | `nokitty-registry-v0.1.0` |
-| Status | PROPOSED by Agent 03 (ADR-0102; pending owner acceptance). Release scope is owner authority (ADR-0110). |
+| Status | PROPOSED by Agent 03 (ADR-0102 accepted by the owner 2026-12-04; this document itself is not separately accepted). Release scope is owner authority (ADR-0110). |
 | Executable form | `reference-models/nokitty-refmodel/src/registry.rs`, `src/ids.rs` (snapshot test `nk_inv_002_classification_table_snapshot`) |
 | Date | 2026-12-04 |
 
