@@ -13,10 +13,12 @@ NoKitty is an open-source cryptographic engineering and research project from Gr
 It asks a practical question: when the cat gets smarter, how do you swap out the lock without
 rebuilding the kitchen?
 
-> **Current status: the kitchen is built. The locks are not installed yet.**
-> NoKitty is at milestone M0 (foundation). The only thing the compiled program does is print
-> `--help` and `--version`. It performs **no cryptography**, it is not audited, and it is not FIPS
-> validated. Please do not entrust your actual pot pie to it. Details in
+> **Current status: the kitchen is built and the first locks are on the door.**
+> The foundation (M0) is done, and an experimental v0.1 candidate is on `main`: an OpenSSL-backed
+> provider, a policy-enforcing core and facade, and a CLI that performs real ML-KEM, ML-DSA, hashing
+> and AES-256-GCM operations. It has had **no independent review**, is not audited, is not FIPS
+> validated, and the architecture decisions behind it (ADR-0101..0111) are still proposals. Please do
+> not entrust your actual pot pie to it. Details in
 > [Things the Kitty can still do](#things-the-kitty-can-still-do).
 
 ## The Kitty is getting smarter
@@ -47,23 +49,25 @@ explain; the algorithms keep their real names.
 | Capability | Status |
 |---|---|
 | Rust workspace, pinned toolchain | Works. `Cargo.toml`, `rust-toolchain.toml` |
-| `nokitty --help`, `nokitty --version` | Works. `crates/nokitty-cli`, integration tests |
+| `nokitty` CLI: `providers`, `policy show`, `registry`, `hash`, `sign keygen/create/verify`, `kem keygen/encapsulate/decapsulate` | Works against OpenSSL 3.5.x or 4.0/4.1 at runtime. `crates/nokitty-cli`. KEM commands are primitive-level, not file encryption. |
+| ML-KEM-768/1024, ML-DSA-65/87, SHA-2, SHA-3, HKDF, AES-256-GCM through OpenSSL | Implemented in `crates/nokitty-openssl`, reached only through the policy-enforcing `nokitty` facade. Experimental, unreviewed. |
+| Policy enforcement, strict DER/SPKI/seed-only PKCS#8/PEM key handling | Implemented in `crates/nokitty-core` and `crates/nokitty`. Experimental, unreviewed. |
+| Native tests in CI on OpenSSL 4.1.1 and 3.5.10 | Works. Known-answer, negative, `openssl` CLI interop and installed-binary checks run in the native jobs. |
 | Format, Clippy, tests, docs in CI | Works. See [ACCEPTANCE.md](ACCEPTANCE.md) |
 | Dependency policy: advisories, licenses, sources | Works. `deny.toml` |
 | CycloneDX SBOM generation | Works. `.github/workflows/supply-chain.yml` |
 
-That is the whole list. If it is not in the table, it is not implemented.
+Not done yet: the full ACVP vector sets and any independent review. The liboqs research provider (`crates/nokitty-oqs`) is isolated behind the
+non-default `research-oqs` feature and is never part of the default build. If it is not in the table,
+it is not implemented.
 
 ## Future pie defenses
 
-Everything below is planned, unfinished, or in an open pull request. None of it is in this
-branch's working program.
+Everything below is planned, unfinished, or in an open pull request.
 
-- **OpenSSL provider** for standardized operations, and **liboqs** (Open Quantum Safe) kept as an
-  isolated research provider. Provider crates are under review in
-  [PR #7](https://github.com/Darth-Necro/NoKitty/pull/7).
 - **Architecture, threat model and security invariants** for v0.1 are under review in
-  [PR #6](https://github.com/Darth-Necro/NoKitty/pull/6).
+  [PR #6](https://github.com/Darth-Necro/NoKitty/pull/6). Until the owner accepts ADR-0101..0111
+  there, the contract the provider implements is a proposal.
 - **Policy enforcement, algorithm agility, key lifecycle, signatures, discovery and inventory
   (CBOM), migration, trust recovery.** Scope is in
   [docs/architecture/SUBSYSTEMS.md](docs/architecture/SUBSYSTEMS.md); order is in
@@ -98,6 +102,15 @@ cd NoKitty
 cargo build --workspace --locked
 cargo run --locked -p nokitty-cli -- --help
 cargo run --locked -p nokitty-cli -- --version
+```
+
+The cryptographic commands need OpenSSL 3.5.x or 4.0/4.1 at runtime; the system OpenSSL on many distributions
+is older and is refused. `scripts/ci-build-openssl.sh` builds a pinned release into a prefix you choose. Then:
+
+```bash
+export OPENSSL_DIR=<prefix> LD_LIBRARY_PATH=<prefix>/lib
+cargo run --locked -p nokitty-cli -- providers
+bash scripts/verify-install.sh        # installs the CLI and runs real sign, verify and KEM workflows
 ```
 
 Fuller setup: [docs/development/GETTING_STARTED.md](docs/development/GETTING_STARTED.md).
