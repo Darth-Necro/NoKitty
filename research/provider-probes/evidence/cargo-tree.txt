@@ -1,0 +1,26 @@
+nokitty-provider-probes v0.0.1 (/home/user/NoKitty/research/provider-probes)
+├── openssl v0.10.82
+│   ├── bitflags v2.13.2
+│   ├── cfg-if v1.0.5
+│   ├── foreign-types v0.3.2
+│   │   └── foreign-types-shared v0.1.1
+│   ├── libc v0.2.191
+│   ├── openssl-macros v0.1.1 (proc-macro)
+│   │   ├── proc-macro2 v1.0.107
+│   │   │   └── unicode-ident v1.0.27
+│   │   ├── quote v1.0.47
+│   │   │   └── proc-macro2 v1.0.107 (*)
+│   │   └── syn v2.0.119
+│   │       ├── proc-macro2 v1.0.107 (*)
+│   │       ├── quote v1.0.47 (*)
+│   │       └── unicode-ident v1.0.27
+│   └── openssl-sys v0.9.118
+│       └── libc v0.2.191
+│       [build-dependencies]
+│       ├── cc v1.13.0
+│       │   ├── find-msvc-tools v0.1.17
+│       │   └── shlex v2.0.1
+│       ├── pkg-config v0.3.34
+│       └── vcpkg v0.2.15
+├── openssl-sys v0.9.118 (*)
+└── zeroize v1.9.2

@@ -1,0 +1,31 @@
+[package]
+name = "nokitty-refmodel"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97.0"
+license = "Apache-2.0"
+publish = false
+description = "NoKitty executable architectural reference model (no cryptography; authorization, state machines, FIPS size/encoding checks, normative provider contract)."
+
+# Standalone on purpose: this crate is NOT a member of the product workspace
+# (owned by Agent 01). The empty [workspace] table makes this manifest its own
+# workspace root so that it never interferes with the product workspace.
+[workspace]
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Pedantic lints relaxed for a test-oriented model; the production port to
+# nokitty-core must satisfy the full workspace lint set (OPUS_TO_SONNET_CONTRACT.md §2).
+doc_markdown = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+enum_glob_use = "allow"
+match_same_arms = "allow"

@@ -1,0 +1,3 @@
+Kyber512 vs ML-KEM-512: identical sizes=true; keypair_seed_len(kyber)=0; Kyber-key/ML-KEM-encaps/Kyber-decaps agree=false; ML-KEM-key/Kyber-encaps/ML-KEM-decaps agree=false
+Kyber768 vs ML-KEM-768: identical sizes=true; keypair_seed_len(kyber)=0; Kyber-key/ML-KEM-encaps/Kyber-decaps agree=false; ML-KEM-key/Kyber-encaps/ML-KEM-decaps agree=false
+Kyber1024 vs ML-KEM-1024: identical sizes=true; keypair_seed_len(kyber)=0; Kyber-key/ML-KEM-encaps/Kyber-decaps agree=false; ML-KEM-key/Kyber-encaps/ML-KEM-decaps agree=false

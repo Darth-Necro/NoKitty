@@ -1,6 +1,7 @@
 # Roadmap
 
-These are proposed milestones. Only **M0** is authorized. Listing a milestone here does not
+Where the pot pie defenses are headed, and in what order. These are proposed milestones and only
+**M0** is authorized. Listing a milestone here does not
 authorize implementation of its subsystems. Status of each milestone is in
 [PROJECT_STATUS.md](PROJECT_STATUS.md).
 

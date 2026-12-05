@@ -1,0 +1,18 @@
+[package]
+name = "nokitty-core"
+description = "NoKitty core: algorithm registry, deterministic policy engine, provider contract, strict codecs, lifecycle, migration and recovery state machines (no cryptographic primitives)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The only dependency: zeroization of secret buffers on drop (SECRET_HANDLING.md).
+zeroize = "=1.9.2"
+
+[lints]
+workspace = true

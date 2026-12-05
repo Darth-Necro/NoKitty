@@ -1,0 +1,18 @@
+ML-DSA-44            cut=1       exit=0    ML-DSA-44: unchecked verify of signature shortened by 1 byte(s) returned false
+ML-DSA-44            cut=100     exit=0    ML-DSA-44: unchecked verify of signature shortened by 100 byte(s) returned false
+ML-DSA-44            cut=100000  exit=0    ML-DSA-44: unchecked verify of signature shortened by 100000 byte(s) returned false
+ML-DSA-65            cut=1       exit=0    ML-DSA-65: unchecked verify of signature shortened by 1 byte(s) returned false
+ML-DSA-65            cut=100     exit=0    ML-DSA-65: unchecked verify of signature shortened by 100 byte(s) returned false
+ML-DSA-65            cut=100000  exit=0    ML-DSA-65: unchecked verify of signature shortened by 100000 byte(s) returned false
+ML-DSA-87            cut=1       exit=0    ML-DSA-87: unchecked verify of signature shortened by 1 byte(s) returned false
+ML-DSA-87            cut=100     exit=0    ML-DSA-87: unchecked verify of signature shortened by 100 byte(s) returned false
+ML-DSA-87            cut=100000  exit=0    ML-DSA-87: unchecked verify of signature shortened by 100000 byte(s) returned false
+SLH-DSA-SHA2-128f    cut=1       exit=0    SLH-DSA-SHA2-128f: unchecked verify of signature shortened by 1 byte(s) returned false
+SLH-DSA-SHA2-128f    cut=100     exit=0    SLH-DSA-SHA2-128f: unchecked verify of signature shortened by 100 byte(s) returned false
+SLH-DSA-SHA2-128f    cut=100000  exit=139  
+SLH-DSA-SHAKE-128f   cut=1       exit=0    SLH-DSA-SHAKE-128f: unchecked verify of signature shortened by 1 byte(s) returned false
+SLH-DSA-SHAKE-128f   cut=100     exit=0    SLH-DSA-SHAKE-128f: unchecked verify of signature shortened by 100 byte(s) returned false
+SLH-DSA-SHAKE-128f   cut=100000  exit=139  
+Falcon-512           cut=1       exit=0    Falcon-512: unchecked verify of signature shortened by 1 byte(s) returned false
+Falcon-512           cut=100     exit=0    Falcon-512: unchecked verify of signature shortened by 100 byte(s) returned false
+Falcon-512           cut=100000  exit=0    Falcon-512: unchecked verify of signature shortened by 100000 byte(s) returned false

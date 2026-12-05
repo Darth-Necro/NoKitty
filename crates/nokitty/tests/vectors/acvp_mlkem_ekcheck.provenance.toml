@@ -1,0 +1,11 @@
+# VERIFICATION_STRATEGY.md section 4.2 provenance manifest.
+role           = "primary"
+original       = "NIST ACVP-Server"
+sources        = [
+  { url = "https://github.com/usnistgov/ACVP-Server/blob/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/ML-KEM-encapDecap-FIPS203/internalProjection.json", sha256 = "42d4cf0816c9998fd43259ffd28773944be096a94dff2140346fa3f6de75f055" },
+]
+license        = ["NIST software and data notice: public domain in the United States (17 U.S.C. 105), as stated in the repository"]
+retrieved      = "2026-12-04"
+transformation = "tools/extract_vectors.py (selection and layout only)"
+derived_sha256 = "b12e7f7ed3b7bfdc899302e36b358f8e2b96084dda96a95ae2688841f85d3aad"
+reviewed_by    = "Agent 03 (pending independent review)"

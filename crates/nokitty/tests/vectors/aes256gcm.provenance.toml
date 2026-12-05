@@ -1,0 +1,11 @@
+# VERIFICATION_STRATEGY.md section 4.2 provenance manifest.
+role           = "secondary"
+original       = "McGrew and Viega, The Galois/Counter Mode of Operation (GCM), test cases 13-16"
+sources        = [
+  { url = "https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/test/recipes/30-test_evp_data/evpciph_aes_common.txt", sha256 = "6d010340aed62f376905253680d5b856ee751ba663d85772774b56fa7e490936" },
+]
+license        = ["Apache-2.0 (OpenSSL 3.x)"]
+retrieved      = "2026-12-04"
+transformation = "tools/extract_vectors.py (selection and layout only)"
+derived_sha256 = "6c1dde7cb3b62f4ddd1880beccf37bc8be99eef7e6ad12809d0911b65252cc33"
+reviewed_by    = "Agent 03 (pending independent review)"
