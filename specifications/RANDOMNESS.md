@@ -1,6 +1,6 @@
 # Cryptographic Randomness
 
-Status: PROPOSED (ADR-0101, ADR-0103; pending owner acceptance; an agent does not accept its own ADR, `docs/decisions/README.md`).
+Status: PROPOSED (ADR-0101, ADR-0103; governing ADR accepted by the owner 2026-12-04; this document itself is not separately accepted).
 
 ## 1. Sources
 

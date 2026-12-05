@@ -239,6 +239,86 @@ impl Provider for OpenSslProvider {
     }
 }
 
+/// The single implementation behind [`KemOps::encapsulate`] and, with the `kat-internal` feature,
+/// [`OpenSslProvider::kat_encapsulate`]. Production passes `ikme = None`.
+fn encapsulate_impl(
+    grant: &Grant,
+    ek: &dyn KeyHandle,
+    ikme: Option<&[u8; 32]>,
+) -> Result<(Vec<u8>, SharedSecret), Error> {
+    let k = own_key(ek)?;
+    check_grant(grant, OPENSSL, k.alg, Operation::Encapsulate)?;
+    let (_, (_, _, ct_len, ss_len)) = expect_kem(k.alg)?;
+    if k.kind == KeyKind::Symmetric {
+        return Err(Error::new(ErrorKind::KeyUsageViolation, "key kind"));
+    }
+    let (ct, ss) = k.pkey.encapsulate(ct_len, ss_len, ikme)?;
+    Ok((
+        ct,
+        Secret::new(to_array::<32>(ss, "unexpected secret size")?),
+    ))
+}
+
+/// The single implementation behind [`SignatureOps::sign`] and, with the `kat-internal` feature,
+/// [`OpenSslProvider::kat_sign`]. Production passes `rnd = None` (hedged, fresh randomness).
+fn sign_impl(
+    grant: &Grant,
+    sk: &dyn KeyHandle,
+    msg: &[u8],
+    ctx: &SignatureContext,
+    rnd: Option<&[u8; 32]>,
+) -> Result<Vec<u8>, Error> {
+    let k = own_key(sk)?;
+    check_grant(grant, OPENSSL, k.alg, Operation::Sign)?;
+    let (_, (_, _, sig_len)) = expect_dsa(k.alg)?;
+    if k.kind != KeyKind::Private {
+        return Err(Error::new(
+            ErrorKind::KeyUsageViolation,
+            "signing requires a private key",
+        ));
+    }
+    k.pkey.sign(msg, ctx.as_bytes(), sig_len, rnd)
+}
+
+/// Known-answer hooks, compiled only with the non-default `kat-internal` feature, which only test builds
+/// enable (through the `nokitty` crate's dev-dependency). They fix the randomness of encapsulation and
+/// signing so that ACVP and KAT vectors can be reproduced through the provider's own code path; they
+/// are not part of the provider contract and the facade never calls them. Each still requires a grant
+/// that covers the operation.
+#[cfg(feature = "kat-internal")]
+impl OpenSslProvider {
+    /// [`KemOps::encapsulate`] with the FIPS 203 randomness `m` fixed.
+    ///
+    /// # Errors
+    ///
+    /// As [`KemOps::encapsulate`].
+    pub fn kat_encapsulate(
+        &self,
+        grant: &Grant,
+        ek: &dyn KeyHandle,
+        m: &[u8; 32],
+    ) -> Result<(Vec<u8>, SharedSecret), Error> {
+        encapsulate_impl(grant, ek, Some(m))
+    }
+
+    /// [`SignatureOps::sign`] with the FIPS 204 randomness `rnd` fixed (`[0; 32]` is the
+    /// deterministic variant).
+    ///
+    /// # Errors
+    ///
+    /// As [`SignatureOps::sign`].
+    pub fn kat_sign(
+        &self,
+        grant: &Grant,
+        sk: &dyn KeyHandle,
+        msg: &[u8],
+        ctx: &SignatureContext,
+        rnd: &[u8; 32],
+    ) -> Result<Vec<u8>, Error> {
+        sign_impl(grant, sk, msg, ctx, Some(rnd))
+    }
+}
+
 fn to_array<const N: usize>(mut v: Vec<u8>, what: &'static str) -> Result<[u8; N], Error> {
     let r = <[u8; N]>::try_from(v.as_slice())
         .map_err(|_| Error::new(ErrorKind::InternalProviderFailure, what));
@@ -351,17 +431,7 @@ impl KemOps for OpenSslProvider {
         grant: &Grant,
         ek: &dyn KeyHandle,
     ) -> Result<(Vec<u8>, SharedSecret), Error> {
-        let k = own_key(ek)?;
-        check_grant(grant, OPENSSL, k.alg, Operation::Encapsulate)?;
-        let (_, (_, _, ct_len, ss_len)) = expect_kem(k.alg)?;
-        if k.kind == KeyKind::Symmetric {
-            return Err(Error::new(ErrorKind::KeyUsageViolation, "key kind"));
-        }
-        let (ct, ss) = k.pkey.encapsulate(ct_len, ss_len)?;
-        Ok((
-            ct,
-            Secret::new(to_array::<32>(ss, "unexpected secret size")?),
-        ))
+        encapsulate_impl(grant, ek, None)
     }
 
     fn decapsulate(
@@ -485,16 +555,7 @@ impl SignatureOps for OpenSslProvider {
         msg: &[u8],
         ctx: &SignatureContext,
     ) -> Result<Vec<u8>, Error> {
-        let k = own_key(sk)?;
-        check_grant(grant, OPENSSL, k.alg, Operation::Sign)?;
-        let (_, (_, _, sig_len)) = expect_dsa(k.alg)?;
-        if k.kind != KeyKind::Private {
-            return Err(Error::new(
-                ErrorKind::KeyUsageViolation,
-                "signing requires a private key",
-            ));
-        }
-        k.pkey.sign(msg, ctx.as_bytes(), sig_len)
+        sign_impl(grant, sk, msg, ctx, None)
     }
 
     fn verify(

@@ -349,14 +349,28 @@ impl Pkey {
 
     /// ML-KEM encapsulation. `ct_len` and `ss_len` are the exact sizes required by FIPS 203; the
     /// provider's reported sizes are checked against them.
+    ///
+    /// `ikme = None` (every production call) leaves OpenSSL to draw the FIPS 203 randomness `m`.
+    /// `Some(m)` fixes it through OpenSSL's `ikme` parameter; only the `kat-internal` feature passes `Some`.
     pub(crate) fn encapsulate(
         &self,
         ct_len: usize,
         ss_len: usize,
+        ikme: Option<&[u8; 32]>,
     ) -> Result<(Vec<u8>, Vec<u8>), Error> {
         let ctx = self.op_ctx("encapsulation context")?;
-        // SAFETY: ctx is live; NULL params are permitted.
-        if unsafe { sys::EVP_PKEY_encapsulate_init(ctx.0, ptr::null()) } <= 0 {
+        let key = cstr("ikme")?;
+        let fixed;
+        let params = match ikme {
+            None => ptr::null(),
+            Some(m) => {
+                fixed = [octet_param(&key, m), end_param()];
+                fixed.as_ptr()
+            }
+        };
+        // SAFETY: ctx is live; `params` is NULL or a terminated array whose key and buffer outlive the
+        // call (`key`, `ikme` and `fixed` are alive until the end of this function).
+        if unsafe { sys::EVP_PKEY_encapsulate_init(ctx.0, params) } <= 0 {
             return Err(fail(ErrorKind::InvalidKey, "encapsulate init"));
         }
         let (mut wl, mut sl) = (0usize, 0usize);
@@ -439,12 +453,17 @@ impl Pkey {
         Ok(())
     }
 
-    /// ML-DSA pure-mode sign (hedged: no `deterministic` parameter is ever set).
+    /// ML-DSA pure-mode sign. No `deterministic` parameter is ever set.
+    ///
+    /// `rnd = None` (every production call) signs hedged with fresh randomness. `Some(rnd)` fixes the
+    /// FIPS 204 randomness through OpenSSL's `test-entropy` parameter (`rnd = 0^32` is the deterministic
+    /// variant); only the `kat-internal` feature passes `Some`.
     pub(crate) fn sign(
         &self,
         msg: &[u8],
         context: &[u8],
         sig_len: usize,
+        rnd: Option<&[u8; 32]>,
     ) -> Result<Vec<u8>, Error> {
         // SAFETY: no preconditions; returns NULL on allocation failure.
         let m = unsafe { sys::EVP_MD_CTX_new() };
@@ -470,6 +489,15 @@ impl Pkey {
             return Err(fail(ErrorKind::InvalidKey, "sign init"));
         }
         Pkey::set_context_string(pctx, context)?;
+        if let Some(r) = rnd {
+            let key = cstr("test-entropy")?;
+            let arr = [octet_param(&key, r), end_param()];
+            // SAFETY: `pctx` is the live context owned by `md`; `arr` is terminated and its key and buffer
+            // are alive for the call.
+            if unsafe { sys::EVP_PKEY_CTX_set_params(pctx, arr.as_ptr()) } <= 0 {
+                return Err(fail(ErrorKind::InternalProviderFailure, "test entropy"));
+            }
+        }
         let mut sl = 0usize;
         // SAFETY: length query (NULL signature buffer); `msg` is readable for `msg.len()` bytes.
         if unsafe {
@@ -907,7 +935,7 @@ mod tests {
         drop(lib);
         let public = key.export_public().expect("export");
         assert_eq!(public.len(), 1312);
-        let sig = key.sign(b"m", b"ctx", 2420).expect("sign");
+        let sig = key.sign(b"m", b"ctx", 2420, None).expect("sign");
         assert!(key.verify(b"m", b"ctx", &sig).expect("verify"));
         drop(key);
     }

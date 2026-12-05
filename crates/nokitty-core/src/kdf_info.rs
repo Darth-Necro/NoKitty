@@ -57,6 +57,10 @@ pub enum InfoError {
 }
 
 /// Encode.
+///
+/// # Errors
+///
+/// An `InfoError` when a field violates the length limits of `KEY_DERIVATION.md` §5.
 pub fn encode(f: &InfoFields<'_>) -> Result<Vec<u8>, InfoError> {
     let p = f.purpose.as_bytes();
     if p.is_empty()

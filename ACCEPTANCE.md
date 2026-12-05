@@ -158,7 +158,7 @@ some evidence exists and a gap is listed; none of these rows is `VERIFIED_LOCAL`
 | S7 | IN_PROGRESS | ML-DSA-65/87 sign/verify with context and import/export interop with `openssl` CLI on 4.1.1 | ACVP keyGen/sigGen/sigVer not run; deterministic KAT build not evidenced |
 | S8 | IN_PROGRESS | AEAD budget, imported-key seal gate and open-failure uniformity tested against a mock provider only | SHA-256 and SHA3-256 `abc` vectors, AES-GCM tamper suite and HKDF purpose binding pass in the `openssl_e2e` run (7 passed on 4.1.1 and 3.5.10); full ACVP or SP 800-38D vector sets and RFC 5869 Appendix A not run |
 | S9 | IN_PROGRESS | 15 core invariants and 22 facade enforcement tests ported and passing | Migration and recovery tests remain in the reference model by design; port status for those is not decided here (Agent 03) |
-| S10 | IN_PROGRESS | `bash scripts/check-no-research.sh` exit 0: no `oqs` crate in default `nokitty-cli` graph (H-5), no liboqs strings in release binary (H-6) | `research-oqs` feature is an empty stub; not wired to `nokitty-oqs`; CI assertion not yet added |
+| S10 | IN_PROGRESS | `bash scripts/check-no-research.sh` exit 0: no `oqs` crate in default `nokitty-cli` graph (H-5), no liboqs strings in release binary (H-6) | `research-oqs` wired to `nokitty-oqs` on main (`7757168`). Release CLI assertions (no `research-oqs`, no `nokitty-oqs`, no liboqs link) in `nokitty-cli/tests/release_features.rs`, run in CI and in the mandatory-test gate. `check-no-research.sh` re-run on the merged tree (`54bf40b`, default target dir): exit 0, `ok: no research strings in target/release/nokitty` |
 | S11 | IN_PROGRESS | `Secret<T>` zeroize test, redaction tests, compile-fail doctests pass | "No serde or logging dependency in core crates" not checked by a command |
 | S12 | IN_PROGRESS | Negative tests: wrong length, wrong context, mode-0644 key refused, SPKI/PKCS#8 truncation and trailing bytes, cross-type import, strict-PEM rejections (`openssl_e2e`, 7 passed on 4.1.1 and 3.5.10) | Level-5 suite in `VERIFICATION_STRATEGY.md` section 3 not complete; malformed-DER facade tests not written |
 | S13 | NOT_STARTED | None | No vector provenance manifest |
@@ -166,3 +166,195 @@ some evidence exists and a gap is listed; none of these rows is `VERIFIED_LOCAL`
 | S15 | NOT_STARTED | Agent 01 owns `SECURITY_LIMITATIONS.md` | Not reviewed here |
 | S16 | IMPLEMENTED | `scripts/ci-build-openssl.sh` verifies the pinned commit SHA | Tarball SHA-256 and signature check not evidenced |
 | S17 | IN_PROGRESS | `cargo deny --locked check advisories bans licenses sources` passed in `scripts/verify.sh` on the docs branch (no facade crate) | Not re-run with the facade and new dependencies; OpenSSL and liboqs attribution not reviewed |
+
+## Agent 03 integration record (2026-12-04)
+
+Single facade after reconciling the two competing `crates/nokitty` implementations: Agent 02's facade,
+CLI, end-to-end and interop tests are the base; Agent 03's hardened core codecs (`kdf_info`,
+`key_formats`, `oid`), strict profile and known-answer tests are kept; Agent 03's duplicate facade and
+PEM codec are retired. Changes made by Agent 03 in the reconciled facade:
+
+- C-10 resolved: `KemSharedSecret` (no public constructor, not `Clone`, consumed by `derive_aead_key`);
+  derived-key origin follows the secret's provenance.
+- Key lifecycle (O-06): every typed key carries an atomic state; `transition` uses
+  `key_lifecycle::transition` as owner; the state enters every policy request.
+- Policy clock: the context supplies `now` when the policy has `not_after` (previously always `None`, so
+  any expiring policy failed with `TimeRequired`).
+- Duplicate provider identifiers refused at build; family check before policy on every key import;
+  `verifying_key` and `encapsulation_key` derive public keys from private ones; `MAX_XOF_OUTPUT` and digest
+  output-length checks; `generate_key_with_limit`.
+
+Verification on the reconciled tree, OpenSSL 3.5.10 at runtime (`OPENSSL_DIR`, `LD_LIBRARY_PATH` set):
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | exit 0 |
+| `cargo clippy --workspace --all-targets --locked -- -D warnings` | exit 0 |
+| `cargo test --workspace --locked -- --include-ignored` | 171 passed, 0 failed |
+| `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked` | exit 0 |
+| `bash scripts/check-docs.sh` | exit 0 |
+| `cargo test -p nokitty --locked --test acvp -- --include-ignored` | 8 passed: ACVP ML-DSA keyGen (75), ML-KEM keyGen (75), ML-DSA sigVer pure (45), GCM (4), digests (7), KEM-HKDF-AEAD under the default policy, FIPS 203 §7.2 modulus check, family confusion |
+| Mutation checks (state ignored in key context; unchecked lifecycle transition; derived-key provenance dropped; family check removed; AEAD budget not reserved) | 5 of 5 detected by the test suite |
+
+Follow-up on the same branch: `keyfile` refuses symbolic links (lstat, then device/inode match on the
+open descriptor) and removes a partial file when writing or `fsync` fails (tests
+`symbolic_links_are_refused_for_reading_and_writing`, `a_failed_write_or_flush_removes_the_partial_file`);
+`crates/nokitty-cli/tests/exit_codes.rs` drives the binary through exit statuses 0, 2, 3, 5, 6, 7 and 8,
+checks 0600 modes and that the KEM secret never reaches stdout or stderr (exit 4 has no CLI path in v0.1:
+there is no AEAD command; 9, 10 and 70 cannot be provoked without fault injection). After these changes:
+`cargo test --workspace --locked -- --include-ignored` 174 passed, 0 failed; clippy, fmt, rustdoc and
+`check-docs` exit 0. O-14 FFI review recorded in `docs/security/FFI_REVIEW.md`.
+
+Level-5 negative suite (`VERIFICATION_STRATEGY.md` §3) against the real provider:
+`crates/nokitty/tests/negative.rs`, 12 tests covering N-1 to N-9, N-12 and N-15 for all three ML-KEM and
+ML-DSA parameter sets (FIPS 203 §7.2 coefficient 3329 at the first and last index and 4095 in the middle,
+each accepted at 3328; implicit rejection stable across calls; all-zero and foreign-key signatures;
+every nonce, ciphertext and AAD byte and all 128 tag bits; non-minimal, three-octet and indefinite DER
+lengths in SPKI and PKCS#8; producing operations in Retired, Revoked, Compromised and Destroyed). N-10,
+N-11, N-13 and N-14 were already covered (core `invariants.rs`, provider tests, `pem.rs`,
+`exit_codes.rs`). The AES key, nonce and tag lengths are fixed by type; three `compile_fail,E0308`
+doctests in `crates/nokitty/src/keys.rs` pin that (each snippet compiled separately and failed with
+E0308; the corrected snippet compiles). Mutation checks: accepting a non-minimal `81` or `82` length,
+removing the key-state gate and removing the G4 minimum-category gate each fail exactly one test.
+`cargo test --workspace --locked -- --include-ignored`: 205 passed, 0 failed; clippy `-D warnings` and fmt
+exit 0. Added after: `n12_pkcs8_v2_embedded_public_key_must_match_the_seed` (`KEY_FORMATS.md` §3 rules 5
+and 6, all six parameter sets, hand-built RFC 5958 v2 structures; a matching key imports, another key's
+or a one-bit-flipped `publicKey` is `InvalidKey`, `publicKey` in v1 and `attributes` are
+`MalformedEncoding`, version 2 is `UnsupportedFormatVersion`). Removing the derived-versus-embedded
+comparison in either the ML-DSA or the ML-KEM import path fails this test.
+
+S11 dependency rule enforced by `crates/nokitty-core/tests/dependency_policy.rs` (4 tests): parses the
+workspace `Cargo.lock`, refuses any `serde*`, `log`, `tracing*`, `slog*`, `env_logger`, `log4rs`, `fern`,
+`oqs` or `oqs-sys` package, and confines `nokitty-oqs` to the facade (the only dependent; not reachable from
+`nokitty-core` or `nokitty-openssl`; its own closure clean). Since `7757168` (main) wires `research-oqs`, the
+lock records `nokitty-oqs` as that optional dependency. It also requires the `nokitty-core` closure to be exactly
+{`nokitty-core`, `zeroize`}. Mutation: a `serde` edge injected into `nokitty-core` in the lock (test binary
+run directly, so cargo cannot rewrite the lock first) fails 2 of 3 tests; the restored lock passes 3 of 3.
+
+S2 install: `cargo install --path crates/nokitty-cli --locked --root <scratch>` exit 0; the installed
+`nokitty providers` exit 0 (OpenSSL 3.5.10, 56 self-tested capabilities, bound by policy);
+`printf abc | nokitty hash --alg sha-256` printed
+`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` (FIPS 180-4 example value), exit 0.
+
+Further known answers through the facade (`crates/nokitty/tests/acvp.rs`, 11 tests in all):
+`acvp_mlkem_encapsulation_key_check` (ACVP encapDecap encapsulationKeyCheck, 30 cases, 15 valid imported
+and 15 invalid refused with `InvalidKey`, codec and import agreeing on every case);
+`independent_mlkem_kat_decapsulation_and_implicit_rejection_from_seeds` (post-quantum-cryptography/KAT,
+three parameter sets: seed to `pk`, `ct` to `ss`, invalid `ct_n` to the implicit-rejection secret `ss_n`);
+`independent_mldsa_kat_seed_import_and_verification` (same source, deterministic and hedged for each
+parameter set: seed to `pk`, KAT signature verifies, other context or message is `InvalidSignature`).
+`python3 -I tools/extract_vectors.py <cached sources> <out>` reproduces every committed vector file byte
+for byte, and each `derived_sha256` matches. A one-digit change to `ss_n` or to an ekcheck verdict in a
+working copy fails the corresponding test. ACVP encapsulation with fixed `m` and ML-DSA sigGen remain
+unrun: they need a deterministic-randomness hook in the provider (provider lane).
+`hkdf_known_answers_at_the_provider_contract`: RFC 5869 Appendix A.1 (HKDF-SHA-256) and Wycheproof
+tcId 11 (HKDF-SHA-384, HKDF-SHA-512) through `KdfOps::hkdf` with a grant issued by `Policy::evaluate` (the
+facade accepts only canonical `info`, so raw RFC inputs cannot pass through it); a grant for another HKDF
+variant is `PolicyDenied`; L = 255 * HashLen succeeds; L = 0 and 255 * HashLen + 1 are `InvalidInputLength`.
+A one-digit change to an expected OKM in a working copy fails the test.
+`cargo test --workspace --locked -- --include-ignored`: 217 passed, 0 failed.
+
+Named policy defaults (`PUBLIC_API.md` §4 rule 3): `PolicyDefaults`, `Policy::with_defaults`,
+`default_kem()` and `default_signature()`. The built-in profiles declare them, and `nokitty policy show`
+prints them. Tests:
+- `rules_permit_agrees_with_evaluate_on_every_pair`: the provider-free gate equals `evaluate` on all
+  35 x 14 pairs for three policies, including one that allows the category-1 sets below `min_category`;
+- `built_in_profiles_publish_named_defaults`;
+- `defaults_must_be_of_the_right_family_and_authorized`;
+- CLI `policy_show_prints_the_named_defaults`.
+
+Mutation: dropping G4 from the provider-free gate fails two tests. Dropping its deny check is an equivalent
+mutant, because validation rejects allow/deny conflicts. `cargo test --workspace --locked --
+--include-ignored`: 221 passed, 0 failed.
+
+Fixed-randomness known answers (`crates/nokitty/tests/acvp_runtime.rs`, 2 tests):
+- `acvp_mlkem_encapsulation_with_fixed_m_on_keys_exported_by_nokitty`: all 75 ACVP ML-KEM `encapsulation`
+  cases. Each `ek` is imported through the facade and exported as SPKI PEM by NoKitty. The bound
+  runtime's `openssl pkeyutl -encap -pkeyopt hexikme:<m>` reproduces `c` and `k` exactly.
+- `mldsa_kat_signatures_from_seed_keys_exported_by_nokitty`: the six post-quantum-cryptography/KAT ML-DSA
+  pure records. Each seed is imported through the facade and exported as seed-only PKCS#8 PEM. The
+  runtime's `deterministic:1` or `hextest-entropy:<rnd>` signing reproduces the KAT signature, which
+  then verifies through the facade.
+
+A one-digit change to `k` or `sig` in a working copy fails each test. Scope: these cases check NoKitty's
+key encodings and the runtime's algorithms against ACVP and the KAT. The provider's own paths are covered
+by the next section.
+
+Fixed-randomness known answers through the provider's own code paths (owner-approved `kat-internal` hook,
+RANDOMNESS section 5, NK-INV-019, NK-CRYPTO-016, NK-CRYPTO-021):
+- `nokitty-openssl` feature `kat-internal` (never default). It adds `OpenSslProvider::kat_encapsulate`
+  (OpenSSL `ikme`) and `kat_sign` (OpenSSL `test-entropy`; `rnd = 0^32` is the deterministic variant).
+  Both share one implementation with `KemOps::encapsulate` and `SignatureOps::sign`: grant check,
+  algorithm and key-kind checks, and the same FFI call. Production passes `None`. The feature is enabled
+  only by the `nokitty` crate's dev-dependency.
+- `crates/nokitty/tests/kat_internal.rs`, 2 tests:
+  - `acvp_mlkem_encapsulation_with_fixed_m_through_the_provider`: all 75 ACVP ML-KEM `encapsulation` AFT
+    cases (25 per parameter set). Each `ek` is imported through the provider contract, including the
+    FIPS 203 section 7.2 checks. `c` and `k` match exactly. A grant for Decapsulate or for another
+    parameter set is refused with `PolicyDenied`. Two production encapsulations under the same key differ.
+  - `mldsa_kat_signatures_through_the_provider`: the six post-quantum-cryptography/KAT ML-DSA pure records
+    (3 deterministic, 3 hedged with the KAT `rnd`). Imported seed, exported public key equals `pk`, the
+    signature equals `sig` and verifies. A Verify grant cannot sign. Two production signatures of the same
+    input differ, and neither equals the fixed-randomness answer.
+- `crates/nokitty-cli/tests/release_features.rs`, 3 tests covering the H-6 assertions. They run in every
+  CI job through `cargo test --workspace`; a separate H-6 workflow job is still absent.
+  - `cargo tree -p nokitty-cli -e normal,build,features` resolves none of `research`, `research-oqs`,
+    `kat-internal` or `diagnostics`. A positive control shows the query does see `kat-internal` in the
+    `nokitty` test graph.
+  - `ldd` on the CLI binary lists no liboqs. It lists `libcrypto.so.3` and `libc.so.6`, so the method does
+    see dynamic libraries. No liboqs build was available here for a direct positive control.
+  - Mutation: the CLI enabling `nokitty/research-oqs` fails the test with
+    `forbidden features resolved in the release CLI: ["research-oqs"]`.
+- `cargo build --release -p nokitty-cli`, then `nm -C` on the binary: 0 symbols matching `kat_encapsulate`
+  or `kat_sign`.
+
+Mutation, each run against the tests above and then reverted (all detected):
+- M1: `ikme` dropped from the init call.
+- M2: `test-entropy` never set.
+- M3: production signing given `rnd = 0^32`.
+- M4: grant check removed from the shared encapsulate.
+- M5: production encapsulation given a fixed `m`. This first survived, because production output was only
+  compared with the KAT answer; the test now also requires two production calls to differ.
+- M6: `default = ["kat-internal"]` in `nokitty-openssl`, which fails the release-feature test.
+
+`Cargo.lock` is unchanged. `cargo test --workspace --locked -- --include-ignored` (OpenSSL 3.5.10): 229 passed,
+0 failed. fmt, clippy `-D warnings` (workspace, and `nokitty-openssl --features kat-internal`), rustdoc
+`-D warnings` and `check-docs.sh`: OK.
+
+Not run locally: `cargo deny` (tool not installed in this environment) and OpenSSL 4.1.1. Both ran in CI
+on `3bc3a8f`, and all 7 jobs succeeded:
+- native OpenSSL 4.1.1 (job 145371570156) and 3.5.10 (job 145371570167): 227 passed, 0 failed, 0 ignored,
+  including the 2 `kat_internal` and 2 `release_features` tests;
+- `Verify`: 166 passed, 61 ignored (the native-runtime tests);
+- cargo-deny, refmodel, SBOM and liboqs research jobs: success.
+Vector provenance for S13: `crates/nokitty/tests/vectors/*.provenance.toml`.
+
+Owner decisions, 2026-12-04 (given in the Agent 03 session; recorded here, not made by an agent):
+- ADR-0101 to ADR-0111: accepted.
+- ADR-0101 amendment A1, option (a): the binding is `openssl-sys =0.9.118` plus the owned FFI module.
+- ADR-0103 amendment A1: accepted.
+- Non-author review of the `kat-internal` FFI change: assigned to Agent 02. Agent 02 reviewed `3bc3a8f` in
+  its own session ("NoKitty cryptographic provider engineering", 2026-12-04) and found **no defects**:
+  - the `ikme` and `test-entropy` buffers and parameter arrays outlive their calls;
+  - `None` keeps the previous NULL behaviour;
+  - `&[u8; 32]` enforces the FIPS 203/204 lengths;
+  - production and `kat_*` share the same checks.
+
+  Agent 02 has not posted the verdict on GitHub, pending the owner's confirmation of the assignment.
+
+  Its caution: a workspace-wide `--all-targets` build enables `kat-internal` through the dev-dependency, so
+  release artifacts must come from `-p nokitty-cli` or `cargo install`. Every release-style build in the
+  repository does so (`check-no-research.sh`: `cargo build --release -p nokitty-cli`;
+  `verify-install.sh`: `cargo install --path crates/nokitty-cli`). No release workflow exists yet.
+- PR #6: to be marked ready for review. Merging remains the owner's action.
+
+Specification documents that only cite an accepted ADR remain PROPOSED as documents.
+
+Further owner decisions, 2026-12-04:
+- F1 (liboqs SLH-DSA `signature_len`): a private coordinated report upstream, filed by the owner. Not yet
+  filed.
+- Release signing: Sigstore keyless, `SUPPLY_CHAIN.md` §5 option (a). Not implemented; no release is
+  authorized.
+- `RELEASE_V0_1.md` stays PROPOSED as a document.
+- Default branch: the owner will set it to `main`. The API still reported `claude/dreamy-cerf-22mhbs` at
+  recording time.

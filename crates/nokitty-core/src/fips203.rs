@@ -31,6 +31,10 @@ pub enum EkCheckError {
 }
 
 /// FIPS 203 §7.2 checks 1 (type) and 2 (modulus).
+///
+/// # Errors
+///
+/// `NotMlKem`, a length mismatch, or `CoefficientOutOfRange` for a coefficient of 3329 or more.
 pub fn check_encapsulation_key(alg: Algorithm, ek: &[u8]) -> Result<(), EkCheckError> {
     let (k, ..) = mlkem_params(alg).ok_or(EkCheckError::NotMlKem)?;
     let (ek_len, ..) = mlkem_sizes(alg).ok_or(EkCheckError::NotMlKem)?;

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Author | Agent 03 |
-| Status | PROPOSED (pending owner acceptance; ADR-0109) |
+| Status | PROPOSED (ADR-0109 accepted by the owner 2026-12-04; this document itself is not separately accepted) |
 | Date | 2026-12-04 |
 | Guidance | NIST CSWP 39, "Considerations for Achieving Crypto Agility: Strategies and Practices" (final 2025-12-19; update 1 2026-06-29), consulted as informative guidance (`STANDARDS_REGISTER.md`, method S) |
 | Invariants | NK-INV-001, 002, 003, 015, 016 |
