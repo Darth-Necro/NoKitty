@@ -6,6 +6,11 @@ All notable changes to NoKitty are recorded here. Format follows
 
 ## [Unreleased]
 
+### Changed
+- README rewritten for readability and personality. Project status, build and test commands, and
+  security limitations are unchanged and remain visible. Contributing and roadmap introductions
+  reworded; requirement identifiers and milestone content are unchanged.
+
 ### Added
 - Cargo workspace with pinned toolchain (`rust-toolchain.toml`, Rust 1.97.0).
 - `nokitty-cli` executable with `--help` and `--version`. It performs no cryptographic operations.

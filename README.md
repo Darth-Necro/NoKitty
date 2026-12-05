@@ -57,8 +57,7 @@ explain; the algorithms keep their real names.
 | Dependency policy: advisories, licenses, sources | Works. `deny.toml` |
 | CycloneDX SBOM generation | Works. `.github/workflows/supply-chain.yml` |
 
-Not done yet: the full ACVP vector sets, OpenPGP signature verification of the OpenSSL source, and any
-independent review. The liboqs research provider (`crates/nokitty-oqs`) is isolated behind the
+Not done yet: the full ACVP vector sets and any independent review. The liboqs research provider (`crates/nokitty-oqs`) is isolated behind the
 non-default `research-oqs` feature and is never part of the default build. If it is not in the table,
 it is not implemented.
 
