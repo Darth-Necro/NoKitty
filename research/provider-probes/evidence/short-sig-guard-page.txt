@@ -1,0 +1,44 @@
+# F1 re-check: guard-page reproduction (Agent 03, 2026-12-05)
+# tool: research/provider-probes/tools/short_sig_guard_page.c
+# liboqs 0.16.0 = 5a1a854b0dc9f2141bdc771c555ee60c37950183 (tag 0.16.0)
+# liboqs main  = c6afe364978323eedd045038c94035ecb00cec38 (contains fix 98e0db3c, PR #2587)
+# build: cmake -GNinja -DOQS_MINIMAL_BUILD='SIG_slh_dsa_pure_sha2_128f;SIG_slh_dsa_pure_shake_128f;SIG_ml_dsa_44' -DOQS_USE_OPENSSL=OFF -DBUILD_SHARED_LIBS=OFF -DOQS_BUILD_ONLY_LIB=ON -DCMAKE_BUILD_TYPE=Release
+# columns: revision algorithm passed_signature_len exit_code output
+0.16.0  SLH_DSA_PURE_SHA2_128F   len=17087  exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=17087 verify=ERROR (no read past the buffer)
+0.16.0  SLH_DSA_PURE_SHA2_128F   len=16988  exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=16988 verify=ERROR (no read past the buffer)
+0.16.0  SLH_DSA_PURE_SHA2_128F   len=17     exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=17 verify=ERROR (no read past the buffer)
+0.16.0  SLH_DSA_PURE_SHA2_128F   len=16     exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=16 verify=ERROR (no read past the buffer)
+0.16.0  SLH_DSA_PURE_SHA2_128F   len=15     exit=139 
+0.16.0  SLH_DSA_PURE_SHA2_128F   len=1      exit=139 
+0.16.0  SLH_DSA_PURE_SHA2_128F   len=0      exit=139 
+0.16.0  SLH_DSA_PURE_SHAKE_128F  len=17087  exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=17087 verify=ERROR (no read past the buffer)
+0.16.0  SLH_DSA_PURE_SHAKE_128F  len=16988  exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=16988 verify=ERROR (no read past the buffer)
+0.16.0  SLH_DSA_PURE_SHAKE_128F  len=17     exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=17 verify=ERROR (no read past the buffer)
+0.16.0  SLH_DSA_PURE_SHAKE_128F  len=16     exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=16 verify=ERROR (no read past the buffer)
+0.16.0  SLH_DSA_PURE_SHAKE_128F  len=15     exit=139 
+0.16.0  SLH_DSA_PURE_SHAKE_128F  len=1      exit=139 
+0.16.0  SLH_DSA_PURE_SHAKE_128F  len=0      exit=139 
+0.16.0  ML-DSA-44                len=17     exit=0   ML-DSA-44 full=2420 passed_len=17 verify=ERROR (no read past the buffer)
+0.16.0  ML-DSA-44                len=16     exit=0   ML-DSA-44 full=2420 passed_len=16 verify=ERROR (no read past the buffer)
+0.16.0  ML-DSA-44                len=15     exit=0   ML-DSA-44 full=2420 passed_len=15 verify=ERROR (no read past the buffer)
+0.16.0  ML-DSA-44                len=1      exit=0   ML-DSA-44 full=2420 passed_len=1 verify=ERROR (no read past the buffer)
+0.16.0  ML-DSA-44                len=0      exit=0   ML-DSA-44 full=2420 passed_len=0 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHA2_128F   len=17087  exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=17087 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHA2_128F   len=16988  exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=16988 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHA2_128F   len=17     exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=17 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHA2_128F   len=16     exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=16 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHA2_128F   len=15     exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=15 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHA2_128F   len=1      exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=1 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHA2_128F   len=0      exit=0   SLH_DSA_PURE_SHA2_128F full=17088 passed_len=0 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHAKE_128F  len=17087  exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=17087 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHAKE_128F  len=16988  exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=16988 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHAKE_128F  len=17     exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=17 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHAKE_128F  len=16     exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=16 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHAKE_128F  len=15     exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=15 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHAKE_128F  len=1      exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=1 verify=ERROR (no read past the buffer)
+main    SLH_DSA_PURE_SHAKE_128F  len=0      exit=0   SLH_DSA_PURE_SHAKE_128F full=17088 passed_len=0 verify=ERROR (no read past the buffer)
+main    ML-DSA-44                len=17     exit=0   ML-DSA-44 full=2420 passed_len=17 verify=ERROR (no read past the buffer)
+main    ML-DSA-44                len=16     exit=0   ML-DSA-44 full=2420 passed_len=16 verify=ERROR (no read past the buffer)
+main    ML-DSA-44                len=15     exit=0   ML-DSA-44 full=2420 passed_len=15 verify=ERROR (no read past the buffer)
+main    ML-DSA-44                len=1      exit=0   ML-DSA-44 full=2420 passed_len=1 verify=ERROR (no read past the buffer)
+main    ML-DSA-44                len=0      exit=0   ML-DSA-44 full=2420 passed_len=0 verify=ERROR (no read past the buffer)

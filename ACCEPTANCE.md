@@ -352,8 +352,10 @@ Owner decisions, 2026-12-04 (given in the Agent 03 session; recorded here, not m
 Specification documents that only cite an accepted ADR remain PROPOSED as documents.
 
 Further owner decisions, 2026-12-04:
-- F1 (liboqs SLH-DSA `signature_len`): a private coordinated report upstream, filed by the owner. Not yet
-  filed.
+- F1 (liboqs SLH-DSA `signature_len`): a private coordinated report upstream, filed by the owner. Not filed;
+  superseded on 2026-12-05. Upstream had already fixed it in public: upstream commit `98e0db3c` (liboqs PR #2587, merged 2026-11-24; first tag `0.17.0-rc1`). A guard-page test
+  (`research/provider-probes/evidence/short-sig-guard-page.txt`) shows liboqs 0.16.0 over-reading only when `signature_len` < 16, and no over-read at
+  liboqs `main` `c6afe36`.
 - Release signing: Sigstore keyless, `SUPPLY_CHAIN.md` §5 option (a). Not implemented; no release is
   authorized.
 - `RELEASE_V0_1.md` stays PROPOSED as a document.

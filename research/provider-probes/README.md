@@ -12,6 +12,7 @@ export OPENSSL_DIR=$HOME/nokitty-prefix/openssl-4.1.1 NK_LIBOQS_DIR=$HOME/nokitt
 ./tools/verify_all.sh                      # fmt, clippy -D warnings, tests, docs, release build, probe summary
 ./target/release/provider-probe capabilities | probe | bench
 ./tools/short_sig_experiment.sh ./target/release/provider-probe   # liboqs SLH-DSA short-signature finding (F1), child processes
+# F1 bound re-check (C, links liboqs directly): see the header of ./tools/short_sig_guard_page.c; evidence/short-sig-guard-page.txt
 ```
 
 | Path | Purpose |

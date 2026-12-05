@@ -12,8 +12,8 @@ Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md).
 | Item | Current state | Verified by |
 |---|---|---|
 | Repository | `Darth-Necro/NoKitty`, public | `GET repos/Darth-Necro/NoKitty` |
-| Default branch | `claude/dreamy-cerf-22mhbs` (session branch). **Not yet `main`.** Owner action B-1. | `default_branch` field |
-| `main` | **Branch absent** as of 2026-12-05 14:50Z (`git ls-remote` lists no `main`), after PR #13 (head `main`) was merged. Its last commit `c46eff4` (merge of PR #12) and every earlier `main` commit are contained in `claude/dreamy-cerf-22mhbs` (`12684f1`). Owner action: restore or recreate `main`. | `git ls-remote --heads`; `GET branches` |
+| Default branch | `claude/dreamy-cerf-22mhbs` (session branch). **Not yet `main`.** Owner action B-1. The agent attempt on 2026-12-05 was refused: "Repository settings writes are not permitted through this proxy." (HTTP 403). | `default_branch` field |
+| `main` | `5f4788d` (merge of PR #14). Deleted after PR #13 merged (absent from `git ls-remote` at 2026-12-05 14:50Z). Recreated by Agent 03 at owner request on 2026-12-05, by pushing the default-branch head `5f4788d`; at that point `main` and `claude/dreamy-cerf-22mhbs` are the same commit. | `git ls-remote --heads` |
 | Foundation PR #2 head (merged) | `47b9b81` (owner acceptance of ADRs and base confirmation); merged into `main` as `829f36d` | `GET pulls/2`, `git ls-remote` |
 | PR #2 (foundation) | **Merged** into `main` at 2026-12-04 13:35:24Z (merge commit `829f36d`) by account `Darth-Necro`. Not merged by this agent. Marked ready for review at 13:35:04Z by the same account. | PR #2 API (`merged: true`) |
 | CI on `47b9b81` | CI and Supply chain, push and pull_request: all success | Actions runs 47345070392, 47345070041, 47345080666, 47345080795 |
@@ -24,6 +24,7 @@ Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md).
 | PR #7 (Agent 02, provider crates) | **Merged** into `main` at 2026-12-04 21:14:52Z (merge commit `119f0c2`) by account `Darth-Necro`. | `GET pulls/7` |
 | PR #8 (status ledger) | **Merged** into `main` at 2026-12-05 14:49:36Z (merge commit `06ee1cc`). Its conflict resolution kept the old `ACCEPTANCE.md` and `PROJECT_STATUS.md` text, which removed later records; restored by the PR that carries this row. | `GET pulls/8` |
 | PR #12 (OpenSSL tarball pin) | **Merged** into `main` at 2026-12-05 14:45:28Z (merge commit `c46eff4`). | `GET pulls/12` |
+| PR #14 (evidence restoration) | **Merged** into `claude/dreamy-cerf-22mhbs` at 2026-12-05 14:53:14Z (merge commit `5f4788d`). Head `221650f`: all required checks succeeded; the non-blocking research job finished after the merge. | `GET pulls/14`; check runs |
 | PR #13 (`main` into the default branch) | **Merged** at 2026-12-05 14:49:50Z (merge commit `12684f1`). | `GET pulls/13` |
 | PR #9 (public-facing docs) | **Merged** into `main` at 2026-12-04 21:13:43Z (merge commit `d7a7be7`) by account `Darth-Necro`. | `GET pulls/9` |
 | Private vulnerability reporting | **Disabled** (`enabled: false`) | `GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` |
@@ -54,7 +55,7 @@ implemented. Those at `VERIFIED_CI` have a green run on `8beab83` or on `47b9b81
 
 | ID | Blocker | Type | Required action | Owner |
 |---|---|---|---|---|
-| B-1 | Default branch is still the session branch. `main` (`829f36d`) holds the foundation but is not the default. | Owner action | Change default branch to `main` (see "Owner actions") | Project owner |
+| B-1 | Default branch is still the session branch. `main` (`5f4788d`) is identical to it but is not the default. | Owner action | Change default branch to `main` (see "Owner actions") | Project owner |
 | B-2 | Private vulnerability reporting is disabled. | Owner action | Enable it (see "Owner actions") | Project owner |
 | B-3 | OpenSSL release-support policy unverifiable: `openssl-library.org` and `docs.openssl.org` refused by the egress proxy (HTTP 403). | External (environment) | Owner decides on a network allowlist change | Project owner |
 | B-4 | Trademark and export-control review not performed. | Legal | Counsel review | Project owner |
