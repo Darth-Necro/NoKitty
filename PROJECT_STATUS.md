@@ -13,7 +13,7 @@ Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md).
 |---|---|---|
 | Repository | `Darth-Necro/NoKitty`, public | `GET repos/Darth-Necro/NoKitty` |
 | Default branch | `claude/dreamy-cerf-22mhbs` (session branch). **Not yet `main`.** Owner action B-1. | `default_branch` field |
-| `main` | `6ac197c` (merge of PR #6, 2026-12-05). Contains the foundation (PR #2, `829f36d`), PR #4 (`f5778a6`), PR #3, PR #9 (`d7a7be7`), PR #7 (`119f0c2`) and PR #6. CI on `6ac197c`: all seven jobs `success`. | `GET branches`, check runs |
+| `main` | **Branch absent** as of 2026-12-05 14:50Z (`git ls-remote` lists no `main`), after PR #13 (head `main`) was merged. Its last commit `c46eff4` (merge of PR #12) and every earlier `main` commit are contained in `claude/dreamy-cerf-22mhbs` (`12684f1`). Owner action: restore or recreate `main`. | `git ls-remote --heads`; `GET branches` |
 | Foundation PR #2 head (merged) | `47b9b81` (owner acceptance of ADRs and base confirmation); merged into `main` as `829f36d` | `GET pulls/2`, `git ls-remote` |
 | PR #2 (foundation) | **Merged** into `main` at 2026-12-04 13:35:24Z (merge commit `829f36d`) by account `Darth-Necro`. Not merged by this agent. Marked ready for review at 13:35:04Z by the same account. | PR #2 API (`merged: true`) |
 | CI on `47b9b81` | CI and Supply chain, push and pull_request: all success | Actions runs 47345070392, 47345070041, 47345080666, 47345080795 |
@@ -22,6 +22,9 @@ Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md).
 | PR #3 (Dependabot) | `actions/checkout` 6.0.3 → 7.0.1. **Merged** into `main` at 2026-12-04 14:52:43Z by account `Darth-Necro`. | `GET pulls/3`; check runs |
 | PR #6 (Agent 03, cryptographic architecture) | **Merged** into `main` at 2026-12-05 14:27:30Z (merge commit `6ac197c`) by account `Darth-Necro`. CI on `6ac197c`: all seven jobs success. | `GET pulls/6`; check runs |
 | PR #7 (Agent 02, provider crates) | **Merged** into `main` at 2026-12-04 21:14:52Z (merge commit `119f0c2`) by account `Darth-Necro`. | `GET pulls/7` |
+| PR #8 (status ledger) | **Merged** into `main` at 2026-12-05 14:49:36Z (merge commit `06ee1cc`). Its conflict resolution kept the old `ACCEPTANCE.md` and `PROJECT_STATUS.md` text, which removed later records; restored by the PR that carries this row. | `GET pulls/8` |
+| PR #12 (OpenSSL tarball pin) | **Merged** into `main` at 2026-12-05 14:45:28Z (merge commit `c46eff4`). | `GET pulls/12` |
+| PR #13 (`main` into the default branch) | **Merged** at 2026-12-05 14:49:50Z (merge commit `12684f1`). | `GET pulls/13` |
 | PR #9 (public-facing docs) | **Merged** into `main` at 2026-12-04 21:13:43Z (merge commit `d7a7be7`) by account `Darth-Necro`. | `GET pulls/9` |
 | Private vulnerability reporting | **Disabled** (`enabled: false`) | `GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` |
 | Repository description and topics | Not set. Owner-specified values were not applied; the proxy refused the settings write. | `GET repos/Darth-Necro/NoKitty` |
