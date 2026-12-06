@@ -58,8 +58,8 @@ construction proposed in research:
 
 - Vulnerabilities found in third-party code are reported to the upstream project through its published
   security policy. The owner decides timing.
-- Agent 02 finding F1 (liboqs SLH-DSA length handling) is pending that decision (`SECURITY_CLAIMS.md`
-  §6).
+- Agent 02 finding F1 (liboqs SLH-DSA length handling) needs no report: upstream fixed it in public in
+  `98e0db3c` (PR #2587) before it was filed (`SECURITY_CLAIMS.md` §6).
 - Research does not attack systems NoKitty does not own.
 
 ## 6. Publication

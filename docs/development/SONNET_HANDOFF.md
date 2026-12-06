@@ -23,7 +23,7 @@ Numbers refer to prompt §28.
 14. **Decisions affecting migration:** seed-vs-expanded key format; algorithm identifier scheme (OIDs vs closed enum — OpenSSL already carries OIDs, liboqs uses names, mapping layer required: `SLH_DSA_PURE_*`); signature context policy (changing later breaks verification); OpenSSL series pin/upgrade policy; one-provider-per-process static-link constraint (F7).
 15. **Unavailable capabilities:** liboqs: AES-GCM, hashes, KDFs (it is KEM/SIG only); liboqs seed-based signature keygen; ASN.1 encodings. Neither provider evaluated for constant-time behavior here.
 
-**Open security finding to route upstream (F1):** liboqs 0.16.0 SLH-DSA `OQS_SIG_verify` ignores `signature_len` (SIGSEGV on a zero-length signature with a non-readable pointer; over-reads on short signatures). Reproducer: `tools/short_sig_experiment.sh`. Disclosure per liboqs `SECURITY.md` has **not** been made from this session.
+**Open security finding to route upstream (F1):** liboqs 0.16.0 SLH-DSA `OQS_SIG_verify` ignores `signature_len` (SIGSEGV on a zero-length signature with a non-readable pointer; over-reads on short signatures). Reproducer: `tools/short_sig_experiment.sh`. Disclosure per liboqs `SECURITY.md` has **not** been made from this session. *Update (Agent 03, 2026-12-05): the over-read is limited to signatures shorter than n bytes and is already fixed upstream in public (liboqs `98e0db3c`, PR #2587); no report is needed. See `SECURITY_CLAIMS.md` §6.*
 
 ## B. Handoff to Haiku (infrastructure / CI)
 

@@ -67,4 +67,4 @@ version has a high-severity advisory. A warning changes no decision.
 ## 6. Initial content (when implemented)
 
 Seed records from `STANDARDS_REGISTER.md` §7–§8: OpenSSL lifecycle facts, the liboqs advisories, the
-NIST IR 8547 transition dates, and Agent 02 finding F1 (after disclosure).
+NIST IR 8547 transition dates, and Agent 02 finding F1 (fixed upstream in public, liboqs `98e0db3c`).
