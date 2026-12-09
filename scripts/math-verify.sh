@@ -75,7 +75,7 @@ if [ "$SKIP_KANI" -eq 0 ]; then
     PROVEN="check_sizes_is_total_and_equals_its_specification invocation_budget_never_exceeds_its_limit
             encapsulation_key_check_rejects_every_wrong_length_without_panicking
             mlkem512_modulus_check_is_exact_and_reports_the_first_offender
-            oid_decode_is_total_and_accepted_encodings_are_canonical"
+            oid_decode_is_total"
     DETECTION="detection_check_a_defective_size_gate_is_caught detection_check_a_defective_modulus_check_is_caught"
     KNOWN_COUNTEREXAMPLES="oid_encode_is_total_on_two_arcs"
     for h in $PROVEN; do step "kani-$h" kani_run "$h" proven; done
