@@ -24,6 +24,7 @@ owner approves it where `GOVERNANCE.md` requires owner approval. An agent does n
 | [ADR-0109](ADR-0109-agility-boundaries.md) | Cryptographic agility boundaries | Accepted (owner, 2026-12-04) | 2026-12-04 |
 | [ADR-0110](ADR-0110-initial-release-scope.md) | v0.1 release scope freeze | Accepted (owner, 2026-12-04) | 2026-12-04 |
 | [ADR-0111](ADR-0111-operational-experimental-separation.md) | Separation of operational and experimental cryptography | Accepted (owner, 2026-12-04) | 2026-12-04 |
+| [ADR-0201](ADR-0201-assessment-crate.md) | `nokitty-assess` crate for the read-only health check | **Proposed** (owner acceptance required) | 2026-12-09 |
 
 ADR-0001 to ADR-0006 approve no cryptographic protocol, algorithm, parameter, or format. ADR-0101 to
 ADR-0111 are Agent 03's cryptographic architecture decisions. The owner accepted all eleven on 2026-12-04,

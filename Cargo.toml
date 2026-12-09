@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "crates/nokitty",
     "crates/nokitty-cli",
+    "crates/nokitty-assess",
     "crates/nokitty-core",
     "crates/nokitty-openssl",
 ]
