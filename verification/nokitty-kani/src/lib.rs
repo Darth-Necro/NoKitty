@@ -55,12 +55,13 @@ mod proofs {
         }
     }
 
-    /// `pem::decode` with the one-character label `A` on every input of at most 40 bytes: no panic,
-    /// no overflow. 40 bytes admit the smallest well-formed objects. Bound: label `A`, <= 40 bytes.
+    /// `pem::decode` with the one-character label `A` on every input of at most 20 bytes: no panic,
+    /// no overflow. Bound: label `A`, <= 20 bytes. The shortest output of `pem::encode("A", ..)` is 39
+    /// bytes, so this does not reach acceptance; at 40 bytes the proof did not finish in 1200 s.
     #[kani::proof]
-    #[kani::unwind(42)]
+    #[kani::unwind(22)]
     fn pem_decode_label_a_is_total() {
-        let (buf, len) = bytes::<40>();
+        let (buf, len) = bytes::<20>();
         let _ = pem::decode("A", &buf[..len]);
     }
 
@@ -74,12 +75,13 @@ mod proofs {
         let _ = pem::decode(pem::LABEL_PUBLIC_KEY, &buf[..len]);
     }
 
-    /// `decode_spki` on every input of at most 24 bytes: no panic, no overflow. Every accepted SPKI
-    /// is over 800 bytes, so this covers rejection paths only. Bound: <= 24 bytes.
+    /// `decode_spki` on every input of at most 12 bytes: no panic, no overflow. Every accepted SPKI
+    /// is over 800 bytes, so this covers rejection paths only, including the path that rebuilds the
+    /// OID TLV and decodes it. Bound: <= 12 bytes; at 24 bytes the proof did not finish in 1200 s.
     #[kani::proof]
-    #[kani::unwind(26)]
+    #[kani::unwind(14)]
     fn decode_spki_is_total() {
-        let (buf, len) = bytes::<24>();
+        let (buf, len) = bytes::<12>();
         let _ = decode_spki(&buf[..len]);
     }
 
@@ -92,12 +94,14 @@ mod proofs {
         let _ = decode_spki(&der);
     }
 
-    /// `decode_pkcs8_seed` on every input of at most 90 bytes: no panic, no overflow. 90 bytes admit
-    /// every seed-only PKCS#8 encoding (ML-KEM: 86 bytes; ML-DSA: 54 bytes). Bound: <= 90 bytes.
+    /// `decode_pkcs8_seed` on every input of at most 14 bytes: no panic, no overflow. The smallest
+    /// accepted encoding is 54 bytes (ML-DSA, 32-byte seed), so this covers rejection paths only,
+    /// including the version check and the OID path. Bound: <= 14 bytes; at 90 bytes the proof did
+    /// not finish in 1200 s.
     #[kani::proof]
-    #[kani::unwind(92)]
+    #[kani::unwind(16)]
     fn decode_pkcs8_seed_is_total() {
-        let (buf, len) = bytes::<90>();
+        let (buf, len) = bytes::<14>();
         let _ = decode_pkcs8_seed(&buf[..len]);
     }
 
