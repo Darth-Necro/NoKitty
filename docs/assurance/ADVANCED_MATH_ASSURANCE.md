@@ -4,7 +4,7 @@
 |---|---|
 | Requirements | NK-AMATH-001 to NK-AMATH-020 ([REQUIREMENTS.md](../../REQUIREMENTS.md)). Status is tracked in [ACCEPTANCE.md](../../ACCEPTANCE.md), section "Advanced mathematical assurance (NK-AMATH)". |
 | Status | PROPOSED. Written by the implementing lane under the owner directive NK-AMATH of 2026-12-09. Not independently reviewed (NK-AMATH-015). |
-| Base | Branch `claude/gracious-johnson-ob2jel`, stacked on draft PR #16 (`claude/affectionate-volta-5lnhi1`). Written against `09f8fa2`. PR #16's later heads are merged in: `0fbe807` (mutation testing; its code changes are test-only) and `2fda26f`, which contains `main` with PR #18 (PR #16's merge `229815c`) and PR #16's fuzzing, supply-chain and release-workflow commits. |
+| Base | Branch `claude/gracious-johnson-ob2jel`, stacked on draft PR #16 (`claude/affectionate-volta-5lnhi1`). Written against `09f8fa2`. PR #16's later heads are merged in: `0fbe807` (mutation testing; its code changes are test-only) and `2fda26f`, which contains `main` with PR #18 (PR #16's merge `229815c`) and PR #16's fuzzing, supply-chain and release-workflow commits; and `d1d453c`, which adds PR #16's Kani crate (O-4), facade examples and doctests, and PR #16's fixes for the macOS linkage test and the Miri time limit. |
 | Extends | Draft PR #17, NK-MATH (`claude/ecstatic-hamilton-m7veap`), unmerged. Inspected at `4d427d3ee4b9…7848`; re-checked at `1f51a8a678e1…a4c9`, `7af28fcf5dc4…1ba3` and `b1175eac3a64…35cf`. This repository uses SHA-256 object IDs. See §1.3. |
 | Code | [`verification/nokitty-amath`](../../verification/nokitty-amath/): verification only. No product crate depends on it. |
 
@@ -41,7 +41,7 @@ and implementation, except where §5.3 states one.
 | Executable models | `reference-models/nokitty-refmodel`, its port, exhaustive state × operation × algorithm tests | Agent 03 | Not duplicated |
 | Adversarial and empirical testing (PR #16) | Property tests, fuzzing, Miri, ASan, TSan, public-API snapshot, ACVP and KAT subsets. The `diff_refmodel` oracle compares `Policy::evaluate` with the reference model. | Agents 01, 02 | Not duplicated. TSan covers the FFI boundary empirically; §5.3 covers the two CAS loops exhaustively within bounds. |
 | Concurrency evidence for `InvocationBudget` | An 8-thread contention test ([AUTHENTICATED_ENCRYPTION.md](../../specifications/AUTHENTICATED_ENCRYPTION.md) §2 item 2) | Agent 02 | Extended to every interleaving within bounds under a weak-memory abstraction (§5.3) |
-| Kani, Lean, models of Z_q, Compress and rounding, union-bound and usage-limit calculator, policy-lemma checks | Not on this base. Present in draft PR #17 (NK-MATH). | Agent 01 lane | Not duplicated (§1.3) |
+| Kani, Lean, models of Z_q, Compress and rounding, union-bound and usage-limit calculator, policy-lemma checks | Not on this base. Present in draft PR #17 (NK-MATH). PR #16 later added a second Kani crate at the same path (`2f6074f`; in this stack since `d1d453c`; O-4). | Agent 01 lane | Not duplicated by this work (§1.3) |
 | Evidence-confidence classes | Not on this base. NK-DEF's crate `nokitty-assess` has them. It reached `main` through PR #18 at 2026-12-09T06:58:41Z (merge commit `83b8526978fa…d192`), after this work began, and this branch through PR #16's merge `229815c`. | NK-DEF lane | Reviewed read-only (§1.5, O-3). A regression guard is the NK-DEF lane's to add (AM-14, OA-10). |
 | CBOM, inventory, operational migration and recovery | Specifications only ([SUBSYSTEMS.md](../architecture/SUBSYSTEMS.md)) | Agent 03 | Graph and optimization deferred (AM-12, AM-13) |
 
@@ -87,6 +87,10 @@ Re-check at `b1175eac3a64` (07:43Z), which merges `main` into PR #17. Its three 
 The fixtures are byte-identical to those at `4d427d3`, and the cross-check again agrees on all 30 rows
 (M10). The table above still holds at this head: K02 is single-threaded, NK-MATH-009 is an upper bound
 only, and the Lean project uses Lean 4.20.0 core.
+
+PR #16 has since added its own Kani crate (`2f6074f` at 09:29Z, completed in `3a05246`; in this stack since
+`d1d453c`). It sits at NK-MATH's path, `verification/nokitty-kani`, under the same package name, and its
+harnesses overlap NK-MATH's. This work adds no Kani code. The collision is recorded as O-4 for the owner.
 
 Observation on PR #17 at `4d427d3`, still true at `1f51a8a`: its plan cites an ACCEPTANCE.md section
 "Mathematical assurance (NK-MATH)" (header and §8.2), but its diff does not modify ACCEPTANCE.md. NK-MATH's
@@ -517,6 +521,7 @@ The security notions and their published proofs are MSM's (§3). This table adds
 | O-1 | Documentation precision | Two edges enlarge the set of permitted operations, not one. Generated → Active is the documented activation. Generated → Compromised, which any trusted actor may take, adds Decapsulate and Open (both consuming) and drops both exports. The phrase "the only permissive edge" (`key_lifecycle.rs` line 120, STATE_MODELS.md line 104) is true of *producing* operations only. It is benign in v0.1 because the facade creates keys in Active. | `permission_enlarging_edges_are_exactly_activation_and_early_compromise` | Agent 03: qualify the wording |
 | O-2 | Informational | Each facade operation reads the key state once (`key_context()`, an `Acquire` load) and linearizes there. A seal authorized while Active can finish after another thread revokes the key. Revocation applies to operations whose state read follows the revocation's CAS: at most one in-flight operation per concurrent thread. | Code reading of `ops.rs` `seal` (state read, then `authorize`, `reserve`, provider call); not model-checked | Agent 03: state the linearization point in KEY_LIFECYCLE.md if that is the intended semantics |
 | O-3 | Informational (NK-DEF lane) | PR #18's accuracy result cannot support a low error rate, even under the most favorable sampling assumption. Suppose the 15 expected weakness findings were independent draws from real inputs; they are not, since the corpus is synthetic and written by the checks' author. After 0 misses in 15, the exact one-sided 95% Clopper–Pearson upper limit on the miss rate would be `1 - 0.05^(1/15) = 0.1810`. For the 24 completeness classifications it would be `1 - 0.05^(1/24) = 0.1173`. No limit exists for false positives, because the corpus does not define how many wrong findings could have been emitted. | ACCEPTANCE.md M16, M17; ASSESSMENT.md §7; `src/finding.rs` | State in ASSESSMENT.md that `Confidence` is an uncalibrated ordinal that must never be mapped to a percentage. Report any future real-world evaluation with exact binomial limits, not point estimates. |
+| O-4 | Informational (coordination: Agent 01 and NK-MATH lanes) | PR #16 and PR #17 each add a standalone crate named `nokitty-kani` at `verification/nokitty-kani`, with different contents. NK-MATH's came first (`e879d59`, 06:32Z); PR #16's followed (`2f6074f`, 09:29Z; completed in `3a05246`). Three paths are added on both sides: `Cargo.toml`, `Cargo.lock` and `src/lib.rs`. The harnesses overlap: both check OID decode totality (both call the harness `oid_decode_is_total`), an OID encode property on two arcs, and the exactness of the ML-KEM-512 encapsulation-key modulus check. Each has its own CI job: `kani` in `assurance.yml` through `scripts/ci-kani.sh` (PR #16), and `kani` in `math-assurance.yml` through `scripts/math-verify.sh` (PR #17). Whichever pull request merges second will conflict on those paths; merged without reconciliation, the proofs would be duplicated. | `git log --diff-filter=A --format='%h %ad %s' <branch> -- verification/nokitty-kani/Cargo.toml` and `git ls-tree -r --name-only <branch> -- verification/nokitty-kani` on both branches; the two workflows | Owner: OA-11 |
 
 ## 8. Research registers (RESEARCH ONLY; no code)
 
@@ -553,7 +558,7 @@ No quantum simulation framework is adopted: no NoKitty decision depends on simul
 | Tool | Decision | Evidence or reason |
 |---|---|---|
 | Explicit-state checker in Rust (`src/explore.rs`, 344 lines) | Adopted | Runs the production functions. Deterministic, so state-space sizes are pinned. Shortest counterexamples. No dependency. |
-| Kani | Not used here; NK-MATH owns it | NK-MATH's harness K02 is single-threaded. Kani is not used for thread interleavings (K). |
+| Kani | Not used here; NK-MATH and PR #16 each have a Kani crate (O-4) | NK-MATH's harness K02 is single-threaded. Kani is not used for thread interleavings (K). |
 | Loom | Rejected | The crate archive `loom-0.7.3.crate` (SHA-256 `f1611ddb…77db2d2`), read in this session (C), declares `tracing` 0.1.27 and `tracing-subscriber` 0.3.8 as non-optional dependencies. `crates/nokitty-core/tests/dependency_policy.rs` fails if `tracing` appears in the workspace `Cargo.lock`. Loom also requires `cfg(loom)` substitutes in the production atomics. |
 | TLA+/TLC, Alloy | Not adopted | No refinement gap to cover (§1.1). The JVM toolchain would be new. Revisit for message-passing protocols (migration and recovery operations) whose state spaces outgrow explicit enumeration. |
 | Lean 4 | Blocked here; extend NK-MATH's project | Downloading the Lean installer was refused by this session's permission policy. Not retried (PROJECT_STATUS.md B-8). |
@@ -639,6 +644,7 @@ commands, exit statuses and outputs of this session.
 | OA-8 | Approve one CI step in `ci.yml` (Python fixture check) | `AGENT_COORDINATION.md`: CI changes |
 | OA-9 | None needed for cost: no expenditure | §12 |
 | OA-10 | NK-DEF lane: decide O-3. Say that `Confidence` is uncalibrated, and use exact binomial limits for any real-world evaluation. Consider a test in `nokitty-assess` that fails if a floating-point type or a probability term enters the crate before calibration data exists. | §1.5, AM-14 |
+| OA-11 | Owner: assign `verification/nokitty-kani` to one lane, and fold the other lane's distinct harnesses into it, before PR #16 or PR #17 merges | O-4 |
 
 ## 14. What is not established
 

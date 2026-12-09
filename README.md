@@ -80,6 +80,14 @@ bash scripts/verify-install.sh                          # install, then real sig
 Full setup: [GETTING_STARTED.md](docs/development/GETTING_STARTED.md). Test strategy:
 [TESTING.md](docs/development/TESTING.md).
 
+Using the library: the crate-level guide in [`crates/nokitty/src/lib.rs`](crates/nokitty/src/lib.rs)
+covers the `Context`, the policy grant model and error handling (`cargo doc -p nokitty --open`). Complete
+programs are in [`crates/nokitty/examples/`](crates/nokitty/examples):
+
+```bash
+cargo run --locked -p nokitty --example mldsa_sign_verify   # also mlkem_roundtrip, aes_gcm_seal_open, custom_policy_deny
+```
+
 ## Project documents
 
 | Document | Purpose |

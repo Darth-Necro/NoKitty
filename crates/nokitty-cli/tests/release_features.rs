@@ -75,22 +75,28 @@ fn the_release_cli_does_not_resolve_kat_internal() {
     );
 }
 
+/// The dynamic-library listing tool and the system C library it must report: `ldd` on Linux,
+/// `otool -L` on macOS (which has no `ldd`).
+#[cfg(target_os = "macos")]
+const LINKAGE: (&str, &[&str], &str) = ("otool", &["-L"], "libSystem");
+#[cfg(not(target_os = "macos"))]
+const LINKAGE: (&str, &[&str], &str) = ("ldd", &[], "libc.so");
+
 #[test]
 fn the_cli_binary_does_not_link_liboqs() {
-    let out = Command::new("ldd")
+    let (tool, args, libc) = LINKAGE;
+    let out = Command::new(tool)
+        .args(args)
         .arg(env!("CARGO_BIN_EXE_nokitty"))
         .output()
-        .expect("run ldd");
+        .unwrap_or_else(|e| panic!("run {tool}: {e}"));
     let text = String::from_utf8_lossy(&out.stdout).into_owned();
     assert!(
         out.status.success(),
-        "ldd failed: {}",
+        "{tool} failed: {}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert!(
-        text.contains("libc.so"),
-        "ldd output not understood:\n{text}"
-    );
+    assert!(text.contains(libc), "{tool} output not understood:\n{text}");
     assert!(!text.contains("liboqs"), "the CLI links liboqs:\n{text}");
 }
 

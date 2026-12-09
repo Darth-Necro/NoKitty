@@ -18,7 +18,29 @@ release has been published; every entry below is on `main` and unreleased.
   - lifecycle and policy-composition models executed against the production functions;
   - recovery cut-set analysis.
 - `docs/assurance/ADVANCED_MATH_ASSURANCE.md`: plan, proofs, assumptions, findings F-1, F-2, O-1 and O-2
-  for Agent 03 review, and O-3 on the NK-DEF accuracy corpus.
+  for Agent 03 review, O-3 on the NK-DEF accuracy corpus, and O-4 on the two `nokitty-kani` crates.
+
+### Added (2026-12-09, bounded model checking)
+
+- `verification/nokitty-kani/`: Kani harnesses (kani-verifier 0.68.0) for `oid::decode`,
+  `pem::decode`, `decode_spki`, `decode_pkcs8_seed` and `check_encapsulation_key`. Each proof holds
+  only within its stated bound; the README lists what verified and what did not complete.
+  `scripts/ci-kani.sh` and a `kani` job in `Assurance` run the harnesses that verified.
+- `verification/nokitty-properties/tests/exhaustive_reencode.rs`: every OID with 1 to 3 content bytes
+  re-encodes to itself.
+
+### Fixed (2026-12-09)
+
+- The Miri job exceeded its 60-minute limit after the mutation-testing tests were added. The PEM
+  exact-limit test now asserts a pinned label and payload pair instead of searching for one.
+
+### Added (2026-12-09, developer documentation)
+
+- `crates/nokitty/examples/`: `mldsa_sign_verify`, `mlkem_roundtrip`, `aes_gcm_seal_open`,
+  `custom_policy_deny`; the native CI jobs run them.
+- A crate-level guide in `nokitty` (the `Context`, the policy grant model, error handling) and doctests
+  on the operation groups, `Context::builder`, `ContextBuilder::build`, `Digest::output_len`,
+  `policy::Builtin::from_name` and `openssl_provider`.
 
 ### Added (2026-12-09, release pipeline, not used)
 
