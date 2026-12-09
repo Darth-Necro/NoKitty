@@ -71,11 +71,12 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
 /// Every package the workspace lock resolves, reviewed for network, telemetry and service capability.
 /// The rationale for each entry is the table in `docs/security/DIGITAL_SOVEREIGNTY.md` section 4.
 /// A change to this list is a change to the network surface of the project and needs that review.
-const REVIEWED_UNIVERSE: [&str; 13] = [
+const REVIEWED_UNIVERSE: [&str; 14] = [
     "cc",
     "find-msvc-tools",
     "libc",
     "nokitty",
+    "nokitty-assess",
     "nokitty-cli",
     "nokitty-core",
     "nokitty-openssl",
@@ -328,18 +329,61 @@ fn scan_source(text: &str) -> Vec<(usize, &'static str)> {
     hits
 }
 
-const PRODUCT_SOURCE_DIRS: [&str; 4] = [
-    "crates/nokitty/src",
-    "crates/nokitty-cli/src",
-    "crates/nokitty-core/src",
-    "crates/nokitty-openssl/src",
-];
+/// The `src` directory of every workspace member, read from the root manifest. A crate added to the workspace
+/// is scanned without anyone remembering to list it here: the first version of these tests named four crates
+/// by hand and silently skipped `nokitty-assess` when it was merged (`every_reviewed_workspace_crate_is_source_scanned`
+/// is the control for that).
+fn product_source_dirs() -> Vec<PathBuf> {
+    let manifest = read("Cargo.toml");
+    let start = manifest
+        .find("members = [")
+        .expect("workspace members list")
+        + "members = [".len();
+    let end = start
+        + manifest[start..]
+            .find(']')
+            .expect("end of the workspace members list");
+    manifest[start..end]
+        .lines()
+        .map(|l| l.trim().trim_end_matches(',').trim_matches('"'))
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(|member| root().join(member).join("src"))
+        .collect()
+}
+
+#[test]
+fn every_reviewed_workspace_crate_is_source_scanned() {
+    let dirs = product_source_dirs();
+    for name in REVIEWED_UNIVERSE {
+        // `nokitty-oqs` is the research provider: outside the workspace, with its own lock, and reachable only
+        // through the non-default `research-oqs` feature (NK-INV-004, H-5, H-6).
+        if name.starts_with("nokitty") && name != "nokitty-oqs" {
+            let want = root().join("crates").join(name).join("src");
+            assert!(
+                dirs.contains(&want),
+                "{name} is in the reviewed universe but its sources are not scanned"
+            );
+        }
+    }
+    for dir in &dirs {
+        assert!(
+            dir.is_dir(),
+            "{} is a workspace member without a src directory",
+            dir.display()
+        );
+    }
+    assert!(
+        dirs.len() >= 5,
+        "only {} workspace members found",
+        dirs.len()
+    );
+}
 
 #[test]
 fn product_sources_contain_no_network_process_or_resolver_api() {
     let mut files = Vec::new();
-    for dir in PRODUCT_SOURCE_DIRS {
-        rust_files(&root().join(dir), &mut files);
+    for dir in product_source_dirs() {
+        rust_files(&dir, &mut files);
     }
     // Non-vacuity: the walk reached the code that matters.
     assert!(files.len() >= 20, "only {} source files found", files.len());
@@ -379,6 +423,101 @@ fn the_source_scanner_detects_what_it_is_meant_to_detect() {
     assert!(!scan_source("let u = \"http://x\"; let s = std::net::TcpStream::x();").is_empty());
 }
 
+/// Constructs that can modify the filesystem, change a file's attributes or launch a program.
+/// `nokitty-assess` is documented as read-only (`docs/development/ASSESSMENT.md` section 2), so none may appear
+/// in its sources. The check is textual: it does not see an aliased import (`use std::fs::write as w`). The
+/// runtime check (`scripts/verify-offline.sh`, phase 2) observes the system calls actually made and does not
+/// depend on how a call is spelled; each layer covers the other's blind spot.
+const WRITE_CAPABLE_SOURCE: &[&str] = &[
+    "OpenOptions",
+    "File::create",
+    "File::options",
+    "fs::write",
+    "fs::remove_file",
+    "fs::remove_dir",
+    "fs::create_dir",
+    "fs::rename",
+    "fs::copy",
+    "fs::hard_link",
+    "fs::soft_link",
+    "set_permissions(",
+    ".set_len(",
+    ".set_modified(",
+    "Command::new",
+    "std::process",
+];
+
+fn write_capable_hits(text: &str) -> Vec<(usize, &'static str)> {
+    let mut hits = Vec::new();
+    for (n, line) in text.lines().enumerate() {
+        let code = code_part(line);
+        for token in WRITE_CAPABLE_SOURCE {
+            if code.contains(token) {
+                hits.push((n + 1, *token));
+            }
+        }
+    }
+    hits
+}
+
+#[test]
+fn the_assessment_crate_contains_no_write_capable_filesystem_or_process_api() {
+    let mut files = Vec::new();
+    rust_files(&root().join("crates/nokitty-assess/src"), &mut files);
+    let all: String = files
+        .iter()
+        .map(|f| std::fs::read_to_string(f).unwrap())
+        .collect::<Vec<_>>()
+        .join("\n");
+    // Non-vacuity: the walk reached the code that opens files and reads their metadata.
+    assert!(files.len() >= 8, "only {} source files found", files.len());
+    for needed in ["symlink_metadata", "File::open", "MetadataExt"] {
+        assert!(all.contains(needed), "the scan did not reach {needed}");
+    }
+    let mut report = Vec::new();
+    for f in &files {
+        for (line, token) in write_capable_hits(&std::fs::read_to_string(f).unwrap()) {
+            report.push(format!("{}:{line}: {token}", f.display()));
+        }
+    }
+    assert!(
+        report.is_empty(),
+        "write-capable or process-launching constructs in the read-only assessment crate:\n{}",
+        report.join("\n")
+    );
+}
+
+#[test]
+fn the_write_capable_scanner_detects_what_it_is_meant_to_detect() {
+    for bad in [
+        "let f = std::fs::File::create(p);",
+        "std::fs::write(p, b\"x\");",
+        "OpenOptions::new().write(true).open(p)",
+        "std::fs::remove_file(p)",
+        "std::fs::rename(a, b)",
+        "std::fs::set_permissions(p, m)",
+        "f.set_len(0)",
+        "std::process::exit(1)",
+    ] {
+        assert!(
+            !write_capable_hits(bad).is_empty(),
+            "{bad} must be detected"
+        );
+    }
+    for ok in [
+        "let m = std::fs::symlink_metadata(p);",
+        "let f = std::fs::File::open(p);",
+        "let m = std::fs::metadata(d);",
+        "// File::create is not used here",
+        "let mode = meta.permissions().mode();",
+    ] {
+        assert!(
+            write_capable_hits(ok).is_empty(),
+            "{ok} must not be flagged"
+        );
+    }
+}
+
 /// Violations of "`unsafe` code exists only in the owned FFI module" in one source text: the `unsafe`
 /// keyword in code, or an `unsafe_code` lint level that grants permission instead of restricting it. The scan
 /// is textual and deliberately conservative: a string literal containing the word would be reported too.
@@ -408,8 +547,8 @@ fn unsafe_violations(text: &str) -> Vec<(usize, &'static str)> {
 #[test]
 fn unsafe_code_is_confined_to_the_owned_ffi_module() {
     let mut files = Vec::new();
-    for dir in PRODUCT_SOURCE_DIRS {
-        rust_files(&root().join(dir), &mut files);
+    for dir in product_source_dirs() {
+        rust_files(&dir, &mut files);
     }
     let in_ffi = |f: &Path| f.to_string_lossy().contains("nokitty-openssl/src/ffi/");
     let ffi: Vec<_> = files.iter().filter(|f| in_ffi(f)).collect();
