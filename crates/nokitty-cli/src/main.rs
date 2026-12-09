@@ -1,5 +1,6 @@
 //! `nokitty` executable entry point. It forwards the process arguments to `nokitty_cli::collect_args` and
 //! `nokitty_cli::run` and writes the outcome; argument handling itself is in the library.
+#![forbid(unsafe_code)]
 
 use std::io::{self, Write};
 use std::process::ExitCode;

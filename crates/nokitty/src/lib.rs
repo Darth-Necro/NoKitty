@@ -11,6 +11,7 @@
 //!
 //! Experimental development software: no production-readiness, FIPS or independent-review claim is made
 //! (`docs/security/SECURITY_CLAIMS.md`).
+#![forbid(unsafe_code)]
 #![allow(clippy::missing_errors_doc, clippy::must_use_candidate)]
 
 mod context;

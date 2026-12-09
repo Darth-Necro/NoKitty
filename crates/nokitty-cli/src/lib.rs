@@ -10,6 +10,7 @@
 //! All argument handling lives in this library: [`collect_args`] decodes the operating-system argument list as
 //! UTF-8 and [`run`] interprets it. Both return the text and exit status to emit as an [`Outcome`]; the binary
 //! only forwards the process arguments and performs the final write.
+#![forbid(unsafe_code)]
 
 mod commands;
 
