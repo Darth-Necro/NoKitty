@@ -15,6 +15,12 @@ release has been published; every entry below is on `main` and unreleased.
 - Concurrent provider initialization raced inside libcrypto's `default` provider load. Loads and
   unloads are now serialized (T-4).
 
+### Added (2026-12-09, known-answer coverage)
+
+- RFC 5869 Appendix A.2 and A.3 in `hkdf.txt` and Wycheproof AES-256-GCM (66 cases, decrypt direction)
+  in `wycheproof_aes256gcm.txt`, both extracted by `tools/extract_vectors.py` with provenance manifests
+  and run as mandatory native tests.
+
 ### Added (2026-12-09, API stability gate)
 
 - `missing_docs` is a workspace lint; every public item of the library crates is documented.
