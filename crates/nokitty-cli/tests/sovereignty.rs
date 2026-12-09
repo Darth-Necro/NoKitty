@@ -9,7 +9,12 @@
 //!
 //! Every scanner has a positive control (`the_*_detects_*` tests): a check that cannot fail proves nothing.
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![allow(
+    clippy::print_stdout,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic
+)]
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -755,6 +760,19 @@ fn the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families() {
             "extractor missed {expected}: {symbols:?}"
         );
     }
+    // The measurement quoted in docs/security/DIGITAL_SOVEREIGNTY.md section 5; visible with `-- --nocapture`.
+    let by_family: Vec<String> = ALLOWED_NATIVE_PREFIXES
+        .iter()
+        .map(|p| {
+            let n = symbols.iter().filter(|s| s.starts_with(p)).count();
+            format!("{p}={n}")
+        })
+        .collect();
+    println!(
+        "native surface: {} identifiers; {}",
+        symbols.len(),
+        by_family.join(" ")
+    );
     let outside: Vec<_> = symbols
         .iter()
         .filter(|s| !native_symbol_allowed(s))
