@@ -449,3 +449,16 @@ field; a mismatch aborts generation. All other committed vector files regenerate
 | B10 | Same test after changing tcId 91's expected `pt` by one bit (file restored afterwards; SHA-256 rechecked) | not captured (output piped) | `test result: FAILED. 0 passed; 1 failed`, `assertion left == right failed: tcId 91` |
 | B11 | `bash scripts/check-vector-provenance.sh` | 0 | `11 vector files match their provenance manifests` |
 | B12 | `bash scripts/verify.sh` | 0 | 184 passed, 65 ignored (the new Wycheproof test is ignored without OpenSSL at runtime) |
+
+## Differential oracle record (2026-12-09)
+
+`fuzz/fuzz_targets/diff_refmodel.rs` now also compares `oid::encode` (core-accepted domain) and
+`Policy::evaluate` of the default operational profile. Divergences D-1 to D-7 and finding RM-1 are in
+`reference-models/nokitty-refmodel/README.md`.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| B13 | `cd fuzz && cargo +nightly-2026-12-05 fuzz run -O diff_refmodel <scratch> corpus/diff_refmodel -- -max_total_time=300 -max_len=256` | 0 | `Done 1731561 runs in 301 second(s)`, `cov: 1598 ft: 2201`, no disagreement |
+| B14 | Same target, 120 s, after inserting `if req.algorithm == Algorithm::Sha3_256 { return Deny(DenyReason::TimeRequired); }` into core `Policy::evaluate` (reverted with `git checkout`; `git diff` empty afterwards) | nonzero (output piped) | `panicked at fuzz_targets/diff_refmodel.rs:178:13` |
+| B15 | `RUSTFLAGS="--cfg fuzzing" cargo clippy --locked --manifest-path fuzz/Cargo.toml --bins` | 0 | no warnings |
+| B16 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |

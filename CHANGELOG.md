@@ -15,6 +15,11 @@ release has been published; every entry below is on `main` and unreleased.
 - Concurrent provider initialization raced inside libcrypto's `default` provider load. Loads and
   unloads are now serialized (T-4).
 
+### Added (2026-12-09, differential oracle)
+
+- `diff_refmodel` compares `oid::encode` and `Policy::evaluate` between `nokitty-core` and the reference
+  model; `reference-models/nokitty-refmodel/README.md` documents the oracle and divergences D-1 to D-7.
+
 ### Added (2026-12-09, known-answer coverage)
 
 - RFC 5869 Appendix A.2 and A.3 in `hkdf.txt` and Wycheproof AES-256-GCM (66 cases, decrypt direction)

@@ -47,9 +47,16 @@ artifacts are uploaded.
 
 ## Intended divergences from the reference model
 
-None at present. `diff_refmodel` asserts full agreement. If a divergence is introduced on purpose,
-list it here with its ADR or specification reference, and exclude exactly that case in
-`fuzz_targets/diff_refmodel.rs` with a comment that points back to this section.
+`diff_refmodel` asserts full agreement for `oid::decode`, `oid::algorithm_from_der`, `decode_spki` and
+`decode_pkcs8_seed`, and for `Policy::evaluate` of the default operational profile. One divergence is
+excluded by an explicit, commented branch:
+
+- **D-1, `oid::encode`.** The core rejects arcs that the decoder would reject; the model asserts or wraps
+  (`reference-models/nokitty-refmodel/README.md`, finding RM-1). The target compares `encode` only where
+  the core returns `Ok`.
+
+The full divergence table for every ported module, with justifications, is in
+`reference-models/nokitty-refmodel/README.md`.
 
 ## Findings
 

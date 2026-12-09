@@ -21,6 +21,15 @@ Status: current for `main` as of 2026-12-06. The crate boundaries follow
 | `reference-models/nokitty-refmodel` | Executable reference model that `nokitty-core` was ported from | Reference, tested in CI |
 | `research/provider-probes` | Provider compatibility probes with recorded evidence | Research tool |
 
+### Reference model as differential oracle
+
+`fuzz/fuzz_targets/diff_refmodel.rs` runs `nokitty-core` and `nokitty-refmodel` on the same input and
+fails on any disagreement in the OID, SPKI and seed-only PKCS#8 decoders, in `oid::encode` (within the
+core's accepted domain) and in `Policy::evaluate` of the default profile. It runs in the `fuzz` matrix of
+`.github/workflows/assurance.yml`. What is compared, what is not, and every intended divergence (D-1 to
+D-7) with its justification are listed in
+[reference-models/nokitty-refmodel/README.md](../../reference-models/nokitty-refmodel/README.md).
+
 ## Deferred subsystems (not implemented)
 
 These are scoped in `specifications/` and are explicitly outside v0.1
