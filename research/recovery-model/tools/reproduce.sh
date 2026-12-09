@@ -41,7 +41,7 @@ for scenario in scenarios/*.txt; do
   echo "identical: $scenario"
   count=$((count + 1))
 done
-[ "$count" -ge 4 ] || { echo "expected at least four scenarios, found $count" >&2; exit 1; }
+[ "$count" -ge 5 ] || { echo "expected at least five scenarios, found $count" >&2; exit 1; }
 
 skipped=0
 if command -v python3 >/dev/null 2>&1; then

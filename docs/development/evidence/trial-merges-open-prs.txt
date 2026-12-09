@@ -1,0 +1,55 @@
+Trial merges of this branch with main and the open draft pull requests (read-only; no working tree or ref is changed)
+git: git version 2.43.0
+date (UTC): 2026-12-09T08:39:11Z
+command per pair: git merge-tree --write-tree --name-only --no-messages <this-branch> <other>   (exit 0: clean; exit 1: conflicts, listed after the tree id)
+
+this branch: bc304c53698920951b77209d5aa34a1fc389ef5df52ebcb87ac0890cde4fc652  (claude/laughing-bell-f547fs)
+other: main = origin/main = 83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192
+other: PR16-lane-A = origin/claude/affectionate-volta-5lnhi1 = 2fda26f7d50cbc7f5c673cc03ce339c70116988dbdb19b7415e5b358b38dad3d
+other: PR17-lane-C = origin/claude/ecstatic-hamilton-m7veap = b1175eac3a64a4f75ff3aa29569f345a96bac235b46234be28449283a95935cf
+other: PR19-lane-D = origin/claude/gracious-johnson-ob2jel = 5350ec10fbe73710156a61400c73ac6d46d53bedbf1658a85bc0a26bf9a5c0dc
+other: PR20-lane-P = origin/claude/lucid-cray-kcdz6x = 09d6db6e1b77bde7753446789c1134a67531d754437a9bc9ceb10ec22537e0f3
+
+---- this branch with main
++ git merge-tree --write-tree --name-only --no-messages HEAD origin/main
+exit status: 0
+tree: 2a64224532b4a65d6f957d83ec8c68083ee6639a363b44b44ab3f4fe25b03534
+conflicted paths: 0
+
+---- this branch with PR16-lane-A
++ git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/affectionate-volta-5lnhi1
+exit status: 1
+tree: 1c273f6f00f821f2e8ce37e325867ae4d59fd8fea57887f068244c7d97e0e885
+conflicted paths: 1
+  scripts/mandatory-tests.txt
+
+---- this branch with PR17-lane-C
++ git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/ecstatic-hamilton-m7veap
+exit status: 0
+tree: 61660fc231d9cfa187d47d648e1b1c947fe70cefc71d8bbfb7f701741c8a82f7
+conflicted paths: 0
+
+---- this branch with PR19-lane-D
++ git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/gracious-johnson-ob2jel
+exit status: 1
+tree: a683e30aaeebbd89cf5d399b329921655538109af90de397c2ecf694ac7c1a7d
+conflicted paths: 1
+  scripts/mandatory-tests.txt
+
+---- this branch with PR20-lane-P
++ git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/lucid-cray-kcdz6x
+exit status: 0
+tree: 4e477eeb0741f2c48e39c878dd0bb9579b4a641853ea66d4e561434fefb434b2
+conflicted paths: 0
+
+Notes (author's reading; check against the records above)
+- Every conflict is in a line-oriented list that several branches append to. No pair conflicts in a Rust source file.
+- scripts/mandatory-tests.txt: this branch adds one line; PR #16 and PR #19 (which contains PR #16's head 2fda26f) add lines in the same place.
+  Resolution is to keep both sets of lines.
+- crates/nokitty-assess/src/report.rs does not conflict with PR #20 because this branch carries PR #20's file byte for byte
+  (git diff of the file against PR #20's head is empty at the revision above). It conflicted before that change; see
+  integration-trial-pr20.txt.
+- The heads of PR #19 and PR #20 moved between 08:26 and 08:39 UTC while this work ran: PR #19 merged PR #16's head into itself (5350ec1) and PR #20
+  added one documentation commit (09d6db6). These results are a snapshot; the commands above re-derive them.
+- git merge-tree reports textual conflicts only. It does not show whether the merged tree builds or passes its tests; for PR #20 that was run, see
+  integration-trial-pr20.txt. It was not run for PR #16, PR #17 or PR #19.

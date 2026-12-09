@@ -40,6 +40,7 @@ HAND = {
     "archive-with-shared-site": Fraction(1417903, 25000000),
     "beta-factor-pair": Fraction(821, 31250),
     "quorum-with-shared-provider": Fraction(17743, 625000),
+    "shared-registrar-quorum": Fraction(5004876047, 500000000000),
 }
 
 

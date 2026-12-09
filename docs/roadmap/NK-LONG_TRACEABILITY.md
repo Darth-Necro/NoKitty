@@ -5,6 +5,7 @@
 | Status | **PROPOSED** (pending owner acceptance). Not an approved contract. |
 | Date | 2026-12-09 |
 | Basis | `main` at `83b8526` (PR #18 merged) plus this branch |
+| Open pull requests examined | Draft PRs #16 (`2fda26f`), #17 (`b1175ea`), #19 (`5350ec1`, contains #16's head) and #20 (`09d6db6`); heads fetched 2026-12-09. Measured overlap: section 2.1. |
 | Author | AI-assisted engineering session working in the Agent 01 area. **No human has reviewed this document.** AI analysis is not independent review. |
 | Source | Owner directive "NK-LONGEVITY" (Parts 1 to 36). The directive text is not stored in the repository; Part numbers below refer to it. |
 | Machine-checked | `tools/check_evidence.py` verifies the requirement matrix in section 6 against `REQUIREMENTS.md` and `ACCEPTANCE.md`. It checks consistency, not truth. |
@@ -35,11 +36,43 @@
 | NK-PRO-001 to 015 | REQUIREMENTS.md, "Proposed" | Proposals owned by Agent 03 or the owner | Referenced as mapping targets only. |
 | NK-ARCH, NK-INV, NK-CRYPTO, NK-POL, NK-REC, NK-MIG, NK-KEY, NK-VERIFY | [specifications/](../../specifications/ARCHITECTURE_REQUIREMENTS.md) | Agent 03 contracts, ADR-0101 to ADR-0111 accepted by the owner (2026-12-04) | Referenced, never altered. NK-ARCH-010 (no network) and NK-ARCH-014 (no AI in the crypto path) now have executable runtime evidence. |
 | NK-DEF-001 to 030 | REQUIREMENTS.md; ACCEPTANCE.md "Defensive health check (NK-DEF) evidence"; [DEFENSIVE_PLAN.md](../development/DEFENSIVE_PLAN.md) | Merged by PR #18. Mixed statuses. | Extended, not duplicated. WP-L3 verifies at system-call level the claims behind NK-DEF-004 and NK-DEF-018 (read-only, no network, key-file contents never opened). It found a defect in the merged code (terminal-escape injection through file names and PEM labels in `nokitty assess` output), now fixed with regression tests. |
-| NK-MATH-001 to 020 | Open draft PR #17 (`claude/ecstatic-hamilton-m7veap`) | **Not on `main`.** Reference models, Kani and Lean harnesses, workflow. | Not edited, not linked (files do not exist on `main`). `NK-LONG-012` integrates after PR #17 merges; no parallel infrastructure is built. |
-| NK-AMATH | **Defined nowhere.** `git grep NK-AMATH` over all ten remote branches (two are Dependabot branches) matched no file. | Cannot be reconciled; open owner question Q-1 | The recovery model (WP-L4) is a standalone research record that can be re-homed if NK-AMATH is defined. No NK-AMATH requirement is invented. |
-| Assurance programme (fuzzing, sanitizers, API gate, ACVP subset) | Open draft PR #16 (`claude/affectionate-volta-5lnhi1`) | **Not on `main`.** It also moves `docs/governance/AGENT_COORDINATION.md` to `docs/process/` and edits `ACCEPTANCE.md`, `ROADMAP.md`, `Cargo.toml`, workflows and `CLAUDE.md`. | Not edited. This branch avoids the files PR #16 rewrites, links to nothing PR #16 moves, and inserts its ledger rows in a region of `ACCEPTANCE.md` that PR #16 does not touch. Fuzzing evidence for decoder safety is recorded as outstanding in assurance case AC-006. |
+| NK-MATH-001 to 020 | Open draft PR #17 (`claude/ecstatic-hamilton-m7veap`) | **Not on `main`.** Reference models, Kani and Lean harnesses, workflow. | Not edited, not linked (files do not exist on `main`). Measured (section 2.1): no textual conflict, and the merged tree passes the workspace tests and `scripts/verify.sh`. `NK-LONG-012` integrates after PR #17 merges; no parallel infrastructure is built. |
+| NK-AMATH-001 to 020 | Open draft PR #19 (`claude/gracious-johnson-ob2jel`): `REQUIREMENTS.md`, `ACCEPTANCE.md` record, `docs/assurance/ADVANCED_MATH_ASSURANCE.md`, crate `verification/nokitty-amath`. First defining commit `736e7d5` (2026-12-09 07:11:57 UTC). | **Not on `main`.** Stacked on PR #16 (its head contains PR #16's head). On its branch: 9 `VERIFIED_LOCAL`, 1 `IMPLEMENTED`, 7 `IN_PROGRESS`, 3 `NOT_STARTED`, none `VERIFIED_CI`. | Not edited. Earlier revisions of this annex (to `9eb4532`) recorded NK-AMATH as defined nowhere; that statement is withdrawn. Overlapping requirements are mapped in section 2.1. The recovery-model record (WP-L4) does not duplicate NK-AMATH-009: PR #19 analyses the production k-of-n `authorize`, WP-L4 is a generic fault-tree engine with an exhaustive oracle. The scenario `shared-registrar-quorum` restates the case PR #19 reports and recomputes its figure with a second program (an agreement check, not independent review). |
+| Assurance programme (fuzzing, sanitizers, API gate, ACVP subset) | Open draft PR #16 (`claude/affectionate-volta-5lnhi1`) | **Not on `main`.** It also moves three documents (`AGENT_COORDINATION.md`, `AGENT_03_REVIEW.md`, `SONNET_HANDOFF.md`) to `docs/process/`, deletes `.github/workflows/crypto-provider.yml` and `scripts/build-openssl.sh`, and edits `ACCEPTANCE.md`, `ROADMAP.md`, `Cargo.toml`, workflows and `CLAUDE.md`. | Not edited. Measured (section 2.1): one textual conflict, in the line list `scripts/mandatory-tests.txt`; `ACCEPTANCE.md` and `REQUIREMENTS.md` merge without conflict. This branch links to none of the moved or deleted files (the documentation check on the merged tree found two links to a moved file; fixed, section 2.2). Fuzzing evidence for decoder safety stays outstanding in assurance case AC-006. |
+| Maturity framework and CLI and assessment corrections | Open draft PR #20 (`claude/lucid-cray-kcdz6x`): `docs/development/MATURITY_FRAMEWORK.md` (PROPOSED; findings F-001 to F-022, decisions D-1 to D-5, owner actions OA-01 to OA-15) and corrections in `nokitty-cli`, `nokitty-core/src/keyfile.rs`, `nokitty-assess`. | **Not on `main`.** | Not edited. Its F-013 (terminal-escape injection through names in `nokitty assess` reports) is a defect this branch found and fixed independently; this branch now carries PR #20's `crates/nokitty-assess/src/report.rs` byte for byte, so the two merge without conflict in either order. Section 2.2 records what differs and why. |
 | ADRs | [docs/decisions/README.md](../decisions/README.md) | ADR-0001 to ADR-0006, ADR-0101 to ADR-0111, ADR-0201 accepted | ADR-0301 is added as **Proposed**. |
-| Owner instructions and agent assignments | [AGENT_COORDINATION.md](../governance/AGENT_COORDINATION.md), `CLAUDE.md`, `AGENTS.md` | In force | Followed. No work is reassigned. See section 8. |
+| Owner instructions and agent assignments | `AGENT_COORDINATION.md` (`docs/governance/` on `main`, `docs/process/` after PR #16; not linked for that reason), `CLAUDE.md`, `AGENTS.md` | In force | Followed. No work is reassigned. See section 8. |
+
+### 2.1 Measured overlap with the open pull requests
+
+Method. Textual conflicts: `git merge-tree --write-tree` of this branch with each head ([trial-merges-open-prs.txt](../development/evidence/trial-merges-open-prs.txt)). Compatibility: for each head, and for all of them together, a scratch clone of this branch merged with it (the one conflicting line list is resolved by keeping both sides; nothing else is resolved by hand), then `cargo test --workspace --locked --no-fail-fast -- --include-ignored` with native OpenSSL 3.5.10 and `bash scripts/verify.sh` (`docs/development/evidence/integration-trials-open-prs.txt`, [integration-trial-pr20.txt](../development/evidence/integration-trial-pr20.txt)). A textually clean merge is not a compatible merge: section 2.2 lists defects of this branch that only a merged tree exposed.
+
+| PR (head tried) | Textual conflicts | Merged tree | Merge-time action |
+|---|---|---|---|
+| #20 (`09d6db6`) | none | tests exit 0; `verify.sh` exit 0 | none |
+| #17 (`b1175ea`) | none | tests exit 0; `verify.sh` exit 0 | none |
+| #16 (`2fda26f`) | `scripts/mandatory-tests.txt` | one failing test until the dependency pin is updated (16 names); then tests exit 0 and `verify.sh` exit 0 | keep both sides of the line list; update the pin |
+| #19 (`5350ec1`, contains #16) | `scripts/mandatory-tests.txt` | as #16, with 17 names | as #16 |
+| #20, #17 and #19 together | see the record | see the record | as #19 |
+
+The table states results from the recorded runs at the revision named in each record. Heads move: re-measure before relying on it (section 11).
+
+**Merge-time action for PR #16 and PR #19: the dependency pin.** `the_resolved_dependency_universe_is_exactly_the_reviewed_set` (`crates/nokitty-cli/tests/sovereignty.rs`) pins the set of package names in the root `Cargo.lock` and fails on any addition or removal. That is its purpose: a package enters the build only after a review. Merging PR #16 adds 16 names: the workspace member `nokitty-properties` and 15 registry packages (`autocfg`, `bitflags`, `cfg-if`, `chacha20`, `core_detect`, `cpufeatures`, `getrandom`, `num-traits`, `proptest`, `r-efi`, `rand`, `rand_core`, `rand_xorshift`, `regex-syntax`, `unarray`); PR #19 adds one more, `nokitty-amath`. The pin is not weakened and no conditional entry is added. The action is: run `python3 -B -I tools/review_lock_additions.py` on the merged tree, read its output, then add the names to `REVIEWED_UNIVERSE` and set its length. The trial applies exactly that edit mechanically, and only to names for which the tool printed a review section.
+
+What the review of the 15 registry packages shows (`docs/development/evidence/dependency-review-open-prs.txt`): none depends on a network, telemetry or AI-service package; none uses a socket, name-resolution or connection API; `proptest` names `std::net` types to generate values; `proptest` creates directories and opens files for failure persistence and replay; `getrandom` reads the operating system's random source; `cpufeatures` reads CPU feature registers; `autocfg`, a build-time dependency of `num-traits`, starts `rustc` during the build; `r-efi` (UEFI definitions, including network protocol structures) is a dependency of `getrandom` only for `target_os = "uefi"`, so it is locked but not compiled on Linux. The tool is a pattern-based reading aid, not a proof of absence: it does not see macros or generated code. The effective control for the paths that run is `scripts/verify-offline.sh`.
+
+### 2.2 What this branch changed because of the open pull requests
+
+Each row is a defect or an overlap in this branch's own work, found by reading the open pull requests or by running a merged tree.
+
+| # | Finding | How found | Resolution |
+|---|---|---|---|
+| 1 | This branch and PR #20 both fix terminal-escape injection through names in `nokitty assess` reports (PR #20's F-013), in `crates/nokitty-assess/src/report.rs`, with different rules: this branch also escaped zero-width characters and doubled backslashes, PR #20 does not | Reading PR #20's diff; merged-tree trial | This branch adopts PR #20's `report.rs` byte for byte (`git diff` against PR #20's head is empty). The two behaviours that PR #20's version lacks are open question Q-8; the implementation is preserved at commit `abda17d` |
+| 2 | `plain_output.rs` asserted lossy decoding of non-UTF-8 arguments, which PR #20's F-002 replaces with a refusal | Merged-tree trial (test failed) | The test asserts only what holds under both behaviours: no panic, nothing unsafe reaches a terminal |
+| 3 | The source scan of `sovereignty.rs` flagged `Command::new("mkfifo")` in PR #20's unit tests, which would turn the verification red after merge | Merged-tree trial (test failed) | The scans skip inline test modules, recognised by a small parser with controls and by mutants S1 to S14 |
+| 4 | The workspace-member control assumed `crates/<name>`; PR #16's and PR #19's members live in `verification/`, so the documented pin update would have failed it | Merged-tree trial at the pre-fix commit `bc304c5` (it fails with "nokitty-amath is in the reviewed universe but its sources are not scanned") | The control reads member manifests and compares them with the lock's path packages; mutants S15 and S16 |
+| 5 | This annex linked `docs/governance/AGENT_COORDINATION.md`, which PR #16 moves | `scripts/check-docs.sh` on the merged tree (2 broken links) | The links are removed |
+| 6 | The AI contribution policy sat in `docs/governance/`, a directory PR #16 empties by moving a file; new files there collided with git's directory-rename handling (a measured "file location" conflict) | Trial merge of an earlier revision | The policy lives in `docs/security/` |
 
 ## 3. Existing capability assessment (directive Part 35-A)
 
@@ -61,7 +94,7 @@ Evidence is a path that exists in this tree. "Gap" is what the directive asks fo
 | 15 Accessibility and internationalization | Plain text and JSON, no colour dependence, tested | `crates/nokitty-cli/tests/plain_output.rs`; NK-DEF-020 (`IN_PROGRESS`) | No Spanish; no screen-reader or readability assessment |
 | 16 Professional usability validation | Nothing | none | Needs voluntary participants and owner authorization (WP-L11) |
 | 17 to 19 Maintainability, handbook, continuity | Contribution and governance documents | [CONTRIBUTING.md](../../CONTRIBUTING.md); [GOVERNANCE.md](../../GOVERNANCE.md); [GETTING_STARTED.md](../development/GETTING_STARTED.md); [TESTING.md](../development/TESTING.md); [SECURITY.md](../../SECURITY.md) | No consolidated maintainer handbook or succession record. Open PR #16 adds `docs/process/README.md`; building a second one now would duplicate it (WP-L10). |
-| 20 AI contribution transparency | Rules for agents | [AGENTS.md](../../AGENTS.md); `CLAUDE.md`; [AGENT_COORDINATION.md](../governance/AGENT_COORDINATION.md) | No contributor-facing policy (WP-L5) |
+| 20 AI contribution transparency | Rules for agents | [AGENTS.md](../../AGENTS.md); `CLAUDE.md`; `AGENT_COORDINATION.md` (not linked: PR #16 moves it) | No contributor-facing policy (WP-L5) |
 | 21 Dependency and technology retirement | Policy gates | `deny.toml`; [SUPPLY_CHAIN.md](../architecture/SUPPLY_CHAIN.md); `.github/dependabot.yml`; `tools/audit_dependency_sources.py` | No written retirement procedure (WP-L10) |
 | 22 and 23 Standards contributions and collaboration | One upstream finding handled | [SECURITY_CLAIMS.md](../security/SECURITY_CLAIMS.md) section 6 (F1, fixed upstream before filing) | No collaboration process; any outreach needs the owner (WP-L13) |
 | 24 Free infrastructure | Baseline chosen | ADR-0003, ADR-0004; CycloneDX job in `.github/workflows/supply-chain.yml` | Scorecard, Sigstore, Zenodo, Pages not adopted; section 4 evaluates them |
@@ -103,7 +136,7 @@ One suggested line for the owner at merge time: "NK-LONG programme: see docs/roa
 
 | Phase | Anchor in existing plans | Content | Work packages | State in this change |
 |---|---|---|---|---|
-| A Existing project completion | v0.1 gate (RELEASE_V0_1.md section 5); owner blockers B-1 to B-7 (PROJECT_STATUS.md); PRs #16 and #17 awaiting owner review | Complete S1 to S17; resolve overlaps | none of this annex's | Out of scope by design; preserved (`NK-LONG-028`) |
+| A Existing project completion | v0.1 gate (RELEASE_V0_1.md section 5); owner blockers B-1 to B-7 (PROJECT_STATUS.md); PRs #16, #17, #19 and #20 awaiting owner review (section 2.1) | Complete S1 to S17; resolve overlaps | none of this annex's | Out of scope by design; preserved (`NK-LONG-028`) |
 | B Scientific and security credibility | NK-VERIFY-020, NK-DEF-024, SECURITY_CLAIMS section 3 | Reproducibility, citation integrity, assurance cases, evidence traceability, interoperability | WP-L2, WP-L4, WP-L6 | WP-L2 and WP-L4 done; WP-L6 waits for Agent 02 |
 | C Practical defensive benefit | NK-DEF-004 to 012, NK-ARCH-010 | Read-only assessment hardening, sovereignty checks, knowledge model | WP-L3, WP-L7 | WP-L3 done; WP-L7 waits for the intelligence specification |
 | D Information preservation | NK-PRO-012, NK-PRO-013, NK-REC, NK-MIG | Archival models, recovery dependency models | WP-L4, WP-L8 | WP-L4 done (model only); WP-L8 research |
@@ -249,7 +282,7 @@ Fields not listed for a package do not apply. "Maintenance burden" is an estimat
 | Human usability study | Directive Part 16 | Needs authorized voluntary participants. Not started. |
 | Independent review | NK-DEF-029; SECURITY_CLAIMS section 4 item 4 | Outstanding. No review is claimed anywhere. |
 | Merging, tags, releases | Owner | None performed. |
-| Open PRs #16 and #17 | Owner | Not merged, not edited. Their overlap with this change is limited to `ACCEPTANCE.md` (disjoint regions) and the documentation checker. |
+| Open PRs #16, #17, #19 and #20 | Owner | Not merged, not edited, not commented on. Measured overlap: section 2.1. The merge order is question Q-4. |
 
 ## 9. Rejected proposals
 
@@ -267,15 +300,53 @@ Fields not listed for a package do not apply. "Maintenance burden" is an estimat
 
 ## 10. Open owner questions
 
-| ID | Question | Why it matters |
-|---|---|---|
-| Q-1 | What is NK-AMATH? It appears in no file on any branch. | Requirements cannot be reconciled with an undefined programme. |
-| Q-2 | Where is the text of GOAL 1? Its H-numbering differs from the Agent 03 contract. | Item-by-item reconciliation needs it. |
-| Q-3 | Which hosts may the build environment reach to read primary standards? On 2026-12-09 the egress proxy answered `CONNECT` with HTTP 403 for `csrc.nist.gov`, `datatracker.ietf.org`, `www.rfc-editor.org`, `docs.openssl.org`, `openssl-library.org`, `eprint.iacr.org`, `arxiv.org` and `zenodo.org`; `api.github.com` answered 200. Blocker B-3 lists two of these. | NK-LONG-002, 008 and 009 cannot be verified against primary sources otherwise. Every standard cited in this change is cited from the author's recollection and is marked unverified. |
-| Q-4 | Merge order for PR #16, PR #17 and this change. | All three edit `ACCEPTANCE.md` or related files. |
-| Q-5 | May `scripts/verify-offline.sh` and `scripts/check-evidence.sh` be added to CI, and the research crate built there? | Workflow changes need the owner. Local verification is the only evidence until then. |
-| Q-6 | Accept, change or reject ADR-0301, the AI contribution policy and the `CITATION.cff` authorship. | Governance is the owner's. |
-| Q-7 | Who performs independent review, and of which scope? | NK-LONG-029 and M-2. |
+"PR #20 item" names the related decision or owner action in `docs/development/MATURITY_FRAMEWORK.md` on open PR #20. Nothing here changes that document.
+
+| ID | Question | Why it matters | PR #20 item |
+|---|---|---|---|
+| Q-1 | NK-AMATH is defined by open PR #19. Where should the recovery-model record (WP-L4, `research/recovery-model/`) live once PR #19 merges? Options: section 10.1. | NK-LONG-016 and NK-AMATH-009 overlap in subject, not in code. | OA-09 (review of NK-AMATH-015) |
+| Q-2 | Where is the text of GOAL 1? Its H-numbering differs from the Agent 03 contract. | Item-by-item reconciliation needs it. | none |
+| Q-3 | Which hosts may the build environment reach to read primary standards? On 2026-12-09 the egress proxy answered `CONNECT` with HTTP 403 for `csrc.nist.gov`, `datatracker.ietf.org`, `www.rfc-editor.org`, `docs.openssl.org`, `openssl-library.org`, `eprint.iacr.org`, `arxiv.org` and `zenodo.org`; `api.github.com` answered 200. Blocker B-3 lists two of these. | NK-LONG-002, 008 and 009 cannot be verified against primary sources otherwise. Every standard cited in this change is cited from the author's recollection and is marked unverified. | OA-10, OA-15 |
+| Q-4 | In which order do PR #16, PR #17, PR #19, PR #20 and this change merge? Options: section 10.2. | Textual overlap is one line list; the semantic overlap is the dependency pin (section 2.1). | OA-08, D-1 |
+| Q-5 | May `scripts/verify-offline.sh` and `scripts/check-evidence.sh` be added to CI, and the research crate built there? | Workflow changes need the owner. Local verification is the only evidence until then. | OA-13 |
+| Q-6 | Accept, change or reject ADR-0301, the AI contribution policy and the `CITATION.cff` authorship. | Governance is the owner's. | none |
+| Q-7 | Who performs independent review, and of which scope? | NK-LONG-029 and M-2. | OA-09 |
+| Q-8 | Should `nokitty assess` also escape zero-width characters and double the backslash, as an earlier revision of this branch did? Options: section 10.3. | PR #20's writer closes the terminal-control class (F-013) but leaves two display ambiguities (section 2.2 row 1). | none (F-013 is closed there) |
+
+Each option block gives the logic and the proof that can be re-run. The recommendation is mine; the decision is the owner's. Nothing below has been decided.
+
+### 10.1 Q-1: where the recovery-model record lives
+
+| Option | Action | Logic | Proof | Cost or risk |
+|---|---|---|---|---|
+| 1 | Keep `research/recovery-model/` standalone, as now | Nothing in PR #19's area is touched. The engine is generic (any fault tree, `atleast` gates, beta-factor common cause, exhaustive oracle); PR #19 describes `reliability.rs` as the minimal cut sets of the production k-of-n `authorize` | The crate's lock holds one package, itself; it imports nothing from the workspace; no textual overlap with PR #19; scenario `shared-registrar-quorum` reproduces PR #19's reported case (P = 5004876047/500000000000, one cut set of order 1, ten of order 3) | Two reliability code bases; the overlap is documented, not enforced |
+| 2 | Move it under `verification/` beside `nokitty-amath` and cite it as supporting evidence for NK-AMATH-009 | One verification area and one index | Possible only after PR #19 merges (the directory exists only there); needs Agent 03's agreement on the evidence list | Touches PR #19's lane; one more workspace-excluded crate with its own lock |
+| 3 | Keep only the scenario inside PR #19's lane as a cross-check and drop the engine | Least code to maintain | The engine's value is the exhaustive oracle, the independent Python re-implementation and the refusal tests, all of which would go | Loses coverage of non-k-of-n structures (copies, decoders, sites: scenario `archive-with-shared-site`) |
+| 4 | Retire WP-L4 when PR #19 merges and point NK-LONG-016 at NK-AMATH-009 | No duplication | NK-LONG-016 is `VERIFIED_LOCAL` on this record; changing that is a ledger decision. NK-AMATH-009 is `VERIFIED_LOCAL` on its branch for k-of-n only | Archive-style models lose their only evidence |
+
+Recommendation: option 1 until PR #19 merges, then revisit with Agent 03. There is no release dependency.
+
+### 10.2 Q-4: merge order
+
+| Option | Order | Logic | Proof | Cost or risk |
+|---|---|---|---|---|
+| 1 | #20, this change, then #16, #17, #19 | #20 first follows its own D-1. This change adds the dependency pin before the lanes that add packages, so each lane is checked at its own merge | #20 and this change: no textual conflict, tests and `verify.sh` exit 0 | Each of #16 and #19 must update the pin (16 names, then 1) and union the line list inside its own pull request: two changes in other lanes |
+| 2 | #20, #17, #16, #19, then this change | The lanes merge with no change. This change then absorbs the pin update (17 names) and the line-list union in one commit that the trial has already run | The combined trial in section 2.1 (this change with #20, #17 and #19) | The 17 packages enter the build before the pin exists; their review is recorded afterwards, in this change |
+| 3 | This change first, then #20, #17, #16, #19 | Zero textual conflict with `main`; PR #20's identical `report.rs` is a no-op afterwards | Matrix: 0 conflicts with `main` | Same lane costs as option 1, without #20 first |
+| 4 | One integration branch holding all five, reviewed and merged once | One review, one verification run | The combined trial is that branch | Larger review unit; PR #19 is already stacked on PR #16 |
+
+Recommendation: option 2, because it asks nothing of the other lanes and its end state is the one that was run. If the owner prefers the pin to guard the lanes, option 1.
+
+### 10.3 Q-8: zero-width characters and backslash in assessment output
+
+| Option | Action | Logic | Proof | Cost or risk |
+|---|---|---|---|---|
+| 1 | Accept PR #20's writer as it is and keep the stated residue | It closes the exploitable class (control, DEL, C1, bidirectional-format characters become escapes). The residue is ambiguity, not injection | `plain_output.rs` passes on it; the residue is stated in `docs/security/DIGITAL_SOVEREIGNTY.md` section 3 | A name with a zero-width character renders like the same name without it; a name that contains the text `\u{1b}` renders like one that contains ESC |
+| 2 | Also write zero-width and other invisible format characters as escapes | Two different names can no longer look identical | Implemented at commit `abda17d` in this branch's history, with probes | Changes PR #20's file, so PR #20's owner must take it |
+| 3 | Option 2 and double the backslash, so that the text escaping is injective | A report is then unambiguous | Same commit | Every path containing a backslash changes in the text report (the JSON writer already escapes it at the JSON level) |
+| 4 | Refuse to report a name that contains an unsafe character | Strictest: no report line ever contains one | none run | An assessor loses sight of exactly the hostile names a defensive tool should show; a breaking change to NK-DEF-006 behaviour |
+
+Recommendation: option 1 now, option 3 as a follow-up in PR #20's lane if the owner wants an injective report. Option 4 is not recommended.
 
 ## 11. Maintaining this annex
 
@@ -283,3 +354,4 @@ Fields not listed for a package do not apply. "Maintenance burden" is an estimat
 2. Change a status only in ACCEPTANCE.md and only with a recorded command, its result and an existing evidence file under `docs/development/evidence/`.
 3. A cited test, path or pinned file that changes makes the validator fail. Fix the reference or the claim; do not edit the checker to pass.
 4. Do not add a requirement that is not in the directive, and do not rewrite the directive's wording.
+5. Heads of open pull requests move. Re-run the measurements of section 2.1 (`git merge-tree`, then the trial scripts recorded in the evidence files) before a merge decision, and correct this annex if they differ.

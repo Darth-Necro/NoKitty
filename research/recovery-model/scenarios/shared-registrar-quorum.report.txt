@@ -1,0 +1,27 @@
+recovery-model report (advisory; NOT operational)
+This tool performs no cryptographic operation and recovers nothing. Probabilities are inputs, not measurements.
+scenario: shared-registrar-quorum.txt
+basic events: 6   gates: 2   top: recovery_unavailable
+P(top event) = 5004876047/500000000000 = 0.010009752094 (truncated)
+minimal cut sets: 11 (order:count 1:1 2:0 3:10)
+  order 1  p=1/100  {registrar_key}
+  order 3  p=1/1000000  {authority_1, authority_2, authority_3}
+  order 3  p=1/1000000  {authority_1, authority_2, authority_4}
+  order 3  p=1/1000000  {authority_1, authority_3, authority_4}
+  order 3  p=1/1000000  {authority_2, authority_3, authority_4}
+  order 3  p=1/1000000  {authority_1, authority_2, authority_5}
+  order 3  p=1/1000000  {authority_1, authority_3, authority_5}
+  order 3  p=1/1000000  {authority_2, authority_3, authority_5}
+  order 3  p=1/1000000  {authority_1, authority_4, authority_5}
+  order 3  p=1/1000000  {authority_2, authority_4, authority_5}
+  order 3  p=1/1000000  {authority_3, authority_4, authority_5}
+single points of failure: registrar_key
+shared dependencies (used by more than one gate): none
+importance (Birnbaum, exact, most important first):
+  registrar_key            4999950747/5000000000 = 0.999990149400 (truncated)
+  authority_1              2910897/5000000000 = 0.000582179400 (truncated)
+  authority_2              2910897/5000000000 = 0.000582179400 (truncated)
+  authority_3              2910897/5000000000 = 0.000582179400 (truncated)
+  authority_4              2910897/5000000000 = 0.000582179400 (truncated)
+  authority_5              2910897/5000000000 = 0.000582179400 (truncated)
+oracle cross-check (exhaustive, 2^6 states): agrees

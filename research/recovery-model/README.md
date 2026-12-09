@@ -16,7 +16,7 @@ measurements, and every result is conditional on the assumptions in section 5.
 | Charter | [research/RESEARCH_CHARTER.md](../RESEARCH_CHARTER.md), RC-1 to RC-6 |
 | Requirements | NK-LONG-016 (partly), NK-LONG-003 and NK-LONG-001 in [REQUIREMENTS.md](../../REQUIREMENTS.md). Status is recorded only in [ACCEPTANCE.md](../../ACCEPTANCE.md). |
 | Source revision of the recorded runs | Recorded in `docs/development/evidence/recovery-model-reproduction.txt` |
-| Ownership note | Reliability models belong to the programme the directive calls NK-AMATH. The repository does not define NK-AMATH, so ownership is pending the owner's answer to question Q-1 in [docs/roadmap/NK-LONG_TRACEABILITY.md](../../docs/roadmap/NK-LONG_TRACEABILITY.md). |
+| Ownership note | Reliability models belong to the programme the directive calls NK-AMATH. On `main` that programme is undefined; open draft PR #19 defines it (NK-AMATH-001 to 020; NK-AMATH-009 is the recovery-reliability requirement and its code is `verification/nokitty-amath/src/reliability.rs`). This directory is a standalone research record, not an NK-AMATH deliverable, and does not touch PR #19's files. Ownership is pending the owner's answer to question Q-1 in [docs/roadmap/NK-LONG_TRACEABILITY.md](../../docs/roadmap/NK-LONG_TRACEABILITY.md). |
 
 No novelty is claimed. Every technique here is textbook. What this directory offers is a small,
 dependency-free, exactly evaluated reference implementation with defined refusal behaviour, an exhaustive
@@ -215,6 +215,7 @@ statistics are involved.
 | `scenarios/archive-with-shared-site.txt` | Two archive copies in one building, two key holders, two decoders. One event (the site) defeats the copy redundancy. |
 | `scenarios/beta-factor-pair.txt` | Two redundant copies with a beta-factor common cause (beta = 1/5, p = 1/10). |
 | `scenarios/quorum-with-shared-provider.txt` | A 3-of-5 quorum in which three custodians use one provider. |
+| `scenarios/shared-registrar-quorum.txt` | A 3-of-5 authorization quorum in which one registrar key is shared by all five authorities; the structure and figure reported for NK-AMATH-009 in open PR #19, recomputed here. |
 | `scenarios/*.report.txt` | The report the program prints for each scenario, committed as a regression baseline. A baseline is not evidence of correctness. |
 | Generated models | 3000 pseudo-random coherent trees (seeds 0 to 2999, xorshift generator in `tests/differential.rs`): 2 to 9 events, probabilities with denominators 2, 3, 4, 5, 10, 20, 100, up to 8 inner gates and a top gate. The test also asserts that each gate kind occurs more than 1000 times and that more than 1000 trees have shared structure. |
 | Negative inputs | Malformed probabilities, names, gates, scenarios, oversize inputs, hostile characters. |
@@ -245,6 +246,7 @@ derivation in section 11 give the identical exact fraction.
 | archive-with-shared-site | 7 / 6 | 1417903/25000000 | 0.056716120000 | 4: one of order 1, three of order 2 | site_disaster |
 | beta-factor-pair | 3 / 3 | 821/31250 | 0.026272000000 | 2: one of order 1, one of order 2 | copies.ccf |
 | quorum-with-shared-provider | 6 / 4 | 17743/625000 | 0.028388800000 | 11: one of order 1, ten of order 3 | provider_outage |
+| shared-registrar-quorum | 6 / 2 | 5004876047/500000000000 | 0.010009752094 | 11: one of order 1, ten of order 3 | registrar_key |
 
 What the numbers show (observations, each a direct consequence of the table):
 
@@ -253,6 +255,12 @@ What the numbers show (observations, each a direct consequence of the table):
 * Scenario 4: the shared provider raises the probability that the 3-of-5 quorum is unavailable from
   107/12500 = 0.00856 (scenario 1) to 17743/625000 = 0.0283888, a factor of 17743/5350, about 3.32. One
   event with probability 1/50 is a cut set of order 1, so it dominates.
+* Scenario 5: with one registrar key shared by all five authorities, the probability that a 3-of-5
+  authorization quorum is unavailable rises from 49253/5000000000 (= 9.8506e-6, five independent
+  authorities at 1/100) to 5004876047/500000000000 (about 0.0100098), a factor of 5004876047/4925300000
+  = 1016.157 to three decimals, as PR #19 reports for NK-AMATH-009 ("about 1016"). The minimum cut size falls
+  from 3 to 1. Agreement of two programs written for the same author-written specification is not
+  independent review (section 9).
 * Scenario 2: the redundancy of the two archive copies is defeated by one site event of probability
   1/200. Its Birnbaum importance is 118503/125000 = 0.948, far above any other event.
 
@@ -274,7 +282,7 @@ they exceed 22 cut sets, were required to be refused.
 | Where | Tests | Content |
 |---|---|---|
 | `src/ratio.rs`, `src/analysis.rs` | 7 | exact arithmetic, overflow refusal, 256-bit ordering, decimal truncation, combination enumeration |
-| `tests/known_answers.rs` | 15 | binomial formulas, shared dependency, beta factor, importance, the four scenarios |
+| `tests/known_answers.rs` | 15 | binomial formulas, shared dependency, beta factor, importance, the five scenarios |
 | `tests/differential.rs` | 2 | 3000 generated models against the oracle; generator coverage |
 | `tests/negative.rs` | 13 | refusals and malformed input |
 | `tests/cli.rs` | 10 | exit statuses, golden reports, hostile names, read-only operation, regression guards |
@@ -306,6 +314,12 @@ constants and checks them against its own enumeration.
 5. **4 of 8, p = 1/10 (refusal test).** P(at least 4) = (70*6561 + 56*729 + 28*81 + 8*9 + 1) / 10^8
    = 502435 / 10^8 = 100487/20000000. This model has C(8,4) = 70 minimal cut sets, so the exact method
    refuses it while the oracle answers.
+6. **Shared registrar, 3 of 5 at p = 1/100.** Without the registrar: P(at least 3) = 10 p^3 q^2 + 5 p^4 q + p^5
+   with q = 99/100 = (10 * 9801 + 5 * 99 + 1) / 10^10 = 98506/10^10 = 49253/5000000000. The registrar key is
+   one more independent event of probability 1/100 that loses the quorum by itself, so
+   P(top) = 1 - (99/100)(4999950747/5000000000) = 1 - 494995123953/500000000000 = 5004876047/500000000000.
+   Minimal cut sets: {registrar_key} and the C(5,3) = 10 triples of authorities, so one cut of order 1 and ten
+   of order 3.
 
 ## 12. Negative results and defects
 

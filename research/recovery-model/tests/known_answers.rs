@@ -218,7 +218,7 @@ fn a_certain_or_impossible_event_is_handled_exactly() {
 #[test]
 fn the_scenario_files_reproduce_the_hand_derived_values() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/scenarios/");
-    let cases: [(&str, Ratio); 4] = [
+    let cases: [(&str, Ratio); 5] = [
         // 3 of 5 at 1/10: see three_of_five_matches_the_binomial_formula
         ("three-of-five-custodians.txt", r(107, 12_500)),
         // P = 1 - (1 - 599/80000)(1 - 1/10 * 1/10)(1 - 1/5 * 1/5) = 1 - 79401/80000 * 99/100 * 24/25
@@ -228,6 +228,13 @@ fn the_scenario_files_reproduce_the_hand_derived_values() {
         ("beta-factor-pair.txt", r(821, 31_250)),
         // Conditioning on the provider: P = 1/50 * 1 + 49/50 * 107/12500 = 12500/625000 + 5243/625000 = 17743/625000
         ("quorum-with-shared-provider.txt", r(17_743, 625_000)),
+        // P(at least 3 of 5 at 1/100) = (10 * 9801 + 5 * 99 + 1) / 10^10 = 98506/10^10 = 49253/5000000000.
+        // The registrar key is one more independent event: P = 1 - (99/100)(1 - 49253/5000000000)
+        //   = 1 - (99 * 4999950747) / (100 * 5000000000) = 1 - 494995123953/500000000000.
+        (
+            "shared-registrar-quorum.txt",
+            r(5_004_876_047, 500_000_000_000),
+        ),
     ];
     for (file, expected) in cases {
         let text = std::fs::read_to_string(format!("{dir}{file}")).unwrap();

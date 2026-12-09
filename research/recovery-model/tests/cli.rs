@@ -28,6 +28,7 @@ fn a_scenario_produces_the_golden_report() {
         "archive-with-shared-site",
         "beta-factor-pair",
         "quorum-with-shared-provider",
+        "shared-registrar-quorum",
     ] {
         let out = bin()
             .arg("--check")

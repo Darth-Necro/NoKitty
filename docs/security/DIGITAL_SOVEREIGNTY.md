@@ -64,8 +64,8 @@ runtime layer (scripts/verify-offline.sh; needs OPENSSL_DIR >= 3.5, strace, Linu
     phase 5  cold offline build
 
 controls      scripts/mutation-sovereignty.sh injects 16 violations into a copy of the tree
-              scripts/mutation-sovereignty-scanner.py injects 14 defects into the scanners' own
-              test-module exclusion
+              scripts/mutation-sovereignty-scanner.py injects 16 defects into the scanners' own
+              test-module exclusion and workspace-member control
 ```
 
 The layers are complementary on purpose. The static layer bounds the code that *can* run, including paths no
@@ -116,6 +116,19 @@ Build-time crates run arbitrary code in `build.rs` on the developer's machine. P
 completes without a network once the locked sources are cached; it does not show that those scripts never
 attempt a connection. `cargo-deny` (sources limited to crates.io, advisories, licenses) is the existing control
 on what enters the lock.
+
+When the pin fails because a merge added or removed packages, the review is prepared with
+
+```bash
+cargo fetch --locked
+python3 -B -I tools/review_lock_additions.py
+```
+
+The tool lists, for each added registry package, the lock edges, licence, build script, target-gated dependency tables
+and the lines that use networking, process, file or device APIs, and exits 2 when a package is not in the local cache.
+It is a reading aid over source text (regular expressions; no macros, no generated code), not a proof, and it does not
+edit the pin: a person reads the output and then updates `REVIEWED_UNIVERSE`. `python3 -B -I tools/review_lock_additions.py
+--self-test` runs its positive and negative controls. It is not part of `scripts/verify.sh`.
 
 ## 5. The native API surface
 
@@ -204,8 +217,8 @@ A detector that has never been seen to fire proves nothing. `scripts/mutation-so
 tree to a scratch directory, injects each violation below, and requires the named detector to fail for the
 stated reason. It first requires the unmutated copy to pass everything. The source scanners skip inline test
 modules (section 8.1, row 5); because that exclusion is the one place where a scanner mistake could hide product
-code, `scripts/mutation-sovereignty-scanner.py` injects 14 defects (S1 to S14) into the exclusion logic itself and
-requires a scanner test to fail for each.
+code, `scripts/mutation-sovereignty-scanner.py` injects 16 defects (S1 to S14 into the exclusion logic, S15 and S16 into
+the workspace-member control of row 6) and requires a scanner test to fail for each.
 
 | Mutant | Violation | Detected by | Not detected by (documented gap) |
 |---|---|---|---|
@@ -236,8 +249,9 @@ missed. The full output is in the evidence record.
 These are negative results of this work, recorded because a reviewer should know which of the checks were
 first wrong. The first was in code merged before this work; rows 2 and 3 were blind spots in the checks written
 for it; rows 4 and 5 were found by merging the open PR #20 into a scratch copy of this branch and running the
-whole test suite (`docs/development/evidence/integration-trial-pr20.txt`), and are mistakes in this work's own
-tests, not in PR #20.
+whole test suite (`docs/development/evidence/integration-trial-pr20.txt`), and row 6 by doing the same with PR #19
+(`docs/development/evidence/integration-trials-open-prs.txt`). Rows 4 to 6 are mistakes in this work's own tests,
+not in those pull requests.
 
 | # | Finding | How it was found | State |
 |---|---|---|---|
@@ -245,7 +259,8 @@ tests, not in PR #20.
 | 2 | The source scan named four crates by hand and silently skipped `nokitty-assess` after it was merged | Merging `main` brought in `nokitty-assess`; reviewing the scan against the workspace members showed it was not scanned (commit `b837ed9`) | Fixed: the scanned directories are derived from the workspace manifest; `every_reviewed_workspace_crate_is_source_scanned` is the control; M12 injects a violation into the formerly skipped crate |
 | 3 | The lock-file test read a hard-coded list of four files although it is named "anywhere in the repository". A locked `reqwest` in `research/recovery-model/Cargo.lock` passed all 15 tests | Found by reviewing the test against the files that exist; reproduced on a copy of the tree before the change (all 15 passed), and the same injection fails the corrected test (see the evidence record) | Fixed: the test walks the repository; `the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory` is the control; M16 |
 | 4 | `invalid_utf8_arguments_are_decoded_lossily_and_cannot_panic` required the program to decode a non-UTF-8 argument lossily (the behaviour of `main`). PR #20 changes that behaviour on purpose: the lossy form lets a command read or create a file other than the one named (its finding F-002). Merged with PR #20 the test failed with the new message `argument 1 is not valid UTF-8`, whichever side supplied `report.rs`. | Trial merge of this branch with PR #20 and a full test run (evidence record above) | Fixed: the test is now `invalid_utf8_arguments_cannot_panic_or_reach_the_terminal` and asserts only what both behaviours satisfy: exit status 2, empty standard output, plain-text standard error, no panic |
-| 5 | `product_sources_contain_no_network_process_or_resolver_api` flagged `Command::new` in two inline unit tests that PR #20 adds (`fileio.rs` and `keyfile.rs` run `mkfifo`). The scan read whole files, so test-only code counted as product code, and merging PR #20 would have turned the build red | The same trial merge | Fixed: the source scans skip inline test modules (`#[cfg(test)]`, `all(test, ..)`) and nothing else; any shape that is not recognized, and any text whose braces do not balance, stays in the scan. The first draft of the logic let `mod tests;` swallow the next braced item and a control that could not fail had not noticed; the next draft's controls let 6 of 14 deliberate defects of the exclusion logic survive (one was unreachable code, since simplified). Both were corrected before this commit, and `scripts/mutation-sovereignty-scanner.py` now kills 14 of 14 |
+| 5 | `product_sources_contain_no_network_process_or_resolver_api` flagged `Command::new` in two inline unit tests that PR #20 adds (`fileio.rs` and `keyfile.rs` run `mkfifo`). The scan read whole files, so test-only code counted as product code, and merging PR #20 would have turned the build red | The same trial merge | Fixed: the source scans skip inline test modules (`#[cfg(test)]`, `all(test, ..)`) and nothing else; any shape that is not recognized, and any text whose braces do not balance, stays in the scan. The first draft of the logic let `mod tests;` swallow the next braced item and a control that could not fail had not noticed; the next draft's controls let 6 of 14 deliberate defects of the exclusion logic survive (one was unreachable code, since simplified). Both were corrected before this commit, and `scripts/mutation-sovereignty-scanner.py` now kills 14 of 14 (S1 to S14) |
+| 6 | The control of row 2, `every_reviewed_workspace_crate_is_source_scanned`, looked for `crates/<name>/src` for every reviewed crate whose name starts with `nokitty`. The workspace members that PR #16 and PR #19 add live in `verification/`, so the pin update that merging them requires would have turned this control red with a false "sources are not scanned" | Trial merge with PR #19: after the pin update the pre-fix control failed with "nokitty-amath is in the reviewed universe but its sources are not scanned" (`docs/development/evidence/integration-trials-open-prs.txt`, probe at commit `bc304c5`) | Fixed: the control reads each member's package name from its manifest and requires the lock's path packages (minus the research provider) to equal the scanned members; mutants S15 (a member left out of the scan) and S16 (a registry package counted as a path package) are killed |
 
 
 ## 9. Limitations
