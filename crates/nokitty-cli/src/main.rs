@@ -1,15 +1,14 @@
-//! `nokitty` executable entry point. All behavior is implemented in `nokitty_cli::run`.
+//! `nokitty` executable entry point. It forwards the process arguments to `nokitty_cli::collect_args` and
+//! `nokitty_cli::run` and writes the outcome; argument handling itself is in the library.
 
 use std::io::{self, Write};
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args_os()
-        .skip(1)
-        .map(|a| a.to_string_lossy().into_owned())
-        .collect();
-
-    let outcome = nokitty_cli::run(&args);
+    let outcome = match nokitty_cli::collect_args(std::env::args_os().skip(1)) {
+        Ok(args) => nokitty_cli::run(&args),
+        Err(refusal) => refusal,
+    };
 
     // A failure to write to a closed pipe must not turn into a panic; report the
     // condition through the exit status instead.

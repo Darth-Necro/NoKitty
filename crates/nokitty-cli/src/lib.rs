@@ -7,8 +7,9 @@
 //! `specifications/PUBLIC_API.md` §6; exit statuses come from `ErrorKind::exit_code`
 //! (`specifications/ERROR_CONTRACT.md` §6).
 //!
-//! All argument handling lives in [`run`], which takes the argument list and returns the text and exit status
-//! to emit. The binary performs the final write.
+//! All argument handling lives in this library: [`collect_args`] decodes the operating-system argument list as
+//! UTF-8 and [`run`] interprets it. Both return the text and exit status to emit as an [`Outcome`]; the binary
+//! only forwards the process arguments and performs the final write.
 
 mod commands;
 
@@ -71,6 +72,42 @@ pub fn run<S: AsRef<str>>(args: &[S]) -> Outcome {
         return success(help_text());
     }
     success(version_text())
+}
+
+/// Decodes the operating-system argument list as text without altering any argument.
+///
+/// An argument that is not valid Unicode is refused with a usage error. It is never converted lossily:
+/// replacing invalid bytes with U+FFFD would make the command act on a file name the user did not give, and two
+/// different invalid names would collapse into one. For key and output files that means writing to, or reading
+/// from, the wrong file without any indication. The offending argument is shown with `Debug` escapes, so the
+/// bytes that are wrong are visible and no raw byte reaches the terminal. Consequence: file names that are not
+/// valid UTF-8 cannot be used with this CLI.
+///
+/// `args` excludes the program name; the number in the message counts from 1.
+///
+/// # Errors
+/// An [`Outcome`] with exit status [`EXIT_USAGE`] that names the first argument that is not valid Unicode.
+#[allow(
+    clippy::unnecessary_debug_formatting,
+    reason = "Debug escapes the bytes that are not valid UTF-8; Display would print U+FFFD and hide which bytes are wrong"
+)]
+pub fn collect_args<I>(args: I) -> Result<Vec<String>, Outcome>
+where
+    I: IntoIterator<Item = std::ffi::OsString>,
+{
+    let mut out = Vec::new();
+    for (index, arg) in args.into_iter().enumerate() {
+        match arg.into_string() {
+            Ok(text) => out.push(text),
+            Err(raw) => {
+                return Err(usage_refusal(&format!(
+                    "argument {} is not valid UTF-8 ({raw:?}); file names that are not valid UTF-8 are not supported",
+                    index + 1
+                )));
+            }
+        }
+    }
+    Ok(out)
 }
 
 fn dispatch(words: &[&str]) -> Option<Outcome> {
@@ -231,11 +268,14 @@ fn success(stdout: String) -> Outcome {
 fn usage_error(arg: &str) -> Outcome {
     // Arguments are echoed with Debug formatting so control characters cannot
     // alter the terminal.
+    usage_refusal(&format!("unexpected argument {arg:?}"))
+}
+
+/// A usage error (exit status 2): `message`, then the pointer to `--help`.
+fn usage_refusal(message: &str) -> Outcome {
     Outcome {
         stdout: String::new(),
-        stderr: format!(
-            "error: unexpected argument {arg:?}\n\nTry '{BINARY_NAME} --help' for usage.\n"
-        ),
+        stderr: format!("error: {message}\n\nTry '{BINARY_NAME} --help' for usage.\n"),
         exit_code: EXIT_USAGE,
     }
 }
@@ -311,5 +351,49 @@ mod tests {
                 || help.contains("no\nindependent review")
                 || help.contains("Do not use NoKitty")
         );
+    }
+
+    #[test]
+    fn unicode_arguments_pass_through_unchanged() {
+        let args = ["sign", "keygen", "--out-key", "clé-密钥.pem"].map(std::ffi::OsString::from);
+        let got = collect_args(args).unwrap();
+        assert_eq!(got, ["sign", "keygen", "--out-key", "clé-密钥.pem"]);
+    }
+
+    #[test]
+    fn no_arguments_is_an_empty_list() {
+        assert_eq!(collect_args(Vec::new()).unwrap(), Vec::<String>::new());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_non_unicode_argument_is_refused_and_never_rewritten() {
+        use std::ffi::OsString;
+        use std::os::unix::ffi::OsStringExt;
+        let invalid = OsString::from_vec(vec![b'k', 0xE9, b'.', b'p', b'e', b'm']);
+        let refusal = collect_args([OsString::from("sign"), invalid]).unwrap_err();
+        assert_eq!(refusal.exit_code, EXIT_USAGE);
+        assert!(refusal.stdout.is_empty());
+        assert!(
+            refusal.stderr.contains("argument 2 is not valid UTF-8"),
+            "{}",
+            refusal.stderr
+        );
+        // The wrong byte is shown escaped, not as the raw byte and not as a substituted character.
+        assert!(refusal.stderr.contains("\\xE9"), "{}", refusal.stderr);
+        assert!(!refusal.stderr.contains('\u{FFFD}'));
+        // Same trailer as every other usage error.
+        assert!(refusal.stderr.contains("Try 'nokitty --help' for usage."));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_first_invalid_argument_is_the_one_reported() {
+        use std::ffi::OsString;
+        use std::os::unix::ffi::OsStringExt;
+        let first = OsString::from_vec(vec![0xFF]);
+        let second = OsString::from_vec(vec![0xFE]);
+        let refusal = collect_args([OsString::from("a"), first, second]).unwrap_err();
+        assert!(refusal.stderr.contains("argument 2 "), "{}", refusal.stderr);
     }
 }
