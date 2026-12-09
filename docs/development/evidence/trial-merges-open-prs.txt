@@ -1,9 +1,9 @@
 Trial merges of this branch with main and the open draft pull requests (read-only; no working tree or ref is changed)
 git: git version 2.43.0
-date (UTC): 2026-12-09T09:48:20Z
+date (UTC): 2026-12-09T10:09:02Z
 command per pair: git merge-tree --write-tree --name-only --no-messages <this-branch> <other>   (exit 0: clean; exit 1: conflicts, listed after the tree id)
 
-this branch: 0c281e313e53a4f2c9c253e54930545f17e8ed5119310fc1c41d851e4122354d  (claude/laughing-bell-f547fs)
+this branch: c72e79b8a7bb3955489ea7114cce1a10f2b8b61103253a5ef3d3ac537f995292  (claude/laughing-bell-f547fs)
 other: main = origin/main = 83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192
 other: PR16-lane-A = origin/claude/affectionate-volta-5lnhi1 = 2f6074f6c71e9d1b568803e93d0ce8854e36ade92ab8ade237afe64123d77fd5
 other: PR17-lane-C = origin/claude/ecstatic-hamilton-m7veap = b1175eac3a64a4f75ff3aa29569f345a96bac235b46234be28449283a95935cf
@@ -13,31 +13,31 @@ other: PR20-lane-P = origin/claude/lucid-cray-kcdz6x = 09d6db6e1b77bde7753446789
 ---- this branch with main
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/main
 exit status: 0
-tree: aefdb6d902c18a2e20afa856146e8161212710750049c4f2e7d0ccb7cb63d1d0
+tree: 8ac415b3a9a25f6716b83f8b570e9c1166c42e89c959f3093b21a6c07ceeae35
 conflicted paths: 0
 
 ---- this branch with PR16-lane-A
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/affectionate-volta-5lnhi1
 exit status: 0
-tree: db2f2e6797ffa12a2848dad1607f2c72d8a1dbc98481df0199fa9ef7b33203b6
+tree: b02c0568695fad5d4a26a27bdce8083e73f4c3ca67adacab1b1fbab6be1ff3cd
 conflicted paths: 0
 
 ---- this branch with PR17-lane-C
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/ecstatic-hamilton-m7veap
 exit status: 0
-tree: 8f0b25df8780bf3c03c65dda1ef6776319f82622e1aca49a336ed6fbaf48efa3
+tree: f404510d9e44bba63f9a405b63ed512e2eca2a415190de401c81a72cd0f346f6
 conflicted paths: 0
 
 ---- this branch with PR19-lane-D
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/gracious-johnson-ob2jel
 exit status: 0
-tree: 053a7322b64a1ffea11777fa1307aacfda84a24d3fa61c3bd49bb3353a637ec6
+tree: 8286bec4fae7445f81d24821bd9ae581eb8b5ffd50ea24141b375319e32b79d8
 conflicted paths: 0
 
 ---- this branch with PR20-lane-P
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/lucid-cray-kcdz6x
 exit status: 0
-tree: d54c4d71ca7c1fd356ce37edbc362c16f40fdf432e3b23b033e8991b05efcef3
+tree: 69a6ea445424d05204c0dddd07456e900d70617cb3adaa92944be8a5ba7a6254
 conflicted paths: 0
 
 ==== pairs of heads that do not involve this branch (same command; git computes each pair's merge base)
@@ -507,8 +507,9 @@ A	docs/development/evidence/nkpro-verification-P.txt
 M	scripts/check-no-research.sh
 M	scripts/mandatory-tests.txt
 A	scripts/repro-build-check.sh
----- this branch (0c281e313e53a4f2c9c253e54930545f17e8ed5119310fc1c41d851e4122354d)
+---- this branch (c72e79b8a7bb3955489ea7114cce1a10f2b8b61103253a5ef3d3ac537f995292)
 + git diff --name-status -M origin/main...HEAD   (first 200 lines; the full list is the pull request's file list)
+M	.editorconfig
 M	ACCEPTANCE.md
 A	CITATION.cff
 M	REQUIREMENTS.md
@@ -525,14 +526,17 @@ A	docs/assurance/cases/AC-006-decoder-safety.toml
 A	docs/decisions/ADR-0301-longevity-programme-governance.md
 M	docs/decisions/README.md
 A	docs/development/evidence/assurance-validator-run.txt
+A	docs/development/evidence/dependency-review-open-prs.txt
 A	docs/development/evidence/egress-probe.txt
 A	docs/development/evidence/integration-trial-pr20.txt
+A	docs/development/evidence/integration-trials-open-prs.txt
 A	docs/development/evidence/local-verification-run.txt
 A	docs/development/evidence/longevity-change-set-checks.txt
 A	docs/development/evidence/native-tests-openssl-3.5.10.txt
 A	docs/development/evidence/offline-verification-openssl-3.5.10.txt
 A	docs/development/evidence/plain-output-on-main-report.txt
 A	docs/development/evidence/recovery-model-reproduction.txt
+A	docs/development/evidence/trial-combined-969c3ae-verify-failure.txt
 A	docs/development/evidence/trial-merges-open-prs.txt
 A	docs/roadmap/NK-LONG_TRACEABILITY.md
 A	docs/security/AI_CONTRIBUTION_POLICY.md
