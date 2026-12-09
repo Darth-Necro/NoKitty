@@ -1,0 +1,28 @@
+[package]
+name = "nokitty-mathref"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97.0"
+license = "Apache-2.0"
+publish = false
+description = "NoKitty mathematical reference models (research and verification only): exact Z_q arithmetic for ML-KEM and ML-DSA, FIPS 203 Compress/Decompress, FIPS 204 Power2Round/Decompose, and exact collision-probability and usage-limit calculators. No cryptography."
+
+# Standalone on purpose, like reference-models/nokitty-refmodel: not a member of the product workspace,
+# not a dependency of any product crate. Product crates may only include its sources into a *test* binary.
+[workspace]
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# The model favours explicit, auditable integer code over idiom; these pedantic lints add noise only.
+cast_possible_truncation = "allow"   # every narrowing/sign-changing cast is preceded by a checked domain bound, noted at the cast
+cast_possible_wrap = "allow"
+cast_sign_loss = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
