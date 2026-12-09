@@ -603,3 +603,28 @@ environment), `cflite_pr.yml` and `cflite_batch.yml` themselves, and corpus pers
 `cflite_pr.yml` runs on this pull request. `cflite_batch.yml` is triggered by schedule and
 `workflow_dispatch`, both of which need the workflow on the default branch, so it cannot run before
 merge.
+
+## Supply-chain hardening record (2026-12-09, Part 2 item 4)
+
+Action pins. Each was resolved with `git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>
+'refs/tags/<tag>^{}'`, then fetched by commit and checked with `git cat-file -t` (`commit`) and
+`git ls-tree` for the action file. Each tag was the newest on its repository on 2026-12-09.
+
+| Action | Tag | Tag object | Commit pinned |
+|---|---|---|---|
+| `ossf/scorecard-action` | v2.6.0 | `56eaeac2…` | `23f22cd43608bae7a1f1fa2603d7314dee9538a5` |
+| `github/codeql-action/upload-sarif` | v4.39.5 | `e274593e…` | `915412ff23e8b7659517e607487dbeae018f2934` |
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C20 | `bash scripts/check-reproducible.sh <work>` | 0 | both builds `1a52c2455d44851faac4fda15a6cda0954380db9769da2cf8a8ad39b7c42677a`; `check-reproducible: identical` |
+| C21 | Control: the same build with `-C debuginfo=2`, run from the checkout and from the copy, first without and then with the script's `--remap-path-prefix` flags | 0 | Without remapping, the two hashes differ (`ed188e56…`, `95ef5571…`). With remapping, they are identical (`017eff81…`). Without debuginfo, the release binary embeds no build path even when unremapped (same hash `1a52c245…`). |
+| C22 | `cargo tree --workspace --locked -d --target all` | 0 | `warning: nothing to print.` (no duplicate versions) |
+| C23 | `cargo deny --locked check advisories bans licenses sources` with `multiple-versions = "deny"` (cargo-deny 0.22.3) | 0 | `advisories ok, bans ok, licenses ok, sources ok` |
+| C24 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+Scorecard was not run locally. Running the downloaded Scorecard CLI (v5.7.0, archive SHA-256
+`3b08ec0a…` matching the release's `scorecard_checksums.txt`) was refused by this session's permission
+check. The findings come from the `Scorecard` workflow run on the pull request instead. On pull
+requests, scorecard-action runs only the file-based checks, locally (`options.go`: `Local = "."` for
+`pull_request`), and publishes nothing (`main.go`).

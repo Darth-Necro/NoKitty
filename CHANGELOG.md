@@ -7,6 +7,13 @@ release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Added (2026-12-09, supply chain)
+
+- OpenSSF Scorecard workflow (`scorecard.yml`) with read-only default permissions and SARIF upload.
+- `scripts/check-reproducible.sh` and a `reproducible` job: the CLI is built twice from clean target
+  directories at different paths, and the SHA-256 of the two binaries must match.
+- `deny.toml`: duplicate crate versions are denied.
+
 ### Added (2026-12-09, continuous fuzzing)
 
 - ClusterFuzzLite (`.clusterfuzzlite/`, `cflite_pr.yml`, `cflite_batch.yml`): 300 s code-change fuzzing
