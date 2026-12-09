@@ -1,0 +1,14 @@
+# Synthetic scenario. A 3-of-5 custodian quorum looks robust, but custodians 1 to 3 keep their share with the
+# same hosting provider. A provider outage makes three custodians unavailable at once, which is already
+# enough to lose the quorum: the nominal redundancy is defeated by one shared dependency.
+event provider_outage 1/50
+event c1_own 1/10
+event c2_own 1/10
+event c3_own 1/10
+event c4 1/10
+event c5 1/10
+gate c1 or c1_own provider_outage
+gate c2 or c2_own provider_outage
+gate c3 or c3_own provider_outage
+gate recovery_unavailable atleast 3 c1 c2 c3 c4 c5
+top recovery_unavailable
