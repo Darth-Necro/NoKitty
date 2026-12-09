@@ -111,13 +111,20 @@ fn encapsulation_key_check_rejects_every_wrong_length_without_panicking() {
     let buf: [u8; 40] = kani::any();
     let len: usize = kani::any();
     kani::assume(len <= 40);
-    for alg in [Algorithm::MlKem512, Algorithm::MlKem768, Algorithm::MlKem1024] {
+    for alg in [
+        Algorithm::MlKem512,
+        Algorithm::MlKem768,
+        Algorithm::MlKem1024,
+    ] {
         match check_encapsulation_key(alg, &buf[..len]) {
             Err(EkCheckError::WrongLength { actual, .. }) => assert_eq!(actual, len),
             other => panic!("short key not refused with WrongLength: {other:?}"),
         }
     }
-    assert_eq!(check_encapsulation_key(Algorithm::MlDsa65, &buf[..len]), Err(EkCheckError::NotMlKem));
+    assert_eq!(
+        check_encapsulation_key(Algorithm::MlDsa65, &buf[..len]),
+        Err(EkCheckError::NotMlKem)
+    );
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -138,7 +145,11 @@ fn oid_decode_is_total_and_accepted_encodings_are_canonical() {
     if let Ok(arcs) = oid::decode(input) {
         assert!(arcs.len() >= 2);
         let again = oid::encode(&arcs).expect("an accepted OID re-encodes");
-        assert_eq!(again.as_slice(), input, "decode then encode is the identity on accepted inputs");
+        assert_eq!(
+            again.as_slice(),
+            input,
+            "decode then encode is the identity on accepted inputs"
+        );
     }
 }
 
@@ -217,5 +228,8 @@ fn defective_two_coefficient_check(ek: &[u8; 3]) -> Option<usize> {
 #[kani::should_panic]
 fn detection_check_a_defective_modulus_check_is_caught() {
     let ek: [u8; 3] = kani::any();
-    assert_eq!(defective_two_coefficient_check(&ek), first_offender_mlkem(&ek, 2));
+    assert_eq!(
+        defective_two_coefficient_check(&ek),
+        first_offender_mlkem(&ek, 2)
+    );
 }

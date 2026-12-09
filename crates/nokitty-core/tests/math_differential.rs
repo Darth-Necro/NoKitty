@@ -14,11 +14,23 @@
     clippy::cast_possible_truncation
 )]
 
-#[allow(dead_code, unreachable_pub, missing_docs, clippy::all, clippy::pedantic)]
+#[allow(
+    dead_code,
+    unreachable_pub,
+    missing_docs,
+    clippy::all,
+    clippy::pedantic
+)]
 #[path = "../../../reference-models/nokitty-mathref/src/zq.rs"]
 mod zq;
 
-#[allow(dead_code, unreachable_pub, missing_docs, clippy::all, clippy::pedantic)]
+#[allow(
+    dead_code,
+    unreachable_pub,
+    missing_docs,
+    clippy::all,
+    clippy::pedantic
+)]
 #[path = "../../../reference-models/nokitty-mathref/src/probability.rs"]
 mod probability;
 
@@ -30,7 +42,11 @@ use nokitty_core::fips203::{self, EkCheckError};
 use nokitty_core::ids::Algorithm;
 use nokitty_core::sizes::mlkem_params;
 
-const KEM_SETS: [Algorithm; 3] = [Algorithm::MlKem512, Algorithm::MlKem768, Algorithm::MlKem1024];
+const KEM_SETS: [Algorithm; 3] = [
+    Algorithm::MlKem512,
+    Algorithm::MlKem768,
+    Algorithm::MlKem1024,
+];
 
 // ---------------------------------------------------------------------------------------------
 // FIPS 203 §7.2 (modulus check): production versus the standard's own formulation.
@@ -41,7 +57,11 @@ const KEM_SETS: [Algorithm; 3] = [Algorithm::MlKem512, Algorithm::MlKem768, Algo
 fn byte_decode12_reduced(bytes: &[u8]) -> Vec<u32> {
     let bit = |i: usize| u32::from((bytes[i / 8] >> (i % 8)) & 1);
     (0..bytes.len() * 8 / 12)
-        .map(|j| zq::MLKEM.reduce(u64::from((0..12).map(|i| bit(12 * j + i) << i).sum::<u32>())))
+        .map(|j| {
+            zq::MLKEM.reduce(u64::from(
+                (0..12).map(|i| bit(12 * j + i) << i).sum::<u32>(),
+            ))
+        })
         .collect()
 }
 
@@ -79,7 +99,11 @@ fn set_coefficient(packed: &mut [u8], pos: usize, v: u16) {
     for i in 0..12 {
         let bit = 12 * pos + i;
         let mask = 1_u8 << (bit % 8);
-        if (v >> i) & 1 == 1 { packed[bit / 8] |= mask } else { packed[bit / 8] &= !mask }
+        if (v >> i) & 1 == 1 {
+            packed[bit / 8] |= mask;
+        } else {
+            packed[bit / 8] &= !mask;
+        }
     }
 }
 
@@ -141,14 +165,20 @@ fn production_modulus_check_agrees_with_the_standard_for_every_value_at_boundary
                 for &e in &edge {
                     let ek = ek_with(k, &[(pos, v), (partner, e)]);
                     // First offender in index order among the two non-zero positions.
-                    let bad = |idx: usize, val: u16| (!standard_accepts_coefficient(u32::from(val))).then_some(idx);
+                    let bad = |idx: usize, val: u16| {
+                        (!standard_accepts_coefficient(u32::from(val))).then_some(idx)
+                    };
                     let expect = match bad(pos.min(partner), if pos < partner { v } else { e })
                         .or_else(|| bad(pos.max(partner), if pos < partner { e } else { v }))
                     {
                         Some(i) => Err(i),
                         None => Ok(()),
                     };
-                    assert_eq!(production(alg, &ek), expect, "{alg:?} pos={pos} v={v} neighbour={e}");
+                    assert_eq!(
+                        production(alg, &ek),
+                        expect,
+                        "{alg:?} pos={pos} v={v} neighbour={e}"
+                    );
                     cases += 1;
                 }
             }
@@ -162,7 +192,9 @@ fn production_modulus_check_equals_the_standard_on_pseudo_random_keys() {
     // Fixed LCG, test-vector selector only (never key material). Mixes valid-only and arbitrary 12-bit values.
     let mut state: u64 = 0x1234_5678_9ABC_DEF0;
     let mut next = || {
-        state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         (state >> 33) as u32
     };
     let (mut ok, mut bad) = (0, 0);
@@ -171,7 +203,13 @@ fn production_modulus_check_equals_the_standard_on_pseudo_random_keys() {
             let (k, ..) = mlkem_params(alg).unwrap();
             let all_valid = round % 2 == 0;
             let mut coeffs: Vec<u16> = (0..256 * k)
-                .map(|_| if all_valid { (next() % 3329) as u16 } else { (next() % 4096) as u16 })
+                .map(|_| {
+                    if all_valid {
+                        (next() % 3329) as u16
+                    } else {
+                        (next() % 4096) as u16
+                    }
+                })
                 .collect();
             if !all_valid && round % 4 == 1 {
                 // sparse corruption of an otherwise valid key: the realistic malformed-key shape
@@ -187,7 +225,10 @@ fn production_modulus_check_equals_the_standard_on_pseudo_random_keys() {
             if expect.is_ok() { ok += 1 } else { bad += 1 }
         }
     }
-    assert!(ok > 50 && bad > 50, "both outcomes must be exercised: ok={ok} bad={bad}");
+    assert!(
+        ok > 50 && bad > 50,
+        "both outcomes must be exercised: ok={ok} bad={bad}"
+    );
 }
 
 #[test]
@@ -203,9 +244,15 @@ fn production_modulus_constant_and_parameters_agree_with_the_model() {
 #[test]
 fn aead_limit_constants_equal_the_derived_values() {
     // SP 800-38D §8.3 random-IV limit: derived as the largest q whose exact pair bound is <= 2^-33.
-    assert_eq!(SP800_38D_RANDOM_IV_LIMIT, probability::gcm_random_iv_limit().unwrap());
+    assert_eq!(
+        SP800_38D_RANDOM_IV_LIMIT,
+        probability::gcm_random_iv_limit().unwrap()
+    );
     // SP 800-38D §5.2.1.1 plaintext limit: derived from the 32-bit counter structure.
-    assert_eq!(SP800_38D_MAX_PLAINTEXT, probability::gcm_max_plaintext_bytes());
+    assert_eq!(
+        SP800_38D_MAX_PLAINTEXT,
+        probability::gcm_max_plaintext_bytes()
+    );
     // NoKitty's own one-shot limit must lie strictly inside the standard's.
     assert!(NOKITTY_ONE_SHOT_MAX < probability::gcm_max_plaintext_bytes());
 }
@@ -214,12 +261,25 @@ fn aead_limit_constants_equal_the_derived_values() {
 fn production_size_gate_has_no_gap_around_the_derived_standard_limit() {
     // Nothing above the standard's bound may pass, and the gate must refuse before the standard would.
     let std_max = probability::gcm_max_plaintext_bytes();
-    for len in [std_max, std_max + 1, std_max - 1, u64::MAX, NOKITTY_ONE_SHOT_MAX + 1] {
-        assert_eq!(check_sizes(len, 0), Err(LimitError::PlaintextTooLarge), "len={len}");
+    for len in [
+        std_max,
+        std_max + 1,
+        std_max - 1,
+        u64::MAX,
+        NOKITTY_ONE_SHOT_MAX + 1,
+    ] {
+        assert_eq!(
+            check_sizes(len, 0),
+            Err(LimitError::PlaintextTooLarge),
+            "len={len}"
+        );
     }
     assert_eq!(check_sizes(NOKITTY_ONE_SHOT_MAX, 0), Ok(()));
     assert_eq!(check_sizes(0, NOKITTY_AAD_MAX), Ok(()));
-    assert_eq!(check_sizes(0, NOKITTY_AAD_MAX + 1), Err(LimitError::AadTooLarge));
+    assert_eq!(
+        check_sizes(0, NOKITTY_AAD_MAX + 1),
+        Err(LimitError::AadTooLarge)
+    );
     assert_eq!(check_sizes(0, u64::MAX), Err(LimitError::AadTooLarge));
 }
 

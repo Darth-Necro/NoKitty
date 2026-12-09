@@ -8,7 +8,12 @@
 //! It does not cover policies outside the built-in profiles or provider states outside the listed
 //! descriptors; those bounds are the scope of the claim.
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::too_many_lines)]
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::too_many_lines
+)]
 
 use nokitty_core::ids::{Algorithm, Operation};
 use nokitty_core::key_lifecycle::KeyState;
@@ -34,24 +39,45 @@ fn full_capabilities() -> Vec<(Algorithm, Operation)> {
 /// and an unknown provider. Capability is always complete, so a denial is attributable to policy.
 fn providers() -> Vec<ProviderDescriptor> {
     let caps = full_capabilities();
-    let mk = |id, version, class| ProviderDescriptor { id, version, class, capabilities: caps.clone() };
+    let mk = |id, version, class| ProviderDescriptor {
+        id,
+        version,
+        class,
+        capabilities: caps.clone(),
+    };
     vec![
         mk(OPENSSL, Version(3, 5, 10), ProviderClass::Operational),
         mk(OPENSSL, Version(3, 0, 13), ProviderClass::Operational),
         mk(LIBOQS, Version(0, 16, 0), ProviderClass::Research),
-        mk(ProviderId("unlisted"), Version(1, 0, 0), ProviderClass::Operational),
+        mk(
+            ProviderId("unlisted"),
+            Version(1, 0, 0),
+            ProviderClass::Operational,
+        ),
     ]
 }
 
 fn key_contexts(alg: Algorithm) -> Vec<Option<KeyContext>> {
     let mut v = vec![None];
     for state in KeyState::ALL {
-        v.push(Some(KeyContext { algorithm: alg, state, origin: KeyOrigin::Generated }));
+        v.push(Some(KeyContext {
+            algorithm: alg,
+            state,
+            origin: KeyOrigin::Generated,
+        }));
     }
-    v.push(Some(KeyContext { algorithm: alg, state: KeyState::Active, origin: KeyOrigin::Imported }));
+    v.push(Some(KeyContext {
+        algorithm: alg,
+        state: KeyState::Active,
+        origin: KeyOrigin::Imported,
+    }));
     // A key for a different algorithm must never authorize.
     let other = Algorithm::ALL[(Algorithm::ALL.iter().position(|a| *a == alg).unwrap() + 1) % 35];
-    v.push(Some(KeyContext { algorithm: other, state: KeyState::Active, origin: KeyOrigin::Generated }));
+    v.push(Some(KeyContext {
+        algorithm: other,
+        state: KeyState::Active,
+        origin: KeyOrigin::Generated,
+    }));
     v
 }
 
@@ -64,7 +90,13 @@ fn for_each_request(times: &[Option<u64>], mut f: impl FnMut(&Request<'_>)) -> u
             for &op in &Operation::ALL {
                 for key in key_contexts(alg) {
                     for &now in times {
-                        f(&Request { algorithm: alg, operation: op, provider: p, key, now });
+                        f(&Request {
+                            algorithm: alg,
+                            operation: op,
+                            provider: p,
+                            key,
+                            now,
+                        });
                         n += 1;
                     }
                 }
@@ -91,7 +123,10 @@ fn restricted_variants(base: &PolicyDocument) -> Vec<(String, PolicyDocument)> {
         if r.operations.len() > 1 {
             let mut d = base.clone();
             d.rules[i].operations.pop();
-            out.push((format!("narrow operations of rule for {:?}", r.algorithm), d));
+            out.push((
+                format!("narrow operations of rule for {:?}", r.algorithm),
+                d,
+            ));
         }
     }
     // (b) add a Deny rule for an algorithm that has no Allow rule (validation refuses allow/deny conflicts)
@@ -101,7 +136,11 @@ fn restricted_variants(base: &PolicyDocument) -> Vec<(String, PolicyDocument)> {
             d.rules.push(Rule {
                 effect: Effect::Deny,
                 algorithm: alg,
-                operations: Operation::ALL.iter().copied().filter(|o| o.applies_to(alg.family())).collect(),
+                operations: Operation::ALL
+                    .iter()
+                    .copied()
+                    .filter(|o| o.applies_to(alg.family()))
+                    .collect(),
             });
             out.push((format!("add deny for {alg:?}"), d));
         }
@@ -133,9 +172,17 @@ fn restricted_variants(base: &PolicyDocument) -> Vec<(String, PolicyDocument)> {
     out
 }
 
-/// Includes the exact expiry instants (1, 1000, 1_000_000) used by the `not_after` variants.
-const TIMES: [Option<u64>; 8] =
-    [None, Some(0), Some(1), Some(999), Some(1_000), Some(1_000_001), Some(1_000_000), Some(2_000_000)];
+/// Includes the exact expiry instants (`1`, `1000`, `1_000_000`) used by the `not_after` variants.
+const TIMES: [Option<u64>; 8] = [
+    None,
+    Some(0),
+    Some(1),
+    Some(999),
+    Some(1_000),
+    Some(1_000_001),
+    Some(1_000_000),
+    Some(2_000_000),
+];
 
 #[test]
 fn restriction_monotonicity_lemma_5_holds_exhaustively_for_the_built_in_profiles() {
@@ -149,7 +196,9 @@ fn restriction_monotonicity_lemma_5_holds_exhaustively_for_the_built_in_profiles
         for_each_request(&TIMES, |r| base_decisions.push(allowed(&base, r)));
         for (what, doc) in restricted_variants(&base_doc) {
             // A restriction that validation refuses is not an installable policy; it proves nothing either way.
-            let Ok(variant) = Policy::new(doc) else { continue };
+            let Ok(variant) = Policy::new(doc) else {
+                continue;
+            };
             let mut i = 0;
             let mut variant_allowed = 0_u64;
             let mut base_allowed = 0_u64;
@@ -165,7 +214,11 @@ fn restriction_monotonicity_lemma_5_holds_exhaustively_for_the_built_in_profiles
                 assert!(
                     !v || b,
                     "restriction `{what}` authorized a request the base policy denied: {:?} {:?} key={:?} provider={:?} now={:?}",
-                    r.algorithm, r.operation, r.key, r.provider.version, r.now
+                    r.algorithm,
+                    r.operation,
+                    r.key,
+                    r.provider.version,
+                    r.now
                 );
             });
             variants_checked += 1;
@@ -174,9 +227,18 @@ fn restriction_monotonicity_lemma_5_holds_exhaustively_for_the_built_in_profiles
             }
         }
     }
-    assert!(variants_checked >= 80, "too few restrictions were installable: {variants_checked}");
-    assert!(total_requests > 1_000_000, "request space unexpectedly small: {total_requests}");
-    assert!(strictly_smaller >= 30, "restrictions must actually remove authority (non-vacuity): {strictly_smaller}");
+    assert!(
+        variants_checked >= 80,
+        "too few restrictions were installable: {variants_checked}"
+    );
+    assert!(
+        total_requests > 1_000_000,
+        "request space unexpectedly small: {total_requests}"
+    );
+    assert!(
+        strictly_smaller >= 30,
+        "restrictions must actually remove authority (non-vacuity): {strictly_smaller}"
+    );
 }
 
 #[test]
@@ -189,7 +251,11 @@ fn the_monotonicity_check_detects_a_widening_change() {
     doc.rules.push(Rule {
         effect: Effect::Allow,
         algorithm: extra,
-        operations: Operation::ALL.iter().copied().filter(|o| o.applies_to(extra.family())).collect(),
+        operations: Operation::ALL
+            .iter()
+            .copied()
+            .filter(|o| o.applies_to(extra.family()))
+            .collect(),
     });
     let widened = Policy::new(doc).expect("widened policy validates");
     let mut violations = 0;
@@ -198,7 +264,10 @@ fn the_monotonicity_check_detects_a_widening_change() {
             violations += 1;
         }
     });
-    assert!(violations > 0, "the comparison would not notice a widening policy");
+    assert!(
+        violations > 0,
+        "the comparison would not notice a widening policy"
+    );
 }
 
 #[test]
@@ -206,11 +275,18 @@ fn default_deny_lemma_3_no_matching_allow_rule_means_no_grant() {
     for base in [default_operational(), strict_operational()] {
         let rules = base.document().rules.clone();
         for_each_request(&TIMES, |r| {
-            let has_allow = rules
-                .iter()
-                .any(|x| x.effect == Effect::Allow && x.algorithm == r.algorithm && x.operations.contains(&r.operation));
+            let has_allow = rules.iter().any(|x| {
+                x.effect == Effect::Allow
+                    && x.algorithm == r.algorithm
+                    && x.operations.contains(&r.operation)
+            });
             if !has_allow {
-                assert!(!allowed(&base, r), "granted without an allow rule: {:?} {:?}", r.algorithm, r.operation);
+                assert!(
+                    !allowed(&base, r),
+                    "granted without an allow rule: {:?} {:?}",
+                    r.algorithm,
+                    r.operation
+                );
             }
         });
     }
@@ -239,17 +315,31 @@ fn grant_soundness_every_allow_names_exactly_the_request_and_satisfies_every_gat
                 for &alg in &Algorithm::ALL {
                     for &op in &Operation::ALL {
                         if (alg, op) != (r.algorithm, r.operation) {
-                            assert!(!g.covers(r.provider.id, alg, op), "grant covers a second operation");
+                            assert!(
+                                !g.covers(r.provider.id, alg, op),
+                                "grant covers a second operation"
+                            );
                         }
                     }
                 }
-                assert!(!g.covers(ProviderId("unlisted"), r.algorithm, r.operation) || r.provider.id == ProviderId("unlisted"));
+                assert!(
+                    !g.covers(ProviderId("unlisted"), r.algorithm, r.operation)
+                        || r.provider.id == ProviderId("unlisted")
+                );
                 // Every gate the grant claims to have passed, re-derived independently from the document.
-                assert!(doc.providers.iter().any(|p| p.id == r.provider.id
-                    && p.class == r.provider.class
-                    && p.accepted.iter().any(|range| range.contains(r.provider.version))));
-                assert!(r.algorithm.security_category().is_none_or(|c| c >= doc.min_category));
-                assert!(doc.mode == Mode::Operational);
+                assert!(doc.providers.iter().any(|p| {
+                    p.id == r.provider.id
+                        && p.class == r.provider.class
+                        && p.accepted
+                            .iter()
+                            .any(|range| range.contains(r.provider.version))
+                }));
+                assert!(
+                    r.algorithm
+                        .security_category()
+                        .is_none_or(|c| c >= doc.min_category)
+                );
+                assert_eq!(doc.mode, Mode::Operational);
                 assert!(r.provider.supports(r.algorithm, r.operation));
                 if let Some(k) = r.key {
                     assert_eq!(k.algorithm, r.algorithm);
