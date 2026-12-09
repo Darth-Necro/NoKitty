@@ -28,7 +28,7 @@ It does not establish that the claim is true.
 
 `review_status` is `none`, `outstanding` or `completed`. A case may be `completed` only with a named reviewer, a
 date and a scope, and the validator refuses a reviewer whose name identifies an AI agent or tool: AI analysis is
-not independent review ([AI_CONTRIBUTION_POLICY.md](../governance/AI_CONTRIBUTION_POLICY.md)). Every case in this
+not independent review ([AI_CONTRIBUTION_POLICY.md](../security/AI_CONTRIBUTION_POLICY.md)). Every case in this
 tree is authored by an AI-assisted session and has `review_status = "outstanding"`.
 
 Evidence that does not exist yet is written down as **outstanding evidence** with a reason. It is never counted.
