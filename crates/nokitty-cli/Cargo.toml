@@ -23,6 +23,7 @@ path = "src/lib.rs"
 
 [dependencies]
 nokitty = { version = "0.1.0", path = "../nokitty" }
+nokitty-assess = { version = "0.1.0", path = "../nokitty-assess" }
 
 [lints]
 workspace = true
