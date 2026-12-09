@@ -493,3 +493,13 @@ The variant list is checked against the `ErrorKind` declaration, and exit codes 
 | B23 | `cargo deny --manifest-path verification/nokitty-bench/Cargo.toml --locked check licenses bans sources advisories` | 0 | `advisories ok, bans ok, licenses ok, sources ok` (first run: `bans FAILED`, wildcard path dependencies; fixed by adding `version = "0.1.0"`) |
 | B24 | `cargo clippy --locked --manifest-path verification/nokitty-bench/Cargo.toml --benches -- -D warnings`; `cargo fmt --manifest-path verification/nokitty-bench/Cargo.toml --check` | 0, 0 | no warnings; formatted |
 | B25 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+## Part 1 delivery gate (2026-12-09, at 31f01b5)
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| B26 | `cargo deny --locked check advisories bans licenses sources` | 0 | `advisories ok, bans ok, licenses ok, sources ok` |
+| B27 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 238 tests passed, 0 ignored` |
+| B28 | `bash scripts/check-public-api.sh` | 0 | both snapshots match (1731 and 369 lines) |
+| B29 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | `ci-asan.sh: all packages passed under AddressSanitizer` |
+| B30 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10 TSan> bash scripts/ci-tsan.sh` | 0 | 93 passed, 0 failed, 0 ignored; `Matched 8 suppressions: 8 race:init_thread_deregister` (S-2 only; the match count varies with thread timing, B4 had 1) |
