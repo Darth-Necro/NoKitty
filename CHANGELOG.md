@@ -7,6 +7,12 @@ release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Added (2026-12-09, mutation testing)
+
+- `scripts/ci-mutants.sh`, `.cargo/mutants.toml` and a weekly, non-blocking `mutants` job in
+  `assurance.yml` (cargo-mutants 27.1.0). Tests added to kill surviving mutants: nokitty-core 86.0 % to
+  723 of 724 non-equivalent mutants caught; facade policy paths 84.7 % to 100 % (`TESTING.md` §6).
+
 ### Fixed (2026-12-09, thread safety)
 
 - The OpenSSL provider leaked the per-thread DRBGs of every worker thread that outlived the provider's

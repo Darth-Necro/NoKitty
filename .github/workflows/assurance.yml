@@ -11,6 +11,8 @@
 #             ThreadSanitizer with a rebuilt std and a TSan-instrumented OpenSSL 3.5.10 (NK-PROV-014).
 # - public-api: the public API of nokitty and nokitty-core compared with the snapshots in api/
 #             (cargo-public-api); any difference without an updated snapshot fails.
+# - mutants:  cargo-mutants on nokitty-core and the facade's policy-enforcement paths; weekly and
+#             manual runs only, non-blocking, report uploaded (scripts/ci-mutants.sh).
 # - coverage: line coverage of the workspace, including the provider tests, as an artifact. No
 #             threshold gate.
 #
@@ -51,6 +53,7 @@ env:
   CARGO_FUZZ_VERSION: 0.13.2
   CARGO_LLVM_COV_VERSION: 0.9.4
   CARGO_PUBLIC_API_VERSION: 0.53.0
+  CARGO_MUTANTS_VERSION: 27.1.0
   OPENSSL_VERSION: 3.5.10
   OPENSSL_SHA256: 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
 
@@ -229,6 +232,59 @@ jobs:
 
       - name: Compare the public API with api/
         run: bash scripts/check-public-api.sh
+
+  mutants:
+    name: Mutation testing (weekly, report only)
+    # Scheduled and manual runs only; never on pull requests. Non-blocking: surviving mutants are a
+    # report to act on (docs/development/TESTING.md), not a merge gate.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Identify runner image
+        id: image
+        run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore OpenSSL install prefix
+        id: ossl-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nokitty-prefix/openssl-${{ env.OPENSSL_VERSION }}
+          key: openssl-${{ env.OPENSSL_VERSION }}-${{ env.OPENSSL_SHA256 }}-${{ steps.image.outputs.id }}
+
+      - name: Build OpenSSL (pinned release tarball, SHA-256 and signature verified)
+        if: steps.ossl-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-build-openssl.sh "$OPENSSL_VERSION" "$OPENSSL_SHA256" "$HOME/nokitty-prefix/openssl-$OPENSSL_VERSION"
+
+      - name: Restore cargo-mutants
+        id: mutants-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-mutants
+          key: cargo-mutants-${{ env.CARGO_MUTANTS_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install cargo-mutants
+        if: steps.mutants-cache.outputs.cache-hit != 'true'
+        run: cargo install cargo-mutants --version "$CARGO_MUTANTS_VERSION" --locked
+
+      - name: Mutation testing
+        run: |
+          export OPENSSL_DIR="$HOME/nokitty-prefix/openssl-$OPENSSL_VERSION"
+          bash scripts/ci-mutants.sh mutants-report
+
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: mutants-report
+          path: mutants-report/*/mutants.out
+          if-no-files-found: warn
 
   coverage:
     name: Coverage (report only)

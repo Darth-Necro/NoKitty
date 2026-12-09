@@ -503,3 +503,21 @@ The variant list is checked against the `ErrorKind` declaration, and exit codes 
 | B28 | `bash scripts/check-public-api.sh` | 0 | both snapshots match (1731 and 369 lines) |
 | B29 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | `ci-asan.sh: all packages passed under AddressSanitizer` |
 | B30 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10 TSan> bash scripts/ci-tsan.sh` | 0 | 93 passed, 0 failed, 0 ignored; `Matched 8 suppressions: 8 race:init_thread_deregister` (S-2 only; the match count varies with thread timing, B4 had 1) |
+
+## Mutation testing record (2026-12-09, Part 2 item 1)
+
+cargo-mutants 27.1.0 (`cargo install cargo-mutants --version 27.1.0 --locked`). Scope, scores and
+the equivalent-mutant reasoning (E-1 to E-5) are in `docs/development/TESTING.md` §6.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C1 | `cargo mutants -p nokitty-core -j 3 --timeout 300 --cargo-arg=--locked` (before the new tests, no `.cargo/mutants.toml`) | not captured | `810 mutants tested: 104 missed, 641 caught, 65 unviable`; score 86.0 % |
+| C2 | Same, after the new tests, no `.cargo/mutants.toml` | not captured | 22 missed, 723 caught, 65 unviable; score 97.0 %; the 22 are E-1 (8), E-2 (2), E-3 (11 on the two stubs), E-4 (1) |
+| C3 | `cargo mutants -p nokitty -f crates/nokitty/src/{context,ops,keys}.rs -j 2 --timeout 300 --cargo-arg=--locked` (before, mock-provider tests only) | not captured | 76 caught, 42 missed, 62 unviable; score 64.4 % |
+| C4 | Same with native tests (`OPENSSL_DIR=<3.5.10>`, `-- -- --include-ignored`), before | not captured | 100 caught, 18 missed, 62 unviable; score 84.7 % |
+| C5 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-mutants.sh <out>` (after; with `.cargo/mutants.toml`) | 2 | core: `789 mutants tested in 9m: 1 missed, 723 caught, 65 unviable` (the one missed is E-4, `keyfile.rs:52:33`, not excluded by design); facade: `179 mutants tested in 2m: 117 caught, 62 unviable`. Exit 2 is cargo-mutants' "missed mutants" status, caused by E-4. The session reported a kernel OOM kill during this run; both scopes still finished with complete counts. |
+| C6 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+C1 to C4 exit statuses were not captured; cargo-mutants exits 2 whenever any mutant is missed, as in
+C5. The C2 split is from that run's `mutants.out/missed.txt`: aead_limits 2, fips203 2, key_formats 1,
+keyfile 12 (11 on the E-3 stubs plus E-4), oid 2, pem 3.
