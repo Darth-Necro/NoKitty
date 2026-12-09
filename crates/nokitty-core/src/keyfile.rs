@@ -3,7 +3,9 @@
 //! Reading refuses any file with a group or other permission bit set (`mode & 0o077 != 0`), checked with `fstat` on
 //! the **open descriptor** so that the check and the read refer to the same file. A symbolic link is refused:
 //! the path is inspected with `lstat` first, and the opened descriptor must name the same device and inode, so
-//! a link swapped in between the two calls is detected. Input is bounded with `take(limit + 1)`.
+//! a link swapped in between the two calls is detected. A path that is not a regular file (directory, FIFO,
+//! socket, device) is refused from the `lstat` result, before `open`: opening a FIFO that has no writer blocks
+//! the caller indefinitely, so the type has to be established first. Input is bounded with `take(limit + 1)`.
 //!
 //! Writing creates the file with mode `0600` and `O_CREAT | O_EXCL` (which does not follow a symbolic link in
 //! the final component, even a dangling one); an existing path is refused. The data is flushed with `fsync`;
@@ -11,7 +13,9 @@
 //!
 //! Limitations: Unix only (on other platforms both functions return `UnsupportedOperation`; no weaker
 //! fallback). File ownership is not checked (that needs `geteuid`, which `std` does not expose); a symbolic
-//! link in a parent directory is followed, as with any path.
+//! link in a parent directory is followed, as with any path. The `lstat` and the `open` are two system calls: a
+//! path replaced by a FIFO between them (which needs write access to the containing directory) can still block
+//! the caller, because avoiding that needs `O_NONBLOCK`, which `std` does not expose portably.
 
 use crate::errors::{Error, ErrorKind};
 use crate::provider::Secret;
@@ -33,6 +37,13 @@ pub fn read_private_key_file(path: &Path, limit: usize) -> Result<Secret<Vec<u8>
         return Err(Error::new(
             ErrorKind::InvalidKey,
             "private key path is a symbolic link",
+        ));
+    }
+    // Before `open`: a FIFO with no writer would block the caller there indefinitely.
+    if !link.file_type().is_file() {
+        return Err(Error::new(
+            ErrorKind::InvalidKey,
+            "private key path is not a regular file",
         ));
     }
     let file = std::fs::File::open(path)
@@ -106,7 +117,7 @@ pub fn create_private_key_file(path: &Path, bytes: &[u8]) -> Result<(), Error> {
 }
 
 /// Write `bytes`, then `flush` (`fsync` for a file). On any failure remove `path`, so no partial secret
-/// remains, and report the failure.
+/// remains, and report the failure and whether the removal worked.
 #[cfg(unix)]
 fn write_or_remove<W: std::io::Write>(
     w: &mut W,
@@ -117,12 +128,14 @@ fn write_or_remove<W: std::io::Write>(
     if w.write_all(bytes).is_ok() && flush(w).is_ok() {
         return Ok(());
     }
-    // Best effort: if removal also fails the caller still gets the error, and the file was created 0600.
-    let _ = std::fs::remove_file(path);
-    Err(Error::new(
-        ErrorKind::InvalidKey,
-        "private key file cannot be written; the partial file was removed",
-    ))
+    // Best effort. The file was created with mode 0600, and the message says if it is still there, because
+    // `O_EXCL` then blocks a retry until the user deletes it.
+    let message = if std::fs::remove_file(path).is_ok() {
+        "private key file cannot be written; the partial file was removed"
+    } else {
+        "private key file cannot be written; the partial file could not be removed"
+    };
+    Err(Error::new(ErrorKind::InvalidKey, message))
 }
 
 /// Unsupported platform: refuse rather than weaken the check.
@@ -223,6 +236,78 @@ mod tests {
         );
     }
 
+    /// Run `f` on another thread. A call that blocks is reported as `None` after ten seconds, instead of hanging
+    /// the whole test run; the reader stuck in `open(2)` is then released through `fifo` so that the thread does
+    /// not outlive the test.
+    fn within_deadline<T: Send + 'static>(
+        fifo: &Path,
+        f: impl FnOnce() -> T + Send + 'static,
+    ) -> Option<T> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(f());
+        });
+        let got = rx.recv_timeout(std::time::Duration::from_secs(10)).ok();
+        if got.is_none() {
+            // Opening the other end completes the rendezvous that the stuck `open(2)` is waiting for.
+            let _ = std::fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .open(fifo);
+        }
+        got
+    }
+
+    #[test]
+    fn a_fifo_is_refused_before_it_is_opened() {
+        // Mode 0600, so the only reason to refuse is the file type, not the permission check.
+        let p = tmp("fifo");
+        let made = std::process::Command::new("mkfifo")
+            .arg("-m")
+            .arg("600")
+            .arg(&p)
+            .status();
+        assert!(
+            made.is_ok_and(|s| s.success()),
+            "the `mkfifo` utility is required by this test"
+        );
+        let probe = p.clone();
+        let got = within_deadline(&p, move || read_private_key_file(&probe, 100));
+        let _ = std::fs::remove_file(&p);
+        let e = got
+            .expect("read_private_key_file blocked in open(2) on a FIFO that has no writer")
+            .unwrap_err();
+        assert_eq!(e.kind(), ErrorKind::InvalidKey);
+        assert!(e.to_string().contains("not a regular file"), "{e}");
+    }
+
+    /// Removes the path when dropped, so that a failing assertion does not leave the file behind.
+    struct Cleanup(PathBuf);
+
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+
+    #[test]
+    fn directories_and_sockets_are_refused_as_not_regular_files() {
+        let socket = tmp("socket");
+        // A socket left by an earlier, aborted run would make `bind` fail with "address in use".
+        let _ = std::fs::remove_file(&socket);
+        let _cleanup = Cleanup(socket.clone());
+        let _listener = std::os::unix::net::UnixListener::bind(&socket).unwrap();
+        for path in [Path::new("/"), socket.as_path()] {
+            let e = read_private_key_file(path, 10).unwrap_err();
+            assert_eq!(e.kind(), ErrorKind::InvalidKey, "{}", path.display());
+            assert!(
+                e.to_string().contains("not a regular file"),
+                "{}: {e}",
+                path.display()
+            );
+        }
+    }
+
     #[test]
     fn symbolic_links_are_refused_for_reading_and_writing() {
         let target = tmp("target");
@@ -290,6 +375,20 @@ mod tests {
         );
         assert!(p.exists());
         let _ = std::fs::remove_file(&p);
+    }
+
+    #[test]
+    fn a_partial_file_that_cannot_be_removed_is_reported_as_such() {
+        // The path does not exist, so the removal after the failed write fails too.
+        let gone = tmp("no-such-directory").join("key");
+        let e = write_or_remove(&mut FailingWriter { accept: 0 }, &gone, b"secret", |_| {
+            Ok(())
+        })
+        .unwrap_err();
+        assert_eq!(e.kind(), ErrorKind::InvalidKey);
+        let text = e.to_string();
+        assert!(text.contains("could not be removed"), "{text}");
+        assert!(!text.contains("was removed"), "{text}");
     }
 
     #[test]
