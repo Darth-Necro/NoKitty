@@ -1,0 +1,21 @@
+{"log":
+ [{"message":
+   ".> LEAN_PATH=/home/user/NoKitty/formal/lean/.lake/build/lib/lean /tmp/claude-0/s/530361905613/scratchpad/lean_dl/x/lean-4.20.0-linux/bin/lean /home/user/NoKitty/formal/lean/NoKittyFormal/Zq.lean -R /home/user/NoKitty/formal/lean -o /home/user/NoKitty/formal/lean/.lake/build/lib/lean/NoKittyFormal/Zq.olean -i /home/user/NoKitty/formal/lean/.lake/build/lib/lean/NoKittyFormal/Zq.ilean -c /home/user/NoKitty/formal/lean/.lake/build/ir/NoKittyFormal/Zq.c --json",
+   "level": "trace"}],
+ "inputs":
+ [["NoKittyFormal.Zq:deps",
+   [["deps",
+     [["nokitty_formal/NoKittyFormal:extraDep",
+       [["@nokitty_formal:extraDep", "1723"]]],
+      ["import oleans", "1723"]]],
+    ["libs",
+     [["import dynlibs", "1723"],
+      ["package external libraries", "1723"],
+      ["module dynlibs", "1723"],
+      ["module plugins", "1723"]]]]],
+  ["Lean 4.20.0, commit 77cfc4d1a4f6ef6651792b781eaa6676b4f3f060",
+   "16311077432335102250"],
+  ["Module.leanArgs: #[]", "1723"],
+  ["/home/user/NoKitty/formal/lean/NoKittyFormal/Zq.lean",
+   "7387700085137534635"]],
+ "depHash": "16823849053699723733"}

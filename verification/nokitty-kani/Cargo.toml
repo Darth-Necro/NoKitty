@@ -1,0 +1,18 @@
+[package]
+name = "nokitty-kani"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Kani bounded-model-checking harnesses over nokitty-core (verification only; compiled only under `cargo kani`)."
+
+# Standalone workspace root: not a member of the product workspace and not a dependency of any product crate.
+[workspace]
+
+[dependencies]
+nokitty-core = { path = "../../crates/nokitty-core" }
+
+[lints.rust]
+unsafe_code = "forbid"
+# `cfg(kani)` is set by `cargo kani`; declare it so ordinary builds do not warn.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
