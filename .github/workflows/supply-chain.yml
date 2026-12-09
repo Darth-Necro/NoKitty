@@ -3,8 +3,11 @@
 name: Supply chain
 
 on:
+  # Branch pushes are covered by the pull_request event; also triggering on push to agent branches ran
+  # every job twice per push to an open pull request. Run a branch without a pull request through
+  # workflow_dispatch.
   push:
-    branches: ["main", "claude/**", "haiku/**"]
+    branches: ["main"]
   pull_request:
   schedule:
     # Weekly, to surface newly published advisories against an unchanged lockfile.
