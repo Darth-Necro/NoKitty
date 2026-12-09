@@ -335,35 +335,18 @@ fn pem_limit_is_128_kib_and_inclusive() {
 
 #[test]
 fn pem_encode_accepts_output_of_exactly_the_limit() {
-    // The armored length grows monotonically with the payload; for each label length, binary-search the
-    // largest payload whose armor fits, and stop at a label for which it fits exactly.
-    let armored = |label: &str, n: usize| {
-        pem::encode(label, &vec![0x5a; n])
+    // With the two-character label `AA`, a 96 765-byte payload armors to exactly MAX_PEM_BYTES. The
+    // pair was found by binary-searching, for each label length from 1 upward, the largest payload
+    // whose armor fits, and taking the first label length for which that armor is exactly the limit.
+    // It is pinned rather than searched here so that the test also runs under Miri, where the search
+    // (about a thousand encodes of up to 128 KiB) exceeds the job's time budget.
+    let armored = |n: usize| {
+        pem::encode("AA", &vec![0x5a; n])
             .map(|p| p.expose_secret().len())
             .map_err(|e| e.kind())
     };
-    let mut found = false;
-    for label_len in 1..64 {
-        let label = "A".repeat(label_len);
-        let (mut lo, mut hi) = (1, MAX_PEM_BYTES);
-        while lo + 1 < hi {
-            let mid = usize::midpoint(lo, hi);
-            if armored(&label, mid).is_ok() {
-                lo = mid;
-            } else {
-                hi = mid;
-            }
-        }
-        if armored(&label, lo) == Ok(MAX_PEM_BYTES) {
-            assert_eq!(
-                armored(&label, lo + 1),
-                Err(ErrorKind::ResourceLimitExceeded)
-            );
-            found = true;
-            break;
-        }
-    }
-    assert!(found, "no label/payload pair gives exactly MAX_PEM_BYTES");
+    assert_eq!(armored(96_765), Ok(MAX_PEM_BYTES));
+    assert_eq!(armored(96_766), Err(ErrorKind::ResourceLimitExceeded));
 }
 
 // -------------------------------------------------------------------------------------- provider
