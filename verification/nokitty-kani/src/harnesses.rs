@@ -156,8 +156,8 @@ fn oid_decode_is_total_and_accepted_encodings_are_canonical() {
 // -------------------------------------------------------------------------------------------------
 // NK-MATH-K06  oid::encode: total on two-arc inputs. Target: encode(&[a0, a1]).
 // Input bounds: every u64 for each of two arcs. Unwinding: 12. Assumptions: none.
-// RESULT ON THE BASE COMMIT: counterexample (arithmetic overflow in `arcs[0] * 40 + arcs[1]`,
-// e.g. arcs = [2, u64::MAX, 0]). The base commit's `encode` does not guard the first subidentifier.
+// EXPECTED ON THE BASE COMMIT (to be confirmed by a run, see ACCEPTANCE.md): counterexample, arithmetic
+// overflow in `arcs[0] * 40 + arcs[1]`, e.g. arcs = [2, u64::MAX]. The base commit's `encode` does not guard the first subidentifier.
 // Draft PR #16 fixes it; this harness stays in `KNOWN_COUNTEREXAMPLES` of scripts/math-verify.sh until
 // that fix is on the base branch, and the script reports loudly when it starts to verify.
 // -------------------------------------------------------------------------------------------------
@@ -166,11 +166,9 @@ fn oid_decode_is_total_and_accepted_encodings_are_canonical() {
 fn oid_encode_is_total_on_two_arcs() {
     let a0: u64 = kani::any();
     let a1: u64 = kani::any();
-    let arcs = [a0, a1];
-    if let Ok(der) = oid::encode(&arcs) {
-        // Whatever encode produces, decode must accept and reproduce (encoder/decoder agreement).
-        assert_eq!(oid::decode(&der).as_deref(), Ok(&arcs[..]));
-    }
+    // Totality only: any panic or arithmetic overflow inside `encode` is a failure. The encoder/decoder
+    // agreement property was dropped from this harness because it exhausted memory (8.5M variables).
+    let _ = oid::encode(&[a0, a1]);
 }
 
 // -------------------------------------------------------------------------------------------------
