@@ -7,6 +7,15 @@ release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Added (2026-12-09, continuous fuzzing)
+
+- ClusterFuzzLite (`.clusterfuzzlite/`, `cflite_pr.yml`, `cflite_batch.yml`): 300 s code-change fuzzing
+  on pull requests; weekly batch fuzzing with the corpus persisted as workflow artifacts, followed by a
+  coverage run. The weekly 30-minute runs in `assurance.yml` moved there.
+- `scripts/fuzz-coverage.sh` and a `fuzz-coverage` job that uploads per-target line coverage.
+- Seed corpora minimized with `cargo fuzz cmin` (oid 34 to 10, pem 9 to 6) with no loss of line,
+  region or function coverage.
+
 ### Added (2026-12-09, defensive health check)
 
 - `nokitty-assess` crate and `nokitty assess cert|pubkey|keyfile`: read-only, local, bounded health check with

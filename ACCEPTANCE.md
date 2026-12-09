@@ -576,3 +576,30 @@ key-file finding was first classed `confirmed-weakness` although the file conten
 | NK-DEF-028 | Existing assurance not weakened | D1 passes with no test, lint or policy change | VERIFIED_LOCAL | Agent 01 |
 | NK-DEF-029 | Independent review completed | None. An agent cannot approve its own work | NOT_STARTED | Owner / Agent 03 |
 | NK-DEF-030 | Useful capability evaluable without trusting experimental crypto | `nokitty assess` runs without any provider; review pending | IN_PROGRESS | Agent 01 area |
+
+## Continuous fuzzing and fuzz coverage record (2026-12-09, Part 2 item 3)
+
+ClusterFuzzLite action `google/clusterfuzzlite/actions/{build_fuzzers,run_fuzzers}` pinned at
+`884713a6c30a92e5e8544c39945cd7cb630abcd1` (v1). Resolved with
+`git ls-remote https://github.com/google/clusterfuzzlite 'refs/tags/v1*'`: `refs/tags/v1` is an
+annotated tag object `82652fb4…`, and `refs/tags/v1^{}` is commit `884713a6…`. Checked with
+`git fetch --depth 1` of that commit, then `git cat-file -t` (`commit`) and
+`git ls-tree FETCH_HEAD actions/` (`build_fuzzers`, `run_fuzzers`). Base image
+`gcr.io/oss-fuzz-base/base-builder-rust` pinned by digest
+`sha256:7fc5f87fad79a719bbc25b759cfb0db7a36b0c0425918cd084c8c854c528e07f`, which is the registry
+digest of `latest` at resolution time.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C10 | `SRC=<tmp>/src OUT=<tmp>/out SANITIZER=address bash -eu .clusterfuzzlite/build.sh` (no Docker; `<tmp>/src/nokitty` is a link to the checkout) | 0 | `$OUT` holds the 6 target binaries and 5 `<target>_seed_corpus.zip` files (`diff_refmodel` has no seeds); `oid_seed_corpus.zip` holds 34 files before minimization |
+| C11 | `bash scripts/fuzz-coverage.sh <out> <committed seeds>` (before cmin) | 0 for the coverage runs | covered/total lines: ek_check 109/1535, oid 117/1535, pem 116/1535, pkcs8 218/1535, spki 232/1535. The first run exited 127 after all reports were written, because `column` is not installed; the script now prints `summary.tsv` with `cat` |
+| C12 | `cargo +nightly-2026-12-05 fuzz cmin <target> <copy of seeds>`, each seeded target | 0 each | oid 34 to 10, pem 9 to 6; spki 6, pkcs8 6, ek_check 3 unchanged |
+| C13 | `bash scripts/fuzz-coverage.sh <out> <minimized seeds>` | 0 | Identical per-target totals. The `TOTAL` rows of `llvm-cov report` (regions, functions, lines) match before and after for oid and pem, and so do the per-file line counts |
+| C14 | `cargo +nightly-2026-12-05 run --locked --example make_seeds` (in `fuzz/`), then `git status --short corpus` | 0 | no untracked or modified seed: the generator reproduces exactly the committed minimized set |
+| C15 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+Not verified locally: the Docker build of `.clusterfuzzlite/Dockerfile` (no Docker daemon in this
+environment), `cflite_pr.yml` and `cflite_batch.yml` themselves, and corpus persistence across runs.
+`cflite_pr.yml` runs on this pull request. `cflite_batch.yml` is triggered by schedule and
+`workflow_dispatch`, both of which need the workflow on the default branch, so it cannot run before
+merge.

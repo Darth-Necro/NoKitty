@@ -2,7 +2,8 @@
 #
 # - fuzz:     libFuzzer targets in fuzz/ (decoders, canonical-encoding properties, and a
 #             differential target against the reference model). Short on pull requests that touch
-#             the decoders; long on the weekly schedule. Crashes are uploaded as artifacts.
+#             the decoders, 60 s per target; long runs are in cflite_batch.yml. Crashes are uploaded.
+# - fuzz-coverage: per-target line coverage of the committed seed corpora (scripts/fuzz-coverage.sh).
 # - miri:     every nokitty-core test under Miri (undefined behavior in safe code and in std usage).
 # - asan:     the OpenSSL provider, facade and CLI tests under AddressSanitizer against a real
 #             OpenSSL 3.5.10, covering the FFI boundary (UNSAFE_INVENTORY.md, NK-PROV-014). The same
@@ -33,6 +34,7 @@ on:
       - "scripts/ci-tsan.sh"
       - "scripts/tsan-suppressions.txt"
       - "scripts/check-public-api.sh"
+      - "scripts/fuzz-coverage.sh"
       - "api/**"
   schedule:
     - cron: "41 3 * * 0"
@@ -60,6 +62,7 @@ env:
 jobs:
   fuzz:
     name: Fuzz (${{ matrix.target }})
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -85,11 +88,10 @@ jobs:
       - name: Run ${{ matrix.target }}
         working-directory: fuzz
         run: |
-          # 60 s per target on pull requests; 30 min per target on the weekly schedule.
-          secs=60
-          if [ "${{ github.event_name }}" = "schedule" ]; then secs=1800; fi
+          # 60 s per target. Long scheduled fuzzing, with a corpus persisted between runs, is in
+          # cflite_batch.yml (ClusterFuzzLite), so this job does not run on the schedule.
           cargo +"$NIGHTLY" fuzz run "${{ matrix.target }}" -- \
-            -max_total_time="$secs" -print_final_stats=1
+            -max_total_time=60 -print_final_stats=1
 
       - name: Upload crash artifacts
         if: failure()
@@ -99,6 +101,37 @@ jobs:
           path: fuzz/artifacts/${{ matrix.target }}/
           retention-days: 30
           if-no-files-found: ignore
+
+  fuzz-coverage:
+    name: Fuzz corpus coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned nightly with llvm-tools and cargo-fuzz
+        run: |
+          rustup toolchain install "$NIGHTLY" --profile minimal --component llvm-tools-preview
+          cargo +"$NIGHTLY" install cargo-fuzz --version "$CARGO_FUZZ_VERSION" --locked
+
+      - name: Cache fuzz build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: fuzz -> target
+
+      - name: Line coverage of the committed seed corpora, per target
+        run: bash scripts/fuzz-coverage.sh fuzz-coverage
+
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: fuzz-coverage
+          path: fuzz-coverage/*.txt
+          retention-days: 30
+          if-no-files-found: error
 
   miri:
     name: Miri (nokitty-core)
