@@ -214,7 +214,7 @@ API change, because the API never names a default algorithm implicitly (`PUBLIC_
 | R-3 | Provider side channels (timing, cache) | Inherited from OpenSSL. NoKitty cannot test constant-time behavior in CI with confidence. | A dudect/ctgrind-style research job (`VERIFICATION_STRATEGY.md` Level 8) |
 | R-4 | DRBG fork safety unconfirmed (A4, C-4) | Documented assumption | When C-4 is closed |
 | R-5 | Provider zeroization on free unconfirmed (C-5) | Documented assumption | When C-5 is closed |
-| R-6 | Platforms other than Linux x86-64 untested | Agent 02 tested a single host | When CI adds AArch64, macOS, Windows |
+| R-6 | Platforms other than Linux untested | Linux AArch64 runs the native provider suite in CI as a non-blocking job: first green run 48253460129 (job 148129315116, commit `116b9f8`, OpenSSL 3.5.10, `check-mandatory-tests: 280 tests passed, 0 ignored`). macOS is non-blocking and had not yet passed on 2026-12-09; Windows is not tested. | When AArch64 is blocking after several green runs, and when macOS and Windows pass |
 | R-7 | Lattice assumptions are younger than RSA/ECC assumptions | Mitigated partially by SLH-DSA (hash-based) planned for v0.2 and by hybrid constructions once standardized | Each registry release |
 | R-8 | No public-key authentication (PKI, trust anchors) in v0.1 | Applications must bind keys to identities themselves | `specifications/TRUST_MANAGEMENT.md`, v0.2+ |
 

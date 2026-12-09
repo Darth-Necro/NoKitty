@@ -655,3 +655,20 @@ lightweight, so the tag points at the commit). Each is the newest tag of its rep
 | C30 | The workflow's build step run locally (`SOURCE_DATE_EPOCH`, the same `RUSTFLAGS`, `OPENSSL_DIR=<3.5.10>`, `cargo build -p nokitty-cli --release --locked --target x86_64-unknown-linux-gnu`), then the package step twice | 0 | two tarballs, both `4e023af73e03546851dd1c81a424ee72ec8528144c45840bfa705d47e9a76c2c`; the binary reports `nokitty 0.1.0` |
 | C31 | `cargo tree -p nokitty-cli --locked -e features --target x86_64-unknown-linux-gnu \| grep -c kat-internal`, and the same for `-p nokitty -e features -e dev` | 0 | 0 matches for the release graph; 1 for the facade with dev edges, so the check detects `kat-internal` when it is present |
 | C32 | `cargo install cargo-cyclonedx --version 0.5.10 --locked`; the workflow's SBOM step | 0 | `CycloneDX nokitty-cli`, 12 components |
+
+## AArch64 and macOS record (2026-12-09, Part 2 item 5)
+
+| Row | Evidence | Result |
+|---|---|---|
+| C35 | CI run 48253460129 (commit `116b9f8`), job 148129315116 `Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)` on `ubuntu-24.04-arm` | success. `uname -m`: `aarch64`. OpenSSL 3.5.10 was configured for `linux-aarch64` after `verified: SHA-256 and OpenPGP signature (primary key B146647E45A7B33947AB226B2A2C87D161692D40)`. `check-mandatory-tests: 280 tests passed, 0 ignored`. |
+| C36 | Same run, job 148129315609 `Native provider (macOS arm64 …)` | failure, as in every earlier run of that job (148124236007, 148094507123). Cause: `the_cli_binary_does_not_link_liboqs` runs `ldd`, which macOS does not have (`run ldd: Os { code: 2, kind: NotFound }`). Fixed: the test uses `otool -L` and expects `libSystem` on macOS; on Linux it still uses `ldd` and expects `libc.so`. `cargo test -p nokitty-cli --locked --test release_features`: 3 passed. |
+
+THREAT_MODEL R-6 and SECURITY_LIMITATIONS SL-8 were updated with C35. Both still record macOS as not
+passing until the fix has a green run.
+
+The release dry run (item 6) could not be started from this session:
+`gh api -X POST repos/Darth-Necro/NoKitty/actions/workflows/release.yml/dispatches -f ref=claude/affectionate-volta-5lnhi1 -F 'inputs[dry_run]=true'`
+returned `HTTP 403 Resource not accessible by integration`. The session's token cannot dispatch
+workflows. GitHub also lists dispatchable workflows from the default branch, which is not `main` (B-1).
+Status: BLOCKED_EXTERNAL. The owner must dispatch `Release` with `dry_run` true once the workflow is on
+the default branch.
