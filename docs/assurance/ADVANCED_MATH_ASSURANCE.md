@@ -5,7 +5,7 @@
 | Requirements | NK-AMATH-001 to NK-AMATH-020 ([REQUIREMENTS.md](../../REQUIREMENTS.md)). Status is tracked in [ACCEPTANCE.md](../../ACCEPTANCE.md), section "Advanced mathematical assurance (NK-AMATH)". |
 | Status | PROPOSED. Written by the implementing lane under the owner directive NK-AMATH of 2026-12-09. Not independently reviewed (NK-AMATH-015). |
 | Base | Branch `claude/gracious-johnson-ob2jel`, stacked on draft PR #16 (`claude/affectionate-volta-5lnhi1`). Written against `09f8fa2`. PR #16's later head `0fbe807` (mutation testing; its code changes are test-only) is merged in. |
-| Extends | Draft PR #17, NK-MATH (`claude/ecstatic-hamilton-m7veap`), unmerged. Inspected at `4d427d3ee4b9…7848`, re-checked at `1f51a8a678e1…a4c9`. This repository uses SHA-256 object IDs. See §1.3. |
+| Extends | Draft PR #17, NK-MATH (`claude/ecstatic-hamilton-m7veap`), unmerged. Inspected at `4d427d3ee4b9…7848`; re-checked at `1f51a8a678e1…a4c9` and `7af28fcf5dc4…1ba3`. This repository uses SHA-256 object IDs. See §1.3. |
 | Code | [`verification/nokitty-amath`](../../verification/nokitty-amath/): verification only. No product crate depends on it. |
 
 The verification codes P, S, G, C, K and U are those of
@@ -71,7 +71,8 @@ The two pull requests touch disjoint paths. The exceptions are the ledgers (`ACC
 Re-check at PR #17's head `1f51a8a678e1` (2026-12-09T07:12Z). Its two newer commits only narrow Kani harness
 bounds: `verification/nokitty-kani/src/harnesses.rs`, `scripts/math-verify.sh` and `MATH_ASSURANCE_PLAN.md`.
 The three fixtures are byte-identical to those at `4d427d3`, and the cross-check still agrees on all 30 rows
-(ACCEPTANCE.md row M10).
+(ACCEPTANCE.md row M10). The next commit, `7af28fcf5dc4` (07:18Z), changes only `harnesses.rs`. The fixtures
+are still identical, and the cross-check gives the same result.
 
 Observation on PR #17 at `4d427d3`, still true at `1f51a8a`: its plan cites an ACCEPTANCE.md section
 "Mathematical assurance (NK-MATH)" (header and §8.2), but its diff does not modify ACCEPTANCE.md. NK-MATH's
