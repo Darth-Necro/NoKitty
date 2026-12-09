@@ -191,9 +191,9 @@ did not run, never as a pass.
    renames and deletions, not every form of rot, and it does not read `#[ignore]`.
 3. **Heuristic reviewer check.** The refusal of AI reviewers is a pattern on the reviewer's name, matching only
    the tokens `agent NN`, `claude`, `chatgpt`, `gpt`, `llm`, `language model`, `copilot`, `gemini`, `ai-assisted`
-   and `automated`. A name such as "an AI agent", "Opus", "Sonnet 5", "Anthropic", "Llama 3" or "DeepSeek" is not
-   refused (measured by the second-pass audit of this branch). A person can defeat it, and it is not a substitute
-   for the owner confirming who reviewed what.
+   and `automated`. A name such as "an AI agent", the name of a model family, or the name of a company that
+   builds models is not refused (measured by the second-pass audit of this branch). A person can defeat it, and
+   it is not a substitute for the owner confirming who reviewed what.
 4. **Six cases.** Eight of the 13 candidate claims are addressed, and the unaddressed ones may be the weakest.
 5. **Single author.** The cases and the validator were written by the same session. The unit tests, the rule
    controls and the negative control reduce the risk that the validator accepts bad input, not the risk that
