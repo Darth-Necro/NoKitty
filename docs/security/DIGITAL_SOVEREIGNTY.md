@@ -36,7 +36,7 @@ the concern of independent review and reproducible builds, which are separate wo
 | Portability: standard formats | Keys, signatures and ciphertexts interoperate with the independent `openssl` command line in both directions | Existing `crates/nokitty-cli/tests/interop.rs` (native, `#[ignore]`d); not re-implemented here | Existing evidence, re-run in the recorded verification |
 | Key ownership: no escrow, no vendor recovery | The command set is closed and contains no export, escrow or recovery command; private keys are written only to the path the user names, mode 0600, never overwritten | CLI help text; `scripts/verify-install.sh`; artifact modes in the runtime workflow | By inspection plus the listed tests. No test searches for "escrow" by name; absence of the feature is the evidence |
 | Read-only local assessment (`nokitty assess`; `NK-DEF-004`, `NK-DEF-007`) | Over 7 workflow steps the command makes no call that modifies the file system, opens neither of the two private-key files it is given (their permissions are read by metadata calls only), and leaves its 8 input entries byte-identical | Runtime phases 1 and 2 and the input re-hash; static `the_assessment_crate_contains_no_write_capable_filesystem_or_process_api`; the crate's own `inspection_never_modifies_its_inputs` | Recorded run. The static layer cannot tell which path is opened (mutant M11, section 8) |
-| Accessibility (core functionality freely usable; plain text) | Fixed output is ASCII with no control or colour sequences; text the program echoes from its arguments or from the files it inspects (file names, PEM labels) cannot inject control or display-altering characters | `plain_output.rs` | Property of the current output. **Not** an accessibility assessment (section 7) |
+| Accessibility (core functionality freely usable; plain text) | Fixed output is ASCII with no control or colour sequences; text the program echoes from its arguments cannot inject control or display-altering characters, and file names and PEM labels in `nokitty assess` reports cannot inject control characters, directional overrides or line separators (zero-width characters are not escaped there; section 3, item 3) | `plain_output.rs` | Property of the current output. **Not** an accessibility assessment (section 7) |
 
 ## 3. Verification architecture
 
@@ -64,6 +64,8 @@ runtime layer (scripts/verify-offline.sh; needs OPENSSL_DIR >= 3.5, strace, Linu
     phase 5  cold offline build
 
 controls      scripts/mutation-sovereignty.sh injects 16 violations into a copy of the tree
+              scripts/mutation-sovereignty-scanner.py injects 14 defects into the scanners' own
+              test-module exclusion
 ```
 
 The layers are complementary on purpose. The static layer bounds the code that *can* run, including paths no
@@ -174,11 +176,21 @@ The recorded run, its environment, the binary digest, the distinct path set and 
 3. An argument that the program echoes may contain printable non-ASCII characters (a user sees their own
    input) but never a control character or a display-altering format character. The tested set covers C0 and C1
    controls, zero-width and directional marks, bidirectional overrides and isolates, the byte-order mark, and
-   the line and paragraph separators. Invalid UTF-8 in an argument is decoded lossily and cannot panic.
+   the line and paragraph separators. An argument that is not valid UTF-8 cannot panic the program or reach the
+   terminal raw. How such an argument is treated is deliberately not asserted: `main` on `main` decodes it
+   lossily, and PR #20 refuses it with exit status 2 (its finding F-002). The first version of this test required
+   the lossy form and failed on a tree that contained PR #20 (section 8.1, row 4).
+4. In `nokitty assess` reports, file names, evidence values and PEM labels read from the input cannot contain
+   a C0 or C1 control character (ESC, CR, LF, NUL, DEL included), a line or paragraph separator, or a
+   bidirectional override or isolate; they appear as `\u{..}` escapes, and the JSON report uses `\uXXXX`.
+   **Not covered:** zero-width characters (U+200B to U+200D, U+2060, U+FEFF), which can hide a character in a
+   name, and a doubled backslash that would make an escape unambiguous. The report writer is the one that PR #20
+   proposes, adopted byte for byte (section 8.1, row 1), and it does not escape them; the probes of this suite
+   therefore leave them out and this document does not claim them.
 
-Item 3 was written for the arguments of the original commands. Extending it to `nokitty assess` found a real
-defect in already-merged code (section 8.1): file names and PEM labels read from untrusted files were printed
-verbatim.
+Items 3 and 4 were written for the arguments of the original commands. Extending them to `nokitty assess` found
+a real defect in already-merged code (section 8.1): file names and PEM labels read from untrusted files were
+printed verbatim.
 
 What this supports: screen readers, serial consoles, pipes and log aggregators receive text with no
 information carried by colour or cursor control. What it does not support: any statement of assistive-technology
@@ -190,7 +202,10 @@ documentation and glossary work of the directive is not started (traceability an
 
 A detector that has never been seen to fire proves nothing. `scripts/mutation-sovereignty.sh` copies the working
 tree to a scratch directory, injects each violation below, and requires the named detector to fail for the
-stated reason. It first requires the unmutated copy to pass everything.
+stated reason. It first requires the unmutated copy to pass everything. The source scanners skip inline test
+modules (section 8.1, row 5); because that exclusion is the one place where a scanner mistake could hide product
+code, `scripts/mutation-sovereignty-scanner.py` injects 14 defects (S1 to S14) into the exclusion logic itself and
+requires a scanner test to fail for each.
 
 | Mutant | Violation | Detected by | Not detected by (documented gap) |
 |---|---|---|---|
@@ -219,14 +234,18 @@ missed. The full output is in the evidence record.
 ### 8.1 Defects and blind spots found while building these checks
 
 These are negative results of this work, recorded because a reviewer should know which of the checks were
-first wrong. The first was in code merged before this work; the other two were blind spots in the checks
-written for it.
+first wrong. The first was in code merged before this work; rows 2 and 3 were blind spots in the checks written
+for it; rows 4 and 5 were found by merging the open PR #20 into a scratch copy of this branch and running the
+whole test suite (`docs/development/evidence/integration-trial-pr20.txt`), and are mistakes in this work's own
+tests, not in PR #20.
 
 | # | Finding | How it was found | State |
 |---|---|---|---|
-| 1 | `nokitty assess` printed file names and PEM labels read from untrusted files verbatim. An ESC, BEL, CR or newline in a file name reached the terminal (colour and cursor control, window retitle, forged report lines); the JSON report escaped C0 controls but passed DEL, the C1 controls and bidirectional and zero-width characters. | New `plain_output` tests failed before the fix: `ESC at byte 192` (file name), `ESC at byte 412` (label read from a file), `control U+0085` (JSON) | Fixed in commit `abda17d` with unit and CLI tests; M13 to M15 restore each original behaviour and require the tests to fail |
+| 1 | `nokitty assess` printed file names and PEM labels read from untrusted files verbatim. An ESC, BEL, CR or newline in a file name reached the terminal (colour and cursor control, window retitle, forged report lines); the JSON report escaped C0 controls but passed DEL, the C1 controls and bidirectional and zero-width characters. | New `plain_output` tests failed before the fix: `ESC at byte 192` (file name), `ESC at byte 412` (label read from a file), `control U+0085` (JSON) | Fixed. Commit `abda17d` fixed it with a stricter writer that also escapes zero-width characters and doubles backslashes. PR #20 fixes the same defect (its finding F-013) in the same function with a narrower character set. This branch now carries PR #20's `report.rs` byte for byte, so the two changes cannot conflict (`git diff` of the file against PR #20's head is empty), and the probes of the tests exclude the characters that the adopted writer does not escape. M13 to M15 restore each original behaviour and require the tests to fail |
 | 2 | The source scan named four crates by hand and silently skipped `nokitty-assess` after it was merged | Merging `main` brought in `nokitty-assess`; reviewing the scan against the workspace members showed it was not scanned (commit `b837ed9`) | Fixed: the scanned directories are derived from the workspace manifest; `every_reviewed_workspace_crate_is_source_scanned` is the control; M12 injects a violation into the formerly skipped crate |
 | 3 | The lock-file test read a hard-coded list of four files although it is named "anywhere in the repository". A locked `reqwest` in `research/recovery-model/Cargo.lock` passed all 15 tests | Found by reviewing the test against the files that exist; reproduced on a copy of the tree before the change (all 15 passed), and the same injection fails the corrected test (see the evidence record) | Fixed: the test walks the repository; `the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory` is the control; M16 |
+| 4 | `invalid_utf8_arguments_are_decoded_lossily_and_cannot_panic` required the program to decode a non-UTF-8 argument lossily (the behaviour of `main`). PR #20 changes that behaviour on purpose: the lossy form lets a command read or create a file other than the one named (its finding F-002). Merged with PR #20 the test failed with the new message `argument 1 is not valid UTF-8`, whichever side supplied `report.rs`. | Trial merge of this branch with PR #20 and a full test run (evidence record above) | Fixed: the test is now `invalid_utf8_arguments_cannot_panic_or_reach_the_terminal` and asserts only what both behaviours satisfy: exit status 2, empty standard output, plain-text standard error, no panic |
+| 5 | `product_sources_contain_no_network_process_or_resolver_api` flagged `Command::new` in two inline unit tests that PR #20 adds (`fileio.rs` and `keyfile.rs` run `mkfifo`). The scan read whole files, so test-only code counted as product code, and merging PR #20 would have turned the build red | The same trial merge | Fixed: the source scans skip inline test modules (`#[cfg(test)]`, `all(test, ..)`) and nothing else; any shape that is not recognized, and any text whose braces do not balance, stays in the scan. The first draft of the logic let `mod tests;` swallow the next braced item and a control that could not fail had not noticed; the next draft's controls let 6 of 14 deliberate defects of the exclusion logic survive (one was unreachable code, since simplified). Both were corrected before this commit, and `scripts/mutation-sovereignty-scanner.py` now kills 14 of 14 |
 
 
 ## 9. Limitations
@@ -267,6 +286,7 @@ cargo test -p nokitty-cli --locked --test sovereignty --test plain_output -- --i
 cargo test -p nokitty-cli --locked --test sovereignty the_provider_ffi_surface -- --nocapture   # section 5 counts
 bash scripts/verify-offline.sh
 bash scripts/mutation-sovereignty.sh
+python3 -B -I scripts/mutation-sovereignty-scanner.py
 python3 -I tools/audit_dependency_sources.py
 ```
 

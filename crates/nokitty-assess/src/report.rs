@@ -75,6 +75,11 @@ impl Report {
     }
 
     /// Plain-text rendering. Severity is spelled out in words; nothing depends on colour.
+    ///
+    /// Strings that come from the inspected input (file names, PEM labels) are chosen by whoever supplied the
+    /// file. Control characters in them are written as `\u{..}` escapes, so that a name or label cannot start a
+    /// terminal control sequence (erase or move the cursor, change the title) or begin a line of its own and
+    /// forge a finding. The JSON rendering escapes them as well.
     #[must_use]
     pub fn to_text(&self) -> String {
         let mut o = String::new();
@@ -87,8 +92,8 @@ impl Report {
             let _ = writeln!(
                 o,
                 "  - {} [{}] objects={} inspection={}",
-                esc(&t.asset),
-                t.kind,
+                plain(&t.asset),
+                plain(t.kind),
                 t.objects_inspected,
                 if t.complete { "complete" } else { "INCOMPLETE" }
             );
@@ -105,18 +110,18 @@ impl Report {
                 o,
                 "[{}] {} ({}, confidence {})",
                 f.severity.as_str().to_uppercase(),
-                f.id,
+                plain(f.id),
                 f.classification.as_str(),
                 f.confidence.as_str()
             );
-            let _ = writeln!(o, "  asset:       {}", esc(&f.asset));
+            let _ = writeln!(o, "  asset:       {}", plain(&f.asset));
             for (k, v) in &f.evidence {
-                let _ = writeln!(o, "  evidence:    {} = {}", esc(k), esc(v));
+                let _ = writeln!(o, "  evidence:    {} = {}", plain(k), plain(v));
             }
-            let _ = writeln!(o, "  standard:    {}", f.standard);
-            let _ = writeln!(o, "  why:         {}", esc(&f.explanation));
-            let _ = writeln!(o, "  what to do:  {}", esc(&f.remediation));
-            let _ = writeln!(o, "  limits:      {}", f.limitations);
+            let _ = writeln!(o, "  standard:    {}", plain(f.standard));
+            let _ = writeln!(o, "  why:         {}", plain(&f.explanation));
+            let _ = writeln!(o, "  what to do:  {}", plain(&f.remediation));
+            let _ = writeln!(o, "  limits:      {}", plain(f.limitations));
             let _ = writeln!(o);
         }
         let _ = writeln!(o, "Summary: {} finding(s).", self.findings.len());
@@ -184,35 +189,34 @@ impl Report {
     }
 }
 
-/// Characters that must not reach a terminal, a log or a pipe unescaped: the C0 and C1 controls (including ESC,
-/// CR, LF, NUL and DEL), the Unicode line and paragraph separators, and the zero-width and bidirectional
-/// formatting characters, which can make one string display as another. File names and PEM labels come from the
-/// caller's environment and from untrusted files, so they can contain any of these.
-fn display_unsafe(c: char) -> bool {
+/// Characters that must not reach a terminal or a log line as themselves: the control characters (newline, which
+/// would let a file name forge a line of the report; escape, which starts terminal control sequences; DEL and the
+/// C1 range), the line and paragraph separators, and the bidirectional formatting characters, which make text
+/// display in a different order than it is stored.
+fn is_unsafe_char(c: char) -> bool {
     c.is_control()
         || matches!(
             c,
-            '\u{061c}'
-                | '\u{200b}'..='\u{200f}'
-                | '\u{2028}'..='\u{202e}'
-                | '\u{2060}'..='\u{2069}'
-                | '\u{feff}'
+            '\u{061C}'
+                | '\u{200E}'
+                | '\u{200F}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202A}'..='\u{202E}'
+                | '\u{2066}'..='\u{2069}'
         )
 }
 
-/// `s` with every display-unsafe character shown as `\u{..}` and every backslash doubled, so an escape is never
-/// ambiguous. Applied to every string of the plain-text report that is not a fixed literal; a newline inside a
-/// file name therefore cannot start a line that looks like a finding.
-fn esc(s: &str) -> Cow<'_, str> {
-    if !s.chars().any(|c| c == '\\' || display_unsafe(c)) {
+/// `s` with every unsafe character written as its `\u{..}` escape. All other characters, backslash included, are
+/// unchanged, so a report about ordinary names is byte-for-byte what it was.
+fn plain(s: &str) -> Cow<'_, str> {
+    if !s.chars().any(is_unsafe_char) {
         return Cow::Borrowed(s);
     }
     let mut o = String::with_capacity(s.len() + 8);
     for c in s.chars() {
-        if c == '\\' {
-            o.push_str("\\\\");
-        } else if display_unsafe(c) {
-            let _ = write!(o, "\\u{{{:x}}}", c as u32);
+        if is_unsafe_char(c) {
+            o.extend(c.escape_unicode());
         } else {
             o.push(c);
         }
@@ -220,8 +224,8 @@ fn esc(s: &str) -> Cow<'_, str> {
     Cow::Owned(o)
 }
 
-/// JSON string literal with RFC 8259 escaping, extended to the characters of [`display_unsafe`] (JSON permits
-/// DEL and the C1 controls raw, but a terminal that prints the document would act on them).
+/// JSON string literal with RFC 8259 escaping, plus `\uXXXX` for every unsafe character (DEL, the C1 range and
+/// the bidirectional formatting characters are valid in JSON but not safe to print).
 fn js(s: &str) -> String {
     let mut o = String::with_capacity(s.len() + 2);
     o.push('"');
@@ -232,7 +236,7 @@ fn js(s: &str) -> String {
             '\n' => o.push_str("\\n"),
             '\r' => o.push_str("\\r"),
             '\t' => o.push_str("\\t"),
-            c if (c as u32) < 0x20 || display_unsafe(c) => {
+            c if is_unsafe_char(c) => {
                 let _ = write!(o, "\\u{:04x}", c as u32);
             }
             c => o.push(c),
@@ -247,68 +251,28 @@ mod tests {
     use super::*;
 
     #[test]
-    fn escaping_covers_controls_separators_format_characters_and_backslash() {
-        assert_eq!(esc("plain caf\u{e9}"), "plain caf\u{e9}");
-        assert!(matches!(esc("plain"), Cow::Borrowed(_)));
-        assert_eq!(esc("a\u{1b}[2Jb"), "a\\u{1b}[2Jb");
-        assert_eq!(esc("x\ny\rz\tw\0"), "x\\u{a}y\\u{d}z\\u{9}w\\u{0}");
-        assert_eq!(esc("del\u{7f}c1\u{85}\u{9b}"), "del\\u{7f}c1\\u{85}\\u{9b}");
-        assert_eq!(esc("rlo\u{202e}x"), "rlo\\u{202e}x");
-        assert_eq!(
-            esc("zw\u{200b}\u{feff}\u{2028}"),
-            "zw\\u{200b}\\u{feff}\\u{2028}"
-        );
-        // A literal backslash is doubled, so the text `\u{1b}` cannot be mistaken for an escaped ESC.
-        assert_eq!(esc("a\\b"), "a\\\\b");
-        assert_eq!(esc("\\u{1b}"), "\\\\u{1b}");
-    }
-
-    #[test]
-    fn the_text_report_escapes_every_string_that_is_not_a_literal() {
-        use crate::finding::{Confidence, Finding};
-        let hostile =
-            "x\n[INFO] NKA-FORGED (informational, confidence high)\u{1b}]0;t\u{7}\u{202e}";
-        let report = Report {
-            targets: vec![Target {
-                asset: hostile.to_owned(),
-                kind: "certificate",
-                objects_inspected: 0,
-                complete: false,
-            }],
-            findings: vec![Finding {
-                id: "NKA-INPUT-001",
-                asset: hostile.to_owned(),
-                classification: Classification::IncompleteInspection,
-                severity: Severity::Low,
-                confidence: Confidence::High,
-                evidence: vec![("k\u{1b}".to_owned(), hostile.to_owned())],
-                standard: "s",
-                explanation: hostile.to_owned(),
-                remediation: hostile.to_owned(),
-                limitations: "l",
-            }],
-            evaluated_at: 0,
-        };
-        let text = report.to_text();
-        assert!(
-            !text.chars().any(|c| c != '\n' && display_unsafe(c)),
-            "{text:?}"
-        );
-        assert!(
-            text.lines().all(|l| !l.starts_with("[INFO] NKA-FORGED")),
-            "{text}"
-        );
-        assert!(text.contains("\\u{1b}]0;t\\u{7}\\u{202e}"));
-        let json = report.to_json();
-        assert!(!json.chars().any(|c| c != '\n' && display_unsafe(c)));
-        assert_eq!(json.lines().count(), 1);
-    }
-
-    #[test]
     fn json_escaping() {
         assert_eq!(
             js("a\"b\\c\n\u{1}\u{2028}é"),
             "\"a\\\"b\\\\c\\n\\u0001\\u2028é\""
+        );
+    }
+
+    #[test]
+    fn json_escapes_del_c1_and_bidirectional_controls() {
+        assert_eq!(
+            js("\u{7f}\u{85}\u{9b}\u{202e}\u{2066}\u{200f}"),
+            "\"\\u007f\\u0085\\u009b\\u202e\\u2066\\u200f\""
+        );
+    }
+
+    #[test]
+    fn text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone() {
+        assert_eq!(plain("a/b c\\d é 日本"), "a/b c\\d é 日本");
+        assert!(matches!(plain("clean"), Cow::Borrowed(_)));
+        assert_eq!(
+            plain("x\u{1b}[2K\ny\u{7f}\u{9b}\u{202e}\u{2028}"),
+            "x\\u{1b}[2K\\u{a}y\\u{7f}\\u{9b}\\u{202e}\\u{2028}"
         );
     }
 }

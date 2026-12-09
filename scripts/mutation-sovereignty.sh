@@ -194,19 +194,19 @@ expect_runtime M12-assess-net-connect 1 "network system calls" 'network-class sy
 restore "$ASSESS_LIB"
 
 echo; echo "==> M13 assess-unescaped-path: the text report prints file names without escaping"
-patch "$ASSESS_REPORT" '"  asset:       {}", esc(&f.asset));' '"  asset:       {}", f.asset);'
+patch "$ASSESS_REPORT" '"  asset:       {}", plain(&f.asset));' '"  asset:       {}", f.asset);'
 expect_static M13-assess-unescaped-path plain_output a_hostile_file_name_cannot_reach_the_terminal_through_assess
 
 restore "$ASSESS_REPORT"
 
 echo; echo "==> M14 assess-unescaped-label: evidence values (PEM labels read from the input) are printed without escaping"
-patch "$ASSESS_REPORT" '"  evidence:    {} = {}", esc(k), esc(v));' '"  evidence:    {} = {}", esc(k), v);'
+patch "$ASSESS_REPORT" '"  evidence:    {} = {}", plain(k), plain(v));' '"  evidence:    {} = {}", plain(k), v);'
 expect_static M14-assess-unescaped-label plain_output hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess
 
 restore "$ASSESS_REPORT"
 
 echo; echo "==> M15 assess-json-c1: the JSON report escapes only the C0 controls and the two separators (the original behaviour)"
-patch "$ASSESS_REPORT" 'c if (c as u32) < 0x20 || display_unsafe(c) => {' "c if (c as u32) < 0x20 || c == '\u{2028}' || c == '\u{2029}' => {"
+patch "$ASSESS_REPORT" 'c if is_unsafe_char(c) => {' "c if (c as u32) < 0x20 || c == '\u{2028}' || c == '\u{2029}' => {"
 expect_static M15-assess-json-c1 plain_output assess_json_escapes_control_and_display_altering_characters
 
 restore "$ASSESS_REPORT"

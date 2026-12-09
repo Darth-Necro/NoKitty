@@ -399,10 +399,222 @@ fn code_part(line: &str) -> &str {
     line
 }
 
-/// Line numbers (1-based) and tokens of forbidden constructs in a source text.
+/// Splits `a, b(c, d), e` at the commas that are not nested inside parentheses.
+fn split_top_level(s: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut depth = 0usize;
+    let mut start = 0;
+    for (i, c) in s.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 => {
+                parts.push(s[start..i].trim());
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    let last = s[start..].trim();
+    if !last.is_empty() {
+        parts.push(last);
+    }
+    parts
+}
+
+/// True when the `cfg` predicate `pred` can hold only in a test build: `test`, an `all(..)` with a test-only
+/// conjunct, or an `any(..)` whose every alternative is test-only. `not(..)`, features, targets and anything
+/// unrecognized are not test-only, so a doubt keeps the code in the scan.
+fn cfg_is_test_only(pred: &str) -> bool {
+    let p = pred.trim();
+    if p == "test" {
+        return true;
+    }
+    if let Some(inner) = p.strip_prefix("all(").and_then(|r| r.strip_suffix(')')) {
+        return split_top_level(inner).into_iter().any(cfg_is_test_only);
+    }
+    if let Some(inner) = p.strip_prefix("any(").and_then(|r| r.strip_suffix(')')) {
+        let parts = split_top_level(inner);
+        return !parts.is_empty() && parts.into_iter().all(cfg_is_test_only);
+    }
+    false
+}
+
+/// Index just past the end of the string literal whose opening `"` is at `quote`. A raw string (`r"`, `r#"`,
+/// `br##"`) ends at the first `"` followed by as many `#` as it opened with; any other string ends at the first
+/// `"` that is not escaped.
+fn string_literal_end(b: &[u8], quote: usize) -> usize {
+    let mut hashes = 0usize;
+    let mut k = quote;
+    while k > 0 && b[k - 1] == b'#' {
+        hashes += 1;
+        k -= 1;
+    }
+    let raw = k > 0
+        && b[k - 1] == b'r'
+        && (k < 2 || !(b[k - 2].is_ascii_alphanumeric() || b[k - 2] == b'_') || b[k - 2] == b'b');
+    let mut i = quote + 1;
+    while i < b.len() {
+        if raw {
+            if b[i] == b'"'
+                && b[i + 1..]
+                    .iter()
+                    .take(hashes)
+                    .filter(|c| **c == b'#')
+                    .count()
+                    == hashes
+            {
+                return i + 1 + hashes;
+            }
+        } else if b[i] == b'\\' {
+            i += 1;
+        } else if b[i] == b'"' {
+            return i + 1;
+        }
+        i += 1;
+    }
+    b.len()
+}
+
+/// Index just past a character literal that starts at the `'` at `tick`, or `tick + 1` when the tick starts a
+/// lifetime or a loop label instead.
+fn char_literal_end(text: &str, tick: usize) -> usize {
+    let b = text.as_bytes();
+    if b.get(tick + 1) == Some(&b'\\') {
+        let mut j = tick + 3;
+        while j < b.len() && b[j] != b'\'' {
+            j += 1;
+        }
+        return (j + 1).min(b.len());
+    }
+    match text[tick + 1..].chars().next() {
+        Some(c) if b.get(tick + 1 + c.len_utf8()) == Some(&b'\'') => tick + 2 + c.len_utf8(),
+        _ => tick + 1,
+    }
+}
+
+/// Byte index just past the `}` that closes the `{` at `open`; `None` when the text ends first. Braces inside
+/// comments, string literals and character literals do not count.
+fn matching_brace_end(text: &str, open: usize) -> Option<usize> {
+    let b = text.as_bytes();
+    let mut depth = 0usize;
+    let mut i = open;
+    while i < b.len() {
+        match b[i] {
+            b'{' => depth += 1,
+            b'}' => {
+                // `depth` is at least 1 here: the walk starts at a `{` and returns when it drops to 0.
+                depth -= 1;
+                if depth == 0 {
+                    return Some(i + 1);
+                }
+            }
+            b'/' if b.get(i + 1) == Some(&b'/') => {
+                while i < b.len() && b[i] != b'\n' {
+                    i += 1;
+                }
+                continue;
+            }
+            b'/' if b.get(i + 1) == Some(&b'*') => {
+                let mut nest = 1usize;
+                i += 2;
+                while i < b.len() && nest > 0 {
+                    if b[i] == b'/' && b.get(i + 1) == Some(&b'*') {
+                        nest += 1;
+                        i += 2;
+                    } else if b[i] == b'*' && b.get(i + 1) == Some(&b'/') {
+                        nest -= 1;
+                        i += 2;
+                    } else {
+                        i += 1;
+                    }
+                }
+                continue;
+            }
+            b'"' => {
+                i = string_literal_end(b, i);
+                continue;
+            }
+            b'\'' => {
+                i = char_literal_end(text, i);
+                continue;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+/// `text` with every inline test-only module (`#[cfg(test)] mod tests { .. }` and the `all(test, ..)` variants)
+/// replaced by spaces, newlines kept, so line numbers do not move. The sovereignty claims are about product
+/// code: a test that launches `mkfifo` is not product behaviour. Only a single-line `#[cfg(..)]` attribute
+/// directly above an inline `mod` item is recognized; every other shape, and any text whose braces do not
+/// balance, stays in the scan, so a doubt never hides code.
+fn without_test_modules(text: &str) -> String {
+    let mut starts = vec![0usize];
+    starts.extend(text.match_indices('\n').map(|(i, _)| i + 1));
+    let line = |k: usize| -> &str {
+        let end = starts.get(k + 1).copied().unwrap_or(text.len());
+        text[starts[k]..end].trim()
+    };
+    let mut out = String::with_capacity(text.len());
+    let mut copied = 0usize;
+    let mut k = 0usize;
+    while k < starts.len() {
+        let attr = line(k);
+        let test_only = attr
+            .strip_prefix("#[cfg(")
+            .and_then(|r| r.strip_suffix(")]"))
+            .is_some_and(cfg_is_test_only);
+        if !test_only {
+            k += 1;
+            continue;
+        }
+        let mut m = k + 1;
+        while m < starts.len() && (line(m).starts_with("#[") || line(m).is_empty()) {
+            m += 1;
+        }
+        let is_module = m < starts.len()
+            && ["mod ", "pub mod ", "pub(crate) mod "]
+                .iter()
+                .any(|p| line(m).starts_with(p));
+        // The module's `{` must be on the same line as `mod`, with no `;` before it: `mod tests;` declares a file
+        // module and must not make the scan swallow the next braced item.
+        let open = if is_module {
+            let header = &text[starts[m]..starts.get(m + 1).copied().unwrap_or(text.len())];
+            header
+                .find('{')
+                .filter(|b| !header[..*b].contains(';'))
+                .map(|b| starts[m] + b)
+        } else {
+            None
+        };
+        let end = open.and_then(|o| matching_brace_end(text, o));
+        let Some(end) = end else {
+            k += 1;
+            continue;
+        };
+        out.push_str(&text[copied..starts[k]]);
+        out.extend(
+            text[starts[k]..end]
+                .chars()
+                .map(|c| if c == '\n' { '\n' } else { ' ' }),
+        );
+        copied = end;
+        while k < starts.len() && starts[k] < end {
+            k += 1;
+        }
+    }
+    out.push_str(&text[copied..]);
+    out
+}
+
+/// Line numbers (1-based) and tokens of forbidden constructs in the product part of a source text.
 fn scan_source(text: &str) -> Vec<(usize, &'static str)> {
+    let product = without_test_modules(text);
     let mut hits = Vec::new();
-    for (n, line) in text.lines().enumerate() {
+    for (n, line) in product.lines().enumerate() {
         let code = code_part(line);
         for (token, _) in FORBIDDEN_SOURCE {
             if code.contains(token) {
@@ -507,6 +719,138 @@ fn the_source_scanner_detects_what_it_is_meant_to_detect() {
     assert!(!scan_source("let u = \"http://x\"; let s = std::net::TcpStream::x();").is_empty());
 }
 
+/// Source texts whose strings, characters and comments hold stray braces; `LAUNCH` stands for a forbidden
+/// construct. Used by `only_inline_test_modules_are_skipped_by_the_source_scans`.
+const CLOSERS: &str = r##"#[cfg(test)]
+mod tests {
+    fn t<'a>(x: &'a str) {
+        let s = "}}"; let c = '}'; let d = '}'; let q = '\''; let e = '\u{7d}';
+        let r = r#"a"b}}"#;
+        // }}
+        /* }} /* }} */ }} */
+    }
+    fn u() { LAUNCH }
+}
+fn product() { LAUNCH }
+"##;
+const OPENERS: &str = r##"#[cfg(test)]
+mod tests {
+    fn t<'a>(x: &'a str) {
+        let s = "{{{"; let c = '{'; let d = '{'; let e = '\u{7b}'; let q = '\'';
+        let r = r#"a"b{{{"#;
+        // {{{
+        /* {{{ /* {{{ */ {{{ */
+    }
+    fn u() { LAUNCH }
+}
+fn product() { LAUNCH }
+"##;
+
+/// Controls for the exclusion of inline test modules. The exclusion exists because PR #20 adds unit tests that
+/// launch `mkfifo` inside `mod tests`; the same tests show that it must stay narrow: a doubt keeps code in the
+/// scan, and nothing outside the module's closing brace is skipped.
+#[test]
+fn only_inline_test_modules_are_skipped_by_the_source_scans() {
+    let launch = "let _ = std::process::Command::new(\"mkfifo\");";
+    let hits = |t: &str| scan_source(t);
+
+    // Skipped: the plain form, the conjunction with another predicate, an intervening attribute, `pub(crate)`.
+    for head in [
+        "#[cfg(test)]\nmod tests {",
+        "#[cfg(all(test, unix))]\nmod tests {",
+        "#[cfg(all(unix, test))]\nmod tests {",
+        "#[cfg(test)]\n#[allow(clippy::pedantic)]\nmod tests {",
+        "#[cfg(test)]\n\npub(crate) mod tests {",
+        "#[cfg(any(test, test))]\nmod tests {",
+    ] {
+        let text = format!("fn product() {{}}\n{head}\n    fn t() {{ {launch} }}\n}}\n");
+        assert!(hits(&text).is_empty(), "must be skipped: {head:?}");
+        // The same module without the attribute is product code and is found.
+        let bare = format!("fn product() {{}}\nmod tests {{\n    fn t() {{ {launch} }}\n}}\n");
+        assert!(!hits(&bare).is_empty(), "control: no attribute");
+    }
+
+    // Kept: a predicate that can hold outside a test build, a feature, a target, a negation, an unparsed form.
+    for head in [
+        "#[cfg(any(test, feature = \"x\"))]\nmod m {",
+        "#[cfg(not(test))]\nmod m {",
+        "#[cfg(unix)]\nmod m {",
+        "#[cfg(feature = \"test\")]\nmod m {",
+        "#[cfg(all(unix, not(test)))]\nmod m {",
+        "#[cfg_attr(test, allow(dead_code))]\nmod m {",
+        "#[cfg(\n    test\n)]\nmod m {",
+    ] {
+        let text = format!("{head}\n    fn t() {{ {launch} }}\n}}\n");
+        assert!(!hits(&text).is_empty(), "must stay in the scan: {head:?}");
+    }
+
+    // Kept: a test-only item that is not an inline module, and a module that is only declared.
+    assert!(!hits(&format!("#[cfg(test)]\nfn helper() {{ {launch} }}\n")).is_empty());
+    assert!(
+        !hits(&format!(
+            "#[cfg(test)]\nmod tests;\nfn product() {{ {launch} }}\n"
+        ))
+        .is_empty(),
+        "a declared-only module must not hide the next item"
+    );
+    assert!(
+        !hits(&format!(
+            "#[cfg(test)]\nmod tests\n{{\n    fn t() {{ {launch} }}\n}}\n"
+        ))
+        .is_empty(),
+        "a module header spread over two lines is not recognized and stays in the scan"
+    );
+
+    // Nothing after the module's closing brace is skipped, and line numbers do not move.
+    let text = format!(
+        "fn a() {{}}\n#[cfg(test)]\nmod tests {{\n    fn t() {{ {launch} }}\n}}\nfn b() {{ std::net::TcpStream::x(); }}\n"
+    );
+    let found = hits(&text);
+    assert!(
+        found.iter().all(|(line, _)| *line == 6) && found.iter().any(|(_, t)| *t == "TcpStream"),
+        "{found:?}"
+    );
+    // Code on the same line after the closing brace is found too.
+    let same = format!("#[cfg(test)]\nmod tests {{ fn t() {{}} }} fn b() {{ {launch} }}\n");
+    assert!(!hits(&same).is_empty());
+    // Two test modules, product code between them.
+    let two = format!(
+        "#[cfg(test)]\nmod a {{ fn t() {{ {launch} }} }}\nfn product() {{ {launch} }}\n#[cfg(test)]\nmod b {{ fn t() {{ {launch} }} }}\n"
+    );
+    let found = hits(&two);
+    assert!(
+        found.iter().all(|(line, _)| *line == 3) && !found.is_empty(),
+        "{found:?}"
+    );
+
+    // Braces inside strings, raw strings, characters, lifetimes and comments neither end the module early nor keep
+    // it open. Each text has `LAUNCH` inside the module (after the function `t`) and after it. Only the second may
+    // be reported. A parser that counts a stray `}` ends the module too soon and exposes the first; one that counts
+    // a stray `{` never finds the end, falls back to scanning everything and exposes the first as well; one that
+    // swallows too much hides the second. The hazards come in pairs of `}}` and `{{{` so that one mistake cannot be
+    // cancelled by another.
+    for (name, text) in [("closers", CLOSERS), ("openers", OPENERS)] {
+        let found = hits(&text.replace("LAUNCH", launch));
+        assert!(
+            !found.is_empty() && found.iter().all(|(line, _)| *line == 11),
+            "{name}: only the line after the module may be reported: {found:?}"
+        );
+    }
+    // A declared-only module followed on the same line by a braced item does not hide that item.
+    assert!(
+        !hits(&format!(
+            "#[cfg(test)]\nmod tests; fn product() {{ {launch} }}\n"
+        ))
+        .is_empty()
+    );
+    // A module whose braces do not balance is not recognized and is scanned.
+    let broken = format!("#[cfg(test)]\nmod tests {{\n    fn t() {{ {launch}\n");
+    assert!(
+        !hits(&broken).is_empty(),
+        "an unbalanced module must stay in the scan"
+    );
+}
+
 /// Constructs that can modify the filesystem, change a file's attributes or launch a program.
 /// `nokitty-assess` is documented as read-only (`docs/development/ASSESSMENT.md` section 2), so none may appear
 /// in its sources. The check is textual: it does not see an aliased import (`use std::fs::write as w`). The
@@ -532,8 +876,9 @@ const WRITE_CAPABLE_SOURCE: &[&str] = &[
 ];
 
 fn write_capable_hits(text: &str) -> Vec<(usize, &'static str)> {
+    let product = without_test_modules(text);
     let mut hits = Vec::new();
-    for (n, line) in text.lines().enumerate() {
+    for (n, line) in product.lines().enumerate() {
         let code = code_part(line);
         for token in WRITE_CAPABLE_SOURCE {
             if code.contains(token) {

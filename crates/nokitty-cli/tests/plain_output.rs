@@ -242,8 +242,14 @@ fn control_characters_in_arguments_cannot_reach_the_terminal() {
     }
 }
 
+/// An argument that is not valid UTF-8 must neither panic the program nor reach the terminal raw.
+///
+/// How the program treats such an argument (decoded lossily, which is what `main` does today, or refused with a
+/// message that shows the bytes escaped, which is what PR #20 changes it to) is deliberately not asserted: an
+/// earlier version of this test required the lossy form, and failed on a tree that contained PR #20's
+/// correction of that very behaviour (finding F-002 there).
 #[test]
-fn invalid_utf8_arguments_are_decoded_lossily_and_cannot_panic() {
+fn invalid_utf8_arguments_cannot_panic_or_reach_the_terminal() {
     use std::os::unix::ffi::OsStrExt;
     for bytes in [&b"\xff\xfe"[..], b"ok\x80ok", b"\xc0\xaf", b"\xed\xa0\x80"] {
         let mut cmd = Command::new(BIN);
@@ -253,8 +259,7 @@ fn invalid_utf8_arguments_are_decoded_lossily_and_cannot_panic() {
         assert_eq!(out.status.code(), Some(2), "{bytes:?}");
         assert!(out.stdout.is_empty());
         assert_plain(&format!("argument {bytes:?}"), &out, Mode::Echo);
-        let err = String::from_utf8(out.stderr).unwrap();
-        assert!(err.contains('\u{fffd}'), "{bytes:?}: {err:?}");
+        assert!(!out.stderr.is_empty(), "{bytes:?}: nothing was reported");
     }
 }
 
@@ -319,9 +324,14 @@ fn assess_fixture(name: &str) -> String {
         .into_owned()
 }
 
-/// File names and PEM labels that try to move the cursor, retitle the window, forge a line, reorder text or hide
-/// characters, plus one harmless non-ASCII name that must pass through unchanged.
-const HOSTILE_NAMES: [&str; 11] = [
+/// File names and PEM labels that try to move the cursor, retitle the window, forge a line or reorder text, plus
+/// one harmless non-ASCII name that must pass through unchanged.
+///
+/// Zero-width characters (U+200B to U+200D, U+2060, U+FEFF) are deliberately not in this list. The report writer in
+/// `nokitty-assess` is the one that PR #20 proposes, adopted here byte for byte so that the two changes cannot
+/// conflict, and it does not escape them. This suite therefore does not claim that it does. The stricter variant
+/// that also escapes them is commit abda17d (see `docs/roadmap/NK-LONG_TRACEABILITY.md` section 2.2).
+const HOSTILE_NAMES: [&str; 10] = [
     "\u{1b}[2J\u{1b}[31mred",
     "line1\nline2",
     "bell\u{7}",
@@ -330,7 +340,6 @@ const HOSTILE_NAMES: [&str; 11] = [
     "c1\u{85}\u{9b}31m",
     "rlo\u{202e}gnp.exe",
     "isolate\u{2066}x\u{2069}",
-    "zero\u{200b}width\u{feff}",
     "separator\u{2028}line",
     "caf\u{e9}",
 ];
