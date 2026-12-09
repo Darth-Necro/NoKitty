@@ -17,8 +17,8 @@ release has been published; every entry below is on `main` and unreleased.
   - exhaustive interleaving checks of the `InvocationBudget` and `StateCell` CAS loops;
   - lifecycle and policy-composition models executed against the production functions;
   - recovery cut-set analysis.
-- `docs/assurance/ADVANCED_MATH_ASSURANCE.md`: plan, proofs, assumptions, and findings F-1, F-2, O-1 and
-  O-2 for Agent 03 review.
+- `docs/assurance/ADVANCED_MATH_ASSURANCE.md`: plan, proofs, assumptions, findings F-1, F-2, O-1 and O-2
+  for Agent 03 review, and O-3 on the NK-DEF accuracy corpus.
 
 ### Added (2026-12-09, mutation testing)
 
