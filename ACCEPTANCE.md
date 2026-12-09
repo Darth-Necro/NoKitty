@@ -1,6 +1,6 @@
 # Acceptance and Evidence Ledger
 
-Last updated 2026-12-06. Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
+Last updated 2026-12-09. Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
 
 ## Status vocabulary
 
@@ -503,3 +503,51 @@ The variant list is checked against the `ErrorKind` declaration, and exit codes 
 | B28 | `bash scripts/check-public-api.sh` | 0 | both snapshots match (1731 and 369 lines) |
 | B29 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | `ci-asan.sh: all packages passed under AddressSanitizer` |
 | B30 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10 TSan> bash scripts/ci-tsan.sh` | 0 | 93 passed, 0 failed, 0 ignored; `Matched 8 suppressions: 8 race:init_thread_deregister` (S-2 only; the match count varies with thread timing, B4 had 1) |
+
+## Advanced mathematical assurance (NK-AMATH) record (2026-12-09)
+
+Owner directive NK-AMATH. Plan, proofs and findings:
+[docs/assurance/ADVANCED_MATH_ASSURANCE.md](docs/assurance/ADVANCED_MATH_ASSURANCE.md) (cited below as
+AMA). Code: `verification/nokitty-amath`. The base is this branch on top of PR #16 at `09f8fa2`. NK-MATH
+(draft PR #17, head `4d427d3ee4b9`) is not merged here; AMA §1.3 reconciles the two.
+
+| ID | Requirement (short) | Status | Evidence | Owner |
+|---|---|---|---|---|
+| NK-AMATH-001 | Composition specifications | IN_PROGRESS | AMA §6.2 is a proposed register over MSM §3. It becomes normative only when Agent 03 adopts it. | Agent 03 |
+| NK-AMATH-002 | Formal lifecycle state models | VERIFIED_LOCAL | M4: `lifecycle_model` (6 tests) and the cell model in `cas_protocols` | Agent 01 lane |
+| NK-AMATH-003 | Concurrent security invariants | VERIFIED_LOCAL | M4, M6. Bounded: up to 3 threads × 2 calls, budget limits 0 to 4 (AMA §5.3). | Agent 01 lane |
+| NK-AMATH-004 | Advanced probability calculations | VERIFIED_LOCAL | M4, M5, M10, M11 | Agent 01 lane |
+| NK-AMATH-005 | Numerical precision | VERIFIED_LOCAL | M4: `extreme_inputs`, `no_catastrophic_cancellation`, enclosure over 2,272 cases | Agent 01 lane |
+| NK-AMATH-006 | Cryptographic safety budgets | VERIFIED_LOCAL | M4 (`aead_limits_budget`, 9 tests), M7, M8. Advisory only; no runtime limit changed. | Agent 01 lane |
+| NK-AMATH-007 | Dependency graph | NOT_STARTED | Required after the inventory/CBOM schema exists (Agent 03, NK-PRO-011). AMA AM-12, D-5. | Agent 03, then Agent 01 |
+| NK-AMATH-008 | Migration optimization | NOT_STARTED | Required after NK-AMATH-007 and a cost model. AMA AM-13. | Agent 03, then Agent 01 |
+| NK-AMATH-009 | Recovery reliability | VERIFIED_LOCAL | M4: `recovery_reliability` (4 tests); finding F-2 | Agent 01 lane |
+| NK-AMATH-010 | Evidence and uncertainty | NOT_STARTED | Deferred to NK-DEF `nokitty-assess` (branch `claude/wizardly-cannon-ms4uwy`, no PR), so as not to build a competing model. AMA AM-14. | NK-DEF lane |
+| NK-AMATH-011 | Information-flow and validation properties | IN_PROGRESS | M4: the authorization boundary over 1,023,120 requests (AMA §5.5). Information flow of secret-bearing types rests on the existing compile-fail doctests and is not re-verified here. | Agent 01 lane |
+| NK-AMATH-012 | Security assumptions register | IN_PROGRESS | AMA §6.1 proposes A8 to A10; §10 codes every source. Several sources are K, among them A10 (PROJECT_STATUS B-9). | Agent 03 |
+| NK-AMATH-013 | Machine-checked proofs | IN_PROGRESS | The finite lifecycle system is decided completely by enumeration (M4). C1 to C3 have written proofs and bounded checks. Theorem prover: blocked (M15, PROJECT_STATUS B-8). | Agent 01 lane |
+| NK-AMATH-014 | Scientific reproducibility | VERIFIED_LOCAL | M1, M4, M5, M10: deterministic, pinned state-space sizes, byte-identical fixture regeneration. Not yet run in CI. | Agent 01 lane |
+| NK-AMATH-015 | Independent technical review | NOT_STARTED | Needs Agent 03 and the owner (AMA OA-2) | Agent 03, owner |
+| NK-AMATH-016 | Existing assurance integration | IN_PROGRESS | AMA §1.3; M10, M11. A permanent differential test follows the PR #17 merge (OA-3). | Agent 01 |
+| NK-AMATH-017 | Research isolation | VERIFIED_LOCAL | M3; M4 (`isolation`, 2 tests) | Agent 01 lane |
+| NK-AMATH-018 | Resource sustainability | VERIFIED_LOCAL | M1 (31 s for the full script); no third-party dependency (M3); $0 | Agent 01 lane |
+| NK-AMATH-019 | Defensive applicability | IMPLEMENTED | AMA §2 maps each implemented package to a defensive problem. Findings F-1, F-2, O-1 and O-2 (AMA §7) are its output. No executable check applies. | Agent 01 lane |
+| NK-AMATH-020 | Scientific integrity | IN_PROGRESS | Depends on NK-AMATH-015 | Agent 03, owner |
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| M1 | `bash scripts/verify.sh`, final run with cargo-deny 0.22.3 and Python 3.13.18 present | 0 | No step was skipped: `git diff --check`, fmt, check, clippy `-D warnings`, test, `cargo doc` with `-D warnings`, CLI `--help` and `--version`, check-docs, vector provenance (11 files), `collision_reference: fixture matches; theorems C1-C3 re-checked on every case`, and cargo deny (M12). Tests: 38 binaries, 236 passed, 0 failed, 65 ignored. B20 had 187 passed and the same 65 ignored; the 49 new tests (M4) account for the difference and none is ignored. Wall time 0m11.519s with a warm build cache. An earlier run without cargo-deny took 0m30.766s. |
+| M2 | `cargo clippy --locked -p nokitty-amath --all-targets -- -D warnings` | 0 | no warnings |
+| M3 | `git diff --text 09f8fa2 -- Cargo.lock`; `cargo check --locked -p nokitty-amath` | 0 | Exactly one new `[[package]]`: `nokitty-amath` 0.1.0, dependencies `["nokitty-core"]`. No other line changed. |
+| M4 | `cargo test --locked -p nokitty-amath` | 0 | 49 passed, 0 failed: 15 unit tests; integration tests `aead_limits_budget` 9, `cas_protocols` 5, `collision_bounds` 7, `collision_reference` 1, `isolation` 2, `lifecycle_model` 6, `recovery_reliability` 4. Pinned sizes: budget model 30 configurations, `Stats { states: 9596, transitions: 33572, terminal_states: 151, max_depth: 16 }`; cell model 2,794 configurations, `Stats { states: 175252, transitions: 356997, terminal_states: 11294, max_depth: 17 }`. |
+| M5 | `python3 verification/nokitty-amath/tools/collision_reference.py --check` (Python 3.13.18) | 0 | `collision_reference: fixture matches; theorems C1-C3 re-checked on every case` |
+| M6 | Within M4: `a_non_atomic_budget_is_caught`, `a_non_atomic_lifecycle_update_resurrects_a_retired_key` | 0 | Both seeded defects are found. Shortest counterexamples: budget history `[0, 1, 1]`; state history `[Active, Retired, Retiring]`. |
+| M7 | `cargo run --locked -q -p nokitty-amath --example aead_budget -- 4294967296 4294967296` | 1 | `Collision probability: at least 4.656e-10 and at most 4.657e-10`; `Verdict: exceeds-mandatory-limit.` (F-1) |
+| M8 | `cargo run --locked -q -p nokitty-amath --example aead_budget -- --json 1073741824` | 0 | JSON ending in `"verdict":"within-budget"}` |
+| M9 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 238 tests passed, 0 ignored`, as in B27 |
+| M10 | `cargo run --locked -q -p nokitty-amath --example nkmath_crosscheck -- <dir>`. `<dir>` holds the three fixtures from `git show 4d427d3ee4b9:reference-models/nokitty-mathref/fixtures/…` (SHA-256 `64a65075…` max_invocations, `404757d3…` collision_bounds, `3648c64d…` birthday_exact). | 0 | `max_invocations: 16 of 16 rows agree`, `collision_bounds: 9 of 9 rows agree`, `birthday_exact: 5 of 5 rows agree` |
+| M11 | Same, after changing `96 32 6074001000` to `96 32 6074001001` in a copy | 1 | `DISAGREE max_invocations: 96 32 6074001001`; `15 of 16 rows agree` |
+| M12 | `cargo deny --locked check advisories bans licenses sources` (cargo-deny 0.22.3; advisory database at commit `35cac1c50546`, dated 2026-12-08) | 0 | `advisories ok, bans ok, licenses ok, sources ok`. Eight `license-not-encountered` warnings, the same allowances as L11. The workspace adds no third-party crate (M3). |
+| M13 | `cargo info loom`, then `tar -xzf loom-0.7.3.crate loom-0.7.3/Cargo.toml` (archive SHA-256 `f1611ddb…77db2d2`) | 0 | `[dependencies.tracing] version = "0.1.27"` and `[dependencies.tracing-subscriber] version = "0.3.8"`, neither optional. `dependency_policy.rs` denies `tracing`. This is the evidence for rejecting Loom (AMA §9). |
+| M14 | Fetching `https://doc.rust-lang.org/std/sync/atomic/index.html` and `https://eel.is/c++draft/intro.races` | failed | `getaddrinfo ENOTFOUND` for both hosts (PROJECT_STATUS B-9) |
+| M15 | Downloading the Lean 4 installer | not run | Refused by the session's permission policy; not retried (PROJECT_STATUS B-8) |
