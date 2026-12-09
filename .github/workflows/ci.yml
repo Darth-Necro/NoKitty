@@ -204,6 +204,57 @@ jobs:
       - name: Provider tests (nokitty-core, nokitty-openssl, facade and CLI, incl. ignored)
         run: OPENSSL_DIR="$HOME/nokitty-prefix/openssl-3.5.10" bash scripts/ci-provider-openssl.sh
 
+  # Linux AArch64 (THREAT_MODEL R-6, SECURITY_LIMITATIONS SL-8). Non-blocking until it has been green
+  # on several runs. Same pinned, SHA-256- and signature-verified OpenSSL 3.5.10 build and the same
+  # provider script as the x86-64 job. The cache key includes the runner architecture.
+  native-linux-arm64:
+    name: Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)
+    runs-on: ubuntu-24.04-arm
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        run: |
+          rustup show active-toolchain
+          rustup component list --installed
+          uname -m
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Identify runner image
+        id: image
+        run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}-${RUNNER_ARCH}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore OpenSSL install prefix
+        id: ossl-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nokitty-prefix/openssl-3.5.10
+          key: openssl-3.5.10-809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03-${{ steps.image.outputs.id }}
+
+      - name: Build OpenSSL 3.5.10 (pinned release tarball, SHA-256 and signature verified)
+        if: steps.ossl-cache.outputs.cache-hit != 'true'
+        run: >-
+          bash scripts/ci-build-openssl.sh
+          3.5.10 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+          "$HOME/nokitty-prefix/openssl-3.5.10"
+
+      - name: Select OpenSSL
+        run: |
+          prefix="$HOME/nokitty-prefix/openssl-3.5.10"
+          LD_LIBRARY_PATH="$prefix/lib" "$prefix/bin/openssl" version -a | head -3
+          echo "OPENSSL_DIR=$prefix" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$prefix/lib" >> "$GITHUB_ENV"
+
+      - name: Provider tests (nokitty-core, nokitty-openssl, facade and CLI, incl. ignored)
+        run: bash scripts/ci-provider-openssl.sh
+
   # Non-blocking research job (OPUS_TO_HAIKU_CONTRACT H-4). liboqs is built dynamic with
   # OQS_USE_OPENSSL=OFF and never linked statically together with libcrypto.a.
   research-oqs:
