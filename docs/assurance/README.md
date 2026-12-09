@@ -103,6 +103,9 @@ recorded run that includes them (for example
 [native-tests-openssl-3.5.10.txt](../development/evidence/native-tests-openssl-3.5.10.txt)), which the case cites
 as a `record`.
 
+A case pins each recorded run it cites by SHA-256 (`pin`), so a record edited after the case was written is
+reported as changed. A record is a captured run and is never edited; a new run is added as a new file.
+
 ## 5. Claim types and the evidence each requires
 
 From [SECURITY_CLAIMS.md](../security/SECURITY_CLAIMS.md) section 3, restated as the validator enforces it. At

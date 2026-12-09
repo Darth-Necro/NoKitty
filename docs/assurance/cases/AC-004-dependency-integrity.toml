@@ -25,13 +25,12 @@ review_status = "outstanding"
 requirements = ["NK-FND-007", "NK-FND-008", "NK-ARCH-012", "NK-VERIFY-041"]
 limitations = [
   "The tests match package names. A malicious crate published under a reviewed name is not detected by them; that is the role of the lock file checksums and of cargo-deny's source policy.",
-  "No test or tool in this case runs cargo-deny. Its advisory and licence verdicts are separate runs, and this case does not establish that they run in CI.",
+  "No test in this case runs cargo-deny. Its verdict is cited from one recorded local run (E11); that run used the advisory database available on the host on 2026-12-09, and a later advisory can change the result. This case does not establish that the check runs in CI.",
   "The source audit that backs the review table is textual (tools/audit_dependency_sources.py). It does not see macro-generated code or build-script output, and a declared network function is not a call.",
   "Build-time crates run arbitrary code in build scripts on the developer's machine. The offline build shows that the build succeeds without a network; it does not show that no build script attempts a connection.",
   "Only lock files named Cargo.lock are scanned.",
 ]
 unresolved = [
-  "The recorded result of a cargo-deny run at this revision is not cited by this case.",
   "Execution of the dependency policy in CI (VERIFIED_CI) is not established here.",
   "Independent review of the reviewed-set table is outstanding (NK-LONG-029).",
 ]
@@ -60,10 +59,11 @@ evidence = ["E4", "E5", "E6"]
 [[argument]]
 id = "S3"
 text = """
-Sources are restricted by configuration: unknown registries and unknown git sources are denied, and the
-dependency-policy command is part of the documented local verification sequence.
+Sources are restricted by configuration: unknown registries and unknown git sources are denied, the
+dependency-policy command is part of the documented local verification sequence, and one recorded run of that
+command on a fresh clone reports advisories, bans, licenses and sources ok.
 """
-evidence = ["E8", "E9", "E10"]
+evidence = ["E8", "E9", "E10", "E11"]
 
 [[evidence]]
 id = "E1"
@@ -118,3 +118,10 @@ id = "E10"
 kind = "script"
 ref = "scripts/verify.sh"
 contains = "cargo deny --locked check advisories bans licenses sources"
+
+[[evidence]]
+id = "E11"
+kind = "record"
+ref = "docs/development/evidence/local-verification-run.txt"
+pin = "sha256:8c4888a03183f5bcad173ffced02afeeccb5c31ec0a5d3c21e7e5be2dcd57235"
+contains = "advisories ok, bans ok, licenses ok, sources ok"

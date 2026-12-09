@@ -98,4 +98,5 @@ ref = "crates/nokitty/tests/openssl_e2e.rs::aead_round_trip_and_tamper_suite_is_
 id = "E7"
 kind = "record"
 ref = "docs/development/evidence/native-tests-openssl-3.5.10.txt"
+pin = "sha256:a120eac2875709edea06632f592ced65906b41d806072b5c5b4aa0098e1b90f0"
 contains = "n6_aead_tamper_every_region_releases_nothing ... ok"
