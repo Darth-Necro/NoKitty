@@ -35,7 +35,7 @@ impl Rng {
     }
 }
 
-/// A random coherent tree with 2 to 9 events, up to 8 inner gates and a top gate over every node that no
+/// A random coherent tree with 2 to 9 events, 1 to 7 inner gates and a top gate over every node that no
 /// other gate uses (so that every node is reachable, as validation requires).
 fn random_model(seed: u64) -> Model {
     const DENOMINATORS: [u128; 7] = [2, 3, 4, 5, 10, 20, 100];
@@ -207,6 +207,6 @@ fn the_generator_exercises_every_gate_kind_and_both_sizes_of_tree() {
     );
     assert!(
         multi_gate > 1000,
-        "trees with shared structure: {multi_gate}"
+        "trees with more than two gates: {multi_gate}"
     );
 }

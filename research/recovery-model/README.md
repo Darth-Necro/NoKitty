@@ -217,7 +217,7 @@ statistics are involved.
 | `scenarios/quorum-with-shared-provider.txt` | A 3-of-5 quorum in which three custodians use one provider. |
 | `scenarios/shared-registrar-quorum.txt` | A 3-of-5 authorization quorum in which one registrar key is shared by all five authorities; the structure and figure reported for NK-AMATH-009 in open PR #19, recomputed here. |
 | `scenarios/*.report.txt` | The report the program prints for each scenario, committed as a regression baseline. A baseline is not evidence of correctness. |
-| Generated models | 3000 pseudo-random coherent trees (seeds 0 to 2999, xorshift generator in `tests/differential.rs`): 2 to 9 events, probabilities with denominators 2, 3, 4, 5, 10, 20, 100, up to 8 inner gates and a top gate. The test also asserts that each gate kind occurs more than 1000 times and that more than 1000 trees have shared structure. |
+| Generated models | 3000 pseudo-random coherent trees (seeds 0 to 2999, xorshift generator in `tests/differential.rs`): 2 to 9 events, probabilities with denominators 2, 3, 4, 5, 10, 20, 100, 1 to 7 inner gates and a top gate. The test also asserts that each gate kind occurs more than 1000 times and that more than 1000 trees have more than two gates. |
 | Negative inputs | Malformed probabilities, names, gates, scenarios, oversize inputs, hostile characters. |
 
 ## 9. Verification methodology
@@ -291,8 +291,11 @@ they exceed 22 cut sets, were required to be refused.
 
 ## 11. Hand derivations
 
-Written before the corresponding expected values were relied on. `tools/crosscheck.py` records them as
-constants and checks them against its own enumeration.
+Derived by hand by the author. `tools/crosscheck.py` records the five scenario values of P(top) (derivations
+1, 2, 3, 4 and 6) as constants and checks them against its own enumeration. The 4-of-8 value of derivation 5
+appears only as a comment in `tests/negative.rs`, and the importances quoted here appear only in this README and
+in the reports the program prints. The order in which the derivations and the expected values were written is
+not recorded: the crate entered the repository in one commit (3658d21), code and tests together.
 
 1. **3 of 5, p = 1/10.** P(at least 3 failures) = 10 p^3 q^2 + 5 p^4 q + p^5 with q = 9/10
    = (10 * 81 + 5 * 9 + 1) / 10^5 = 856 / 10^5 = 107/12500.
@@ -323,13 +326,17 @@ constants and checks them against its own enumeration.
 
 ## 12. Negative results and defects
 
-These were found during this work. They are recorded because the research charter requires negative results
-to be published and because they show where the checking layers earned their place.
+These are the author's account of defects and surprises met during this work. They are recorded because the
+research charter requires negative results to be published and because they show where the checking layers
+earned their place. The crate entered the repository in one commit (3658d21), code and tests together, so no
+earlier state and no failing run is recorded and the account cannot be checked against the history. What can
+be checked is that the regression tests and guards named in the resolutions exist and pass (the evidence
+record of section 14).
 
 | ID | Category | What happened | How it was found | Resolution |
 |---|---|---|---|---|
 | N1 | observation | The first hand derivation of 3-of-6 at p = 1/10 was 3269/2000000. It slipped a factor of ten in the first two binomial terms. | The cut-set method and the oracle agreed with each other on 317/20000 and disagreed with the hand value. A third computation (Python `fractions`) gave 317/20000, and a careful re-derivation (20 p^3 q^3 + 15 p^4 q^2 + 6 p^5 q + p^6 = 0.01585) confirmed it. | Test expectation corrected, with a comment in `tests/known_answers.rs`. Lesson: hand values are an error source too, and a disagreement needs a third computation. |
-| N2 | negative (defect in this tool) | The first version of the binary decided exit status 5 (oracle disagreement) by searching the report text for the word `DISAGREES`. A scenario file named `DISAGREES.txt`, or an event named `DISAGREES`, made it exit 5 although the oracle agreed. | Found by reading `main.rs` while fixing a lint, not by the original tests. Two regression tests were written first and failed against the old code (exit 5 where 0 was correct). | `render` now returns a structured `OracleCheck`; `main` uses the value, never the text. Both regression tests pass. |
+| N2 | negative (defect in this tool) | The first version of the binary decided exit status 5 (oracle disagreement) by searching the report text for the word `DISAGREES`. A scenario file named `DISAGREES.txt`, or an event named `DISAGREES`, made it exit 5 although the oracle agreed. | Found by reading `main.rs` while fixing a lint, not by the original tests (author's account). Two regression tests now cover it; the author reports that they failed against the old code (exit 5 where 0 was correct), and no failing run is recorded. | `render` now returns a structured `OracleCheck`; `main` uses the value, never the text. Both regression tests pass. |
 | N3 | observation | Six further test expectations written during development did not match the implementation: a decimal-expansion case expected to overflow that did not; a muddled first beta-marginal test (replaced by a construction whose top event is exactly "member a lost", plus a separate "either member lost" test); a 30-digit denominator expected to give an out-of-range parse error when it parses and is refused later by the model; the safe label of a file name containing ESC and `[` (it is `a__31mred_.txt`); a hostile-gate-name test whose input never reached the hostile name because the event it referenced was undefined; and an overflow scenario expected to exit 4 that exits 3 because validation refuses it first. | The first was a failing test run; the rest by re-reading the code against the tests before the first run. | Tests corrected before commit, and the exit-4 path is now covered by a separate 4-of-8 scenario. None of these reached a recorded result. |
 | N4 | observation | The self-test inside `crosscheck.py` reported its own "shared dependencies altered" mutation as undetected on the 3-of-5 scenario, because that scenario already had no shared dependencies and the mutation changed nothing. | The self-test's own guard that every mutation must change the report. | Mutation changed so that it always alters the line. The guard stays. |
 | N5 | negative (by design) | Refusals are tested, not merely implemented: 4-of-8 (70 cut sets), five events of probability 1/1,000,000 (denominator product 10^30 > 2^96), a 23rd event, 31-digit numbers, oversize scenarios, unused and unreachable nodes. | `tests/negative.rs`, `tests/cli.rs`. | Behaving as specified. |
@@ -341,10 +348,9 @@ to be published and because they show where the checking layers earned their pla
    still wrong.
 2. Exact method limits: 22 events, 22 minimal cut sets, a denominator product of 2^96. Larger inputs are
    refused, not approximated.
-3. Run time is not bounded by the input. One measured worst case is 16.4 s in a release build for 22
-   events with 22 cut sets (an OR of 22 events, `--check`), on one machine. This is a single data point,
-   not a benchmark. A scenario with 22 events and many gates will take longer because the oracle evaluates
-   every gate for each of 2^22 states.
+3. Run time is not bounded by the input. The oracle evaluates every gate for each of 2^n states of n events,
+   so an input at the limit of 22 events and many gates takes far longer than the recorded scenarios. No timing
+   measurement of such an input is recorded in an evidence record, and none is claimed.
 4. The Rust code is not formally verified. No Kani, Lean or other proof exists for it.
 5. The verification layers are not independent of the author (section 9). The Python re-implementation
    shares the written specification and the author's understanding.
@@ -376,8 +382,8 @@ runs all 51 tests, prints the differential statistics, runs clippy with warnings
 check, compares every scenario report byte for byte with its committed baseline, runs `tools/crosscheck.py`
 against the committed reports and the live binary, and finally tampers with a copy of a report and requires
 the cross-check to reject it. It exits 0 only when every step passed, and 77 when the Python steps could not
-run, which is not a pass. It took about 21 seconds on the authoring machine with a warm build; a cold
-build adds the compile time.
+run, which is not a pass. The recorded run, from a cold build, took under a minute (the started and
+finished lines of the evidence record give the exact times).
 
 Individual commands:
 

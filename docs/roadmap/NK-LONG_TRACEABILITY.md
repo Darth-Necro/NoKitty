@@ -7,8 +7,8 @@
 | Basis | `main` at `83b8526` (PR #18 merged) plus this branch |
 | Open pull requests examined | Draft PRs #16 (`2fda26f`), #17 (`b1175ea`), #19 (`5350ec1`, contains #16's head) and #20 (`09d6db6`); heads fetched 2026-12-09. Measured overlap: section 2.1. |
 | Author | AI-assisted engineering session working in the Agent 01 area. **No human has reviewed this document.** AI analysis is not independent review. |
-| Source | Owner directive "NK-LONGEVITY" (Parts 1 to 36). The directive text is not stored in the repository; Part numbers below refer to it. |
-| Machine-checked | `tools/check_evidence.py` verifies the requirement matrix in section 6 against `REQUIREMENTS.md` and `ACCEPTANCE.md`. It checks consistency, not truth. |
+| Source | Owner directive "NK-LONGEVITY" (Parts 1 to 36). The directive text is not stored in the repository: every reference below to its Parts, field lists, counts and quotations is the author's reading of text that cannot be checked from the tree. |
+| Machine-checked | `tools/check_evidence.py` checks that the same 30 identifiers exist in `REQUIREMENTS.md`, `ACCEPTANCE.md` and the matrix of section 6, that each acceptance condition repeats the requirement text, that disciplines, classifications and statuses are in their vocabularies, and that cited paths and assurance cases exist. It does not check the mapping, work-package or gate columns, or that a cited record concerns the row that cites it. It checks consistency, not truth. |
 | Does not authorize | Any item in section 8 (cryptographic design, external publication, accounts, paid services, repository settings, releases). |
 
 ## 1. Rules of this annex
@@ -34,7 +34,7 @@
 | v0.1 acceptance S1 to S17 | [RELEASE_V0_1.md](../../specifications/RELEASE_V0_1.md); rows in ACCEPTANCE.md "v0.1 acceptance reconciliation" | Owned by Agents 01, 02 and 03; not re-adjudicated here | Unchanged. `NK-LONG-028` records a diff check that no S-row, no NK-FND row and no NK-DEF row changed. |
 | NK-FND-001 to 023 | [REQUIREMENTS.md](../../REQUIREMENTS.md) | Implemented, mostly `VERIFIED_CI` | Unchanged. |
 | NK-PRO-001 to 015 | REQUIREMENTS.md, "Proposed" | Proposals owned by Agent 03 or the owner | Referenced as mapping targets only. |
-| NK-ARCH, NK-INV, NK-CRYPTO, NK-POL, NK-REC, NK-MIG, NK-KEY, NK-VERIFY | [specifications/](../../specifications/ARCHITECTURE_REQUIREMENTS.md) | Agent 03 contracts, ADR-0101 to ADR-0111 accepted by the owner (2026-12-04) | Referenced, never altered. NK-ARCH-010 (no network) and NK-ARCH-014 (no AI in the crypto path) now have executable runtime evidence. |
+| NK-ARCH, NK-INV, NK-CRYPTO, NK-POL, NK-REC, NK-MIG, NK-KEY, NK-VERIFY | [specifications/](../../specifications/ARCHITECTURE_REQUIREMENTS.md) | Agent 03 contracts, ADR-0101 to ADR-0111 accepted by the owner (2026-12-04) | Referenced, never altered. NK-ARCH-010 (no network) now has executable runtime evidence. NK-ARCH-014 (no AI in the crypto path) keeps its "Review" verification: the sovereignty checks show no network system call and no AI-service crate in any lock file, not the absence of a local AI component from a decision path. |
 | NK-DEF-001 to 030 | REQUIREMENTS.md; ACCEPTANCE.md "Defensive health check (NK-DEF) evidence"; [DEFENSIVE_PLAN.md](../development/DEFENSIVE_PLAN.md) | Merged by PR #18. Mixed statuses. | Extended, not duplicated. WP-L3 verifies at system-call level the claims behind NK-DEF-004 and NK-DEF-018 (read-only, no network, key-file contents never opened). It found a defect in the merged code (terminal-escape injection through file names and PEM labels in `nokitty assess` output), now fixed with regression tests. |
 | NK-MATH-001 to 020 | Open draft PR #17 (`claude/ecstatic-hamilton-m7veap`) | **Not on `main`.** Reference models, Kani and Lean harnesses, workflow. | Not edited, not linked (files do not exist on `main`). Measured (section 2.1): no textual conflict, and the merged tree passes the workspace tests and `scripts/verify.sh`. `NK-LONG-012` integrates after PR #17 merges; no parallel infrastructure is built. |
 | NK-AMATH-001 to 020 | Open draft PR #19 (`claude/gracious-johnson-ob2jel`): `REQUIREMENTS.md`, `ACCEPTANCE.md` record, `docs/assurance/ADVANCED_MATH_ASSURANCE.md`, crate `verification/nokitty-amath`. First defining commit `736e7d5` (2026-12-09 07:11:57 UTC). | **Not on `main`.** Stacked on PR #16 (its head contains PR #16's head). On its branch: 9 `VERIFIED_LOCAL`, 1 `IMPLEMENTED`, 7 `IN_PROGRESS`, 3 `NOT_STARTED`, none `VERIFIED_CI`. | Not edited. Earlier revisions of this annex (to `9eb4532`) recorded NK-AMATH as defined nowhere; that statement is withdrawn. Overlapping requirements are mapped in section 2.1. The recovery-model record (WP-L4) does not duplicate NK-AMATH-009: PR #19 analyses the production k-of-n `authorize`, WP-L4 is a generic fault-tree engine with an exhaustive oracle. The scenario `shared-registrar-quorum` restates the case PR #19 reports and recomputes its figure with a second program (an agreement check, not independent review). |
@@ -59,7 +59,7 @@ The table states results from the recorded runs at the revision named in each re
 
 **Merge-time action for PR #16 and PR #19: the dependency pin.** `the_resolved_dependency_universe_is_exactly_the_reviewed_set` (`crates/nokitty-cli/tests/sovereignty.rs`) pins the set of package names in the root `Cargo.lock` and fails on any addition or removal. That is its purpose: a package enters the build only after a review. Merging PR #16 adds 16 names: the workspace member `nokitty-properties` and 15 registry packages (`autocfg`, `bitflags`, `cfg-if`, `chacha20`, `core_detect`, `cpufeatures`, `getrandom`, `num-traits`, `proptest`, `r-efi`, `rand`, `rand_core`, `rand_xorshift`, `regex-syntax`, `unarray`); PR #19 adds one more, `nokitty-amath`. The pin is not weakened and no conditional entry is added. The action is: run `python3 -B -I tools/review_lock_additions.py` on the merged tree, read its output, then add the names to `REVIEWED_UNIVERSE` and set its length. The trial applies exactly that edit mechanically, and only to names for which the tool printed a review section.
 
-What the review of the 15 registry packages shows (`docs/development/evidence/dependency-review-open-prs.txt`): none depends on a network, telemetry or AI-service package; none uses a socket, name-resolution or connection API; `proptest` names `std::net` types to generate values; `proptest` creates directories and opens files for failure persistence and replay; `getrandom` reads the operating system's random source; `cpufeatures` reads CPU feature registers; `autocfg`, a build-time dependency of `num-traits`, starts `rustc` during the build; `r-efi` (UEFI definitions, including network protocol structures) is a dependency of `getrandom` only for `target_os = "uefi"`, so it is locked but not compiled on Linux. The tool is a pattern-based reading aid, not a proof of absence: it does not see macros or generated code. The effective control for the paths that run is `scripts/verify-offline.sh`.
+What the review of the 15 registry packages shows (`docs/development/evidence/dependency-review-open-prs.txt`): none depends on a network, telemetry or AI-service package; none uses a socket, name-resolution or connection API; `proptest` names `std::net` types to generate values; `proptest` creates directories and opens files for failure persistence and replay; `getrandom` reads the operating system's random source; `cpufeatures` reads CPU feature registers; `autocfg`, a build-time dependency of `num-traits`, starts `rustc` during the build; `r-efi` (UEFI definitions, including network protocol structures) is a dependency of `getrandom` 0.4.3 only under `cfg(all(target_os = "uefi", getrandom_backend = "efi_rng"))` (its `Cargo.toml`, line 103), so it is locked but not compiled on Linux. The tool is a pattern-based reading aid, not a proof of absence: it does not see macros or generated code. The effective control for the paths that run is `scripts/verify-offline.sh`.
 
 ### 2.2 What this branch changed because of the open pull requests
 
@@ -76,7 +76,7 @@ Each row is a defect or an overlap in this branch's own work, found by reading t
 
 ## 3. Existing capability assessment (directive Part 35-A)
 
-Evidence is a path that exists in this tree. "Gap" is what the directive asks for that the tree does not contain.
+Evidence is a path that exists at `main` 83b8526, the base of this branch, except where a row names a work package of this branch as addressing the gap. "Gap" is what the directive asks for that `main` does not contain.
 
 | Directive part | Exists | Evidence in the tree | Gap |
 |---|---|---|---|
@@ -85,10 +85,10 @@ Evidence is a path that exists in this tree. "Gap" is what the directive asks fo
 | 6 Interoperability laboratory | Partial | `crates/nokitty-cli/tests/interop.rs` (OpenSSL CLI, native); `crates/nokitty-openssl/tests/der_interop.rs`; `crates/nokitty/tests/acvp.rs` with `vectors/*.provenance.toml`; `research/provider-probes/` (OpenSSL and liboqs); [PROVIDER_COMPATIBILITY.md](../development/PROVIDER_COMPATIBILITY.md) | No matrix that records implementation versions per case; no Botan, Bouncy Castle, RustCrypto or libcrux comparison. Agent 02 domain. |
 | 7 Information preservation | Models only | `crates/nokitty-core/src/migration.rs`, `recovery.rs`, `key_lifecycle.rs`; [MIGRATION_ENGINE.md](../../specifications/MIGRATION_ENGINE.md); [RECOVERY_ENGINE.md](../../specifications/RECOVERY_ENGINE.md); [ENCRYPTED_DATA_FORMATS.md](../../specifications/ENCRYPTED_DATA_FORMATS.md) (deferred, [RELEASE_V0_1.md](../../specifications/RELEASE_V0_1.md) section 2) | No archival integrity model, no manifest verification, no long-term-confidentiality analysis |
 | 8 Cryptographic knowledge base | Compiled registry; prose register | `crates/nokitty-core/src/registry.rs`; [ALGORITHM_REGISTRY.md](../../specifications/ALGORITHM_REGISTRY.md); [STANDARDS_REGISTER.md](../architecture/STANDARDS_REGISTER.md) (with re-verification checklist H-9); [CRYPTOGRAPHIC_INTELLIGENCE.md](../../specifications/CRYPTOGRAPHIC_INTELLIGENCE.md) ("Later") | No machine-readable record with source, revision and verification date. Primary standards hosts are unreachable from the build environment, so verification dates cannot be honestly produced here. |
-| 9 Digital sovereignty | Requirement existed; verification was thin | NK-ARCH-010 and H-5 (`scripts/check-no-research.sh`, `crates/nokitty-core/tests/dependency_policy.rs`) | **Closed by WP-L3:** `crates/nokitty-cli/tests/sovereignty.rs`, `scripts/verify-offline.sh`, `scripts/mutation-sovereignty.sh`, [DIGITAL_SOVEREIGNTY.md](../security/DIGITAL_SOVEREIGNTY.md) |
+| 9 Digital sovereignty | Requirement existed; verification was thin | NK-ARCH-010 and H-5 (`scripts/check-no-research.sh`, `crates/nokitty-core/tests/dependency_policy.rs`) | **Addressed by WP-L3** (NK-LONG-010, NK-LONG-011: `VERIFIED_LOCAL`, Linux x86-64, one host): `crates/nokitty-cli/tests/sovereignty.rs`, `scripts/verify-offline.sh`, `scripts/mutation-sovereignty.sh`, [DIGITAL_SOVEREIGNTY.md](../security/DIGITAL_SOVEREIGNTY.md) |
 | 10 Advanced computer science | State-machine reference models and differential ports | `reference-models/nokitty-refmodel/`; `crates/nokitty-core/tests/refmodel_port.rs`; [STATE_MODELS.md](../../specifications/STATE_MODELS.md); R-E in the research charter (Kani) | Kani, Lean and property tests exist only on open PR #17. No concurrency work beyond what PR #16 adds. |
 | 11 Security architecture modeling | Prose models with some executable constraints | [THREAT_MODEL.md](../../THREAT_MODEL.md); [CRATE_ARCHITECTURE.md](../architecture/CRATE_ARCHITECTURE.md); [FFI_REVIEW.md](../security/FFI_REVIEW.md); [UNSAFE_INVENTORY.md](../security/UNSAFE_INVENTORY.md); `crates/nokitty-cli/tests/release_features.rs` | Trust boundaries for the assessment command are in [ASSESSMENT_PRIVACY.md](../security/ASSESSMENT_PRIVACY.md); no single data-flow model across subsystems |
-| 12 Structured assurance cases | Claim and evidence rules, no cases | [SECURITY_CLAIMS.md](../security/SECURITY_CLAIMS.md) sections 3 and 4 | **Closed for six claims by WP-L2:** `tools/check_evidence.py`, `docs/assurance/cases/` |
+| 12 Structured assurance cases | Claim and evidence rules, no cases | [SECURITY_CLAIMS.md](../security/SECURITY_CLAIMS.md) sections 3 and 4 | **Addressed for six claims by WP-L2, with review outstanding:** `tools/check_evidence.py`, `docs/assurance/cases/` |
 | 13 Disaster-recovery research | Quorum state machine, no reliability mathematics | `crates/nokitty-core/src/recovery.rs`; NK-REC-001 to 004; NK-INV-012 | Fault-tree and common-cause analysis (WP-L4) |
 | 14 Usable security | Exit-code contract and plain output are tested | `crates/nokitty-cli/tests/exit_codes.rs`; `plain_output.rs`; [ERROR_CONTRACT.md](../../specifications/ERROR_CONTRACT.md); findings carry explanation and remediation (NK-DEF-005) | No usability evaluation of any kind |
 | 15 Accessibility and internationalization | Plain text and JSON, no colour dependence, tested | `crates/nokitty-cli/tests/plain_output.rs`; NK-DEF-020 (`IN_PROGRESS`) | No Spanish; no screen-reader or readability assessment |
@@ -108,7 +108,7 @@ Evidence is a path that exists in this tree. "Gap" is what the directive asks fo
    check. A graph says what could be linked, not what a process does. Observing system calls closes that. It also found a real defect in merged code
    (section 2, NK-DEF row).
 2. **Evidence-reference validation (WP-L2).** Documentation drift (a cited test is renamed, a claim outlives its evidence) is the usual way
-   assurance documents become false. A single standard-library validator script turns that into a build failure. No platform is needed.
+   assurance documents become false. A single standard-library validator script turns that into a failure of the local check (`scripts/verify.sh` runs it; no CI workflow does yet, open question Q-5). No platform is needed.
 3. **Exact recovery-reliability model (WP-L4).** Small, deterministic and checkable against an exhaustive oracle. It supports honest advice about shared
    recovery dependencies without touching any cryptographic mechanism.
 
@@ -117,7 +117,7 @@ specification accepted and primary-source access), maintainer handbook (should f
 
 **Unnecessary or harmful as proposed.** Recorded as rejected, with reasons, in section 9.
 
-**Why not adopt more free services.** Free services still add dependencies, privacy exposure and maintenance. Evaluation against the ten criteria of directive Part 24:
+**Why not adopt more free services.** Free services still add dependencies, privacy exposure and maintenance. Evaluation against the ten points the author read in directive Part 24:
 
 | Resource | Purpose | Cost | Privacy and dependency | Decision |
 |---|---|---|---|---|
@@ -151,7 +151,8 @@ ACCEPTANCE.md). It does not wait for any research package.
 
 Columns: identifier, discipline, classification, mapping to existing requirements, work package, gate. The requirement text is in
 [REQUIREMENTS.md](../../REQUIREMENTS.md) and the status in [ACCEPTANCE.md](../../ACCEPTANCE.md). `tools/check_evidence.py` fails when a row is missing,
-when the discipline or classification is outside the vocabulary, or when the three documents disagree about which identifiers exist.
+when the discipline or classification is outside the vocabulary, when the three documents disagree about which identifiers exist, or when an
+acceptance condition does not repeat the requirement text. It does not read the mapping, work-package or gate columns.
 
 | ID | Discipline | Classification | Maps to (existing) | Work package | Gate |
 |---|---|---|---|---|---|
@@ -169,19 +170,19 @@ when the discipline or classification is outside the vocabulary, or when the thr
 | NK-LONG-012 | NK-ASSURE | LONG-TERM RESEARCH | NK-DEF-011; NK-DEF-015; research charter R-E | WP-L14 | After PR #16 and PR #17 merge. No parallel infrastructure. |
 | NK-LONG-013 | NK-ASSURE | REQUIRED AFTER EXISTING DEPENDENCIES | THREAT_MODEL; STATE_MODELS; NK-ARCH-001 to 014; CRATE_ARCHITECTURE | WP-L2, WP-L3 | Models are Agent 03's; executable constraints added where they exist |
 | NK-LONG-014 | NK-ASSURE | REQUIRED NOW | SECURITY_CLAIMS section 3 | WP-L2 | Six cases, validator, negative controls |
-| NK-LONG-015 | NK-ASSURE | REQUIRED NOW | NK-DEF-027; NK-VERIFY-020; H-13 | WP-L2 | Stale and missing references fail the build |
+| NK-LONG-015 | NK-ASSURE | REQUIRED NOW | NK-DEF-027; NK-VERIFY-020; H-13 | WP-L2 | Stale and missing references fail the local check |
 | NK-LONG-016 | NK-PRESERVE | LONG-TERM RESEARCH | NK-REC-001 to 004; NK-INV-012; NK-PRO-013; NK-DEF-014 | WP-L4 | Advisory, read-only. Cryptographic recovery design needs Agent 03. |
 | NK-LONG-017 | NK-HUMAN | REQUIRED NOW | NK-DEF-004; NK-DEF-019; ERROR_CONTRACT; NK-INV-018 | WP-L3 | Non-destructive defaults for the commands in scope; no usability study |
 | NK-LONG-018 | NK-HUMAN | AUTHORIZATION REQUIRED | NK-DEF-019 | WP-L11 | Human participants need the owner's authorization |
-| NK-LONG-019 | NK-HUMAN | REQUIRED NOW | NK-DEF-020 | WP-L3 | Implemented items tested; the rest scoped in section 7. No accessibility certification. |
+| NK-LONG-019 | NK-HUMAN | REQUIRED NOW | NK-DEF-020 | WP-L3 | Implemented items tested; the rest scoped in [DIGITAL_SOVEREIGNTY.md](../security/DIGITAL_SOVEREIGNTY.md) section 7. No accessibility certification. |
 | NK-LONG-020 | NK-HUMAN | DEFERRED | NK-DEF-021 | WP-L12 | After contracts stabilize (DEFENSIVE_PLAN WP-7) |
-| NK-LONG-021 | NK-SUSTAIN | REQUIRED AFTER EXISTING DEPENDENCIES | NK-FND-009; NK-FND-012; CONTRIBUTING; GOVERNANCE | WP-L10 | After PR #16 (`docs/process/`) |
+| NK-LONG-021 | NK-SUSTAIN | REQUIRED AFTER EXISTING DEPENDENCIES | NK-FND-009; NK-FND-012; CONTRIBUTING; GOVERNANCE | WP-L9, WP-L10 | After PR #16 (`docs/process/`) |
 | NK-LONG-022 | NK-SOV | REQUIRED NOW | NK-ARCH-014; AI_RESEARCH_BOUNDARY | WP-L3 | No AI or network service crate anywhere in the lock universe; no runtime dependency |
 | NK-LONG-023 | NK-SUSTAIN | REQUIRED AFTER EXISTING DEPENDENCIES | NK-FND-007; NK-FND-008; NK-VERIFY-041; SUPPLY_CHAIN | WP-L10 | Retirement procedure after the dependency inventory is stable |
 | NK-LONG-024 | NK-SCI | REQUIRED NOW | NK-DEF-027; AGENTS.md; CLAUDE.md | WP-L5 | Policy proposed; owner acceptance required |
 | NK-LONG-025 | NK-SCI | REQUIRED AFTER EXISTING DEPENDENCIES | NK-DEF-022; NK-DEF-024 | WP-L4, WP-L5 | Reproduction instructions exist; actual external reproduction outstanding |
 | NK-LONG-026 | NK-SCI | AUTHORIZATION REQUIRED | RESEARCH_CHARTER section 5; SECURITY.md | WP-L13 | Upstream contact and publication are the owner's decision |
-| NK-LONG-027 | NK-SUSTAIN | REQUIRED NOW | NK-DEF-025; NK-DEF-026; ADR-0003 | WP-L1 to WP-L5 | Diff checks: no workflow, no dependency, no service added |
+| NK-LONG-027 | NK-SUSTAIN | REQUIRED NOW | NK-DEF-025; NK-DEF-026; ADR-0003 | WP-L1 | Diff checks over the change set of WP-L1 to WP-L5: no workflow, no registry dependency, no service added |
 | NK-LONG-028 | NK-ASSURE | REQUIRED NOW | NK-DEF-028; NK-FND-001 to 023; S1 to S17 | WP-L1 | Diff checks against the base |
 | NK-LONG-029 | NK-ASSURE | AUTHORIZATION REQUIRED | NK-DEF-029; NK-PRO-015; SECURITY_CLAIMS section 2 (M-2) | WP-L13 | Outstanding. An agent cannot review its own work as independent. |
 | NK-LONG-030 | NK-SUSTAIN | LONG-TERM RESEARCH | NK-DEF-003; NK-DEF-030 | none | Measured only over time; no status above `IN_PROGRESS` is meaningful now |
@@ -194,12 +195,12 @@ Classification vocabulary: REQUIRED NOW, REQUIRED AFTER EXISTING DEPENDENCIES, L
 |---|---|---|---|---|---|---|---|
 | WP-L1 | Consolidated annex, ledger registration | NK-ASSURE | REQUIRED NOW | 027, 028 | 01 | none (documentation) | Done |
 | WP-L2 | Evidence-reference validator and six assurance cases | NK-ASSURE | REQUIRED NOW | 002, 013 to 015 | 01 | none | Done |
-| WP-L3 | Digital-sovereignty and offline verification; assess hardening | NK-SOV | REQUIRED NOW | 003, 010, 011, 017, 019, 022 | 01 | none | Done |
+| WP-L3 | Digital-sovereignty and offline verification; assess hardening | NK-SOV | REQUIRED NOW | 003, 010, 011, 013, 017, 019, 022 | 01 | none | Done |
 | WP-L4 | Recovery-reliability model (research record) | NK-PRESERVE | LONG-TERM RESEARCH | 001, 003, 016, 025 | 01 (model); 03 for any cryptographic use | none for the advisory model | Done (model only) |
 | WP-L5 | `CITATION.cff`, AI contribution policy, ADR-0301 | NK-SCI | REQUIRED NOW | 024, 025 | 01 | Policy and ADR need owner acceptance | Drafted (proposed) |
 | WP-L6 | Interoperability matrix generator and independent-implementation comparison | NK-INTEROP | REQUIRED AFTER EXISTING DEPENDENCIES | 004, 005 | 02 | none beyond Agent 02's contract | Not started: Agent 02 domain and needs native providers |
 | WP-L7 | Knowledge-record schema and validator | NK-SCI | REQUIRED AFTER EXISTING DEPENDENCIES | 008, 009 | 01 | CRYPTOGRAPHIC_INTELLIGENCE accepted | Not started: primary sources unreachable, so verification dates cannot be produced honestly |
-| WP-L8 | Archival-integrity and migration research | NK-PRESERVE | LONG-TERM RESEARCH (signed manifests and renewal: AUTHORIZATION REQUIRED) | 006, 007 | 03 | Agent 03 contract, owner | Not started |
+| WP-L8 | Archival-integrity and migration research | NK-PRESERVE | LONG-TERM RESEARCH (signed manifests and renewal: AUTHORIZATION REQUIRED) | 001, 006, 007 | 03 | Agent 03 contract, owner | Not started |
 | WP-L9 | Reproducible-build experiment | NK-SUSTAIN | REQUIRED AFTER EXISTING DEPENDENCIES | 021 | 01 | Release workflow approval | Not started |
 | WP-L10 | Maintainer handbook, retirement procedure | NK-SUSTAIN | REQUIRED AFTER EXISTING DEPENDENCIES | 021, 023 | 01 | none | Deferred until PR #16 merges |
 | WP-L11 | Usability protocol and human study | NK-HUMAN | AUTHORIZATION REQUIRED | 018 | owner | Participants, privacy | Not started; nothing simulated and called a study |
@@ -226,7 +227,7 @@ Fields not listed for a package do not apply. "Maintenance burden" is an estimat
 | Paths | `tools/check_evidence.py`, `tools/check_rule_controls.py`, `tools/tests/`, `docs/assurance/`, `scripts/check-evidence.sh` |
 | Privacy, security | Reads repository files only; rejects absolute paths and paths that escape the repository. |
 | Computation | Milliseconds. |
-| Verification | 35 validator unit tests and 5 harness tests; each of the validator's 48 rules removed in turn must fail a test (`tools/check_rule_controls.py`); run on the repository; stale-evidence negative control on a temporary copy. |
+| Verification | 36 validator unit tests and 5 harness tests; each of the validator's 49 rules removed in turn must fail a test (`tools/check_rule_controls.py`); run on the repository; stale-evidence negative control on a temporary copy. |
 | Negative tests | Missing file, renamed test, changed pin, status overclaim, AI reviewer, missing limitations, ledger mismatch (each is a unit test). |
 | Maintenance | One script and one directory of case files. |
 | Cost | None. |
@@ -265,7 +266,7 @@ Fields not listed for a package do not apply. "Maintenance burden" is an estimat
 | Paths | `research/recovery-model/` |
 | Security | Advisory and read-only. It performs no cryptographic operation and recovers nothing. |
 | Negative results | Recorded in the research README, including the cases where the model refuses input. |
-| Verification | Model equals oracle on exhaustive small instances; clean-clone reproduction recorded under `docs/development/evidence/`. |
+| Verification | The model equals the exhaustive oracle on 3000 generated trees of 2 to 9 events (cut sets on all 3000, probabilities and importances on 2934); clean-clone reproduction recorded under `docs/development/evidence/`. |
 | Cost | None. |
 | Limits | Independent-failure and beta-factor assumptions are stated; probabilities are inputs, not measurements. |
 
@@ -275,7 +276,7 @@ Fields not listed for a package do not apply. "Maintenance burden" is an estimat
 |---|---|---|
 | New cryptographic algorithms, protocols, parameters, key or envelope formats, trust anchors | `CLAUDE.md` Boundaries; AGENT_COORDINATION authority matrix; NK-PRO-001 to 015 name Agent 03 as decision owner | Nothing here defines any. Signed manifests, signature renewal, timestamping, signed knowledge updates and encrypted archival formats stay unimplemented until an Agent 03 contract is approved. |
 | Provider and native integration | Agent 02 authority | WP-L6 waits for Agent 02. |
-| Workflow edits | AGENT_COORDINATION: CI changes by pull request reviewed by Agent 01; permission or trigger changes need the owner | No workflow is edited. Wiring `scripts/verify-offline.sh` and `scripts/check-evidence.sh` into CI is an owner-approved follow-up (open question Q-5). |
+| Workflow edits | AGENT_COORDINATION: CI changes by pull request reviewed by Agent 01; permission or trigger changes need the owner | No workflow is edited. The existing CI already runs `cargo test --workspace --locked` (so the new Rust tests), `scripts/check-docs.sh` (the new documents) and `scripts/ci-provider-openssl.sh`, whose mandatory-test gate reads `scripts/mandatory-tests.txt`; this change adds one line to that list (`provider_dependent_commands_are_plain_text`), so CI will then require that test. The new shell and Python checks (`scripts/verify-offline.sh`, `scripts/check-evidence.sh`, the recovery-model reproduction) run in no workflow; wiring them is an owner-approved follow-up (open question Q-5). |
 | Repository settings, branch protection, secrets | `CLAUDE.md` | Untouched. |
 | External publication, accounts, Zenodo, DOI, upstream contact, institutional claims | Directive Parts 5, 22 and 23; owner authority | Nothing published. `CITATION.cff` is a file in the repository only. |
 | Governance documents (AI contribution policy, ADR-0301) | `docs/decisions/README.md`: an agent does not accept its own ADR | Both are **Proposed**. |
@@ -291,9 +292,9 @@ Fields not listed for a package do not apply. "Maintenance burden" is an estimat
 | One repository or crate per discipline | ADR-0108 fixes the crate architecture; directive Part 26 itself says the disciplines are labels | ADR-0108; `docs/decisions/README.md` |
 | New database or service for the knowledge base | Violates NK-ARCH-010 and the zero-cost target; a few hundred records fit in version-controlled text | Directive Part 8 ("avoid unnecessary databases") |
 | A graphical interface | No backend contract justifies it; DEFENSIVE_PLAN already rejects it | DEFENSIVE_PLAN section 2 |
-| Distributed trust, replication or timestamping network | Needs a protocol (Agent 03) and network infrastructure (NK-ARCH-010) | RELEASE_V0_1.md section 2 |
+| Distributed trust, replication or timestamping network | Needs a protocol (Agent 03) and network infrastructure, which NK-ARCH-010 excludes for v0.1 | NK-ARCH-010 (`specifications/ARCHITECTURE_REQUIREMENTS.md`); RELEASE_V0_1.md section 2 defers network services in general |
 | A commercial assurance-case platform | Adds cost and a vendor; a validated text format is enough | Directive Part 12 |
-| Describing the AI analysis as peer review | False under SECURITY_CLAIMS section 4 item 4 | SECURITY_CLAIMS.md |
+| Describing the AI analysis as peer review | [AI_CONTRIBUTION_POLICY.md](../security/AI_CONTRIBUTION_POLICY.md) section 2: review by an AI agent never qualifies as independent review; SECURITY_CLAIMS.md section 4 item 4 forbids "reviewed" without a named reviewer, date and scope | AI_CONTRIBUTION_POLICY.md; SECURITY_CLAIMS.md |
 | Automatic translation of cryptographic terms | Risks changing security-critical meaning | Directive Part 15 |
 | A numeric "quantum readiness score" | No defensible method | DEFENSIVE_PLAN section 2 |
 | A second backlog or a restart of the programme | Directive Part 3 | This annex |
@@ -306,7 +307,7 @@ Fields not listed for a package do not apply. "Maintenance burden" is an estimat
 |---|---|---|---|
 | Q-1 | NK-AMATH is defined by open PR #19. Where should the recovery-model record (WP-L4, `research/recovery-model/`) live once PR #19 merges? Options: section 10.1. | NK-LONG-016 and NK-AMATH-009 overlap in subject, not in code. | OA-09 (review of NK-AMATH-015) |
 | Q-2 | Where is the text of GOAL 1? Its H-numbering differs from the Agent 03 contract. | Item-by-item reconciliation needs it. | none |
-| Q-3 | Which hosts may the build environment reach to read primary standards? On 2026-12-09 the egress proxy answered `CONNECT` with HTTP 403 for `csrc.nist.gov`, `datatracker.ietf.org`, `www.rfc-editor.org`, `docs.openssl.org`, `openssl-library.org`, `eprint.iacr.org`, `arxiv.org` and `zenodo.org`; `api.github.com` answered 200. Blocker B-3 lists two of these. | NK-LONG-002, 008 and 009 cannot be verified against primary sources otherwise. Every standard cited in this change is cited from the author's recollection and is marked unverified. | OA-10, OA-15 |
+| Q-3 | Which hosts may the build environment reach to read primary standards? On 2026-12-09 the egress proxy answered `CONNECT` with HTTP 403 for `csrc.nist.gov`, `datatracker.ietf.org`, `www.rfc-editor.org`, `docs.openssl.org`, `openssl-library.org`, `eprint.iacr.org`, `arxiv.org` and `zenodo.org`, and opened the tunnel to `api.github.com` (probe and output: [egress-probe.txt](../development/evidence/egress-probe.txt)). Blocker B-3 in `PROJECT_STATUS.md` lists two of these. | NK-LONG-002, 008 and 009 cannot be verified against primary sources otherwise. Every standard cited in this change is cited from the author's recollection and is marked unverified. | OA-10, OA-15 |
 | Q-4 | In which order do PR #16, PR #17, PR #19, PR #20 and this change merge? Options: section 10.2. | Textual overlap is one line list; the semantic overlap is the dependency pin (section 2.1). | OA-08, D-1 |
 | Q-5 | May `scripts/verify-offline.sh` and `scripts/check-evidence.sh` be added to CI, and the research crate built there? | Workflow changes need the owner. Local verification is the only evidence until then. | OA-13 |
 | Q-6 | Accept, change or reject ADR-0301, the AI contribution policy and the `CITATION.cff` authorship. | Governance is the owner's. | none |
@@ -322,7 +323,7 @@ Each option block gives the logic and the proof that can be re-run. The recommen
 | 1 | Keep `research/recovery-model/` standalone, as now | Nothing in PR #19's area is touched. The engine is generic (any fault tree, `atleast` gates, beta-factor common cause, exhaustive oracle); PR #19 describes `reliability.rs` as the minimal cut sets of the production k-of-n `authorize` | The crate's lock holds one package, itself; it imports nothing from the workspace; no textual overlap with PR #19; scenario `shared-registrar-quorum` reproduces PR #19's reported case (P = 5004876047/500000000000, one cut set of order 1, ten of order 3) | Two reliability code bases; the overlap is documented, not enforced |
 | 2 | Move it under `verification/` beside `nokitty-amath` and cite it as supporting evidence for NK-AMATH-009 | One verification area and one index | Possible only after PR #19 merges (the directory exists only there); needs Agent 03's agreement on the evidence list | Touches PR #19's lane; one more workspace-excluded crate with its own lock |
 | 3 | Keep only the scenario inside PR #19's lane as a cross-check and drop the engine | Least code to maintain | The engine's value is the exhaustive oracle, the independent Python re-implementation and the refusal tests, all of which would go | Loses coverage of non-k-of-n structures (copies, decoders, sites: scenario `archive-with-shared-site`) |
-| 4 | Retire WP-L4 when PR #19 merges and point NK-LONG-016 at NK-AMATH-009 | No duplication | NK-LONG-016 is `VERIFIED_LOCAL` on this record; changing that is a ledger decision. NK-AMATH-009 is `VERIFIED_LOCAL` on its branch for k-of-n only | Archive-style models lose their only evidence |
+| 4 | Retire WP-L4 when PR #19 merges and point NK-LONG-016 at NK-AMATH-009 | No duplication | NK-LONG-016 is `IN_PROGRESS` on this record (shared dependencies and a threshold quorum are verified, other recovery constraints are not); changing that is a ledger decision. NK-AMATH-009 is `VERIFIED_LOCAL` on its branch for k-of-n only | Archive-style models lose their only evidence |
 
 Recommendation: option 1 until PR #19 merges, then revisit with Agent 03. There is no release dependency.
 
@@ -350,7 +351,7 @@ Recommendation: option 1 now, option 3 as a follow-up in PR #20's lane if the ow
 
 ## 11. Maintaining this annex
 
-1. Add or change a requirement in `REQUIREMENTS.md`, `ACCEPTANCE.md` and the section 6 matrix together. `python3 -B -I tools/check_evidence.py` fails when they disagree.
+1. Add or change a requirement in `REQUIREMENTS.md`, `ACCEPTANCE.md` and the section 6 matrix together. `python3 -B -I tools/check_evidence.py` fails when the identifiers, the vocabularies or the acceptance condition text disagree.
 2. Change a status only in ACCEPTANCE.md and only with a recorded command, its result and an existing evidence file under `docs/development/evidence/`.
 3. A cited test, path or pinned file that changes makes the validator fail. Fix the reference or the claim; do not edit the checker to pass.
 4. Do not add a requirement that is not in the directive, and do not rewrite the directive's wording.

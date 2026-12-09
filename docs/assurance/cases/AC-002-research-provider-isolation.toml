@@ -17,8 +17,9 @@ operational policy document set, and the dynamic dependencies of the CLI binary 
 on Linux. The research feature itself is not exercised by this case.
 """
 context = """
-Statement of the invariant: specifications/SECURITY_INVARIANTS.md NK-INV-004. Release hardening items H-5 and H-6
-and acceptance item S10 in specifications/RELEASE_V0_1.md.
+Statement of the invariant: specifications/SECURITY_INVARIANTS.md NK-INV-004. Hardening item H-5 is defined in
+docs/development/OPUS_TO_HAIKU_CONTRACT.md (cargo tree assertions); hardening item H-6 and acceptance item S10
+are in specifications/RELEASE_V0_1.md.
 """
 status = "SUPPORTED"
 review_status = "outstanding"
@@ -60,12 +61,12 @@ evidence = ["E2"]
 [[argument]]
 id = "S3"
 text = """
-Build level: the feature set a release build of the CLI resolves contains none of the research features, with a
-positive control showing that the same query does see the kat-internal feature where a test build enables it;
-and the CLI binary does not depend dynamically on liboqs. scripts/check-no-research.sh repeats the dependency
-check on the default graph and adds a textual scan of a release build; it is supporting evidence only.
+Build level: the feature set a release build of the CLI resolves contains none of the research features (E3),
+with a positive control showing that the same query does see the kat-internal feature where a test build
+enables it (E6); and the CLI binary does not depend dynamically on liboqs (E4). scripts/check-no-research.sh repeats the dependency
+check on the default graph and adds a textual scan of a release build; it is supporting evidence only (E5).
 """
-evidence = ["E3", "E4", "E5"]
+evidence = ["E3", "E4", "E5", "E6"]
 
 [[evidence]]
 id = "E1"
@@ -92,3 +93,8 @@ id = "E5"
 kind = "script"
 ref = "scripts/check-no-research.sh"
 contains = "no oqs crate in the default graph"
+
+[[evidence]]
+id = "E6"
+kind = "test"
+ref = "crates/nokitty-cli/tests/release_features.rs::the_check_sees_kat_internal_where_a_test_build_enables_it"

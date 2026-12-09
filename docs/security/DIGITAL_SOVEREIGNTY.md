@@ -5,7 +5,7 @@
 | Author | Agent 01 role, AI-assisted engineering session. No human has reviewed this document. |
 | Status | PROPOSED (pending owner acceptance). Describes tests and scripts that exist in this repository; makes no claim beyond their evidence. |
 | Date | 2026-12-09 |
-| Covers | `NK-ARCH-010`, `RELEASE_V0_1.md` hardening item H-5(a), `NK-DEF-004`, `NK-DEF-007` and `NK-DEF-018` (the runtime observations of the assessment commands only), `NK-LONG-010`, `NK-LONG-011`, `NK-LONG-017`, `NK-LONG-019` (scope only), `NK-LONG-022` (see [the traceability annex](../roadmap/NK-LONG_TRACEABILITY.md)) |
+| Covers | `NK-ARCH-010`, hardening item H-5(a) of [OPUS_TO_HAIKU_CONTRACT.md](../development/OPUS_TO_HAIKU_CONTRACT.md), `NK-DEF-004`, `NK-DEF-007` and `NK-DEF-018` (the runtime observations of the assessment commands only), `NK-LONG-010`, `NK-LONG-011`, `NK-LONG-017`, `NK-LONG-019` (scope only), `NK-LONG-022` (see [the traceability annex](../roadmap/NK-LONG_TRACEABILITY.md)) |
 | Evidence record | [offline-verification-openssl-3.5.10.txt](../development/evidence/offline-verification-openssl-3.5.10.txt) |
 | Maturity | M-0 (see [SECURITY_CLAIMS.md](SECURITY_CLAIMS.md)). Nothing here upgrades that. |
 
@@ -22,7 +22,7 @@ Adversary model for these checks: accidental and ordinary regressions (a new dep
 client, a telemetry call, a convenience feature that spawns a helper program, a configuration file written
 behind the user's back) and supply-chain drift in the dependency set. They are **not** designed to expose a
 maintainer who deliberately evades observation (for example a binary that detects `ptrace`). That adversary is
-the concern of independent review and reproducible builds, which are separate work (section 11).
+the concern of independent review (section 11) and of reproducible builds (work package WP-L9 of the traceability annex, not started).
 
 ## 2. Principles, the property tested, and the evidence
 
@@ -33,9 +33,9 @@ the concern of independent review and reproducible builds, which are separate wo
 | No telemetry, no hidden state | Nothing is created outside the explicit output paths when `HOME` and the XDG directories are empty and proxy variables point at a dead address; no telemetry or service-client crate in any lock file | Runtime phase 4; static lock tests | Recorded run |
 | Technological independence (no commercial AI provider for ordinary operation) | No AI-service client crate in any lock; zero network syscalls (the stronger, behavioural result) | `sovereignty.rs`; runtime phase 1 | Recorded run |
 | Verifiability and recoverability: rebuild without the project's infrastructure | A cold `cargo build --release --locked --offline` of the CLI succeeds inside an empty network namespace from the local registry cache | Runtime phase 5 | Recorded run. Bit-for-bit reproducibility is **not** established |
-| Portability: standard formats | Keys, signatures and ciphertexts interoperate with the independent `openssl` command line in both directions | Existing `crates/nokitty-cli/tests/interop.rs` (native, `#[ignore]`d); not re-implemented here | Existing evidence, re-run in the recorded verification |
+| Portability: standard formats | Keys, signatures and ciphertexts interoperate with the `openssl` command line in both directions | Existing `crates/nokitty-cli/tests/interop.rs` (native, `#[ignore]`d); not re-implemented here | Existing evidence, re-run in the recorded verification. The command line calls the same OpenSSL library that the provider calls, so this is **not** independent interoperability evidence (`NK-LONG-004` stays `NOT_STARTED`) |
 | Key ownership: no escrow, no vendor recovery | The command set is closed and contains no export, escrow or recovery command; private keys are written only to the path the user names, mode 0600, never overwritten | CLI help text; `scripts/verify-install.sh`; artifact modes in the runtime workflow | By inspection plus the listed tests. No test searches for "escrow" by name; absence of the feature is the evidence |
-| Read-only local assessment (`nokitty assess`; `NK-DEF-004`, `NK-DEF-007`) | Over 7 workflow steps the command makes no call that modifies the file system, opens neither of the two private-key files it is given (their permissions are read by metadata calls only), and leaves its 8 input entries byte-identical | Runtime phases 1 and 2 and the input re-hash; static `the_assessment_crate_contains_no_write_capable_filesystem_or_process_api`; the crate's own `inspection_never_modifies_its_inputs` | Recorded run. The static layer cannot tell which path is opened (mutant M11, section 8) |
+| Read-only local assessment (`nokitty assess`; `NK-DEF-004`, `NK-DEF-007`) | Over 7 workflow steps the command makes no path-based call that modifies the file system and no open for writing, opens neither of the two private-key files it is given (their permissions are read by metadata calls only), and leaves its 6 input files and the 2 directories that hold them unchanged (content digest, mode and modification time) | Runtime phases 1 and 2 and the input re-hash; static `the_assessment_crate_contains_no_write_capable_filesystem_or_process_api`; the crate's own `inspection_never_modifies_its_inputs` | Recorded run. The static layer cannot tell which path is opened (mutant M11, section 8). The trace filter `%file` lists calls that take a path; a modifying call made on an already-open descriptor (for example `fchmod`) is not traced, and only the before and after fingerprint of the inputs would show its effect on them |
 | Accessibility (core functionality freely usable; plain text) | Fixed output is ASCII with no control or colour sequences; text the program echoes from its arguments cannot inject control or display-altering characters, and file names and PEM labels in `nokitty assess` reports cannot inject control characters, directional overrides or line separators (zero-width characters are not escaped there; section 3, item 3) | `plain_output.rs` | Property of the current output. **Not** an accessibility assessment (section 7) |
 
 ## 3. Verification architecture
@@ -70,13 +70,13 @@ controls      scripts/mutation-sovereignty.sh injects 16 violations into a copy 
 
 The layers are complementary on purpose. The static layer bounds the code that *can* run, including paths no
 test executes. The runtime layer observes what *does* run on the exercised paths and catches what the static
-layer cannot see (a raw `syscall(2)`, a file read, a silent network attempt whose failure is ignored).
+layer cannot see (a read of a denied path, a file opened that must only be inspected, a write outside the working directory, a silent network attempt whose failure is ignored).
 Section 8 lists which injected violation each layer catches and which it does not.
 
 ## 4. The dependency universe
 
 `Cargo.lock` resolves exactly 14 packages. `the_resolved_dependency_universe_is_exactly_the_reviewed_set`
-fails when that set changes, so every addition is reviewed against this table before the test is updated.
+fails when that set changes, so that every addition must be reviewed against this table before the test is updated. No review of the current set by anyone other than the author of this table is recorded.
 
 | Package | Version | Role | Class | Review |
 |---|---|---|---|---|
@@ -87,12 +87,12 @@ fails when that set changes, so every addition is reviewed against this table be
 | nokitty-openssl | 0.1.0 | provider over OpenSSL | first-party, runtime | same; unsafe confined to `src/ffi/`; native symbols allow-listed (section 5) |
 | nokitty-oqs | 0.1.0 | liboqs research provider | first-party, optional (`research-oqs`, never default) | Absent from the default build (`cargo tree`); `scripts/check-no-research.sh` |
 | zeroize | 1.9.2 | memory wiping | third-party, runtime | 0 network-API hits, 0 process launches (audit below) |
-| openssl-sys | 0.9.118 | FFI declarations for OpenSSL | third-party, runtime | The one text hit is a bindgen blocklist entry for `BIO_gethostbyname`, which *prevents* a binding. The binary names only `libcrypto` in `NEEDED` |
-| libc | 0.2.191 | C library declarations | third-party, runtime | Declares socket and resolver functions for many targets (8 hits, none called by product code). The binary imports none of them (`nm -D` check) |
+| openssl-sys | 0.9.118 | FFI declarations for OpenSSL | third-party, runtime | The one text hit is a bindgen blocklist entry for `BIO_gethostbyname`, which *prevents* a binding. 4 `Command::new` calls, all in its build scripts (`bindgen`, `pkg-config`). The binary names no `libssl`, `libcurl` or resolver library in `NEEDED`: `libcrypto`, the C runtime and the loader only |
+| libc | 0.2.191 | C library declarations | third-party, runtime | Declares socket and resolver functions for many targets (8 hits, none called by product code). The binary imports none of them (`nm -D` check). 5 `Command::new` calls, all in `build.rs` |
 | cc | 1.13.0 | build script helper | third-party, **build-time only** | 0 network-API hits; launches the C compiler (22 `Command::new`) |
 | shlex | 2.0.1 | build script helper (via cc) | third-party, build-time only | 0 hits |
-| find-msvc-tools | 0.1.17 | Windows toolchain discovery (via cc) | third-party, build-time only | 0 network hits; compiled on Linux but used by `cc` for MSVC targets (not exercised here) |
-| pkg-config | 0.3.34 | build script helper | third-party, build-time only | 0 network hits; launches `pkg-config` |
+| find-msvc-tools | 0.1.17 | Windows toolchain discovery (via cc) | third-party, build-time only | 0 network hits; 3 `Command::new` calls (MSVC tool discovery); compiled on Linux but used by `cc` for MSVC targets (not exercised here) |
+| pkg-config | 0.3.34 | build script helper | third-party, build-time only | 0 network hits; launches `pkg-config` (2 `Command::new`) |
 | vcpkg | 0.2.15 | build script helper | third-party, build-time only | 0 hits |
 
 The same test file also checks every other lock file in the repository. The check walks the tree from the
@@ -158,12 +158,12 @@ in the CLI help (`hash` from a file and from standard input; `assess` on a clean
 weak findings, JSON output, a public key, a missing file, and key files of mode 0600 and 0644), plus error paths
 and two failing verifications. Every step has an expected exit status that the script asserts. The same
 workflow is used by every phase so that all phases observe the same behaviour; the step list is printed in the
-evidence record. After the `assess` steps the script re-hashes the 8 entries it gave the command and requires
-them unchanged.
+evidence record. Around the `assess` steps the script fingerprints (content digest, mode and modification time) the 6 input
+files and the 2 directories that hold them, and requires the 8 fingerprints unchanged afterwards.
 
 | Phase | Mechanism | Establishes | Does not establish |
 |---|---|---|---|
-| 0 | Positive controls: a real `connect(2)` to the loopback discard port, a real child program, synthetic hostile trace lines, a changed transcript | Each detector fires on known-positive input before it is trusted | Anything about the product |
+| 0 | Positive controls (0a to 0e): a real `connect(2)` to the loopback discard port, a real child program, synthetic hostile trace lines, a changed transcript, and a real writer plus synthetic modifying, open and metadata lines for the write, open and metadata detectors | Each detector fires on known-positive input before it is trusted | Anything about the product |
 | 1 | `strace -f -qq -e trace=%network,io_uring_setup,io_uring_enter,io_uring_register` per step; the trace file must be empty; the traced transcript must equal the untraced one | No socket, connect, send, receive, name-resolution transport or io_uring call by the exercised paths | Behaviour on paths the workflow does not exercise |
 | 2 | `strace -f -e trace=execve,execveat,%file` per step | Exactly one program launch (the binary itself); no access to resolver, certificate-store, credential, network-configuration or user-state paths; every accessed path is in the reviewed set (loader, `libcrypto`, `openssl.cnf`, `/proc/self/maps`, the named operands). In the `assess` steps additionally: no attempted modification (create, mkdir, unlink, rename, link, chmod, chown, truncate, utime, mknod, extended-attribute change, or an open for writing, whether or not it succeeded) and no open of either key file | Contents read or written; modifications by a child process that is not traced (there is none: one program launch per step) |
 | 3 | Same workflow in `unshare -rn` (empty network namespace) | Identical exit status, stdout digest, stderr digest and artifact sizes with only `lo` present: no dependence on remote reachability | A network attempt whose failure the program ignores (phase 1 covers that) |
@@ -239,7 +239,7 @@ the workspace-member control of row 6) and requires a scanner test to fail for e
 | M15 | JSON report escapes only C0 controls and the two separators (the original behaviour) | `plain_output` (JSON escaping) | |
 | M16 | `reqwest` locked in `research/recovery-model/Cargo.lock` (a lock the first version of the scan did not name) | lock walk (`no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository`) | the first version of the test (section 8.1) |
 
-M3, M4 and M11 show why the runtime layer exists; M5 shows why neither layer alone is sufficient. In the
+M3, M4 and M11 show why the runtime layer exists: the static layer cannot see them. M5 shows the opposite limit: a raw `syscall(2)` passes the import-table test and the source scanner and is caught by the unsafe-confinement test and by the runtime layer. In the
 recorded campaign the unmutated copy passed everything, the 16 mutants produced 24 detections by the named
 layers, the 3 documented static gaps (M3, M4, M11) were each detected at runtime, and no expected detection was
 missed. The full output is in the evidence record.
@@ -255,7 +255,7 @@ not in those pull requests.
 
 | # | Finding | How it was found | State |
 |---|---|---|---|
-| 1 | `nokitty assess` printed file names and PEM labels read from untrusted files verbatim. An ESC, BEL, CR or newline in a file name reached the terminal (colour and cursor control, window retitle, forged report lines); the JSON report escaped C0 controls but passed DEL, the C1 controls and bidirectional and zero-width characters. | New `plain_output` tests failed before the fix: `ESC at byte 192` (file name), `ESC at byte 412` (label read from a file), `control U+0085` (JSON) | Fixed. Commit `abda17d` fixed it with a stricter writer that also escapes zero-width characters and doubles backslashes. PR #20 fixes the same defect (its finding F-013) in the same function with a narrower character set. This branch now carries PR #20's `report.rs` byte for byte, so the two changes cannot conflict (`git diff` of the file against PR #20's head is empty), and the probes of the tests exclude the characters that the adopted writer does not escape. M13 to M15 restore each original behaviour and require the tests to fail |
+| 1 | `nokitty assess` printed file names and PEM labels read from untrusted files verbatim. An ESC, BEL, CR or newline in a file name reached the terminal (colour and cursor control, window retitle, forged report lines); the JSON report escaped C0 controls but passed DEL, the C1 controls and bidirectional and zero-width characters. | The tests and the fix arrived in one commit (`abda17d`), so no earlier failing run exists. The recorded run [plain-output-on-main-report.txt](../development/evidence/plain-output-on-main-report.txt) puts `main`'s `report.rs` under the present tests: 3 of 13 fail with `ESC at byte 192` (file name), `ESC at byte 410` (label read from a file) and `control U+0085 at byte 158` (JSON) | Fixed. Commit `abda17d` fixed it with a stricter writer that also escapes zero-width characters and doubles backslashes. PR #20 fixes the same defect (its finding F-013) in the same function with a narrower character set. This branch now carries PR #20's `report.rs` byte for byte, so the two changes cannot conflict (`git diff` of the file against PR #20's head is empty), and the probes of the tests exclude the characters that the adopted writer does not escape. M13 to M15 restore each original behaviour and require the tests to fail |
 | 2 | The source scan named four crates by hand and silently skipped `nokitty-assess` after it was merged | Merging `main` brought in `nokitty-assess`; reviewing the scan against the workspace members showed it was not scanned (commit `b837ed9`) | Fixed: the scanned directories are derived from the workspace manifest; `every_reviewed_workspace_crate_is_source_scanned` is the control; M12 injects a violation into the formerly skipped crate |
 | 3 | The lock-file test read a hard-coded list of four files although it is named "anywhere in the repository". A locked `reqwest` in `research/recovery-model/Cargo.lock` passed all 15 tests | Found by reviewing the test against the files that exist; reproduced on a copy of the tree before the change (all 15 passed), and the same injection fails the corrected test (see the evidence record) | Fixed: the test walks the repository; `the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory` is the control; M16 |
 | 4 | `invalid_utf8_arguments_are_decoded_lossily_and_cannot_panic` required the program to decode a non-UTF-8 argument lossily (the behaviour of `main`). PR #20 changes that behaviour on purpose: the lossy form lets a command read or create a file other than the one named (its finding F-002). Merged with PR #20 the test failed with the new message `argument 1 is not valid UTF-8`, whichever side supplied `report.rs`. | Trial merge of this branch with PR #20 and a full test run (evidence record above) | Fixed: the test is now `invalid_utf8_arguments_cannot_panic_or_reach_the_terminal` and asserts only what both behaviours satisfy: exit status 2, empty standard output, plain-text standard error, no panic |
@@ -266,7 +266,7 @@ not in those pull requests.
 ## 9. Limitations
 
 1. **Platform.** Linux x86-64 only. The ELF, `ptrace` and network-namespace mechanisms are Linux-specific.
-   Behaviour on macOS and Windows is not verified. The static source and dependency tests run on every platform;
+   Behaviour on macOS and Windows is not verified. The static source and dependency tests contain no platform-specific code but have been run only on Linux x86-64;
    the binary inspections are compiled only on Linux.
 2. **Exercised paths.** Runtime results hold for the reference workflow. Unexercised paths are covered only by
    the static layer.
@@ -335,4 +335,4 @@ empirically by a phase 0 control.
 | GNU binutils `nm`, `readelf` | dynamic symbol and `NEEDED` extraction | run on the host; parser non-vacuity asserted in the tests |
 | OpenSSL 3.5 `EVP_*`, `OSSL_PROVIDER_*`, `OSSL_LIB_CTX_*` documentation | meaning of the bound families | named, not fetched; see [FFI_REVIEW.md](FFI_REVIEW.md) for the existing review of the binding |
 | [SECURITY_CLAIMS.md](SECURITY_CLAIMS.md), [UNSAFE_INVENTORY.md](UNSAFE_INVENTORY.md), [FFI_REVIEW.md](FFI_REVIEW.md) | maturity levels, unsafe inventory, existing FFI review | repository documents |
-| `specifications/ARCHITECTURE_REQUIREMENTS.md` `NK-ARCH-010`; `specifications/RELEASE_V0_1.md` H-5(a) | the requirements this work gives executable evidence | repository documents |
+| `specifications/ARCHITECTURE_REQUIREMENTS.md` `NK-ARCH-010`; `docs/development/OPUS_TO_HAIKU_CONTRACT.md` H-5(a) | the requirements this work gives executable evidence | repository documents |

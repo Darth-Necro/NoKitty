@@ -30,7 +30,7 @@ limitations = [
   "The facade cannot detect a provider that returns plaintext for a forged tag. The provider-layer argument rests on the native tests and on OpenSSL's own verification before output (SECURITY_INVARIANTS.md, NK-INV-005 limitations).",
   "One-shot API only; v0.1 has no streaming decryption.",
   "The native tests are ignored by default. They count as evidence only through the recorded run that includes them, and only for the OpenSSL version recorded there.",
-  "The alterations tested are single-bit and single-byte changes. Truncations and structured forgeries are covered by the size-check test and the decoder case, not by the enumeration.",
+  "The enumerated alterations are single-bit changes of the nonce, the ciphertext, the associated data and the tag. The cited native test also covers ciphertext shortened by one byte, removed and extended by one byte, associated data dropped and added, a wrong key and a tag taken from another message. Shortening by more than one byte, other message lengths, other associated-data lengths and structured forgeries are not enumerated by any cited test; the facade's size-check test (E4) covers only the size checks that precede the provider.",
 ]
 unresolved = [
   "Execution of the native AEAD tests in CI (VERIFIED_CI) is not established here; the workflow defines the step but no run was inspected.",

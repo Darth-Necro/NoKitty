@@ -304,7 +304,7 @@ def ledger_repo(statuses: dict[str, str] | None = None, classes: dict[str, str] 
     annex = ["| ID | Discipline | Classification | Mapping |", "|---|---|---|---|"]
     for nid in ce.LONG_IDS:
         status = statuses.get(nid, "IN_PROGRESS")
-        req.append(f"| {nid} | text |")
+        req.append(f"| {nid} | cond |")
         acc.append(f"| {nid} | cond | method | `scripts/x.sh` | {status} | Agent 01 |")
         annex.append(f"| {nid} | NK-SCI | {classes.get(nid, 'REQUIRED NOW')} | NK-FND-001 |")
     repo.write("REQUIREMENTS.md", "\n".join(req) + "\n| NK-INV-002 | x |\n")
@@ -362,7 +362,7 @@ class LedgerTests(unittest.TestCase):
     def test_missing_and_extra_identifiers_are_reported(self) -> None:
         repo = ledger_repo()
         req = repo.root / "REQUIREMENTS.md"
-        edit_file(req, "| NK-LONG-030 | text |\n", "| NK-LONG-031 | text |\n")
+        edit_file(req, "| NK-LONG-030 | cond |\n", "| NK-LONG-031 | cond |\n")
         report = self.validate(repo)
         self.assertTrue(any("missing NK-LONG-030" in e for e in report.errors), report.errors)
         self.assertTrue(any("unexpected identifiers NK-LONG-031" in e for e in report.errors), report.errors)
@@ -373,6 +373,18 @@ class LedgerTests(unittest.TestCase):
         edit_file(acc, "| NK-LONG-001 | cond | method | `scripts/x.sh` |", "| NK-LONG-001 | cond | method | `scripts/x.sh`, AC-777 |")
         report = self.validate(repo)
         self.assertTrue(any("cites assurance case AC-777" in e for e in report.errors), report.errors)
+
+    def test_an_acceptance_condition_must_repeat_the_requirement_text(self) -> None:
+        repo = ledger_repo()
+        acc = repo.root / "ACCEPTANCE.md"
+        edit_file(acc, "| NK-LONG-008 | cond | method |", "| NK-LONG-008 | a broader condition | method |")
+        report = self.validate(repo)
+        self.assertTrue(any("NK-LONG-008" in e and "does not repeat the requirement text" in e for e in report.errors), report.errors)
+        self.assertEqual(sum("does not repeat the requirement text" in e for e in report.errors), 1, report.errors)
+        # Spacing and a final full stop are not a difference of wording.
+        repo = ledger_repo()
+        edit_file(repo.root / "REQUIREMENTS.md", "| NK-LONG-009 | cond |", "|  NK-LONG-009  |  cond.  |")
+        self.assertEqual(self.validate(repo).errors, [])
 
     def test_an_annex_row_with_too_few_columns_is_rejected(self) -> None:
         repo = ledger_repo()

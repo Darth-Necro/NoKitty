@@ -4,14 +4,18 @@
 What it establishes
 -------------------
 * every evidence reference in an assurance case resolves: the file exists, a named test function is still
-  defined in it, a quoted line is still present, a pinned file still has the recorded digest;
+  defined in it, a quoted string still occurs somewhere in the file, a pinned file still has the recorded
+  digest (the matches are whole-file substring tests: an occurrence in a comment also satisfies them);
 * the status a case declares equals the status computed from its evidence, so a case cannot claim more
   support than it has, and evidence marked outstanding is never counted;
 * the evidence kinds the claim type requires (docs/security/SECURITY_CLAIMS.md section 3) are present;
 * a case that claims completed independent review names a reviewer, a date and a scope, and the reviewer is
-  not an AI agent (AI analysis is not independent review);
-* the NK-LONG requirement rows agree across REQUIREMENTS.md, ACCEPTANCE.md and the traceability annex, use
-  the acceptance status vocabulary, and no row claims a verified status without a recorded run that exists.
+  not on a fixed list of AI names (a name pattern, not proof of who reviewed: AI analysis is not independent
+  review);
+* the NK-LONG requirement rows agree across REQUIREMENTS.md, ACCEPTANCE.md and the traceability annex: the
+  same 30 identifiers, the acceptance condition text equal to the requirement text, the vocabularies, cited
+  paths that exist, and no verified status without some recorded run that exists. It does not check that a
+  cited record concerns the row that cites it.
 
 What it does not establish
 --------------------------
@@ -324,6 +328,11 @@ def split_row(line: str) -> list[str]:
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
+def condition_key(cell: str) -> str:
+    """A requirement sentence with whitespace collapsed and the final full stop removed, for exact comparison."""
+    return " ".join(cell.split()).rstrip(".")
+
+
 def long_rows(path: Path) -> dict[str, list[str]]:
     rows: dict[str, list[str]] = {}
     if not path.is_file():
@@ -358,6 +367,17 @@ def validate_ledger(root: Path, case_ids: set[str], report: Report) -> None:
             report.error(name, f"missing {', '.join(missing)}")
         if extra:
             report.error(name, f"unexpected identifiers {', '.join(sorted(extra))}")
+
+    for nid in LONG_IDS:
+        req_cols, acc_cols = req_rows.get(nid), acc_rows.get(nid)
+        if req_cols is None or acc_cols is None or len(req_cols) < 2 or len(acc_cols) < 2:
+            continue
+        if condition_key(req_cols[1]) != condition_key(acc_cols[1]):
+            report.error(
+                f"ACCEPTANCE.md {nid}",
+                "acceptance condition does not repeat the requirement text of REQUIREMENTS.md; "
+                "qualifiers such as 'applicable' and 'selected' bound a claim and must not be dropped or added",
+            )
 
     for nid, cols in annex_rows.items():
         where = f"annex {nid}"

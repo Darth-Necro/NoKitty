@@ -15,20 +15,20 @@ An assurance case in this repository is one TOML file that states a **bounded cl
 is made, the **arguments** that connect the claim to evidence, the **assumptions** the arguments rest on, the
 **limitations** of the claim, what is **unresolved**, and the **review status**. Each argument cites
 **evidence items**, and each evidence item is a reference that a machine can resolve: a file, a named test, a
-quoted line, a recorded run.
+quoted string, a recorded run.
 
 The validator establishes that a case **cannot go stale silently** and **cannot claim more than its evidence**.
 It does not establish that the claim is true.
 
 | A case marked `SUPPORTED` means | It does **not** mean |
 |---|---|
-| Every evidence reference resolves: the file exists, a named test function is still defined in it, a quoted line is still present, a pinned file still has its recorded digest | That the cited tests pass. The validator never runs them. Passing comes from a recorded run, which a case cites as a `record` |
+| Every evidence reference resolves: the file exists, a named test function is still defined in it, a quoted string still occurs somewhere in the file, a pinned file still has its recorded digest | That the cited tests pass. The validator never runs them. Passing comes from a recorded run, which a case cites as a `record` |
 | Evidence of the kind the claim type requires is present and counted | That the evidence is sufficient for the claim, or that the tests assert what the claim says (that is what review is for) |
 | Every argument cites at least one counted evidence item | That any person other than the author has read the case |
 
 `review_status` is `none`, `outstanding` or `completed`. A case may be `completed` only with a named reviewer, a
-date and a scope, and the validator refuses a reviewer whose name identifies an AI agent or tool: AI analysis is
-not independent review ([AI_CONTRIBUTION_POLICY.md](../security/AI_CONTRIBUTION_POLICY.md)). Every case in this
+date and a scope, and the validator refuses a reviewer name that matches a fixed list of AI names (limitation 3):
+AI analysis is not independent review ([AI_CONTRIBUTION_POLICY.md](../security/AI_CONTRIBUTION_POLICY.md)). Every case in this
 tree is authored by an AI-assisted session and has `review_status = "outstanding"`.
 
 Evidence that does not exist yet is written down as **outstanding evidence** with a reason. It is never counted.
@@ -65,9 +65,10 @@ Cases are `docs/assurance/cases/AC-NNN-<slug>.toml`. The file name starts with t
 
 Evidence kinds: `test`, `script`, `record`, `document`, `vector-run`, `fuzz`, `review`, `standard`,
 `certificate`. A `ref` is a repository path, optionally followed by `::symbol` for a function that must still be
-defined in that file. `contains` names a line of text that must still be present. `pin` is
-`sha256:<hex>` of the file as it was when the argument was reviewed; a changed file is reported so that the
-argument is re-read. `outstanding = true` requires a `reason` and removes the item from the count. A `standard`
+defined in that file. `contains` names a string that must still occur somewhere in the file (a whole-file
+substring test: an occurrence in a comment or in an unrelated place also satisfies it). `pin` is `sha256:<hex>`
+of the file as it was when the pin was written; no human review of any argument has taken place. A changed file
+is reported so that the argument is re-read. `outstanding = true` requires a `reason` and removes the item from the count. A `standard`
 reference must be named in the [standards register](../architecture/STANDARDS_REGISTER.md).
 
 An evidence item that no argument cites is an error: evidence that supports nothing is noise.
@@ -76,21 +77,22 @@ An evidence item that no argument cites is an error: evidence that supports noth
 
 | Checked | Not checked |
 |---|---|
-| File exists; named function is defined in it (`fn name(` or `def name(`); quoted text present; pin matches | That the function is a test, is not `#[ignore]`d, or passes |
+| File exists; named function is defined in it (`fn name(` or `def name(`); quoted string occurs in the file; pin matches | That the function is a test, is not `#[ignore]`d, or passes; that the quoted string is code rather than a comment |
 | Computed status equals declared status; required evidence kind is counted; every argument has counted evidence | That the evidence is relevant to the argument |
 | Requirements exist; limitations non-empty; no duplicate ids; no orphan evidence | That the requirement is the right one |
 | A completed review names a reviewer, date and scope, and the reviewer is not an AI agent (a heuristic on the name) | That the reviewer exists or was independent |
-| The NK-LONG ledger agrees across `REQUIREMENTS.md`, `ACCEPTANCE.md` and the annex; no verified status without a recorded run that exists | That a recorded run is genuine. Truth comes from re-running the cited commands |
+| The NK-LONG ledger agrees across `REQUIREMENTS.md`, `ACCEPTANCE.md` and the annex: the same 30 identifiers, the acceptance condition text equal to the requirement text, vocabularies, cited paths and assurance cases that exist, and no verified status without some recorded run that exists | That a recorded run is genuine, or that the cited record concerns that row. Truth comes from re-running the cited commands |
 
-The validator has its own tests (`tools/tests/`: 35 for the validator, 5 for the mutation check below, 10 for
+The validator has its own tests (`tools/tests/`: 36 for the validator, 5 for the mutation check below, 10 for
 `CITATION.cff`). Two further controls stop those tests from being decorative:
 
 * **Rule controls.** Every rule of the validator is one `report.error(...)` call. `tools/check_rule_controls.py`
-  removes each of the 48 calls in turn from a temporary copy and requires a unit test to fail; a rule whose
+  removes each of the 49 calls in turn from a temporary copy and requires a unit test to fail; a rule whose
   removal no test notices is reported as unguarded and the check exits 1. Measured on the first version of the
-  validator (revision 7b76bc1, 28 tests) it found 21 of 48 rules unguarded: 20 whose error call no test
+  validator (revision 7b76bc1, 28 tests, 48 rules) it found 21 of 48 rules unguarded: 20 whose error call no test
   executed, and one (the completed-review evidence rule) that tests executed without asserting. Controls were
-  added for all 21 and the check now reports 48 of 48 guarded. The harness has its own tests, including one in
+  added for all 21. One rule was added later (the acceptance condition must repeat the requirement text), with
+  its own test, and the check now reports 49 of 49 guarded. The harness has its own tests, including one in
   which a rule is deliberately left unguarded and must be reported.
 * **Stale-reference negative control.** `scripts/check-evidence.sh` ends by renaming, on a temporary copy of the
   tree, one test that a case cites, and requires the validator to fail for that reason.
@@ -101,7 +103,8 @@ not mean the rule is the right rule (limitation 5 below).
 Several cited tests are `#[ignore]`d because they need a native OpenSSL at runtime. They count only through a
 recorded run that includes them (for example
 [native-tests-openssl-3.5.10.txt](../development/evidence/native-tests-openssl-3.5.10.txt)), which the case cites
-as a `record`.
+as a `record`. The validator does not enforce this rule: it does not read `#[ignore]` (limitation 2), so keeping
+it is the case author's duty and the reviewer's check.
 
 A case pins each recorded run it cites by SHA-256 (`pin`), so a record edited after the case was written is
 reported as changed. A record is a captured run and is never edited; a new run is added as a new file.
@@ -125,7 +128,7 @@ least one counted evidence item of the listed kind must exist.
 ## 6. Mapping to Goal Structuring Notation
 
 The vocabulary below is that of the GSN community standard as the author recalls it. The standard itself was not
-fetched (section 10).
+fetched (section 11).
 
 | GSN element | Field here |
 |---|---|
@@ -139,7 +142,8 @@ fetched (section 10).
 
 ## 7. The cases and their coverage
 
-The directive lists 13 candidate claims. Six cases exist. Five are `SUPPORTED` and one is `INCOMPLETE`. All six
+The assignment text this work was given lists 13 candidate claims (that text is not stored in the repository, so
+the number is the author's reading of it and cannot be checked from the tree). Six cases exist. Five are `SUPPORTED` and one is `INCOMPLETE`. All six
 are authored by an AI-assisted session, and independent review of every one is outstanding.
 
 | Case | Claim type | Status | Candidate claims addressed |
@@ -182,10 +186,14 @@ did not run, never as a pass.
 ## 10. Limitations of this mechanism
 
 1. **Existence is not truth.** A test can exist, be named correctly, and be vacuous. The validator cannot tell.
-2. **Name matching.** A function is "defined" if `fn name(` occurs in the file, including inside a comment or a
-   string. The check catches renames and deletions, not every form of rot.
-3. **Heuristic reviewer check.** The refusal of AI reviewers is a pattern on the reviewer's name. A person can
-   defeat it, and it is not a substitute for the owner confirming who reviewed what.
+2. **Name and string matching.** A function is "defined" if `fn name(` occurs in the file, including inside a
+   comment or a string, and a `contains` string is satisfied by any occurrence in the file. The check catches
+   renames and deletions, not every form of rot, and it does not read `#[ignore]`.
+3. **Heuristic reviewer check.** The refusal of AI reviewers is a pattern on the reviewer's name, matching only
+   the tokens `agent NN`, `claude`, `chatgpt`, `gpt`, `llm`, `language model`, `copilot`, `gemini`, `ai-assisted`
+   and `automated`. A name such as "an AI agent", "Opus", "Sonnet 5", "Anthropic", "Llama 3" or "DeepSeek" is not
+   refused (measured by the second-pass audit of this branch). A person can defeat it, and it is not a substitute
+   for the owner confirming who reviewed what.
 4. **Six cases.** Eight of the 13 candidate claims are addressed, and the unaddressed ones may be the weakest.
 5. **Single author.** The cases and the validator were written by the same session. The unit tests, the rule
    controls and the negative control reduce the risk that the validator accepts bad input, not the risk that

@@ -13,15 +13,18 @@
 The NK-LONGEVITY directive adds thirty acceptance requirements (NK-LONG-001 to NK-LONG-030), seven
 discipline labels (NK-SCI, NK-INTEROP, NK-PRESERVE, NK-SOV, NK-ASSURE, NK-HUMAN, NK-SUSTAIN) and phases A to
 G to a project that already has GOAL 1, the v0.1 acceptance rows S1 to S17, NK-FND, NK-PRO, NK-DEF, ADR-0001
-to ADR-0111 and ADR-0201, and two open assurance pull requests (the assurance programme and NK-MATH). The
-directive forbids a competing backlog, a restart, silent replacement of requirements, and letting long-term
+to ADR-0111 and ADR-0201, and four open draft pull requests (16, the assurance programme; 17, NK-MATH; 19, NK-AMATH;
+20, the maturity framework and corrections). The directive (supplied by the owner in the session; its text is
+not stored in the repository, so the references to its parts and counts in this change are the author's
+reading) forbids a competing backlog, a restart, silent replacement of requirements, and letting long-term
 research postpone the experimental release. It also requires every work package to be classified and every
 security-relevant claim to be traceable to evidence.
 
 Facts established while reading the repository: the acceptance ledger already has a status vocabulary and a
-rule that VERIFIED_LOCAL needs a recorded command and result; there is no workflow that would run new checks,
-and CI spend is a hard constraint; NK-AMATH is referred to by the directive, is not defined on `main`, and is
-defined by open draft pull request 19.
+rule that VERIFIED_LOCAL needs a recorded command and result; no workflow runs the new shell and Python checks
+(CI spend is a hard constraint), while the existing CI jobs do run the new Rust tests and the document check;
+NK-AMATH is referred to by the directive, is not defined on `main`, and is defined by open draft pull request
+19.
 
 ## Decision
 
@@ -33,13 +36,19 @@ defined by open draft pull request 19.
    separate backlog. The seven discipline names are labels, not programmes or repositories.
 3. Structured assurance cases are version-controlled TOML in `docs/assurance/cases/`, validated by
    `tools/check_evidence.py`, which checks that every cited test or function exists, that pins match, that
-   orphan evidence is rejected, and that a completed review names a reviewer, a date and a scope and does not
-   name an AI agent or tool.
-4. Research records use the fifteen-field format of the directive's Part 4 on top of the research charter
-   (RC-6 evidence labels). The recovery-model README is the first.
+   orphan evidence is rejected, and that a completed review names a reviewer, a date and a scope. A reviewer
+   name that matches a list of known AI names is refused; the list is a heuristic, and a name that is not on
+   it is not refused (`docs/assurance/README.md`, limitations).
+4. Research records use the fifteen fields that the author reads in the directive's Part 4 on top of the
+   research charter (RC-6 evidence labels). The recovery-model README is the first.
 5. The AI contribution policy and `CITATION.cff` are proposed alongside this ADR.
-6. No new dependency, no workflow change, no external service. Every new check runs locally from
-   `scripts/verify.sh`.
+6. No new dependency, no workflow file change, no external service. One line is added to
+   `scripts/mandatory-tests.txt`, the list that the CI native-provider job (`scripts/ci-provider-openssl.sh`)
+   requires to have run and passed, so CI will require `provider_dependent_commands_are_plain_text`. The new
+   shell and Python checks run locally: `scripts/verify.sh` calls the evidence validator, the recovery-model
+   reproduction and, where Linux, `strace` and `OPENSSL_DIR` exist, the offline verification; the mutation
+   campaigns (`scripts/mutation-sovereignty.sh`, `scripts/mutation-sovereignty-scanner.py`) and
+   `tools/audit_dependency_sources.py` are run by hand.
 
 ## Alternatives considered
 
@@ -73,8 +82,10 @@ review.
 ## Compatibility implications
 
 Additive. `REQUIREMENTS.md` and `ACCEPTANCE.md` gain rows and lose none; the diff checks are recorded in the
-change-set evidence file. `scripts/verify.sh` gains two local steps and needs Python 3.11 or later for one of
-them (it reports "not run", exit 77, never a pass, when that is missing).
+change-set evidence file. `scripts/verify.sh` gains three local steps: the evidence validator (Python 3.11 or
+later), the recovery-model reproduction (any `python3` for its independent cross-check) and the offline
+verification (Linux, `strace` and `OPENSSL_DIR`). Each prints a visible NOTE and does not count as a pass when its
+prerequisite is missing.
 
 ## Licensing implications
 

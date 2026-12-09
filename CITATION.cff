@@ -11,7 +11,8 @@
 #   email, contact
 #   references,             no citation has been verified against its source.
 #   preferred-citation
-# tools/tests/test_citation.py checks that these stay absent and that the fields below agree with Cargo.toml.
+# tools/tests/test_citation.py checks that these stay absent and that three fields (license, repository-code and
+# authors) agree with Cargo.toml. It does not compare url, title or keywords.
 cff-version: 1.2.0
 message: >-
   If you use NoKitty or its research records, please cite the repository at the commit you used. NoKitty is
@@ -21,8 +22,8 @@ title: "NoKitty"
 abstract: >-
   NoKitty is an experimental open-source project in defensive cryptographic engineering: a policy-enforcing
   cryptographic core and facade, an OpenSSL-backed provider, a command-line tool, a read-only cryptographic
-  health check, and reproducible research records. It has had no independent review and is not audited or
-  validated.
+  health check, and a research record with a reproduction script that no one other than its author has run.
+  It has had no independent review and is not audited or validated.
 authors:
   - name: "Grey Hat Cartel LLC"
 repository-code: "https://github.com/Darth-Necro/NoKitty"

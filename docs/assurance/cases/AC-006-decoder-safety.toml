@@ -12,9 +12,10 @@ allocating or recursing in proportion to an attacker-chosen length, and without 
 """
 scope = """
 The import path of the facade for non-minimal DER lengths, trailing data and truncation; the assessment parsers
-for every truncation and single-byte flip of their fixtures, for deeply nested structures and for huge declared
-lengths. This is the part of the claim that hand-written tests can support. The part that requires fuzzing is not
-supported.
+for every truncation of the three fixture PEM texts and of one synthetic certificate encoding, for three XOR
+masks per byte of that encoding (inspected as a certificate and as a public key; the key-file parser is not
+mutated) and for one 104-byte input with a large declared length and 100 nested constructed headers. This is the
+part of the claim that hand-written tests can support. The part that requires fuzzing is not supported.
 """
 context = """
 The claim type robustness requires fuzzing evidence (docs/security/SECURITY_CLAIMS.md section 3). Fuzz harnesses for
@@ -27,7 +28,9 @@ requirements = ["NK-INV-001", "NK-DEF-004"]
 limitations = [
   "Hand-written enumerations bound what was thought of. They do not establish that no panic or unbounded allocation exists for inputs nobody enumerated; that is what fuzzing is for.",
   "Memory behaviour (peak allocation) is argued from the absence of length-proportional allocation in the code paths the tests reach, not measured under a resource limit.",
-  "The native-provider decode test is ignored unless a supported OpenSSL is present.",
+  "Both facade-import tests (E1, E2) are ignored unless a supported OpenSSL is present. They count only through the recorded native run (E7, E8), for the OpenSSL version recorded there.",
+  "The assessment mutation test discards the result of every PEM truncation and every byte flip: it establishes completion without a panic, not the classification of each result. The byte flips use three masks (0x01, 0x80, 0xff) on one synthetic RSA-2048 certificate, not on the fixtures, and are never applied to the key-file parser.",
+  "The nested and huge-length test uses one input and asserts the finding identifier only. No test measures allocation or recursion depth.",
 ]
 unresolved = [
   "No fuzzing has been run against this tree. The harnesses on open pull request 16 are not part of it, and their results would need to be recorded before this case can be SUPPORTED.",
@@ -37,22 +40,26 @@ unresolved = [
 
 [[assumptions]]
 id = "A1"
-text = "The fixtures used by the assessment tests include well-formed inputs of each kind, so that every truncation and byte flip is a mutation of a valid encoding."
+text = "The three fixture PEM texts and the synthetic certificate built in the test are well-formed, so that every truncation and byte flip is a mutation of a valid encoding."
 
 [[argument]]
 id = "S1"
 text = """
 The facade's import path rejects non-minimal DER lengths, trailing data and truncated encodings with an error
-and no key, and the OpenSSL-backed import rejects malformed DER and PEM without reaching a key.
+and no key, and the OpenSSL-backed import rejects malformed DER and PEM without reaching a key. Both tests are
+ignored without a native OpenSSL, so they are counted through the recorded run that includes them (E7, E8).
 """
-evidence = ["E1", "E2"]
+evidence = ["E1", "E2", "E7", "E8"]
 
 [[argument]]
 id = "S2"
 text = """
-The assessment parsers handle every truncation and every single-byte flip of their fixtures without a panic,
-refuse files above their size bound and symbolic links, and do not allocate or recurse in proportion to a huge
-declared length or a deeply nested structure.
+The assessment parsers complete without a panic on every truncation of the three fixture PEM texts and of one
+synthetic certificate encoding, and on three XOR masks per byte of that encoding; every truncation of the
+encoding is reported as incomplete input (NKA-INPUT-001). They refuse files above their size bound and symbolic
+links, and report one deeply nested input with a large declared length as incomplete input. No test measures
+allocation or recursion, so the absence of length-proportional allocation or recursion is argued from the code
+paths the tests reach, not shown.
 """
 evidence = ["E3", "E4", "E5"]
 
@@ -91,3 +98,17 @@ id = "E6"
 kind = "fuzz"
 outstanding = true
 reason = "The fuzz harnesses exist only on open pull request 16 and no fuzzing has been run against this tree."
+
+[[evidence]]
+id = "E7"
+kind = "record"
+ref = "docs/development/evidence/native-tests-openssl-3.5.10.txt"
+pin = "sha256:a120eac2875709edea06632f592ced65906b41d806072b5c5b4aa0098e1b90f0"
+contains = "n12_der_non_minimal_lengths_trailing_and_truncated_through_import ... ok"
+
+[[evidence]]
+id = "E8"
+kind = "record"
+ref = "docs/development/evidence/native-tests-openssl-3.5.10.txt"
+pin = "sha256:a120eac2875709edea06632f592ced65906b41d806072b5c5b4aa0098e1b90f0"
+contains = "malformed_der_and_pem_are_rejected_without_reaching_a_key ... ok"
