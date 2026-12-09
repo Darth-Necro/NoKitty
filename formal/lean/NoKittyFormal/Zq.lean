@@ -5,7 +5,8 @@ Abstract-model theorems about `Nat` arithmetic modulo `q = 3329`. They are theor
 mathematical objects, not about any Rust function: the link to code is the differential tests and the
 Kani harnesses (see `docs/assurance/MATH_ASSURANCE_PLAN.md` §5).
 
-No `sorry`, no `axiom`, no `native_decide`: `decide +kernel` evaluates in the Lean kernel and adds no
+No unfinished-proof markers, no added axioms, no compiler-trusting evaluation (the checked list is in
+`scripts/math-verify.sh`): `decide +kernel` evaluates in the Lean kernel and adds no
 trusted component beyond the kernel.
 -/
 namespace NoKittyFormal

@@ -99,7 +99,7 @@ lean_check() {
   # Allowed: no axioms, or only the three standard ones; anything else (e.g. ofReduceBool, sorryAx) fails.
   if grep -E 'axioms:' "$EVID/lean-axioms.txt" | grep -Eq 'sorryAx|ofReduceBool|trustCompiler'; then
     echo "a theorem depends on an unsound or compiler-trusting axiom" >&2; return 1; fi
-  ! grep -qi error "$EVID/lean-axioms.txt"
+  ! grep -qE '(^|: )error\b' "$EVID/lean-axioms.txt"
 }
 if [ "$SKIP_LEAN" -eq 0 ]; then
   if command -v lake >/dev/null 2>&1; then

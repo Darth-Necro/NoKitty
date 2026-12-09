@@ -1,0 +1,21 @@
+{"log":
+ [{"message":
+   ".> LEAN_PATH=/home/user/NoKitty/formal/lean/.lake/build/lib/lean /tmp/claude-0/s/530361905613/scratchpad/lean_dl/x/lean-4.20.0-linux/bin/lean /home/user/NoKitty/formal/lean/NoKittyFormal/Compress.lean -R /home/user/NoKitty/formal/lean -o /home/user/NoKitty/formal/lean/.lake/build/lib/lean/NoKittyFormal/Compress.olean -i /home/user/NoKitty/formal/lean/.lake/build/lib/lean/NoKittyFormal/Compress.ilean -c /home/user/NoKitty/formal/lean/.lake/build/ir/NoKittyFormal/Compress.c --json",
+   "level": "trace"}],
+ "inputs":
+ [["NoKittyFormal.Compress:deps",
+   [["deps",
+     [["nokitty_formal/NoKittyFormal:extraDep",
+       [["@nokitty_formal:extraDep", "1723"]]],
+      ["import oleans", "1723"]]],
+    ["libs",
+     [["import dynlibs", "1723"],
+      ["package external libraries", "1723"],
+      ["module dynlibs", "1723"],
+      ["module plugins", "1723"]]]]],
+  ["Lean 4.20.0, commit 77cfc4d1a4f6ef6651792b781eaa6676b4f3f060",
+   "16311077432335102250"],
+  ["Module.leanArgs: #[]", "1723"],
+  ["/home/user/NoKitty/formal/lean/NoKittyFormal/Compress.lean",
+   "11431355035033862370"]],
+ "depHash": "7636841032996299110"}
