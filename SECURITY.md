@@ -35,7 +35,8 @@ when a release is authorized under [GOVERNANCE.md](GOVERNANCE.md).
 
 Use a private channel:
 
-- GitHub private vulnerability reporting for `Darth-Necro/NoKitty`. **Verified disabled on 2026-12-04**
+- GitHub private vulnerability reporting for `Darth-Necro/NoKitty`, at
+  <https://github.com/Darth-Necro/NoKitty/security/advisories/new>. **Verified disabled on 2026-12-04**
   (`GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` returned `enabled: false`). Enabling it is an
   owner action; see `PROJECT_STATUS.md`, "Owner actions".
 - If private reporting is not enabled, contact the project owner, Grey Hat Cartel LLC, through

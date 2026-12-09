@@ -628,3 +628,13 @@ Scorecard was not run locally. Running the downloaded Scorecard CLI (v5.7.0, arc
 check. The findings come from the `Scorecard` workflow run on the pull request instead. On pull
 requests, scorecard-action runs only the file-based checks, locally (`options.go`: `Local = "."` for
 `pull_request`), and publishes nothing (`main.go`).
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C25 | CI `Scorecard` run 48253124286 on `2117fae` (pull_request), results read from the SARIF printed in the job log (`gh api .../actions/jobs/<id>/logs`; the artifact host is not reachable from this environment) | success | Two results: Security-Policy score 4 (`no linked content found`) and SAST score 0 (`no SAST tool detected`). The file-based checks Dangerous-Workflow, Token-Permissions, Binary-Artifacts, Pinned-Dependencies, Fuzzing, Dependency-Update-Tool, License, Packaging and Vulnerabilities produced no result. |
+| C26 | CI `Supply chain` run 48253123901 on `2117fae`, job `Reproducible CLI build` | success | both builds `1a52c2455d44851faac4fda15a6cda0954380db9769da2cf8a8ad39b7c42677a`, the same hash as the local build in C20. The local build was run on a different machine, at a different path, and before the `2117fae` commit; the CLI sources were unchanged in between. |
+
+Fixes from C25: `codeql.yml` (CodeQL for Rust and Actions, build-mode none; `github/codeql-action`
+`init` and `analyze` at the same commit as `upload-sarif`), and the private-reporting URL in
+`SECURITY.md`. Settings-only items are listed in `PROJECT_STATUS.md`.
+
