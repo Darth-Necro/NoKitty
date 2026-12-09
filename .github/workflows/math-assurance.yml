@@ -1,0 +1,118 @@
+# Mathematical assurance: reference models, differential tests, Kani harnesses, Lean proofs (NK-MATH-018).
+# Zero-cost design: standard GitHub-hosted runner, no paid services, bounded jobs, cancelled when superseded,
+# 14-day artifact retention. Does not replace ci.yml. See docs/assurance/MATH_REPRODUCIBILITY.md.
+name: Math assurance
+
+on:
+  pull_request:
+    paths:
+      - "reference-models/nokitty-mathref/**"
+      - "verification/nokitty-kani/**"
+      - "formal/**"
+      - "crates/nokitty-core/**"
+      - "scripts/math-verify.sh"
+      - "scripts/check-math-isolation.sh"
+      - ".github/workflows/math-assurance.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "reference-models/nokitty-mathref/**"
+      - "verification/nokitty-kani/**"
+      - "formal/**"
+      - "crates/nokitty-core/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: math-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  models:
+    name: Reference models, differential tests, mutation check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install the third-party cross-check libraries (pinned; evidence only, never a NoKitty dependency)
+        run: python3 -m pip install --user kyber-py==1.2.0 dilithium-py==1.5.1
+      - name: Models, oracle fixtures, differential and policy tests
+        run: bash scripts/math-verify.sh --skip-kani --skip-lean
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: math-evidence-models
+          path: target/math-evidence/
+          retention-days: 14
+
+  kani:
+    name: Kani bounded model checking
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache Kani
+        id: kani-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-kani
+            ~/.cargo/bin/kani
+            ~/.kani
+          key: kani-0.68.0-${{ runner.os }}
+      - name: Install Kani 0.68.0
+        if: steps.kani-cache.outputs.cache-hit != 'true'
+        run: |
+          cargo install kani-verifier --locked --version 0.68.0
+          cargo kani setup
+      - name: Harnesses
+        run: bash scripts/math-verify.sh --skip-models --skip-lean
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: math-evidence-kani
+          path: target/math-evidence/
+          retention-days: 14
+
+  lean:
+    name: Lean 4 proofs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Lean 4.20.0 (release tarball, digest pinned)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.20.0/lean-4.20.0-linux.tar.zst
+          echo "f3b058430f87dd9569c7ebd269f0af1be7b010b754849b543ee6cf9ccc08d4f0  lean.tar.zst" | sha256sum -c -
+          mkdir -p "$HOME/lean"
+          tar --zstd -xf lean.tar.zst -C "$HOME/lean"
+          echo "$HOME/lean/lean-4.20.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Proofs
+        run: bash scripts/math-verify.sh --skip-models --skip-kani
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: math-evidence-lean
+          path: target/math-evidence/
+          retention-days: 14
