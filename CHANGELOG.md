@@ -7,6 +7,14 @@ release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Added (2026-12-09, release pipeline, not used)
+
+- `.github/workflows/release.yml`: on a `v*` tag or a manual dispatch (`dry_run` defaults to true),
+  builds `-p nokitty-cli` against the pinned OpenSSL, generates the CycloneDX SBOM, signs with
+  Sigstore keyless (`cosign sign-blob`), verifies the signatures, and creates SLSA provenance. A draft
+  release is created only on a tag push or when `dry_run` is false. No tag or release has been created.
+- `SECURITY.md`: how to verify a release signature and its provenance.
+
 ### Added (2026-12-09, supply chain)
 
 - OpenSSF Scorecard workflow (`scorecard.yml`) with read-only default permissions and SARIF upload.

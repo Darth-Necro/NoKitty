@@ -58,6 +58,27 @@ No service-level commitment exists for this experimental project. The owner inte
 
 These are intentions, not guarantees.
 
+## Verifying a release
+
+No release has been published. Releases are owner-authorized only ([GOVERNANCE.md](GOVERNANCE.md)).
+When one is published, it is built by `.github/workflows/release.yml`. Each artifact
+(`nokitty-<tag>-<target>.tar.gz`, `nokitty-cli-sbom.json` and `SHA256SUMS`) has a Sigstore bundle
+`<file>.sigstore.json` and SLSA build provenance. With [cosign](https://github.com/sigstore/cosign)
+v3 and the [GitHub CLI](https://cli.github.com/), for tag `vX.Y.Z`:
+
+```bash
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity "https://github.com/Darth-Necro/NoKitty/.github/workflows/release.yml@refs/tags/vX.Y.Z" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+sha256sum --check SHA256SUMS
+gh attestation verify nokitty-vX.Y.Z-x86_64-unknown-linux-gnu.tar.gz --repo Darth-Necro/NoKitty
+```
+
+The first command proves that `SHA256SUMS` was signed by the release workflow for that tag. The second
+checks the artifacts against it. The third checks the build provenance. Each artifact can also be
+verified on its own with its own `.sigstore.json` bundle. A valid signature shows where and how a file was
+built. It does not show that the code is secure ("Current status" above).
+
 ## Scope
 
 In scope: this repository's code, build and CI configuration, documentation that makes security

@@ -637,3 +637,21 @@ requests, scorecard-action runs only the file-based checks, locally (`options.go
 Fixes from C25: `codeql.yml` (CodeQL for Rust and Actions, build-mode none; `github/codeql-action`
 `init` and `analyze` at the same commit as `upload-sarif`), and the private-reporting URL in
 `SECURITY.md`. Settings-only items are listed in `PROJECT_STATUS.md`.
+
+## Release pipeline record (2026-12-09, Part 2 item 6, dry run only)
+
+Action pins, resolved with `git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>` and
+checked with `git fetch --depth 1 <commit>` and `git cat-file -t` (`commit`; these three tags are
+lightweight, so the tag points at the commit). Each is the newest tag of its repository on 2026-12-09.
+
+| Action | Tag | Commit pinned |
+|---|---|---|
+| `sigstore/cosign-installer` | v4.1.4 | `881c63bd87e38389154debd8331404ce7ca8a3ab` (installs cosign `v3.1.6`, the newest `sigstore/cosign` tag) |
+| `actions/attest-build-provenance` | v4.2.2 | `4d101475d8b20a2381f78447822ac1eab6504dd8` |
+| `actions/download-artifact` | v8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C30 | The workflow's build step run locally (`SOURCE_DATE_EPOCH`, the same `RUSTFLAGS`, `OPENSSL_DIR=<3.5.10>`, `cargo build -p nokitty-cli --release --locked --target x86_64-unknown-linux-gnu`), then the package step twice | 0 | two tarballs, both `4e023af73e03546851dd1c81a424ee72ec8528144c45840bfa705d47e9a76c2c`; the binary reports `nokitty 0.1.0` |
+| C31 | `cargo tree -p nokitty-cli --locked -e features --target x86_64-unknown-linux-gnu \| grep -c kat-internal`, and the same for `-p nokitty -e features -e dev` | 0 | 0 matches for the release graph; 1 for the facade with dev edges, so the check detects `kat-internal` when it is present |
+| C32 | `cargo install cargo-cyclonedx --version 0.5.10 --locked`; the workflow's SBOM step | 0 | `CycloneDX nokitty-cli`, 12 components |
