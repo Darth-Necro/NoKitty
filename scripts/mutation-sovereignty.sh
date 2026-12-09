@@ -211,6 +211,20 @@ expect_static M15-assess-json-c1 plain_output assess_json_escapes_control_and_di
 
 restore "$ASSESS_REPORT"
 
+echo; echo "==> M16 lock-network-crate-in-a-research-lock: a network crate is locked in a standalone workspace that the first version of the scan did not name"
+# The first version of the lock test read a hard-coded list of four lock files. A locked `reqwest` in the lock
+# of research/recovery-model, added later, passed every test; the scan now walks the whole repository.
+(cd "$copy" && cargo test -p nokitty-cli --locked --test sovereignty --no-run >/dev/null 2>&1)
+test_bin="$(ls -t "$CARGO_TARGET_DIR"/debug/deps/sovereignty-* 2>/dev/null | grep -v '\.d$' | head -1)"
+printf '\n[[package]]\nname = "reqwest"\nversion = "0.12.0"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n' >>"$copy/research/recovery-model/Cargo.lock"
+got="$("$test_bin" 2>&1 | awk '/^test .* FAILED$/ {print $2}' | tr '\n' ' ')"
+want=no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository
+case "$got" in
+  *"$want"*) printf '  DETECTED  %-22s static  sovereignty: %s\n' M16-research-lock "$want" ;;
+  *) printf '  MISSED    %-22s static  sovereignty: expected %s to fail, failing: [%s]\n' M16-research-lock "$want" "$got"; mismatches=$((mismatches + 1)) ;;
+esac
+restore research/recovery-model/Cargo.lock
+
 echo
 if [ "$mismatches" -eq 0 ]; then echo "mutation-sovereignty.sh: every expected detection occurred"; exit 0; fi
 echo "mutation-sovereignty.sh: $mismatches expected detection(s) did not occur"; exit 1

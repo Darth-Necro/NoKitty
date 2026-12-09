@@ -64,6 +64,32 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// Every `Cargo.lock` below `base`, as `/`-separated paths relative to it, sorted. `.git` and Cargo build
+/// directories are not entered; a build directory is recognised by the `CACHEDIR.TAG` file Cargo writes into
+/// it, not by its name, so a lock file cannot hide in a directory merely because it is called `target`.
+/// Symbolic links are not followed.
+fn locks_under(base: &Path) -> Vec<String> {
+    fn walk(dir: &Path, base: &Path, out: &mut Vec<String>) {
+        if dir.file_name().is_some_and(|n| n == ".git") || dir.join("CACHEDIR.TAG").is_file() {
+            return;
+        }
+        for entry in std::fs::read_dir(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())) {
+            let path = entry.unwrap().path();
+            let kind = std::fs::symlink_metadata(&path).unwrap().file_type();
+            if kind.is_dir() {
+                walk(&path, base, out);
+            } else if kind.is_file() && path.file_name().is_some_and(|n| n == "Cargo.lock") {
+                let rel = path.strip_prefix(base).unwrap();
+                out.push(rel.to_string_lossy().replace('\\', "/"));
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(base, base, &mut out);
+    out.sort();
+    out
+}
+
 // ---------------------------------------------------------------------------------------------------
 // 1. The dependency universe
 // ---------------------------------------------------------------------------------------------------
@@ -217,15 +243,21 @@ fn the_resolved_dependency_universe_is_exactly_the_reviewed_set() {
     );
 }
 
+/// Lock files the project is known to carry. The scan below does not use this list to decide what to read
+/// (the first version did, and silently skipped `research/recovery-model/Cargo.lock` when that crate was
+/// added: a locked `reqwest` there passed every test); it uses it to prove the directory walk is not vacuous.
+const KNOWN_LOCK_FILES: [&str; 5] = [
+    "Cargo.lock",
+    "crates/nokitty-oqs/Cargo.lock",
+    "reference-models/nokitty-refmodel/Cargo.lock",
+    "research/provider-probes/Cargo.lock",
+    "research/recovery-model/Cargo.lock",
+];
+
 #[test]
 fn no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository() {
-    // The product lock and the three standalone workspaces that carry their own lock.
-    for rel in [
-        "Cargo.lock",
-        "crates/nokitty-oqs/Cargo.lock",
-        "research/provider-probes/Cargo.lock",
-        "reference-models/nokitty-refmodel/Cargo.lock",
-    ] {
+    let locks = locks_under(&root());
+    for rel in &locks {
         let lock = parse_lock(&read(rel));
         assert!(!lock.is_empty(), "{rel}: no packages parsed");
         let bad: Vec<_> = lock
@@ -234,6 +266,53 @@ fn no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository
             .collect();
         assert!(bad.is_empty(), "{rel}: service-capable crates: {bad:?}");
     }
+}
+
+#[test]
+fn the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory() {
+    let locks = locks_under(&root());
+    for want in KNOWN_LOCK_FILES {
+        assert!(
+            locks.iter().any(|l| l == want),
+            "{want} was not found by the walk; found {locks:?}"
+        );
+    }
+    // Build output is never part of the reviewed tree, whatever it contains.
+    assert!(
+        !locks
+            .iter()
+            .any(|l| l.split('/').any(|part| part == "target")),
+        "a lock file inside a build directory was reported: {locks:?}"
+    );
+
+    // Positive control on a synthetic tree: a lock file hidden in a directory merely named `target` is
+    // found; one inside a real Cargo build directory (it carries `CACHEDIR.TAG`) and one inside `.git` are
+    // not; a symbolic link to a directory is not followed.
+    let tree = std::env::temp_dir().join(format!("nokitty-lock-walk-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tree);
+    for dir in ["a", "b/target", "c/target", "d/.git", "e", "f"] {
+        std::fs::create_dir_all(tree.join(dir)).unwrap();
+    }
+    for file in [
+        "a/Cargo.lock",
+        "b/target/Cargo.lock",
+        "c/target/Cargo.lock",
+        "c/target/CACHEDIR.TAG",
+        "d/.git/Cargo.lock",
+        "e/Cargo.lock",
+        "f/other.txt",
+    ] {
+        std::fs::write(tree.join(file), b"x").unwrap();
+    }
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(tree.join("a"), tree.join("f/link")).unwrap();
+    let got = locks_under(&tree);
+    std::fs::remove_dir_all(&tree).unwrap();
+    assert_eq!(
+        got,
+        ["a/Cargo.lock", "b/target/Cargo.lock", "e/Cargo.lock"],
+        "the walk must find locks in ordinary and merely-named-target directories only"
+    );
 }
 
 #[test]
