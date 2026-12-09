@@ -10,6 +10,11 @@
 //!    non-ASCII characters, which is how a user sees their own input, but never a control character or a
 //!    display-altering format character (bidirectional override, zero-width, separator, byte-order mark).
 //!
+//! 6. `nokitty assess` prints a multi-paragraph report in which the file names and the labels read from a
+//!    hostile input are echoed. The report follows rule 5 for those strings (`Mode::Report`): blank separator
+//!    lines and long explanatory paragraphs are allowed, but no control or display-altering character may reach
+//!    the terminal, and a newline inside a file name cannot start a forged report line.
+//!
 //! Line length is bounded with headroom over the measured maximum (126 columns, `policy show`), so a
 //! regression that emits an unwrapped paragraph is caught without pinning cosmetic changes.
 //!
@@ -47,6 +52,9 @@ enum Mode {
     /// Output that echoes attacker-controlled text. Printable non-ASCII is passed through (it is how a user
     /// sees their own argument), but no control or format character may reach the terminal.
     Echo,
+    /// The multi-paragraph `assess` report: `Echo` rules for the characters, but blank separator lines and long
+    /// explanatory paragraphs are part of its format.
+    Report,
 }
 
 /// Format and separator characters that change how text is displayed or split without being C0/C1
@@ -91,7 +99,7 @@ fn plain_text_violations(text: &[u8], mode: Mode) -> Vec<String> {
         if line != line.trim_end() {
             v.push(format!("trailing whitespace on line {}", n + 1));
         }
-        if line.len() > MAX_LINE {
+        if line.len() > MAX_LINE && mode != Mode::Report {
             v.push(format!(
                 "line {} is {} columns (limit {MAX_LINE})",
                 n + 1,
@@ -294,4 +302,107 @@ fn provider_dependent_commands_are_plain_text() {
     assert_plain("hash", &good, Mode::StaticAscii);
     let out = String::from_utf8(good.stdout).unwrap();
     assert_eq!(out.lines().count(), 1, "{out:?}");
+}
+
+// ---------------------------------------------------------------------------------------------------
+// `nokitty assess` (NK-DEF-004 to NK-DEF-007, merged in PR #18)
+// ---------------------------------------------------------------------------------------------------
+
+/// 2026-12-10T00:00:00Z, after the assessment fixtures were generated (the constant `assess_cli.rs` uses).
+const ASSESS_NOW: &str = "1796860800";
+
+fn assess_fixture(name: &str) -> String {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../nokitty-assess/tests/fixtures")
+        .join(name)
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// File names and PEM labels that try to move the cursor, retitle the window, forge a line, reorder text or hide
+/// characters, plus one harmless non-ASCII name that must pass through unchanged.
+const HOSTILE_NAMES: [&str; 11] = [
+    "\u{1b}[2J\u{1b}[31mred",
+    "line1\nline2",
+    "bell\u{7}",
+    "cr\rover",
+    "title\u{1b}]0;owned\u{7}",
+    "c1\u{85}\u{9b}31m",
+    "rlo\u{202e}gnp.exe",
+    "isolate\u{2066}x\u{2069}",
+    "zero\u{200b}width\u{feff}",
+    "separator\u{2028}line",
+    "caf\u{e9}",
+];
+
+#[test]
+fn assess_fixture_reports_are_plain_text() {
+    let clean = assess_fixture("ec-p256.cert.pem");
+    let weak = assess_fixture("rsa1024-sha256.cert.pem");
+    let out = run(&["assess", "cert", "--now", ASSESS_NOW, &clean]);
+    assert_eq!(out.status.code(), Some(0));
+    assert_plain("assess cert (clean)", &out, Mode::Report);
+    assert!(out.stderr.is_empty());
+    let out = run(&["assess", "cert", "--now", ASSESS_NOW, &weak]);
+    assert_eq!(out.status.code(), Some(20));
+    assert_plain("assess cert (weak)", &out, Mode::Report);
+    let out = run(&[
+        "assess", "cert", "--paths", "redact", "--now", ASSESS_NOW, &weak,
+    ]);
+    assert_eq!(out.status.code(), Some(20));
+    assert_plain("assess cert (redacted)", &out, Mode::Report);
+    // With the paths redacted every character of the report is fixed program text, hence ASCII.
+    assert!(out.stdout.is_ascii(), "a redacted report must be ASCII");
+}
+
+#[test]
+fn a_hostile_file_name_cannot_reach_the_terminal_through_assess() {
+    for h in HOSTILE_NAMES {
+        let name = format!("/nonexistent-nokitty-dir/{h}");
+        for kind in ["cert", "pubkey", "keyfile"] {
+            let out = run(&["assess", kind, "--now", ASSESS_NOW, &name]);
+            // An unreadable target is an incomplete inspection (exit 21), never a clean result.
+            assert_eq!(out.status.code(), Some(21), "{kind} {h:?}");
+            assert_plain(&format!("assess {kind} {h:?}"), &out, Mode::Report);
+            let text = String::from_utf8(out.stdout).unwrap();
+            // A newline inside the name must not start a line that looks like a finding or a target.
+            assert!(
+                text.lines()
+                    .all(|l| !l.starts_with("line2") && !l.starts_with("cr")),
+                "{kind} {h:?} forged a report line:\n{text}"
+            );
+        }
+    }
+}
+
+#[test]
+fn hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess() {
+    // The PEM label of a private-key block is echoed as evidence; the label comes from the (untrusted) file.
+    let dir = std::env::temp_dir().join(format!("nokitty-plain-output-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for (i, h) in HOSTILE_NAMES.iter().enumerate() {
+        let path = dir.join(format!("hostile-{i}.pem"));
+        let body =
+            format!("-----BEGIN PRIVATE KEY {h}-----\nAAAA\n-----END PRIVATE KEY {h}-----\n");
+        std::fs::write(&path, body).unwrap();
+        for kind in ["cert", "pubkey"] {
+            let out = run(&["assess", kind, "--now", ASSESS_NOW, path.to_str().unwrap()]);
+            assert_plain(&format!("assess {kind} label {h:?}"), &out, Mode::Report);
+        }
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn assess_json_escapes_control_and_display_altering_characters() {
+    for h in HOSTILE_NAMES {
+        let name = format!("/nonexistent-nokitty-dir/{h}");
+        let out = run(&[
+            "assess", "cert", "--format", "json", "--now", ASSESS_NOW, &name,
+        ]);
+        assert_eq!(out.status.code(), Some(21), "{h:?}");
+        assert_plain(&format!("assess json {h:?}"), &out, Mode::Report);
+        let text = String::from_utf8(out.stdout).unwrap();
+        assert_eq!(text.lines().count(), 1, "{h:?}: JSON must stay on one line");
+    }
 }
