@@ -27,7 +27,7 @@ if [ -n "$hits" ]; then echo "FAIL: non-test source refers to a verification cra
 echo "ok"
 
 echo "4: default CLI build graph"
-tree="$(cargo tree -p nokitty-cli --locked --offline -e normal,build --prefix none)"
+tree="$(cargo tree -p nokitty-cli --locked -e normal,build --prefix none)"
 if grep -Eiq 'mathref|nokitty-kani' <<<"$tree"; then echo "FAIL: verification crate in the default CLI graph" >&2; exit 1; fi
 echo "ok"
 echo "check-math-isolation: all checks passed"
