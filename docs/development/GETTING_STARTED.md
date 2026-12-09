@@ -2,15 +2,16 @@
 
 This guide lets a contributor clone NoKitty, build the CLI, and run its checks. It requires no
 paid subscription, AI account, cloud account, API key, Grey Hat Cartel account, or proprietary
-compiler. Ordinary dependency downloads are required only if the workspace has dependencies; at
-M0 it has none.
+compiler. The first build downloads a small number of crates from crates.io (`openssl-sys`,
+`zeroize` and their build dependencies; the full list is in `Cargo.lock`).
 
 ## 1. Supported platform
 
-| Platform | Status at M0 |
+| Platform | Status |
 |---|---|
 | Linux x86_64 (Ubuntu 24.04 is the CI runner) | Supported; verified by CI |
-| macOS, Windows | Not yet verified. Not in the CI matrix. Declared as a future target. |
+| macOS (arm64) | Built and tested in a non-blocking CI job against Homebrew OpenSSL. Not a support claim until that job is blocking. |
+| Windows | Not verified. Not in the CI matrix. |
 | Android, iOS | Not supported. Rust cross-compilation capability is not a support claim. |
 
 ## 2. Required tools
@@ -25,7 +26,17 @@ M0 it has none.
 Install `rustup` from <https://rustup.rs> if it is not present. Then, inside the repository,
 `rustup` reads `rust-toolchain.toml` and installs the pinned version on first use.
 
-No system libraries are required for the current workspace.
+Building needs a C toolchain and `pkg-config` for `openssl-sys`. **Running** the cryptographic
+operations, and the tests marked `#[ignore]`, needs OpenSSL 3.5.x or 4.0/4.1. Many distributions
+ship 3.0.x, which the provider refuses at initialization. Build a pinned, signature-verified release
+into a prefix of your choice:
+
+```bash
+# version, SHA-256 of the official tarball (the same pins as .github/workflows/ci.yml), prefix
+bash scripts/ci-build-openssl.sh 3.5.10 \
+  809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03 "$HOME/.local/openssl-3.5"
+export OPENSSL_DIR="$HOME/.local/openssl-3.5" LD_LIBRARY_PATH="$HOME/.local/openssl-3.5/lib"
+```
 
 ## 3. Clone
 
@@ -55,13 +66,26 @@ Exit statuses:
 
 | Condition | Exit status |
 |---|---|
-| `--help`, `-h`, no arguments, `--version`, `-V` | 0 |
-| Unrecognized argument | 2 |
+| Success, including `--help` and `--version` | 0 |
+| Usage error | 2 |
+| Invalid signature | 3 |
+| Authentication failure (AEAD) | 4 |
+| Denied by policy (algorithm, provider, key usage, key state, budget) | 5 |
+| Unsupported algorithm, operation or format version | 6 |
+| Invalid key, input length or encoding | 7 |
+| Resource limit exceeded | 8 |
+| Provider unavailable, rejected version or provider failure | 9 |
+| Invalid policy | 10 |
+| Internal error | 70 |
+
+The mapping is `ErrorKind::exit_code` in `crates/nokitty-core/src/errors.rs`, and it is tested in
+`crates/nokitty-cli/tests/exit_codes.rs`.
 
 ## 6. Test
 
 ```bash
-cargo test --workspace --locked
+cargo test --workspace --locked                          # no OpenSSL 3.5+ needed; provider tests are skipped
+cargo test --workspace --locked -- --include-ignored     # everything; needs OPENSSL_DIR as in section 2
 ```
 
 ## 7. Format and static analysis
@@ -126,8 +150,9 @@ The workspace lint policy is in the root `Cargo.toml` under `[workspace.lints]`.
 - Clippy `all` and `pedantic` are enabled. `unwrap_used`, `expect_used`, `panic`, `todo`,
   `unimplemented`, `dbg_macro`, `print_stdout`, and `print_stderr` are warnings, and CI denies
   warnings. Tests use `Result`-returning functions rather than `expect`.
-- The workspace has no lint exceptions at M0. Adding one requires a comment in `Cargo.toml` stating
-  the reason and the scope.
+- Lint exceptions are scoped and commented at the point of use: `#![allow(unsafe_code)]` only in
+  `crates/nokitty-openssl/src/ffi/mod.rs` (and the research `nokitty-oqs` FFI module), and
+  `missing_errors_doc`/`must_use_candidate` in the facade crate root.
 - Lint compliance is a code-quality control. It does not establish cryptographic security.
 
 ## Expected limitations of this environment

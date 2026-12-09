@@ -1,6 +1,6 @@
 # Acceptance and Evidence Ledger
 
-Last updated 2026-12-04 (M0). Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
+Last updated 2026-12-06. Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
 
 ## Status vocabulary
 
@@ -57,7 +57,7 @@ selected by `rust-toolchain.toml` (confirmed by `rustup show active-toolchain`).
 | NK-FND-009 | Setup documentation sufficient for a new contributor | Clean-clone build and test (section "Clean clone test") | `docs/development/GETTING_STARTED.md` | VERIFIED_LOCAL | Agent 01 |
 | NK-FND-010 | Apache-2.0 `LICENSE` unmodified; `NOTICE` limited; licensing analysis | SHA-256 of `LICENSE` recorded; review | `LICENSE`, `NOTICE`, `docs/legal/LICENSING.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-011 | Attribution framework exists with rules | Review | `THIRD_PARTY_LICENSES.md` | IMPLEMENTED | Agent 01 |
-| NK-FND-012 | Authority matrix, rules, handoffs | Review | `AGENTS.md`, `docs/governance/AGENT_COORDINATION.md` | IMPLEMENTED | Agent 01 |
+| NK-FND-012 | Authority matrix, rules, handoffs | Review | `AGENTS.md`, `docs/process/AGENT_COORDINATION.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-013 | Policy, limitations, and disclosure route; open item recorded | Review; B-2 recorded | `SECURITY.md`, `docs/security/SECURITY_LIMITATIONS.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-014 | Maturity declared consistently | Integration test asserts maturity text | `crates/nokitty-cli/tests/cli.rs` | VERIFIED_CI | Agent 01 |
 | NK-FND-015 | PR template and contribution rules | Review; PR creation pending (see NK-FND-020) | `.github/pull_request_template.md`, `CONTRIBUTING.md` | IMPLEMENTED | Agent 01 |
@@ -162,7 +162,7 @@ some evidence exists and a gap is listed; none of these rows is `VERIFIED_LOCAL`
 | S10 | IN_PROGRESS | `bash scripts/check-no-research.sh` exit 0: no `oqs` crate in default `nokitty-cli` graph (H-5), no liboqs strings in release binary (H-6) | `research-oqs` wired to `nokitty-oqs` on main (`7757168`). Release CLI assertions (no `research-oqs`, no `nokitty-oqs`, no liboqs link) in `nokitty-cli/tests/release_features.rs`, run in CI and in the mandatory-test gate. `check-no-research.sh` re-run on the merged tree (`54bf40b`, default target dir): exit 0, `ok: no research strings in target/release/nokitty` |
 | S11 | IN_PROGRESS | `Secret<T>` zeroize test, redaction tests, compile-fail doctests pass | "No serde or logging dependency in core crates" not checked by a command |
 | S12 | IN_PROGRESS | Negative tests: wrong length, wrong context, mode-0644 key refused, SPKI/PKCS#8 truncation and trailing bytes, cross-type import, strict-PEM rejections (`openssl_e2e`, 7 passed on 4.1.1 and 3.5.10) | Level-5 suite in `VERIFICATION_STRATEGY.md` section 3 not complete; malformed-DER facade tests not written |
-| S13 | NOT_STARTED | None | No vector provenance manifest |
+| S13 | IN_PROGRESS | All 10 vector files in `crates/nokitty/tests/vectors/` have a `.provenance.toml` naming source URL, source SHA-256, licence and transformation. `bash scripts/check-vector-provenance.sh` exit 0 (2026-12-06): every `derived_sha256` equals the SHA-256 of its vector file | `reviewed_by` is "Agent 03 (pending independent review)" in every manifest; source SHA-256 values not re-fetched from upstream |
 | S14 | IN_PROGRESS | (a) `cargo test -p nokitty-cli --test interop -- --ignored` 4 passed on OpenSSL 4.1.1 | (a) not run on 3.5.10; (b) OpenSSL to liboqs cross-test not run |
 | S15 | NOT_STARTED | Agent 01 owns `SECURITY_LIMITATIONS.md` | Not reviewed here |
 | S16 | IN_PROGRESS | `scripts/ci-build-openssl.sh` verifies the tarball SHA-256 (pinned, and equal to the upstream-published value) and the OpenPGP signature for 4.1.1 and 3.5.10 (`VERIFY_ONLY=1`, exit 0); wrong key pin and mismatched signature exit 1 | Key fingerprint pin not cross-checked against openssl.org; the full pinned build path first runs in CI on PR #12 |
@@ -361,3 +361,30 @@ Further owner decisions, 2026-12-04:
 - `RELEASE_V0_1.md` stays PROPOSED as a document.
 - Default branch: the owner will set it to `main`. The API still reported `claude/dreamy-cerf-22mhbs` at
   recording time.
+
+## Assurance verification record (2026-12-06)
+
+Environment: Linux x86-64; `rustc 1.97.0` (pinned) and `rustc 1.102.0-nightly (522d96a57 2026-12-05)`
+for fuzzing, Miri and ASan; OpenSSL 3.5.10 built by `scripts/ci-build-openssl.sh` (SHA-256 and
+OpenPGP verified). Every result below was produced locally on the working tree of this change. CI
+results are not claimed until a run on the pushed commit exists.
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| A1 | `bash scripts/verify.sh` | 0 | fmt, check, clippy `-D warnings`, doc, check-docs and vector provenance pass; 183 passed, 61 ignored (the OpenSSL-runtime tests) |
+| A2 | `cargo deny --locked check advisories bans licenses sources` (cargo-deny 0.22.3) | 0 | `advisories ok, bans ok, licenses ok, sources ok`, including the new dev-dependency `proptest =1.12.0` |
+| A3 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 230 tests passed, 0 ignored` |
+| A4 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | AddressSanitizer, leak detection on: nokitty-core, nokitty-openssl, nokitty and nokitty-cli pass with `--include-ignored`; no ASan or LSan report |
+| A5 | `cargo test -p nokitty-properties --locked` | 0 | 14 properties pass. The policy property was measured non-vacuous: per 512 cases, 512 valid policies, 66 Allow and 92 explicit-Deny decisions |
+| A6 | `cargo +nightly fuzz run <target> -- -max_total_time=60`, each target | 0 | oid 14,055,366 runs; pem 5,731,521; spki 7,134,229; pkcs8 14,805,001; ek_check 7,771,515; diff_refmodel 9,505,745. No crash after the oracle correction recorded in `fuzz/README.md` |
+| A7 | `bash scripts/check-no-research.sh` | 0 | `ok: no research strings in target/release/nokitty` |
+| A9 | `MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-disable-isolation" cargo +nightly miri test -p nokitty-core --locked` | 0 | 107 passed, 0 failed, no undefined behavior reported: unit 65, dependency_policy 4, invariants 15, refmodel_port 9, secret_zeroize 2, doctests 12 |
+| A8 | `bash scripts/check-vector-provenance.sh` | 0 | 10 vector files match their provenance manifests; a tampered file and a missing manifest each exit 1 |
+
+Defect found and fixed: `oid::encode` accepted subidentifiers that `oid::decode` rejects, and
+computed the first subidentifier without overflow checking (property test, A5). Regression test:
+`oid::tests::encode_rejects_what_decode_would_reject`. Details are in `fuzz/README.md`, section
+"Findings".
+
+Not done here: macOS and the new `Assurance` workflow have never run in CI. The `native-macos`
+job is non-blocking until it does.

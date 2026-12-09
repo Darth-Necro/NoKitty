@@ -2,7 +2,8 @@
 
 ## Current status
 
-**NoKitty is under development (milestone M0, Foundation). Read this before use.**
+**NoKitty is experimental development software (maturity level M-0, `docs/security/SECURITY_CLAIMS.md`).
+Read this before use.**
 
 - NoKitty is **not independently cryptographically audited**.
 - NoKitty is **not approved for production-sensitive cryptographic use**.
@@ -10,8 +11,10 @@
 - NoKitty is **not guaranteed to resist all quantum attacks**.
 - NoKitty is **not guaranteed to resist future AI-assisted or classical cryptanalysis**.
 - No security certification is implied by this repository.
-- The current release implements no cryptographic operations. Its CLI reports identity and
-  maturity only.
+- The library and CLI perform real cryptographic operations (ML-KEM-768/1024, ML-DSA-65/87,
+  SHA-2, SHA-3, HKDF, AES-256-GCM). Every primitive is delegated to OpenSSL 3.5.x or 4.0/4.1; NoKitty
+  implements policy, encodings, validation and secret containment around it. None of this has had
+  independent review.
 
 Actual present limitations are recorded in
 [docs/security/SECURITY_LIMITATIONS.md](docs/security/SECURITY_LIMITATIONS.md).

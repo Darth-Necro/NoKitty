@@ -1,58 +1,65 @@
 # Security Limitations
 
-Status: M0, 2026-12-04. This document records **present** limitations. It does not state
-speculative guarantees. The full cryptographic threat model belongs to Agent 03 and does not yet exist.
+Status: current for `main` as of 2026-12-06. This document records **present** limitations. It
+does not state speculative guarantees.
+
+Sources: the residual risks in [THREAT_MODEL.md](../../THREAT_MODEL.md) §8 and the claim rules in
+[SECURITY_CLAIMS.md](SECURITY_CLAIMS.md), as `specifications/RELEASE_V0_1.md` S15 requires. Where
+this document and those two disagree, the more restrictive statement applies.
 
 ## 1. Present functionality
 
-The `nokitty` executable prints help and version text. It performs no cryptographic operation. It
-does not read, write, encrypt, decrypt, sign, verify, hash, or generate keys. It does not access the
-network. It does not write files.
+The `nokitty` library and CLI perform real cryptographic operations: ML-KEM-768/1024 key
+generation, encapsulation and decapsulation; ML-DSA-65/87 key generation, signing and verification;
+SHA-2 and SHA-3 digests; HKDF; and AES-256-GCM. **Every primitive is executed by OpenSSL.** OpenSSL
+must be 3.5.x or 4.0/4.1 at runtime, and any other version is refused at initialization.
 
-## 2. Limitations of the current release
+NoKitty's own code is the policy engine, the algorithm registry, input validation, the DER, SPKI,
+PKCS#8, PEM and OID codecs, the error contract, and secret containment in Rust memory.
 
-| ID | Limitation | Consequence |
-|---|---|---|
-| SL-1 | No cryptographic functionality is implemented. | There is nothing to protect data with. Do not treat NoKitty as a security tool. |
-| SL-2 | No independent cryptographic audit has been performed. | No security property has external review. |
-| SL-3 | Not FIPS validated. No module is validated, and no FIPS claim is made. | Do not use NoKitty where FIPS validation is required. |
-| SL-4 | No quantum-resistance claim is made. No parameter set, algorithm, or construction has been approved. | Do not assume quantum resistance. |
-| SL-5 | No claim of resistance to future cryptanalysis, including AI-assisted cryptanalysis. | None. |
-| SL-6 | No supported production release exists. | Behavior and interfaces may change without notice. |
-| SL-7 | The lint policy and test suite do not establish cryptographic security. | Passing CI is a code-quality result only. |
-| SL-8 | Dependency policy covers the workspace's crate graph only. No provider (OpenSSL, liboqs) is a dependency. | Provider risk is not yet assessed in code. |
-| SL-9 | The vulnerability reporting channel is not fully configured. See `SECURITY.md`. | Reports should use the channels described there when configured; otherwise contact the owner through the designated channel. |
-| SL-10 | Windows and macOS builds are not verified in CI. | Behavior on those platforms is unknown. |
-| SL-11 | The SBOM is generated from Cargo metadata. It contains no cryptographic inventory (CBOM). | Cryptographic assets are not enumerated. |
+The CLI reads and writes key, signature, ciphertext and shared-secret files that you name. Private
+key and secret files are created with mode 0600 using `O_CREAT | O_EXCL`. Private key files with
+any group or other permission bit set are refused. The CLI does not access the network.
+
+Maturity: **M-0, Experimental development** ([SECURITY_CLAIMS.md](SECURITY_CLAIMS.md) §2).
+
+## 2. Limitations of the current code
+
+| ID | Limitation | Consequence | Source |
+|---|---|---|---|
+| SL-1 | No independent cryptographic review of any NoKitty code. | No security property has external review. Do not use NoKitty to protect sensitive data. | TM R-2 |
+| SL-2 | Not FIPS validated. A provider's CMVP certificate does not transfer to NoKitty. | Do not use NoKitty where FIPS validation is required. | Claims §4.1 |
+| SL-3 | No claim of being "quantum-proof" or of resistance to future cryptanalysis, AI-assisted or otherwise. The lattice assumptions behind ML-KEM and ML-DSA are younger than those behind RSA and ECC. | The permitted claim is only "uses the NIST-standardized algorithms ML-KEM (FIPS 203) and ML-DSA (FIPS 204)". | TM R-7, Claims §4.2–4.3 |
+| SL-4 | Memory disclosure to a privileged local attacker is out of scope. Zeroization covers Rust-owned buffers only, not copies inside OpenSSL, swap, core dumps or registers. | Never describe NoKitty as "zeroizes all secrets". | TM R-1, R-5 |
+| SL-5 | Side-channel behavior (timing, cache) is inherited from OpenSSL and is not tested by NoKitty. | No constant-time claim is made. | TM R-3 |
+| SL-6 | DRBG fork safety rests on a documented provider assumption (C-4). One fork test exists, but this is not proof. | Avoid forking after `Context` initialization in security-relevant code. | TM R-4 |
+| SL-7 | There is no public-key authentication (PKI, trust anchors). | Applications must bind keys to identities themselves. | TM R-8 |
+| SL-8 | CI runs on Linux x86-64 (Ubuntu 24.04) only. | Behavior on macOS, Windows and AArch64 is untested. | TM R-6 |
+| SL-9 | Hand-written decoders (DER, PEM, OID) are covered by unit, negative and property tests and by fuzz targets, but have no long-running fuzzing campaign. | Robustness on arbitrary input is not claimed (SECURITY_CLAIMS §3 requires Level-6 fuzzing duration and corpus). | Claims §3 |
+| SL-10 | The OpenSSL FFI boundary relies on 9 hand-written `unsafe impl Send/Sync` and 61 `unsafe` blocks, reviewed in `FFI_REVIEW.md`. The provider tests pass under AddressSanitizer with leak detection (`ACCEPTANCE.md` A4), which covers Rust-side memory errors only. Thread safety is not proven (NK-PROV-014); no ThreadSanitizer run exists. | Treat concurrent use across threads as unverified. | `UNSAFE_INVENTORY.md` |
+| SL-11 | The SBOM lists Cargo components only. There is no cryptographic inventory (CBOM). | Cryptographic assets are not enumerated by tooling. | — |
+| SL-12 | No supported production release exists, and the API is not stable. | Behavior and interfaces may change without notice. | Claims §2 |
+| SL-13 | GitHub private vulnerability reporting is disabled (owner action B-2). | See `SECURITY.md` for the interim channel. | — |
 
 ## 3. Limitations of the upstream providers (as stated by upstream)
 
-Recorded from `docs/development/PROVIDER_READINESS.md`. Upstream statements, not NoKitty claims.
+These are upstream statements, recorded from `docs/development/PROVIDER_READINESS.md`. They are not
+NoKitty claims.
 
 - liboqs: "WE DO NOT CURRENTLY RECOMMEND RELYING ON THIS LIBRARY IN A PRODUCTION ENVIRONMENT OR TO
-  PROTECT ANY SENSITIVE DATA."
-- liboqs: "has not received the level of auditing and analysis that would be necessary to rely on it
-  for high security use."
-- liboqs: algorithm support "is informed by the NIST PQC standardization project"; non-standardized
-  algorithm names "are subject to change."
+  PROTECT ANY SENSITIVE DATA." NoKitty uses liboqs only behind the non-default `research-oqs`
+  feature, and it is never part of the default build (`scripts/check-no-research.sh`).
 - OpenSSL: the FIPS module status must be confirmed independently. NoKitty makes no FIPS claim.
 
-## 4. Process limitations
+## 4. Developer-facing controls (not security properties)
 
-- Agents have not yet produced any cryptographic specification approved by Agent 03.
-- No threat model exists.
-- No key-handling policy, zeroization policy, or secret-handling test exists.
-- Secret-bearing output is prohibited by convention (`CONTRIBUTING.md`) and is not enforced by a
-  test at M0.
+- The lint policy and test suite are code-quality controls. Passing CI does not establish
+  cryptographic security.
+- GitHub Actions run with read-only repository permissions, pin every action by commit SHA, and do
+  not use `pull_request_target`.
+- Dependabot opens pull requests, and a human reviews each one.
 
-## 5. Developer-facing risks
+## 5. When this document changes
 
-- Dependency updates are reviewed by humans; Dependabot opens pull requests that require review.
-- GitHub Actions run with read-only repository permissions. Workflows do not use
-  `pull_request_target` and do not expose secrets to pull requests.
-- The SBOM artifact is retained for 30 days. It is generated from Cargo metadata and is expected to contain component metadata only.
-
-## 6. When this document changes
-
-This document changes when any limitation is resolved with evidence, or when a new limitation is
-identified. A limitation is never removed without verification evidence recorded in `ACCEPTANCE.md`.
+This document changes when a limitation is resolved with evidence or a new one is found. A
+limitation is never removed without verification evidence recorded in `ACCEPTANCE.md`.

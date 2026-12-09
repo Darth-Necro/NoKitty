@@ -1,166 +1,104 @@
 # NoKitty
 
-**Not your keys. Not your data. Not your pot pie.**
+A Rust library and CLI for post-quantum cryptography with **crypto-agility as the design
+constraint**. Every operation goes through a policy engine that decides which algorithm, provider
+and key usage are allowed. Every primitive is delegated to an external provider. Changing the
+algorithm or the provider is a policy and configuration change, not a rewrite.
 
-There is a chicken pot pie on the counter.
+> **Status: experimental (maturity M-0).** No independent review, not audited, not FIPS validated.
+> Do not use it to protect sensitive data. Present limitations are listed in
+> [SECURITY_LIMITATIONS.md](docs/security/SECURITY_LIMITATIONS.md).
 
-There is a cat.
+## What is implemented
 
-The cat wants the pot pie. The cat is not authorized to have the pot pie. The cat has never once
-respected an access control, and lately it has been borrowing better computers.
+| Capability | Where | Evidence |
+|---|---|---|
+| ML-KEM-768/1024 (FIPS 203): keygen, encapsulate, decapsulate, with the §7.2 encapsulation-key check | `nokitty-openssl`, through the `nokitty` facade | NIST ACVP keyGen/encapDecap/ek-check and PQ KAT vectors in `crates/nokitty/tests/` |
+| ML-DSA-65/87 (FIPS 204): keygen, sign and verify with context | same | ACVP keyGen/sigVer and PQ KAT vectors |
+| SHA-2, SHA-3, HKDF (RFC 5869), AES-256-GCM | same | Vector files with provenance manifests |
+| Policy engine: algorithm, provider and usage grants; the named `default` and `strict` profiles; AEAD invocation budgets | `nokitty-core`, `nokitty` | Invariant tests, and compile-fail doctests for capability types |
+| Strict codecs: DER, SPKI, seed-only PKCS#8, PEM, OID | `nokitty-core` | Negative suite, property tests, fuzz targets (`fuzz/`) |
+| CLI: `providers`, `policy show`, `registry`, `hash`, `sign keygen\|create\|verify`, `kem keygen\|encapsulate\|decapsulate` | `nokitty-cli` | Exit-status matrix and `openssl` CLI interop tests |
 
-NoKitty is an open-source cryptographic engineering and research project from Grey Hat Cartel LLC.
-It asks a practical question: when the cat gets smarter, how do you swap out the lock without
-rebuilding the kitchen?
+The provider is OpenSSL, which must be 3.5.x or 4.0/4.1 at runtime. Any other version is refused. A
+liboqs provider exists for research only (`crates/nokitty-oqs`, the non-default `research-oqs`
+feature), and CI checks that it is absent from the default build. If something is not in this
+table, it is not implemented. Deferred work is listed in
+[SUBSYSTEMS.md](docs/architecture/SUBSYSTEMS.md).
 
-> **Current status: the kitchen is built and the first locks are on the door.**
-> The foundation (M0) is done, and an experimental v0.1 candidate is on `main`: an OpenSSL-backed
-> provider, a policy-enforcing core and facade, and a CLI that performs real ML-KEM, ML-DSA, hashing
-> and AES-256-GCM operations. It has had **no independent review**, is not audited, is not FIPS
-> validated, and the architecture decisions behind it (ADR-0101..0111) are still proposals. Please do
-> not entrust your actual pot pie to it. Details in
-> [Things the Kitty can still do](#things-the-kitty-can-still-do).
-
-## The Kitty is getting smarter
-
-Cryptographic algorithms age. Mathematical assumptions get challenged. Computers improve. Standards
-get revised. None of that means today's encryption has collapsed. It means that a system with one
-hard-coded defense, one provider, and no inventory of where cryptography is used is expensive to
-fix on the day something changes.
-
-NoKitty investigates the unglamorous part of that problem, which is replacement:
-
-- **Post-quantum cryptography.** NIST has standardized ML-KEM (FIPS 203) and ML-DSA (FIPS 204)
-  as quantum-resistant mechanisms. NoKitty intends to use those standardized algorithms, not
-  invent new ones.
-- **Cryptographic agility.** Swap algorithms, providers, and keys without rewriting the system
-  around them.
-- **Policy.** A written, enforceable answer to "which algorithms are allowed here, and who says so?"
-- **Migration and recovery.** Moving off a weakened mechanism is hard. Recovering trust after one
-  falls is harder. Both are in scope as research.
-
-The pot pie is your data. The Kitty is any adversary, including the ones who have not been born
-yet. The Guardian is NoKitty. The Kitchen is wherever it runs. The Recipe is the set of approved
-standards and configurations. The Backup Oven is independently authorized recovery. The metaphors
-explain; the algorithms keep their real names.
-
-## What works today
-
-| Capability | Status |
-|---|---|
-| Rust workspace, pinned toolchain | Works. `Cargo.toml`, `rust-toolchain.toml` |
-| `nokitty` CLI: `providers`, `policy show`, `registry`, `hash`, `sign keygen/create/verify`, `kem keygen/encapsulate/decapsulate` | Works against OpenSSL 3.5.x or 4.0/4.1 at runtime. `crates/nokitty-cli`. KEM commands are primitive-level, not file encryption. |
-| ML-KEM-768/1024, ML-DSA-65/87, SHA-2, SHA-3, HKDF, AES-256-GCM through OpenSSL | Implemented in `crates/nokitty-openssl`, reached only through the policy-enforcing `nokitty` facade. Experimental, unreviewed. |
-| Policy enforcement, strict DER/SPKI/seed-only PKCS#8/PEM key handling | Implemented in `crates/nokitty-core` and `crates/nokitty`. Experimental, unreviewed. |
-| Native tests in CI on OpenSSL 4.1.1 and 3.5.10 | Works. Known-answer, negative, `openssl` CLI interop and installed-binary checks run in the native jobs. |
-| Format, Clippy, tests, docs in CI | Works. See [ACCEPTANCE.md](ACCEPTANCE.md) |
-| Dependency policy: advisories, licenses, sources | Works. `deny.toml` |
-| CycloneDX SBOM generation | Works. `.github/workflows/supply-chain.yml` |
-
-Not done yet: the full ACVP vector sets and any independent review. The liboqs research provider (`crates/nokitty-oqs`) is isolated behind the
-non-default `research-oqs` feature and is never part of the default build. If it is not in the table,
-it is not implemented.
-
-## Future pie defenses
-
-Everything below is planned, unfinished, or in an open pull request.
-
-- **Architecture, threat model and security invariants** for v0.1 are under review in
-  [PR #6](https://github.com/Darth-Necro/NoKitty/pull/6). Until the owner accepts ADR-0101..0111
-  there, the contract the provider implements is a proposal.
-- **Policy enforcement, algorithm agility, key lifecycle, signatures, discovery and inventory
-  (CBOM), migration, trust recovery.** Scope is in
-  [docs/architecture/SUBSYSTEMS.md](docs/architecture/SUBSYSTEMS.md); order is in
-  [ROADMAP.md](ROADMAP.md).
-
-## The shape of the plan
-
-This is the intended design, not a description of running code.
+## Architecture
 
 ```
-  YOUR DATA  ->  THE POT PIE
-                     |
-                  NOKITTY
-                     |-- cryptographic protection (standardized algorithms)
-                     |-- algorithm authorization (policy)
-                     |-- provider abstraction (OpenSSL; liboqs for research)
-                     |-- migration when a mechanism weakens
-                     '-- independently authorized recovery
-                     |
-                     v
-              ACCESS DENIED, KITTY
+nokitty-cli ──► nokitty (facade: Context, policy grant before every call)
+                   │
+                   ├──► nokitty-core   registry · policy · codecs · error contract · state machines
+                   │                   #![forbid(unsafe_code)], sole dependency: zeroize
+                   │
+                   └──► nokitty-openssl ──► libcrypto (OpenSSL 3.5 / 4.x)
+                         unsafe confined to src/ffi/, each block carries a SAFETY comment
 ```
 
-## Enter the kitchen
+Design rationale: [ADR-0101 to ADR-0111](docs/decisions/README.md). Threat model:
+[THREAT_MODEL.md](THREAT_MODEL.md). Invariants:
+[specifications/SECURITY_INVARIANTS.md](specifications/SECURITY_INVARIANTS.md).
 
-You need a Rust toolchain. `rustup` installs the version pinned in `rust-toolchain.toml` for you.
-No account, API key, or paid service is involved, and there is no telemetry.
+## Security posture at a glance
+
+| Area | Control | Evidence |
+|---|---|---|
+| Memory safety | `forbid(unsafe_code)` in core; `unsafe` only in the OpenSSL FFI module; `clippy::undocumented_unsafe_blocks = deny` | [UNSAFE_INVENTORY.md](docs/security/UNSAFE_INVENTORY.md), [FFI_REVIEW.md](docs/security/FFI_REVIEW.md) |
+| Conformance | NIST ACVP and PQ known-answer vectors, each with source URL and SHA-256 | [`scripts/check-vector-provenance.sh`](scripts/check-vector-provenance.sh) |
+| Robustness | Negative suite; property tests; libFuzzer targets for every decoder; Miri on core | [TESTING.md](docs/development/TESTING.md) |
+| False-green protection | CI fails if a mandatory crypto test is skipped, filtered or missing | [`scripts/mandatory-tests.txt`](scripts/mandatory-tests.txt) |
+| Supply chain | Actions pinned by SHA; OpenSSL tarball pinned by SHA-256 and verified with OpenPGP; `cargo-deny`; CycloneDX SBOM | [SUPPLY_CHAIN.md](docs/architecture/SUPPLY_CHAIN.md) |
+| Secrets | `Secret<T>` zeroizes Rust-owned buffers; key files are written 0600 with `O_EXCL`, and looser permissions are refused | [SECRET_HANDLING.md](specifications/SECRET_HANDLING.md) |
+| **Not claimed** | Constant-time behavior, FIPS validation, zeroization inside OpenSSL, thread safety of the FFI layer, platforms other than Linux x86-64 | [SECURITY_CLAIMS.md](docs/security/SECURITY_CLAIMS.md) §4 |
+
+## Build and run
+
+Requires `rustup`; the toolchain is pinned in `rust-toolchain.toml` (1.97.0). There is no
+telemetry, no account and no network service.
 
 ```bash
-git clone https://github.com/Darth-Necro/NoKitty.git
-cd NoKitty
+git clone https://github.com/Darth-Necro/NoKitty.git && cd NoKitty
 cargo build --workspace --locked
-cargo run --locked -p nokitty-cli -- --help
-cargo run --locked -p nokitty-cli -- --version
+bash scripts/verify.sh
 ```
 
-The cryptographic commands need OpenSSL 3.5.x or 4.0/4.1 at runtime; the system OpenSSL on many distributions
-is older and is refused. `scripts/ci-build-openssl.sh` builds a pinned release into a prefix you choose. Then:
+Cryptographic commands need OpenSSL 3.5.x or 4.0/4.1. Many distributions ship an older OpenSSL,
+which is refused. `scripts/ci-build-openssl.sh` builds a pinned, signature-verified release into a
+prefix:
 
 ```bash
 export OPENSSL_DIR=<prefix> LD_LIBRARY_PATH=<prefix>/lib
+cargo test --workspace --locked -- --include-ignored   # every test, including the provider tests
 cargo run --locked -p nokitty-cli -- providers
-bash scripts/verify-install.sh        # installs the CLI and runs real sign, verify and KEM workflows
+bash scripts/verify-install.sh                          # install, then real sign, verify and KEM workflows
 ```
 
-Fuller setup: [docs/development/GETTING_STARTED.md](docs/development/GETTING_STARTED.md).
+Full setup: [GETTING_STARTED.md](docs/development/GETTING_STARTED.md). Test strategy:
+[TESTING.md](docs/development/TESTING.md).
 
-## Inspecting the kitchen
+## Project documents
 
-```bash
-cargo test --workspace --locked   # unit and integration tests
-bash scripts/verify.sh            # the local verification sequence (fmt, clippy, tests, docs, deny)
-```
+| Document | Purpose |
+|---|---|
+| [ACCEPTANCE.md](ACCEPTANCE.md) | Every requirement and v0.1 criterion, with the command and result that evidence it |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Release state and open blockers |
+| [specifications/RELEASE_V0_1.md](specifications/RELEASE_V0_1.md) | v0.1 scope and acceptance criteria |
+| [ROADMAP.md](ROADMAP.md) | Milestones |
+| [CHANGELOG.md](CHANGELOG.md) | Changes |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [GOVERNANCE.md](GOVERNANCE.md) | How changes are made and approved |
+| [docs/process/](docs/process/README.md) | How the project's AI agents and the owner coordinate |
 
-What is and is not tested: [docs/development/TESTING.md](docs/development/TESTING.md).
+## Reporting a vulnerability
 
-## Things the Kitty can still do
+Report privately, following [SECURITY.md](SECURITY.md). Do not open a public issue.
 
-- Walk across anything NoKitty does not yet protect, which is currently everything.
-- Exploit the fact that no part of NoKitty has been independently reviewed.
-- Take advantage of any cryptographic claim you assume rather than verify. This README makes
-  none. Read [SECURITY.md](SECURITY.md) and
-  [docs/security/SECURITY_LIMITATIONS.md](docs/security/SECURITY_LIMITATIONS.md) before relying
-  on anything here.
+## License
 
-[KITTY-001](docs/community/KITTY-001.md) is a fictional threat dossier about the cat. It is humor
-and not a security disclosure.
-
-## More guardians welcome
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md). The short version: one
-logical change per pull request, run `bash scripts/verify.sh` first, and do not implement
-cryptographic algorithms or formats without an approved specification.
-
-## The Kitty found a way in
-
-Report vulnerabilities privately, following [SECURITY.md](SECURITY.md). Please do not open a public
-issue for one.
-
-## The pie is open source
-
-Original NoKitty code and documentation are under the Apache License 2.0
-([LICENSE](LICENSE), [NOTICE](NOTICE)). Third-party material and pending legal reviews:
+Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Third-party material:
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md), [docs/legal/LICENSING.md](docs/legal/LICENSING.md).
-The name and characters are original to this project, are not affiliated with or endorsed by any
-third party's work, and are not licensed under Apache 2.0; see
-[branding/BRAND_GUIDELINES.md](branding/BRAND_GUIDELINES.md).
-
-There are no subscriptions, advertisements, accounts, or cloud services, and there are not going to
-be. If nobody uses this, that is fine. Cryptography is interesting and building it in the open is fun.
-
-*Serious cryptography. Questionable threat actor.*
-
-**Project documents:** [REQUIREMENTS.md](REQUIREMENTS.md) · [ACCEPTANCE.md](ACCEPTANCE.md) ·
-[PROJECT_STATUS.md](PROJECT_STATUS.md) · [ROADMAP.md](ROADMAP.md) · [AGENTS.md](AGENTS.md) ·
-[CHANGELOG.md](CHANGELOG.md)
+The NoKitty name and characters are not licensed under Apache 2.0
+([BRAND_GUIDELINES.md](branding/BRAND_GUIDELINES.md)). The story behind the name is in
+[docs/community/THE_KITCHEN.md](docs/community/THE_KITCHEN.md).

@@ -5,6 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${OPENSSL_DIR:?set OPENSSL_DIR to an OpenSSL >= 3.5 install prefix}"
 export LD_LIBRARY_PATH="$OPENSSL_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# macOS resolves shared libraries through DYLD_LIBRARY_PATH.
+export DYLD_LIBRARY_PATH="$OPENSSL_DIR/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
 # The CLI interop tests shell out to `openssl`; use the same installation the provider links against.
 export PATH="$OPENSSL_DIR/bin:$PATH"
 

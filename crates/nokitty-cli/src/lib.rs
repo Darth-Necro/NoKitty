@@ -22,7 +22,7 @@ pub const BINARY_NAME: &str = "nokitty";
 pub const ORGANIZATION: &str = "Grey Hat Cartel LLC";
 /// Primary tagline.
 pub const TAGLINE: &str = "Not your keys. Not your data. Not your pot pie.";
-/// Development maturity classification. Matches `docs/governance` and `PROJECT_STATUS.md`.
+/// Development maturity classification (level M-0 in `docs/security/SECURITY_CLAIMS.md`).
 pub const MATURITY: &str = "Experimental development";
 /// Crate version, taken from the workspace manifest at build time.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

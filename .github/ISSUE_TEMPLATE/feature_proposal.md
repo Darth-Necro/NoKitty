@@ -11,7 +11,7 @@ labels: ["proposal"]
 >
 > Proposals that would implement cryptographic algorithms, protocols, parameters, or key and data
 > formats are reviewed by the cryptographic architecture reviewer before any implementation. See
-> `docs/governance/AGENT_COORDINATION.md`.
+> `docs/process/AGENT_COORDINATION.md`.
 
 ## Problem statement
 

@@ -12,13 +12,14 @@ OPENSSL_RELEASE_KEY_PRIMARY_FPR="B146647E45A7B33947AB226B2A2C87D161692D40"
 OPENSSL_RELEASE_SIGNING_SUBKEY="C46ED3F2CBEFDA1FDAADA44264ED7B1DCCE71CB2"
 set -euo pipefail
 ver="${1:?version, e.g. 4.1.1}"; want="${2:?tarball sha256}"; prefix="${3:?install prefix}"
-jobs="${JOBS:-$(nproc)}"
+jobs="${JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu)}"
+sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 base="https://github.com/openssl/openssl/releases/download/openssl-$ver"
 curl -fsSL --retry 3 -o "$work/openssl.tar.gz" "$base/openssl-$ver.tar.gz"
 curl -fsSL --retry 3 -o "$work/openssl.sha256" "$base/openssl-$ver.tar.gz.sha256"
-got="$(sha256sum "$work/openssl.tar.gz" | cut -d' ' -f1)"
+got="$(sha256 "$work/openssl.tar.gz")"
 if [ "$got" != "$want" ]; then
   echo "SHA-256 mismatch for openssl-$ver.tar.gz: expected $want, got $got" >&2
   exit 1
@@ -51,4 +52,5 @@ cd "$work/openssl-$ver"
 ./Configure --prefix="$prefix" --libdir=lib shared
 make -j"$jobs"
 make install_sw install_ssldirs
-LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$prefix/bin/openssl" version
+LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  DYLD_LIBRARY_PATH="$prefix/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" "$prefix/bin/openssl" version

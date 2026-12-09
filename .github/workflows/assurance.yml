@@ -1,0 +1,191 @@
+# Adversarial assurance (VERIFICATION_STRATEGY.md Levels 6 and 7; SECURITY_CLAIMS.md section 3).
+#
+# - fuzz:     libFuzzer targets in fuzz/ (decoders, canonical-encoding properties, and a
+#             differential target against the reference model). Short on pull requests that touch
+#             the decoders; long on the weekly schedule. Crashes are uploaded as artifacts.
+# - miri:     every nokitty-core test under Miri (undefined behavior in safe code and in std usage).
+# - asan:     the OpenSSL provider, facade and CLI tests under AddressSanitizer against a real
+#             OpenSSL 3.5.10, covering the FFI boundary (UNSAFE_INVENTORY.md, NK-PROV-014).
+# - coverage: line coverage of the workspace, including the provider tests, as an artifact. No
+#             threshold gate.
+#
+# Path filters and the schedule keep CI minutes low: none of these jobs runs on a pull request that
+# does not touch Rust code.
+name: Assurance
+
+on:
+  pull_request:
+    paths:
+      - "crates/**"
+      - "fuzz/**"
+      - "reference-models/**"
+      - "verification/**"
+      - "Cargo.lock"
+      - ".github/workflows/assurance.yml"
+  schedule:
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assurance-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # Pinned nightly: fuzzing, Miri and sanitizers need unstable flags. Bump deliberately.
+  NIGHTLY: nightly-2026-12-05
+  CARGO_FUZZ_VERSION: 0.13.2
+  CARGO_LLVM_COV_VERSION: 0.9.4
+  OPENSSL_VERSION: 3.5.10
+  OPENSSL_SHA256: 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+
+jobs:
+  fuzz:
+    name: Fuzz (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [oid, pem, spki, pkcs8, ek_check, diff_refmodel]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned nightly and cargo-fuzz
+        run: |
+          rustup toolchain install "$NIGHTLY" --profile minimal
+          cargo +"$NIGHTLY" install cargo-fuzz --version "$CARGO_FUZZ_VERSION" --locked
+
+      - name: Cache fuzz build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: fuzz -> target
+
+      - name: Run ${{ matrix.target }}
+        working-directory: fuzz
+        run: |
+          # 60 s per target on pull requests; 30 min per target on the weekly schedule.
+          secs=60
+          if [ "${{ github.event_name }}" = "schedule" ]; then secs=1800; fi
+          cargo +"$NIGHTLY" fuzz run "${{ matrix.target }}" -- \
+            -max_total_time="$secs" -print_final_stats=1
+
+      - name: Upload crash artifacts
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: fuzz-artifacts-${{ matrix.target }}
+          path: fuzz/artifacts/${{ matrix.target }}/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  miri:
+    name: Miri (nokitty-core)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned nightly with Miri
+        run: |
+          rustup toolchain install "$NIGHTLY" --profile minimal --component miri,rust-src
+          cargo +"$NIGHTLY" miri setup
+
+      - name: Miri
+        # Isolation is disabled because some core tests read Cargo.lock or create key files in a
+        # temporary directory.
+        env:
+          MIRIFLAGS: -Zmiri-strict-provenance -Zmiri-disable-isolation
+        run: cargo +"$NIGHTLY" miri test -p nokitty-core --locked
+
+  asan:
+    name: AddressSanitizer (provider, facade, CLI on OpenSSL 3.5.10)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned nightly
+        run: rustup toolchain install "$NIGHTLY" --profile minimal --component rust-src
+
+      - name: Identify runner image
+        id: image
+        run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore OpenSSL install prefix
+        id: ossl-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nokitty-prefix/openssl-${{ env.OPENSSL_VERSION }}
+          key: openssl-${{ env.OPENSSL_VERSION }}-${{ env.OPENSSL_SHA256 }}-${{ steps.image.outputs.id }}
+
+      - name: Build OpenSSL (pinned release tarball, SHA-256 and signature verified)
+        if: steps.ossl-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-build-openssl.sh "$OPENSSL_VERSION" "$OPENSSL_SHA256" "$HOME/nokitty-prefix/openssl-$OPENSSL_VERSION"
+
+      - name: Tests under AddressSanitizer
+        run: |
+          export OPENSSL_DIR="$HOME/nokitty-prefix/openssl-$OPENSSL_VERSION"
+          bash scripts/ci-asan.sh
+
+  coverage:
+    name: Coverage (report only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install cargo-llvm-cov
+        run: |
+          rustup component add llvm-tools
+          cargo install cargo-llvm-cov --version "$CARGO_LLVM_COV_VERSION" --locked
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Identify runner image
+        id: image
+        run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore OpenSSL install prefix
+        id: ossl-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nokitty-prefix/openssl-${{ env.OPENSSL_VERSION }}
+          key: openssl-${{ env.OPENSSL_VERSION }}-${{ env.OPENSSL_SHA256 }}-${{ steps.image.outputs.id }}
+
+      - name: Build OpenSSL (pinned release tarball, SHA-256 and signature verified)
+        if: steps.ossl-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-build-openssl.sh "$OPENSSL_VERSION" "$OPENSSL_SHA256" "$HOME/nokitty-prefix/openssl-$OPENSSL_VERSION"
+
+      - name: Coverage, including provider tests
+        run: |
+          prefix="$HOME/nokitty-prefix/openssl-$OPENSSL_VERSION"
+          export OPENSSL_DIR="$prefix" LD_LIBRARY_PATH="$prefix/lib" PATH="$prefix/bin:$PATH"
+          cargo llvm-cov --workspace --locked --lcov --output-path lcov.info -- --include-ignored
+          cargo llvm-cov report --summary-only | tee coverage-summary.txt
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: coverage
+          path: |
+            lcov.info
+            coverage-summary.txt
+          retention-days: 30

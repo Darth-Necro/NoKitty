@@ -1,20 +1,72 @@
 # Changelog
 
-All notable changes to NoKitty are recorded here. Format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) principles. Versioning is
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html) once a release is published.
+All notable changes to NoKitty are recorded here. The format follows
+[Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Versioning will follow
+[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) once a release is published. No
+release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Added
+
+- **`nokitty-core`**: the algorithm registry, policy engine with named `default` and `strict`
+  profiles, provider contract, and error contract (`ErrorKind` with stable CLI exit codes). Also
+  strict DER, SPKI, seed-only PKCS#8, PEM and OID codecs, the FIPS 203 §7.2 encapsulation-key check,
+  AEAD invocation budgets, KDF `info` encoding, and the key-lifecycle, migration and recovery state
+  machines. No cryptographic primitive is implemented here. `#![forbid(unsafe_code)]`.
+- **`nokitty`** (facade): `Context`/`ContextBuilder`, and the `Kem`, `Signatures`, `Aead`, `Digest`,
+  `Hasher` and `Kdf` operations. Each is gated by a policy grant before any provider call. Includes
+  `Context::provider_identity`.
+- **`nokitty-openssl`**: an OpenSSL provider through `openssl-sys =0.9.118` plus an owned FFI module
+  (ADR-0101 A1). It refuses any runtime outside [3.5, 3.6) or [4.0, 4.2). Provides ML-KEM-768/1024,
+  ML-DSA-65/87, SHA-2, SHA-3, HKDF and AES-256-GCM. Known-answer hooks are behind the
+  `kat-internal` feature, which only tests enable.
+- **`nokitty-cli`**: the `providers`, `policy show`, `registry`, `hash`, `sign keygen|create|verify`
+  and `kem keygen|encapsulate|decapsulate` commands. Key and secret files are written mode 0600, and
+  a group- or world-readable key file is refused.
+- **`nokitty-oqs`**: a liboqs research provider. It is excluded from the workspace and reachable only
+  through the non-default `research-oqs` feature.
+- **Tests**: NIST ACVP and PQ known-answer vectors for ML-KEM and ML-DSA; digest, HKDF and AES-GCM
+  vectors, each with a provenance manifest; a Level-5 negative suite; `openssl` CLI interop tests; a
+  CLI exit-status matrix; fork-safety and zeroization tests; and compile-fail doctests for
+  capability types.
+- **CI**: native jobs that build OpenSSL 4.1.1 and 3.5.10 from a SHA-256-pinned, OpenPGP-verified
+  tarball and run every provider-dependent test; a mandatory-test gate that fails when a required
+  test is skipped or missing; a liboqs research job; and a reference-model job.
+- **Architecture**: ADR-0101 to ADR-0111 (owner-accepted 2026-12-04), the threat model, security
+  invariants, and the v0.1 release specification.
+- **Assurance**: property-based tests (`verification/nokitty-properties`) for canonical-encoding
+  uniqueness of the OID, PEM, SPKI and PKCS#8 codecs, for policy-engine soundness (no grant
+  without an Allow rule; Deny overrides), and for lifecycle monotonicity over transition paths;
+  libFuzzer targets for every decoder plus a differential target against the reference model
+  (`fuzz/`); Miri on `nokitty-core`; AddressSanitizer over the provider, facade and CLI tests
+  (`scripts/ci-asan.sh`); coverage reporting; a non-blocking macOS native job; and
+  `scripts/check-vector-provenance.sh`. Fuzzing, Miri, ASan and coverage run in
+  `.github/workflows/assurance.yml`.
+
 ### Changed
-- README rewritten for readability and personality. Project status, build and test commands, and
-  security limitations are unchanged and remain visible. Contributing and roadmap introductions
-  reworded; requirement identifiers and milestone content are unchanged.
+
+- `ErrorKind`, `Algorithm` and `Operation` are `#[non_exhaustive]`.
+- The duplicate `crypto-provider.yml` workflow and `scripts/build-openssl.sh` are removed. The
+  native jobs in `ci.yml` cover the same tests, and `scripts/check-mandatory-tests.sh` now fails
+  any run in which a test is reported as ignored. This replaces a hand-maintained test count.
+
+### Fixed
+
+- `oid::encode` accepted subidentifiers that `oid::decode` rejects (more than 9 octets), and
+  computed the first subidentifier without overflow checking. Found by property testing. Product
+  code encodes only registered constant OIDs, so this was not reachable from untrusted input.
+
+### Security
+
+- Finding F1 (liboqs 0.16.0 SLH-DSA short-signature over-read) was bounded with a guard-page test.
+  It is fixed upstream in liboqs PR #2587. NoKitty's wrapper checks exact lengths before the call,
+  and liboqs is never in the default build.
+
+## Foundation (M0)
 
 ### Added
-- Cargo workspace with pinned toolchain (`rust-toolchain.toml`, Rust 1.97.0).
-- `nokitty-cli` executable with `--help` and `--version`. It performs no cryptographic operations.
-- Automated tests: unit tests for argument handling and integration tests that run the compiled binary.
-- GitHub Actions workflows for verification (`ci.yml`) and supply-chain checks (`supply-chain.yml`).
-- `deny.toml` dependency policy and CycloneDX SBOM generation.
-- Governance, security policy, licensing documents, requirements registry, and architecture decision records.
+
+- Cargo workspace with a pinned toolchain (Rust 1.97.0), workspace lint policy, `deny.toml`,
+  CycloneDX SBOM generation, and SHA-pinned GitHub Actions.
+- Governance, security policy, licensing, requirements registry and ADR-0001 to ADR-0006.

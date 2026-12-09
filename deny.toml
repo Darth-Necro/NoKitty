@@ -48,9 +48,10 @@ exceptions = []
 multiple-versions = "warn"
 wildcards = "deny"
 highlight = "all"
-# No crates are banned yet. OpenSSL and liboqs are not dependencies (see
-# docs/development/PROVIDER_READINESS.md). A ban or wrapper policy for them is
-# proposed for Agent 03 review before their first integration.
+# No crates are banned. OpenSSL is reached only through `openssl-sys` (pinned `=0.9.118`,
+# ADR-0101 A1) from nokitty-openssl. liboqs is reached only through the owned FFI module of the
+# research crate nokitty-oqs, an optional dependency behind the facade's non-default
+# `research-oqs` feature. The `openssl` and `oqs` wrapper crates are not used.
 deny = []
 skip = []
 skip-tree = []

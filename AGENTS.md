@@ -1,10 +1,10 @@
 # Agents
 
-NoKitty is developed by three assigned automated agents and one human owner. This file is the
-entry point for every agent. The authoritative responsibilities and rules are in
-[docs/governance/AGENT_COORDINATION.md](docs/governance/AGENT_COORDINATION.md).
+NoKitty is developed by three assigned AI agents and one human owner. This file is the entry point
+for every agent. Other process records are indexed in [docs/process/](docs/process/README.md). The authoritative responsibilities and rules are in
+[docs/process/AGENT_COORDINATION.md](docs/process/AGENT_COORDINATION.md).
 
-| Agent | Model | Designation | Assignment at M0 |
+| Agent | Model | Designation | Assignment |
 |---|---|---|---|
 | Agent 01 | Claude Haiku | Foundation engineering | Repository infrastructure, CI, tooling, documentation, supply chain, licensing, governance |
 | Agent 02 | Claude Sonnet | Functional systems engineering | Functional implementation after architectural contracts are approved. No M0 cryptographic work. |

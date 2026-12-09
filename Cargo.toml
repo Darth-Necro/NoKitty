@@ -5,9 +5,10 @@ members = [
     "crates/nokitty-cli",
     "crates/nokitty-core",
     "crates/nokitty-openssl",
+    "verification/nokitty-properties",
 ]
 # Research provider: needs liboqs at build time; reached only via the facade's `research-oqs` feature.
-exclude = ["crates/nokitty-oqs"]
+exclude = ["crates/nokitty-oqs", "fuzz"]
 
 [workspace.package]
 version = "0.1.0"
