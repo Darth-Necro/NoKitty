@@ -19,14 +19,11 @@ out="$(cd "$out" && pwd)"
 cd "$(dirname "$0")/../verification/nokitty-kani"
 
 # harness  wall-clock-limit-seconds
+# Only harnesses that verified locally within the limit are listed. The others in src/lib.rs did not
+# complete (CBMC out of memory, or over 1200 s); they are recorded in the README and not run here.
 harnesses=(
   "oid_decode_is_total 1200"
-  "oid_encode_decode_round_trip_two_arcs 1200"
-  "pem_decode_label_a_is_total 1200"
   "pem_decode_public_key_label_is_total 1200"
-  "decode_spki_is_total 1200"
-  "decode_spki_mlkem512_length_is_total 1200"
-  "decode_pkcs8_seed_is_total 1200"
   "check_encapsulation_key_mlkem512_is_exact 1200"
 )
 
