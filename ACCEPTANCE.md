@@ -685,3 +685,33 @@ the default branch.
 The `no_run` doctests are compiled but not executed. The behavior they show is executed by the examples
 (C41) and by the existing native tests. `scripts/ci-provider-openssl.sh` now runs the four examples, so
 every native CI job executes them.
+
+## Bounded model checking record (2026-12-09, Part 2 item 2)
+
+Tool: kani-verifier 0.68.0 (CBMC 6.11.0, bundled toolchain nightly-2026-08-21), installed with
+`cargo install --locked kani-verifier --version 0.68.0` and set up with `cargo kani setup`. The local
+machine has 4 cores and 15 GB. Harnesses: `verification/nokitty-kani/src/lib.rs`. Bounds and limits:
+`verification/nokitty-kani/README.md`. A proof covers only inputs within its stated bound.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C50 | `bash scripts/ci-kani.sh <out>`, first harness list, run locally | 1 | `oid_decode_is_total` (≤ 8 bytes) SUCCESSFUL, 270 s; `pem_decode_public_key_label_is_total` (≤ 24) SUCCESSFUL, 7 s; `check_encapsulation_key_mlkem512_is_exact` (800 bytes) SUCCESSFUL, 0 of 164 failed, 98 s; `oid_encode_decode_round_trip_two_arcs` FAILED, "CBMC appears to have run out of memory", 529 s; `pem_decode_label_a_is_total` (≤ 40), `decode_spki_is_total` (≤ 24), `decode_spki_mlkem512_length_is_total` (822), `decode_pkcs8_seed_is_total` (≤ 90): TIMEOUT at 1200 s each |
+| C51 | `cargo kani --harness proofs::oid_reencode_len3 --verbose` (re-encode, exactly 3 bytes) | 1 | "CBMC appears to have run out of memory", 699 s (symex 615 s, 44 972 VCCs). No counterexample was produced |
+| C52 | `cargo kani --harness proofs::<h> --exact`, reduced bounds, one at a time | 124, 1, 1 | `pem_decode_label_a_is_total` (≤ 20): timeout at 1800 s; `decode_spki_is_total` (≤ 12): out of memory, 477 s; `decode_pkcs8_seed_is_total` (≤ 14): out of memory, 621 s |
+| C53 | `cargo kani -Z stubbing --harness compositional::<h> --exact` | 0, 0 | `decode_spki_is_total_with_oid_stub` (≤ 12): `0 of 622 failed (20 unreachable)`, VERIFICATION SUCCESSFUL, 25 s; `decode_pkcs8_seed_is_total_with_oid_stub` (≤ 14): `0 of 825 failed (21 unreachable)`, SUCCESSFUL, 43 s |
+| C54 | `cargo kani -Z stubbing --harness proofs::oid_decode_is_total_12 --exact`; then `compositional::decode_spki_822_bytes_with_oid_stub` | 0; 124 | `0 of 385 failed (5 unreachable)`, SUCCESSFUL, 527 s; the 822-byte stubbed SPKI harness timed out at 1200 s |
+| C55 | CI `Assurance` run 48284640137 on `897e1e8`, job 148235925083 `Kani bounded proofs` (first list: three harnesses) | success | `oid_decode_is_total` 0 of 385 failed, 190 s; `pem_decode_public_key_label_is_total` 0 of 1094 failed, 5 s; `check_encapsulation_key_mlkem512_is_exact` 0 of 164 failed, 50 s; `ci-kani.sh: all harnesses verified`; job 4 min 34 s |
+| C56 | `bash scripts/ci-kani.sh <out>`, final list of five harnesses, run locally | 0 | `oid_decode_is_total_12` 596 s; `pem_decode_public_key_label_is_total` 8 s; `check_encapsulation_key_mlkem512_is_exact` 86 s; `decode_spki_is_total_with_oid_stub` 26 s; `decode_pkcs8_seed_is_total_with_oid_stub` 46 s; each SUCCESSFUL; `ci-kani.sh: all harnesses verified` |
+| C57 | `cargo test -p nokitty-properties --locked --test exhaustive_reencode` | 0 | `3 passed`, 6.0 s: all 16 843 008 OID TLVs with 1 to 3 content bytes; accepted counts 128, 32 640 and 8 339 456, equal to the X.690 §8.19 counts |
+| C58 | CI `Assurance` run 48271910425 on `2f6074f`, job `Miri (nokitty-core)` | success | 09:33:30 to 10:16:21 (42 min 51 s), against a 60-minute limit. The previous run, on `2fda26f`, hit that limit (job 148136235286) because of `pem_encode_accepts_output_of_exactly_the_limit` (Item 1); fixed in `d4f10ce` |
+
+Properties asked for and not proved by Kani: the `oid::encode`/`oid::decode` round trip, re-encode
+identity for any decoder, no-panic for `pem::decode` on inputs long enough to be accepted, and no-panic
+for `decode_spki` and `decode_pkcs8_seed` without the stub or on accepted inputs. CBMC ran out of memory
+or exceeded the time limit in each case (C50 to C54). The OID re-encode property is checked instead by
+exhaustive enumeration over a small, complete domain (C57), which is a check by execution and not by a
+model checker. The other properties are covered only by property tests and fuzzing, which sample.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C59 | `bash scripts/verify.sh` (Kani record commit) | 0 | `verify.sh: all executed steps passed` |

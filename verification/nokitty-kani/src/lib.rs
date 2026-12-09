@@ -7,7 +7,7 @@
 //!
 //! The re-encode property (every accepted input re-encodes to itself) is not checked here: with
 //! `oid::encode` in the harness, CBMC ran out of memory on a 15 GB machine even for 3-byte inputs
-//! (README.md, "What did not complete"). It is checked by exhaustive enumeration instead, in
+//! (README.md, "Did not complete"). It is checked by exhaustive enumeration instead, in
 //! `verification/nokitty-properties/tests/exhaustive_reencode.rs`.
 //!
 //! This crate has no non-Kani code; under a normal build it is empty.
@@ -35,6 +35,17 @@ mod proofs {
     #[kani::unwind(10)]
     fn oid_decode_is_total() {
         let (buf, len) = bytes::<8>();
+        if let Ok(arcs) = oid::decode(&buf[..len]) {
+            assert!(len >= 3 && buf[0] == 0x06 && usize::from(buf[1]) == len - 2);
+            assert!(arcs.len() >= 2);
+        }
+    }
+
+    /// As `oid_decode_is_total`, for every input of at most 12 bytes (content <= 10 bytes).
+    #[kani::proof]
+    #[kani::unwind(14)]
+    fn oid_decode_is_total_12() {
+        let (buf, len) = bytes::<12>();
         if let Ok(arcs) = oid::decode(&buf[..len]) {
             assert!(len >= 3 && buf[0] == 0x06 && usize::from(buf[1]) == len - 2);
             assert!(arcs.len() >= 2);
@@ -120,5 +131,80 @@ mod proofs {
             all_below &= c0 < 3329 && c1 < 3329;
         }
         assert!(ok == all_below);
+    }
+}
+
+/// Compositional harnesses: `oid::algorithm_from_der` is replaced by a stub that may return any
+/// algorithm or any `OidError`. The stub admits every result the real function can produce, so a
+/// no-panic proof with the stub implies one with the real function, provided the real function does
+/// not itself panic on the inputs it receives. That premise is covered by `oid_decode_is_total_12`
+/// for the decoding step, for OID TLVs of at most 12 bytes; the 12- and 14-byte bounds below keep
+/// every OID TLV the decoders build within 8 bytes.
+/// Needs `-Z stubbing` (scripts/ci-kani.sh passes it).
+#[cfg(kani)]
+mod compositional {
+    use nokitty_core::ids::Algorithm;
+    use nokitty_core::key_formats::{decode_pkcs8_seed, decode_spki};
+    use nokitty_core::oid::OidError;
+
+    fn any_algorithm_from_der(_der: &[u8]) -> Result<Algorithm, OidError> {
+        let errors = [
+            OidError::WrongTag,
+            OidError::BadLength,
+            OidError::TooLong,
+            OidError::Empty,
+            OidError::NonMinimalOrTruncated,
+            OidError::ArcTooLarge,
+            OidError::Unknown,
+        ];
+        if kani::any() {
+            let i: usize = kani::any();
+            kani::assume(i < Algorithm::ALL.len());
+            Ok(Algorithm::ALL[i])
+        } else {
+            let i: usize = kani::any();
+            kani::assume(i < errors.len());
+            Err(errors[i])
+        }
+    }
+
+    /// `decode_spki` on every input of at most 12 bytes, with the stub above: no panic, no overflow.
+    /// Two SEQUENCE headers take 4 bytes, so the OID TLV rebuilt from a 12-byte input has at most 8
+    /// bytes. Bound: <= 12 bytes; rejection paths only (every accepted SPKI is over 800 bytes).
+    #[kani::proof]
+    #[kani::unwind(14)]
+    #[kani::stub(nokitty_core::oid::algorithm_from_der, any_algorithm_from_der)]
+    fn decode_spki_is_total_with_oid_stub() {
+        let buf: [u8; 12] = kani::any();
+        let len: usize = kani::any();
+        kani::assume(len <= 12);
+        let _ = decode_spki(&buf[..len]);
+    }
+
+    /// `decode_pkcs8_seed` on every input of at most 14 bytes, with the stub above: no panic, no
+    /// overflow. A SEQUENCE header, the 3-byte version INTEGER and the AlgorithmIdentifier header take
+    /// 7 bytes, so the rebuilt OID TLV has at most 7 bytes. Bound: <= 14 bytes; rejection paths only
+    /// (the shortest accepted input is 54 bytes).
+    #[kani::proof]
+    #[kani::unwind(16)]
+    #[kani::stub(nokitty_core::oid::algorithm_from_der, any_algorithm_from_der)]
+    fn decode_pkcs8_seed_is_total_with_oid_stub() {
+        let buf: [u8; 14] = kani::any();
+        let len: usize = kani::any();
+        kani::assume(len <= 14);
+        let _ = decode_pkcs8_seed(&buf[..len]);
+    }
+
+    /// `decode_spki` on every 822-byte input (the length of an ML-KEM-512 SPKI), with the stub
+    /// above: no panic, no overflow, on the acceptance path as well as rejection. This result is
+    /// conditional: the rebuilt OID TLV can exceed 12 bytes here, so the premise that the real
+    /// `algorithm_from_der` does not panic is proved only up to `oid_decode_is_total_12`'s bound and
+    /// is fuzzed beyond it. Bound: inputs of exactly 822 bytes. Did not finish in 1200 s.
+    #[kani::proof]
+    #[kani::unwind(830)]
+    #[kani::stub(nokitty_core::oid::algorithm_from_der, any_algorithm_from_der)]
+    fn decode_spki_822_bytes_with_oid_stub() {
+        let der: [u8; 822] = kani::any();
+        let _ = decode_spki(&der);
     }
 }

@@ -3,6 +3,8 @@
 #
 # Usage: bash scripts/ci-kani.sh [out-dir]
 #
+# `-Z stubbing` is passed to every run; the compositional harnesses need it (src/lib.rs).
+#
 # Each harness runs alone (CBMC memory use is high) under its own wall-clock limit. A harness that
 # fails, or that does not finish within its limit, fails the script: a timeout is not a proof.
 # Results are written to <out-dir>/kani-results.tsv (harness, exit status, seconds, verdict) and the
@@ -18,22 +20,25 @@ mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 cd "$(dirname "$0")/../verification/nokitty-kani"
 
-# harness  wall-clock-limit-seconds
+# harness (module path)  wall-clock-limit-seconds
 # Only harnesses that verified locally within the limit are listed. The others in src/lib.rs did not
-# complete (CBMC out of memory, or over 1200 s); they are recorded in the README and not run here.
+# complete (CBMC out of memory, or over the limit); they are recorded in the README and not run here.
 harnesses=(
-  "oid_decode_is_total 1200"
-  "pem_decode_public_key_label_is_total 1200"
-  "check_encapsulation_key_mlkem512_is_exact 1200"
+  "proofs::oid_decode_is_total_12 1200"
+  "proofs::pem_decode_public_key_label_is_total 1200"
+  "proofs::check_encapsulation_key_mlkem512_is_exact 1200"
+  "compositional::decode_spki_is_total_with_oid_stub 1200"
+  "compositional::decode_pkcs8_seed_is_total_with_oid_stub 1200"
 )
 
 printf 'harness\texit\tseconds\tverdict\n' > "$out/kani-results.tsv"
 failed=0
 for entry in "${harnesses[@]}"; do
-  read -r h limit <<< "$entry"
-  echo "== $h (limit ${limit}s)"
+  read -r path limit <<< "$entry"
+  h="${path#*::}"
+  echo "== $path (limit ${limit}s)"
   start=$(date +%s)
-  timeout "$limit" cargo kani --harness "proofs::$h" --exact > "$out/$h.log" 2>&1
+  timeout "$limit" cargo kani -Z stubbing --harness "$path" --exact > "$out/$h.log" 2>&1
   rc=$?
   secs=$(( $(date +%s) - start ))
   if [ "$rc" -eq 0 ] && grep -q '^VERIFICATION:- SUCCESSFUL' "$out/$h.log"; then

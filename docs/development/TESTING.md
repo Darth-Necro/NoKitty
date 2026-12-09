@@ -16,6 +16,8 @@ governed by `docs/security/SECURITY_CLAIMS.md` §3.
 | Interoperability (4) | SPKI, PKCS#8 and signatures exchange with the `openssl` CLI | `crates/nokitty-cli/tests/interop.rs`, `crates/nokitty-openssl/tests/der_interop.rs` | as for KATs | native jobs |
 | Negative tests (5) | Exact error kinds for wrong lengths, tampering, wrong context, bad permissions, malformed encodings | `crates/nokitty/tests/negative.rs`, `crates/nokitty/tests/openssl_e2e.rs` | as for KATs | native jobs |
 | Property-based tests (6) | Canonical-encoding uniqueness for OID, PEM, SPKI and PKCS#8; the policy engine grants only what an Allow rule names, and Deny overrides; lifecycle monotone over arbitrary transition paths | `verification/nokitty-properties/tests/properties.rs` | `cargo test -p nokitty-properties --locked` (raise cases with `PROPTEST_CASES`) | `Verify` |
+| Exhaustive OID re-encode (7) | Every OID with 1 to 3 content bytes (16 843 008 inputs): each accepted input re-encodes to itself, and the accepted count equals one derived from X.690 §8.19 | `verification/nokitty-properties/tests/exhaustive_reencode.rs` | `cargo test -p nokitty-properties --locked --test exhaustive_reencode` | `Verify` |
+| Kani bounded proofs (7) | No panic or overflow in the core decoders, and exactness of the ML-KEM-512 modulus check, for every input within each harness's stated bound (evidence, not a release gate) | `verification/nokitty-kani/` (see its [README](../../verification/nokitty-kani/README.md)), `scripts/ci-kani.sh` | `bash scripts/ci-kani.sh <out>` (kani-verifier 0.68.0) | `Assurance` |
 | Fuzzing (6) | No panic on arbitrary input, canonical-encoding properties, agreement with the reference model | `fuzz/` (see [fuzz/README.md](../../fuzz/README.md)) | `cd fuzz && cargo +nightly fuzz run <target>` | `Assurance` |
 | Miri | No undefined behavior in `nokitty-core`, test suite included | — | `MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-disable-isolation" cargo +nightly miri test -p nokitty-core` | `Assurance` |
 | AddressSanitizer | No Rust-side memory errors or leaks across the OpenSSL FFI boundary | `scripts/ci-asan.sh` | `OPENSSL_DIR=<prefix> bash scripts/ci-asan.sh` | `Assurance` |
@@ -26,8 +28,8 @@ governed by `docs/security/SECURITY_CLAIMS.md` §3.
 | Coverage | Line coverage, including provider tests (reported, not gated) | — | `cargo llvm-cov --workspace -- --include-ignored` | `Assurance` |
 | Installed binary | `cargo install` result performs real sign, verify and KEM workflows with correct exit codes | `scripts/verify-install.sh` | `bash scripts/verify-install.sh` | native jobs |
 
-Not covered at all: side-channel evaluation (Level 8, `THREAT_MODEL.md` R-3), Windows, and AArch64.
-macOS runs as a non-blocking job.
+Not covered at all: side-channel evaluation (Level 8, `THREAT_MODEL.md` R-3) and Windows. macOS and
+Linux AArch64 run as non-blocking jobs.
 
 ## 2. Tests that need OpenSSL 3.5 or later
 
