@@ -361,3 +361,78 @@ Further owner decisions, 2026-12-04:
 - `RELEASE_V0_1.md` stays PROPOSED as a document.
 - Default branch: the owner will set it to `main`. The API still reported `claude/dreamy-cerf-22mhbs` at
   recording time.
+
+## Mathematical assurance (NK-MATH), 2026-12-09
+
+Scope, plan and disagreements: [docs/assurance/MATH_ASSURANCE_PLAN.md](docs/assurance/MATH_ASSURANCE_PLAN.md).
+Reproduction: [docs/assurance/MATH_REPRODUCIBILITY.md](docs/assurance/MATH_REPRODUCIBILITY.md).
+Branch `claude/ecstatic-hamilton-m7veap`, draft PR #17, base `main` at `4307cba`. No production source,
+cryptographic contract, dependency, `Cargo.lock` or repository setting was changed.
+
+Local record: `bash scripts/math-verify.sh` at `1e00938`, with `PATH` including Lean 4.20.0: exit 0, 17 steps, 0 skipped
+(`target/math-evidence/steps.tsv`, `MANIFEST.txt`). Environment: `rustc 1.97.0`, `cargo 1.97.0`, Python 3.13.18,
+Kani 0.68.0 with CBMC 6.11.0, Lean 4.20.0. CI for the same commit (`1e00938`, draft PR #17): all 11 jobs succeeded, including the
+`Reference models`, `Kani` and `Lean 4 proofs` jobs of the new `math-assurance.yml`, and `Verify`.
+
+| Evidence | Command or job | Result |
+|---|---|---|
+| Model tests | `cargo test --locked --release` in `reference-models/nokitty-mathref` | 35 passed (7 + 9 + 6 + 13), 0 failed |
+| Oracle fixtures | `python3 -I reference-models/nokitty-mathref/tools/gen_fixtures.py check` | regenerate byte-identically; `write` mode cross-checks `kyber-py` and `dilithium-py` and refuses without them |
+| Mutation check | `python3 -I .../tools/mutation_check.py` | 14 of 14 mutants killed; survivors none; non-compiling none |
+| Production vs model | `cargo test --locked -p nokitty-core --test math_differential` | 8 passed; 4 product mutants killed (manual) |
+| Policy lemmas 2, 3, 5, 6, 7 | `... --test policy_properties` | 6 passed; 4 product mutants killed (manual) |
+| Isolation | `bash scripts/check-math-isolation.sh` | passed; a source reference and a manifest reference each make it fail (negative tests, manual) |
+| Lean 4 | `lake build` plus `#print axioms` for 42 theorems | build succeeded; axioms limited to `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`, no `ofReduceBool` |
+| Kani | see below | |
+
+Kani 0.68.0, harness crate `verification/nokitty-kani` (standalone workspace), `cargo kani --harness <name>`, local times:
+
+| Harness | Bound | Result | Time |
+|---|---|---|---|
+| `check_sizes_is_total_and_equals_its_specification` | all `(u64, u64)` | SUCCESSFUL | 0.06 s |
+| `invocation_budget_never_exceeds_its_limit` | unwind 6, 4 steps | SUCCESSFUL | 0.66 s |
+| `encapsulation_key_check_rejects_every_wrong_length_without_panicking` | length 0..=40, unwind 5 | SUCCESSFUL | 0.83 s |
+| `mlkem512_modulus_check_is_exact_and_reports_the_first_offender` | all 800-byte ML-KEM-512 keys, unwind 520 | SUCCESSFUL | 109.7 s |
+| `oid_decode_is_total` | length 0..=6, unwind 8 | SUCCESSFUL (0 of 383 failed, 5 unreachable) | 83.0 s |
+| `detection_check_a_defective_size_gate_is_caught` | planted off-by-one | SUCCESSFUL as expected (assertion fired) | 0.07 s |
+| `detection_check_a_defective_modulus_check_is_caught` | planted two-coefficient defect | SUCCESSFUL as expected (assertion fired) | 0.16 s |
+| `oid_encode_is_total_on_two_arcs` | every `u64` pair, unwind 12 | **FAILED: counterexample**, `attempt to add with overflow` at `crates/nokitty-core/src/oid.rs:59` | 13.4 s |
+
+Counterexample: on `4307cba`, `oid::encode` overflows `arcs[0] * 40 + arcs[1]` for large second arcs (for example `[2, u64::MAX]`). This
+is the defect draft PR #16 fixes. Trial merge of PR #16's head (`872f8a8`) into this branch: clean, no conflicts; on the merged tree
+the same harness reports `VERIFICATION:- SUCCESSFUL` (14.9 s), `math_differential` 8 passed, `policy_properties` 6 passed, isolation passed. The
+harness stays in `KNOWN_COUNTEREXAMPLES` in `scripts/math-verify.sh` (it must fail on this base) and the script prints a note when it starts to verify.
+No source fix is made here, to avoid duplicating PR #16. Regression test: PR #16's `encode_rejects_what_decode_would_reject`.
+
+Attempts that did not complete (not proofs, recorded as failures of the attempt, not weakened silently):
+- `oid_decode` with the assertion "decode then encode reproduces the input": CBMC out of memory at 3-byte bound; did not finish within 30 minutes at 6 bytes; did not finish within 15 minutes at 4 bytes. The harness was reduced to totality only. Canonicality of OID decoding is therefore **not** verified by Kani; it is covered by PR #16's property and fuzz targets.
+- `oid::encode` three-arc harness with an encode-then-decode assertion: CBMC out of memory (8.5 million variables). Reduced to two arcs, totality only.
+- A previous CI Kani run was cancelled by a newer push (concurrency control) and one failed with a runner shutdown while running the heavy decode harness; neither is a verdict.
+
+What Kani does not establish: unbounded inputs; the `MAX_ARC_BYTES = 9` OID path (needs 9+ content octets); atomics (modelled single-threaded);
+anything outside the listed bounds. Bounded model checking is not an unrestricted proof.
+
+| ID | Status | Basis and exact limits |
+|---|---|---|
+| NK-MATH-001 | `VERIFIED_LOCAL` | Baseline: `bash scripts/verify.sh` at `4307cba` exit 0 (cargo-deny not installed locally; CI ran it). Overlap with PR #16 reconciled in the plan, §1; trial merge clean. |
+| NK-MATH-002 | `IMPLEMENTED` | The plan document exists. It is `PROPOSED`, authored by the implementing lane, with no independent review. |
+| NK-MATH-003 | `IN_PROGRESS` | `MATH_STANDARDS_AND_ASSUMPTIONS.md` exists. Primary NIST pages were not retrievable from this environment, so most rows are coded K or S, not E. FIPS 203 errata and SP 800-227 not reconciled (owner action O-M4). |
+| NK-MATH-004 | `VERIFIED_CI` | Z_q, Compress/Decompress, Power2Round/Decompose and exact bound models. The model and its oracle share an author; independence is by language, method and two third-party libraries. |
+| NK-MATH-005 | `VERIFIED_CI` | Field laws, inverses, root orders (q=3329 has no 512th root; q=8380417 has zeta=1753), parameter-confusion negative tests. No NTT (needs Agent 03 scope). |
+| NK-MATH-006 | `IN_PROGRESS` | No new specification documents; properties are attached to the existing `specifications/*` and cited in harness headers. PEM, SPKI, PKCS#8 specifications are not covered by any harness. |
+| NK-MATH-007 | `IN_PROGRESS` | Five harnesses proven within stated bounds and two detection checks fire (table above); one real counterexample (PR #16 fixes it); canonicality of OID decoding not verified. |
+| NK-MATH-008 | `VERIFIED_CI` | Machine-checked in Lean 4.20.0 core. **Abstract-model theorems only, not the Rust code.** Trusted base: the Lean kernel and its `propext`, `Classical.choice`, `Quot.sound`. Not covered: Boole's inequality (needs a probability library). |
+| NK-MATH-009 | `VERIFIED_CI` | Exact dyadic arithmetic, no floating point. Upper bound only; assumes uniform independent IVs. No Monte Carlo. |
+| NK-MATH-010 | `VERIFIED_CI` (analysis) | The SP 800-38D limits `2^32` and `2^36 - 32` bytes are derived and equal the production constants (differential test, Lean). Runtime enforcement, persistent state and cross-process uniqueness are **not** implemented (plan §6.3); `NOT_STARTED`, needs an Agent 03 contract and owner approval. |
+| NK-MATH-011 | `VERIFIED_CI` | Lemmas 2, 3, 5, 6, 7 on the real `Policy::evaluate`, exhaustive over the stated finite space (built-in profiles, listed providers). Composed multi-step policy updates beyond existing `PolicyStore` tests are not covered. |
+| NK-MATH-012 | `IMPLEMENTED` | Methodology document only. Any dudect or timing implementation stays `BLOCKED_EXTERNAL` (Agent 03 contract, owner). |
+| NK-MATH-013 | `IN_PROGRESS` | `PQ_RESEARCH_REGISTER.md` exists; rows coded K are not re-verified against primary sources. |
+| NK-MATH-014 | `IN_PROGRESS` | Covered: §7.2 encapsulation-key modulus check (differential and Kani for ML-KEM-512 only), OID decode totality to 6 bytes, wrong-length rejection. Not covered: ML-KEM-768 and 1024 by Kani (the differential test covers all three), OID canonicality, PEM, SPKI, PKCS#8. |
+| NK-MATH-015 | `NOT_STARTED` | No ACVP change was made; the existing ACVP subset and the owner-approved `kat-internal` path are untouched. Errata spreadsheet unread. |
+| NK-MATH-016 | `VERIFIED_CI` | `check-math-isolation.sh` (workspace members, lockfile, manifests, non-test sources, CLI dependency graph), negative-tested. |
+| NK-MATH-017 | `VERIFIED_LOCAL` | One entry point, `scripts/math-verify.sh`; evidence and hashes in `target/math-evidence/`. Reproduction by someone other than the author has not occurred. |
+| NK-MATH-018 | `VERIFIED_CI` | `.github/workflows/math-assurance.yml` (models, Kani, Lean), actions pinned by SHA, `contents: read`, 14-day retention, free runners. Owner approval of the workflow is still open (O-M2). |
+| NK-MATH-019 | `NOT_STARTED` | Identity text not changed; deferred until PR #16 merges (it rewrote the same documents). Canonical sentence is in the plan, §9. |
+| NK-MATH-020 | `BLOCKED_EXTERNAL` | Needs review by Agent 03 and the owner. No review of this scope has occurred. |
+
+Costs incurred: none. Anticipated: none (free runners, open-source tools).
