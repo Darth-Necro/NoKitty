@@ -98,10 +98,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "nokitty-assess"
+version = "0.1.0"
+dependencies = [
+ "nokitty-core",
+ "zeroize",
+]
+
+[[package]]
 name = "nokitty-cli"
 version = "0.1.0"
 dependencies = [
  "nokitty",
+ "nokitty-assess",
 ]
 
 [[package]]

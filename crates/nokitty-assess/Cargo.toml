@@ -1,0 +1,18 @@
+[package]
+name = "nokitty-assess"
+description = "NoKitty read-only cryptographic health check: bounded certificate, public-key and key-file inspection with evidence-based findings (no cryptographic primitives, no network access)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+nokitty-core = { version = "0.1.0", path = "../nokitty-core" }
+zeroize = "=1.9.2"
+
+[lints]
+workspace = true

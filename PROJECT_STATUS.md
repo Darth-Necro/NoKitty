@@ -36,6 +36,28 @@ The PR-by-PR reconciliation history through 2026-12-05 is archived in
 | B-8 | The Lean 4 toolchain could not be installed in the NK-AMATH session: its download was refused by the session's permission policy. C1 to C3 (`docs/assurance/ADVANCED_MATH_ASSURANCE.md` §5.1) have written proofs and bounded checks only. | Environment | Run NK-MATH's Lean project locally, or allow the download, then formalize C1's integer form (OA-4) |
 | B-9 | `doc.rust-lang.org` and `eel.is` did not resolve from the agent environment, so the memory-model citations behind A10 remain K (model knowledge). | Environment | Verify `ADVANCED_MATH_ASSURANCE.md` §10 from an unrestricted machine (OA-5) |
 
+## OpenSSF Scorecard items that need owner settings
+
+`scorecard.yml` ran on pull request #16 (run 48253124286, commit `2117fae`). On pull requests,
+scorecard-action runs only the checks that read files. It reported two findings:
+
+- Security-Policy, score 4: the policy has no working contact link.
+- SAST, score 0: no SAST tool detected.
+
+SAST is addressed in code by `codeql.yml`; Scorecard counts it only once CodeQL has run on merged pull
+requests. The URL for private reporting was added to `SECURITY.md`; it works only after B-2. The checks
+below need the repository-wide run (push to the default branch or the schedule) and an owner action.
+Their scores are not measured yet.
+
+| Scorecard check | What it needs | Owner action |
+|---|---|---|
+| Security-Policy (contact, disclosure timeline) | A working private channel and stated response times | B-2; designate a security contact; decide whether to publish response times (`SECURITY.md` currently makes no commitment) |
+| Branch-Protection | Protection rules on the default branch | B-7 |
+| Code-Review | Approved reviews on merged changes | Require pull-request reviews on `main` |
+| Signed-Releases | Signed release artifacts | Authorize a release (`GOVERNANCE.md`); `release.yml` signs with Sigstore |
+| CII-Best-Practices | An OpenSSF Best Practices badge | Register the project at bestpractices.dev |
+| All repository-wide checks, and publishing | scorecard-action refuses non-pull-request runs on any branch other than the default branch | B-1: with the default branch at `claude/dreamy-cerf-22mhbs`, the `push: main` and scheduled runs fail with "Only the default branch is supported" |
+
 ## Ownership
 
 | Role | Scope |

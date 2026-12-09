@@ -3,6 +3,9 @@
 //! valid encodings; the fuzzer mutates them into near-valid ones.
 //!
 //! Run from the `fuzz/` directory: `cargo +nightly run --example make_seeds`.
+//!
+//! For the targets listed in `MINIMIZED`, only the seeds that `cargo fuzz cmin` kept are written; the
+//! others add no coverage (fuzz/README.md, "Corpora").
 
 use nokitty_core::ids::Algorithm;
 use nokitty_core::key_formats::{encode_pkcs8_seed, encode_spki};
@@ -21,7 +24,43 @@ const SEED_ALGS: [Algorithm; 6] = [
     Algorithm::MlDsa87,
 ];
 
+/// Seeds kept by `cargo fuzz cmin` (2026-12-09). Coverage of the kept set equals that of the full set
+/// (lines, regions and functions, `scripts/fuzz-coverage.sh`).
+const MINIMIZED: [(&str, &[&str]); 2] = [
+    (
+        "oid",
+        &[
+            "ml-kem-512",
+            "ml-kem-768",
+            "ml-kem-1024",
+            "ml-dsa-44",
+            "ml-dsa-65",
+            "hkdf-sha-256",
+            "slh-dsa-sha2-256s",
+            "x25519",
+            "ed25519",
+            "shake128",
+        ],
+    ),
+    (
+        "pem",
+        &[
+            "ml-kem-512-public",
+            "ml-kem-768-public",
+            "ml-kem-1024-public",
+            "ml-kem-1024-private",
+            "ml-dsa-65-private",
+            "ml-dsa-87-private",
+        ],
+    ),
+];
+
 fn write(target: &str, name: &str, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some((_, keep)) = MINIMIZED.iter().find(|(t, _)| *t == target) {
+        if !keep.contains(&name) {
+            return Ok(());
+        }
+    }
     let dir = Path::new("corpus").join(target);
     fs::create_dir_all(&dir)?;
     fs::write(dir.join(format!("seed-{name}")), bytes)

@@ -45,7 +45,9 @@ allow = [
 exceptions = []
 
 [bans]
-multiple-versions = "warn"
+# Two versions of one crate in the graph fail the check (`cargo tree --workspace -d --target all`
+# printed nothing on 2026-12-09). An unavoidable duplicate must be listed in `skip` with a reason.
+multiple-versions = "deny"
 wildcards = "deny"
 highlight = "all"
 # No crates are banned. OpenSSL is reached only through `openssl-sys` (pinned `=0.9.118`,

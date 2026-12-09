@@ -92,3 +92,42 @@ have no approved architectural contract.
 | NK-PRO-013 | Trust recovery | Agent 03 |
 | NK-PRO-014 | Research laboratory isolation | Agent 03 |
 | NK-PRO-015 | Independent release verification | Project owner |
+
+## Defensive engineering directive (NK-DEF)
+
+From the owner's defensive-engineering directive. Status is tracked in [ACCEPTANCE.md](ACCEPTANCE.md). Design:
+[docs/development/ASSESSMENT.md](docs/development/ASSESSMENT.md), plan:
+[docs/development/DEFENSIVE_PLAN.md](docs/development/DEFENSIVE_PLAN.md).
+
+| ID | Requirement |
+|---|---|
+| NK-DEF-001 | Existing defensive functionality and missing capabilities are independently identified. |
+| NK-DEF-002 | Defensive and open-source project identity is consistent across public documentation. |
+| NK-DEF-003 | A prioritized public-benefit engineering plan exists and is technically justified. |
+| NK-DEF-004 | A local, read-only cryptographic assessment capability is implemented and verified. |
+| NK-DEF-005 | Assessment findings carry stable identifiers, evidence, confidence, explanations and remediation. |
+| NK-DEF-006 | Assessment inputs are bounded, validated and covered by negative tests. |
+| NK-DEF-007 | Privacy-sensitive information is excluded from default reports. |
+| NK-DEF-008 | Post-quantum readiness methodology is standards-based and reproducible. |
+| NK-DEF-009 | Authorized post-quantum assessment functionality is executable and tested. |
+| NK-DEF-010 | Standardized cryptographic inventory (CBOM) architecture is evaluated and implemented when authorized. |
+| NK-DEF-011 | Applicable defensive policy-enforcement properties are verified. |
+| NK-DEF-012 | Practical authenticity and integrity verification workflows are tested. |
+| NK-DEF-013 | Key lifecycle requirements are reconciled with the existing implementation. |
+| NK-DEF-014 | Authorized migration and recovery architecture is specified without unapproved protocols. |
+| NK-DEF-015 | Mathematical assurance work is integrated with existing research infrastructure. |
+| NK-DEF-016 | Research functionality is isolated from normal production builds. |
+| NK-DEF-017 | Assessment accuracy is evaluated against representative synthetic datasets. |
+| NK-DEF-018 | Assessment privacy requirements are executable or independently verifiable. |
+| NK-DEF-019 | Public-facing findings and errors are understandable and actionable. |
+| NK-DEF-020 | Applicable accessibility requirements are established and tested. |
+| NK-DEF-021 | An English and Spanish documentation strategy is established. |
+| NK-DEF-022 | Technical examples are reproducible. |
+| NK-DEF-023 | Responsible vulnerability reporting is operational, or an explicit owner blocker is recorded. |
+| NK-DEF-024 | Public research and engineering evidence is reproducible. |
+| NK-DEF-025 | CI integration complies with the zero-cost infrastructure target. |
+| NK-DEF-026 | No unauthorized paid infrastructure has been introduced. |
+| NK-DEF-027 | Security claims accurately reflect verification evidence. |
+| NK-DEF-028 | Existing assurance and mathematical requirements are not weakened or abandoned. |
+| NK-DEF-029 | Independent technical review is completed for the selected implementation scope. |
+| NK-DEF-030 | A demonstrably useful defensive capability can be evaluated without entrusting confidential information to experimental cryptography. |

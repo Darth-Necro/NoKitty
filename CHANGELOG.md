@@ -20,6 +20,36 @@ release has been published; every entry below is on `main` and unreleased.
 - `docs/assurance/ADVANCED_MATH_ASSURANCE.md`: plan, proofs, assumptions, findings F-1, F-2, O-1 and O-2
   for Agent 03 review, and O-3 on the NK-DEF accuracy corpus.
 
+### Added (2026-12-09, release pipeline, not used)
+
+- `.github/workflows/release.yml`: on a `v*` tag or a manual dispatch (`dry_run` defaults to true),
+  builds `-p nokitty-cli` against the pinned OpenSSL, generates the CycloneDX SBOM, signs with
+  Sigstore keyless (`cosign sign-blob`), verifies the signatures, and creates SLSA provenance. A draft
+  release is created only on a tag push or when `dry_run` is false. No tag or release has been created.
+- `SECURITY.md`: how to verify a release signature and its provenance.
+
+### Added (2026-12-09, supply chain)
+
+- OpenSSF Scorecard workflow (`scorecard.yml`) with read-only default permissions and SARIF upload.
+- `scripts/check-reproducible.sh` and a `reproducible` job: the CLI is built twice from clean target
+  directories at different paths, and the SHA-256 of the two binaries must match.
+- `deny.toml`: duplicate crate versions are denied.
+
+### Added (2026-12-09, continuous fuzzing)
+
+- ClusterFuzzLite (`.clusterfuzzlite/`, `cflite_pr.yml`, `cflite_batch.yml`): 300 s code-change fuzzing
+  on pull requests; weekly batch fuzzing with the corpus persisted as workflow artifacts, followed by a
+  coverage run. The weekly 30-minute runs in `assurance.yml` moved there.
+- `scripts/fuzz-coverage.sh` and a `fuzz-coverage` job that uploads per-target line coverage.
+- Seed corpora minimized with `cargo fuzz cmin` (oid 34 to 10, pem 9 to 6) with no loss of line,
+  region or function coverage.
+
+### Added (2026-12-09, defensive health check)
+
+- `nokitty-assess` crate and `nokitty assess cert|pubkey|keyfile`: read-only, local, bounded health check with
+  evidence-based findings (text and JSON), post-quantum classification, synthetic fixtures and accuracy corpus
+  (NK-DEF-004 to NK-DEF-009, 017, 018; ADR-0201 accepted).
+
 ### Added (2026-12-09, mutation testing)
 
 - `scripts/ci-mutants.sh`, `.cargo/mutants.toml` and a weekly, non-blocking `mutants` job in

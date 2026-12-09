@@ -40,6 +40,7 @@ Maturity: **M-0, Experimental development** ([SECURITY_CLAIMS.md](SECURITY_CLAIM
 | SL-11 | The SBOM lists Cargo components only. There is no cryptographic inventory (CBOM). | Cryptographic assets are not enumerated by tooling. | — |
 | SL-12 | No supported production release exists, and the API is not stable. | Behavior and interfaces may change without notice. | Claims §2 |
 | SL-13 | GitHub private vulnerability reporting is disabled (owner action B-2). | See `SECURITY.md` for the interim channel. | — |
+| SL-14 | `nokitty assess` reads declared fields only: it verifies no signature, builds no chain, checks no revocation, and has not been fuzzed or independently reviewed. Its thresholds are cited from memory and await reviewer confirmation (`docs/development/ASSESSMENT.md` §4). | A clean report is not a statement that a certificate or key is trustworthy or secure. | — |
 
 ## 3. Limitations of the upstream providers (as stated by upstream)
 

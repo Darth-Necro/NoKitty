@@ -4,8 +4,8 @@
 |---|---|
 | Requirements | NK-AMATH-001 to NK-AMATH-020 ([REQUIREMENTS.md](../../REQUIREMENTS.md)). Status is tracked in [ACCEPTANCE.md](../../ACCEPTANCE.md), section "Advanced mathematical assurance (NK-AMATH)". |
 | Status | PROPOSED. Written by the implementing lane under the owner directive NK-AMATH of 2026-12-09. Not independently reviewed (NK-AMATH-015). |
-| Base | Branch `claude/gracious-johnson-ob2jel`, stacked on draft PR #16 (`claude/affectionate-volta-5lnhi1`). Written against `09f8fa2`. PR #16's later head `0fbe807` (mutation testing; its code changes are test-only) is merged in. |
-| Extends | Draft PR #17, NK-MATH (`claude/ecstatic-hamilton-m7veap`), unmerged. Inspected at `4d427d3ee4b9…7848`; re-checked at `1f51a8a678e1…a4c9` and `7af28fcf5dc4…1ba3`. This repository uses SHA-256 object IDs. See §1.3. |
+| Base | Branch `claude/gracious-johnson-ob2jel`, stacked on draft PR #16 (`claude/affectionate-volta-5lnhi1`). Written against `09f8fa2`. PR #16's later heads are merged in: `0fbe807` (mutation testing; its code changes are test-only) and `2fda26f`, which contains `main` with PR #18 (PR #16's merge `229815c`) and PR #16's fuzzing, supply-chain and release-workflow commits. |
+| Extends | Draft PR #17, NK-MATH (`claude/ecstatic-hamilton-m7veap`), unmerged. Inspected at `4d427d3ee4b9…7848`; re-checked at `1f51a8a678e1…a4c9`, `7af28fcf5dc4…1ba3` and `b1175eac3a64…35cf`. This repository uses SHA-256 object IDs. See §1.3. |
 | Code | [`verification/nokitty-amath`](../../verification/nokitty-amath/): verification only. No product crate depends on it. |
 
 The verification codes P, S, G, C, K and U are those of
@@ -42,7 +42,7 @@ and implementation, except where §5.3 states one.
 | Adversarial and empirical testing (PR #16) | Property tests, fuzzing, Miri, ASan, TSan, public-API snapshot, ACVP and KAT subsets. The `diff_refmodel` oracle compares `Policy::evaluate` with the reference model. | Agents 01, 02 | Not duplicated. TSan covers the FFI boundary empirically; §5.3 covers the two CAS loops exhaustively within bounds. |
 | Concurrency evidence for `InvocationBudget` | An 8-thread contention test ([AUTHENTICATED_ENCRYPTION.md](../../specifications/AUTHENTICATED_ENCRYPTION.md) §2 item 2) | Agent 02 | Extended to every interleaving within bounds under a weak-memory abstraction (§5.3) |
 | Kani, Lean, models of Z_q, Compress and rounding, union-bound and usage-limit calculator, policy-lemma checks | Not on this base. Present in draft PR #17 (NK-MATH). | Agent 01 lane | Not duplicated (§1.3) |
-| Evidence-confidence classes | Not on this base. NK-DEF's crate `nokitty-assess` has them. It reached `main` through PR #18 at 2026-12-09T06:58:41Z (merge commit `83b8526978fa…d192`), after this work began. PR #16, and so this branch, does not yet contain that merge. | NK-DEF lane | Reviewed read-only (§1.5, O-3). The regression guard is deferred (AM-14). |
+| Evidence-confidence classes | Not on this base. NK-DEF's crate `nokitty-assess` has them. It reached `main` through PR #18 at 2026-12-09T06:58:41Z (merge commit `83b8526978fa…d192`), after this work began, and this branch through PR #16's merge `229815c`. | NK-DEF lane | Reviewed read-only (§1.5, O-3). A regression guard is the NK-DEF lane's to add (AM-14, OA-10). |
 | CBOM, inventory, operational migration and recovery | Specifications only ([SUBSYSTEMS.md](../architecture/SUBSYSTEMS.md)) | Agent 03 | Graph and optimization deferred (AM-12, AM-13) |
 
 ### 1.3 Relationship to NK-MATH (draft PR #17)
@@ -54,8 +54,9 @@ during reconciliation, and this work was then re-scoped:
 - this document was placed under `docs/assurance/`, beside NK-MATH's documents;
 - capabilities that NK-MATH already provides were left out, or are kept for the reason stated below.
 
-The two pull requests touch disjoint paths. The exceptions are the ledgers (`ACCEPTANCE.md`,
-`CHANGELOG.md`), where both append.
+The two pull requests touch disjoint paths except `ACCEPTANCE.md`, which PR #17 began to append to at
+`dd3fef9`; both append. (An earlier version of this sentence also named `CHANGELOG.md`. PR #17 has never
+changed it.)
 
 | Topic | NK-MATH (PR #17 at `4d427d3`) | NK-AMATH (this work) | Resolution |
 |---|---|---|---|
@@ -74,9 +75,22 @@ The three fixtures are byte-identical to those at `4d427d3`, and the cross-check
 (ACCEPTANCE.md row M10). The next commit, `7af28fcf5dc4` (07:18Z), changes only `harnesses.rs`. The fixtures
 are still identical, and the cross-check gives the same result.
 
+Re-check at `b1175eac3a64` (07:43Z), which merges `main` into PR #17. Its three new commits:
+
+- `1e00938` adds Kani results, among them a counterexample: `oid::encode` overflows at `oid.rs:59`
+  (`push(arcs[0] * 40 + arcs[1])` on `main`). PR #17's ledger says that PR #16 fixes it. This branch's
+  base has the fix: at `2fda26f`, `encode` forms that sum with `checked_add` and rejects every
+  subidentifier above `MAX_ARC_VALUE`.
+- `dd3fef9` records NK-MATH-001 to NK-MATH-020 in PR #17's `ACCEPTANCE.md`.
+- `64e82d6` stops tracking Lean build output and, in its own words, corrects overclaims.
+
+The fixtures are byte-identical to those at `4d427d3`, and the cross-check again agrees on all 30 rows
+(M10). The table above still holds at this head: K02 is single-threaded, NK-MATH-009 is an upper bound
+only, and the Lean project uses Lean 4.20.0 core.
+
 Observation on PR #17 at `4d427d3`, still true at `1f51a8a`: its plan cites an ACCEPTANCE.md section
 "Mathematical assurance (NK-MATH)" (header and §8.2), but its diff does not modify ACCEPTANCE.md. NK-MATH's
-evidence is therefore not yet in the ledger.
+evidence was therefore not in the ledger. `dd3fef9` resolved this.
 
 ### 1.4 Where this work departs from the directive
 
@@ -89,17 +103,18 @@ evidence is therefore not yet in the ledger.
 | D-5 | Dependency-graph and migration-optimization models | Deferred (AM-12, AM-13) | Their benefit lies in analysing real inventories, and the inventory schema is an Agent 03 contract that does not exist yet. Algorithms over a synthetic schema would fix a data model that nobody approved. The algorithms themselves are standard (Tarjan 1972; Kahn 1962) and cheap to add once the schema exists. |
 | D-6 | Machine-checked theorem proofs | Written proofs (§5.1), plus exhaustive checks on bounded domains, plus complete enumeration of the finite lifecycle system | Lean could not be installed in this session (§9). A proof file that was never checked would be a placeholder, which the directive forbids. |
 
-### 1.5 Relationship to NK-DEF (PR #18, merged into `main`)
+### 1.5 Relationship to NK-DEF (PR #18)
 
 PR #18 (`nokitty assess`; ADR-0201, accepted by the owner) was merged into `main` after this branch's base
-was taken. Its finding model already implements the explicit classifications that directive Part 14 asks
-for first, so NK-AMATH does not build a second one. It was reviewed read-only at `origin/main`
-`83b8526978fa` (ACCEPTANCE.md rows M16 and M17):
+was taken. It entered this stack when PR #16 took in `main` (`229815c`). Its finding model already
+implements the explicit classifications that directive Part 14 asks for first, so NK-AMATH does not build a
+second one. It was reviewed read-only at `main` `83b8526978fa` and re-checked at PR #16's `2fda26f`. The
+crate differs between the two only in a lint allowance in `tests/common.rs` (ACCEPTANCE.md rows M16 and M17):
 
 | Directive requirement (Parts 14, 18) | `nokitty-assess` | Reading |
 |---|---|---|
 | Explicit classes before any probability | `Classification` in `src/finding.rs` has six variants: confirmed weakness, potential weakness, informational, unsupported configuration, unknown, incomplete inspection | Met. "Incomplete inspection" says that no findings there means nothing, which is the directive's "a missing observation does not establish absence". |
-| No invented probabilities or readiness percentages | The crate has no floating-point type and no probability, percentage, calibration, likelihood or Bayes term. The search exits 1, and a positive control matches 5 files. | Met |
+| No invented probabilities or readiness percentages | The crate has no floating-point type and no probability, percentage, calibration, likelihood or Bayes term. The search exits 1, and a positive control matches 6 files. | Met |
 | A heuristic confidence is not a calibrated probability | `Confidence` is an ordinal: low, medium, high | Met in the code. The documentation does not say that the scale is uncalibrated (O-3). |
 | No claim of perfect detection from limited data | ASSESSMENT.md §7: 15 true positives, 0 false positives and 0 false negatives on 24 synthetic cases, with the statement that this is not an accuracy measurement | Met. O-3 quantifies how little the result can support. |
 
@@ -123,7 +138,7 @@ RESEARCH ONLY, DEFERRED, REJECTED AS UNNECESSARY.
 | AM-11 | Type theory (5.8) | Invalid key states, forged grants | Rust types: `Grant` and `Secret` cannot be forged (compile-fail doctests, MSM Lemma 7) | REJECTED AS UNNECESSARY | No new mechanism needed |
 | AM-12 | Graph theory (5.9, 11) | Dependency and migration impact | — | REQUIRED AFTER EXISTING DEPENDENCIES | Inventory/CBOM schema (Agent 03, NK-PRO-011) |
 | AM-13 | Optimization (5.10, 12) | Affordable migration ordering | — | REQUIRED AFTER EXISTING DEPENDENCIES | AM-12 plus a cost model. Exhaustive enumeration will be the oracle for small instances. |
-| AM-14 | Decision theory, Bayesian statistics (5.12, 14) | Uncertainty in assessments | NK-DEF `nokitty-assess` (PR #18, in `main`, not in this stack) | REQUIRED AFTER EXISTING DEPENDENCIES | Explicit classes first: met by PR #18 (§1.5). Probabilities only with calibration data. A guard against numeric probabilities needs a base that contains `main`. |
+| AM-14 | Decision theory, Bayesian statistics (5.12, 14) | Uncertainty in assessments | NK-DEF `nokitty-assess` (PR #18; in this stack since `229815c`) | REQUIRED AFTER EXISTING DEPENDENCIES | Explicit classes first: met by PR #18 (§1.5). Probabilities only after calibration data exists. A guard against numeric probabilities belongs in `nokitty-assess`, next to the code it constrains, and is the NK-DEF lane's to add (OA-10). Placed in this crate, it would fail another lane's later, calibrated change. |
 | AM-15 | Information theory (5.13, 16) | Correct reading of entropy claims | [RANDOMNESS.md](../../specifications/RANDOMNESS.md) (no SP 800-90C claim) | RESEARCH ONLY | No production RNG work. Statistical tests are not proof of unpredictability. |
 | AM-16 | Complexity theory (5.14) | Meaning of security categories | MSM §2 | RESEARCH ONLY | No code |
 | AM-17 | Stochastic processes (5.15) | Time-dependent risk | — | REJECTED AS UNNECESSARY | No justified transition rates exist. A Markov model would invent them. |
@@ -556,8 +571,8 @@ No quantum simulation framework is adopted: no NoKitty decision depends on simul
 | Rust standard library, `std::sync::atomic` module documentation, 1.97.0 | A10 | K | Fetch of `doc.rust-lang.org` failed (same cause). `rust-docs` and `rust-src` are not installed locally. |
 | `loom` 0.7.3 manifest | §9 | C | Read from the crate archive downloaded by `cargo info loom` |
 | MATHEMATICAL_SECURITY_MODEL.md, THREAT_MODEL.md, AUTHENTICATED_ENCRYPTION.md, POLICY_ENGINE.md, RECOVERY_ENGINE.md, STATE_MODELS.md, KEY_LIFECYCLE.md | Specifications under analysis | P | Read in this session (repository) |
-| NK-MATH, PR #17 at `4d427d3` and `1f51a8a`: `MATH_ASSURANCE_PLAN.md`, `PQ_RESEARCH_REGISTER.md`, fixtures | §1.3 | G | Read from the fetched branch. Fixtures compared by SHA-256 at both heads. |
-| NK-DEF, PR #18, in `main` at `83b8526978fa`: `crates/nokitty-assess` (`src/finding.rs`, `tests/accuracy.rs`), `docs/development/ASSESSMENT.md` §3 and §7 | §1.5, O-3 | G | Read from `origin/main`. Not merged into this branch. |
+| NK-MATH, PR #17 at `4d427d3`, `1f51a8a`, `7af28fc` and `b1175ea`: `MATH_ASSURANCE_PLAN.md`, `PQ_RESEARCH_REGISTER.md`, fixtures, `ACCEPTANCE.md`, commit `1e00938` | §1.3 | G | Read from the fetched branch. Fixtures compared by SHA-256 at the first two heads and by `git diff --quiet` against `4d427d3` at the later two. |
+| NK-DEF, PR #18, in `main` at `83b8526978fa`: `crates/nokitty-assess` (`src/finding.rs`, `tests/accuracy.rs`), `docs/development/ASSESSMENT.md` §3 and §7 | §1.5, O-3 | G | Read from `origin/main`. In this branch since `229815c`; re-checked at `2fda26f`, where only `tests/common.rs` differs (a lint allowance). |
 | M. Herlihy, J. Wing, "Linearizability: A Correctness Condition for Concurrent Objects", ACM TOPLAS 12(3), 1990 | §5.3 terminology | K | |
 | O. Lahav, V. Vafeiadis, J. Kang, C.-K. Hur, D. Dreyer, "Repairing Sequential Consistency in C/C++11", PLDI 2017 | §5.3 (coherence implies SC per location) | K | |
 | C. Baier, J.-P. Katoen, *Principles of Model Checking*, MIT Press, 2008 | CTL notation | K | |
@@ -582,9 +597,8 @@ git fetch origin claude/ecstatic-hamilton-m7veap
 mkdir -p /tmp/nkmath && for f in max_invocations collision_bounds birthday_exact; do
   git show 4d427d3ee4b9:reference-models/nokitty-mathref/fixtures/$f.txt > /tmp/nkmath/$f.txt; done
 cargo run --locked -q -p nokitty-amath --example nkmath_crosscheck -- /tmp/nkmath
-git fetch origin main
-git grep -n -i -E '\bf(32|64)\b|percent|probab|calibrat|likelihood|bayes' origin/main -- crates/nokitty-assess
-git grep -c -i confidence origin/main -- crates/nokitty-assess
+git grep -n -i -E '\bf(32|64)\b|percent|probab|calibrat|likelihood|bayes' -- crates/nokitty-assess
+git grep -c -i confidence -- crates/nokitty-assess
 python3 -c "from decimal import Decimal as D, getcontext as g; g().prec = 30; [print(n, 1 - (D('0.05').ln() / n).exp()) for n in (15, 24)]"
 ```
 
@@ -595,7 +609,8 @@ Expected results:
 - the first example prints `Verdict: exceeds-mandatory-limit.` and exits 1;
 - the second prints JSON ending in `"verdict":"within-budget"}` and exits 0;
 - the cross-check reports 16, 9 and 5 agreeing rows and exits 0;
-- the first `git grep` prints nothing and exits 1, and the second lists 5 files (while `main` is at `83b8526978fa`);
+- the first `git grep` prints nothing and exits 1, and the second lists 6 files (as at `2fda26f`; the count
+  changes if the crate does);
 - the last command prints `0.181036272522…` for 15 and `0.117346156154…` for 24.
 
 Every check is deterministic: no randomness, no clock, no network. The ACCEPTANCE.md record lists the
@@ -614,7 +629,7 @@ commands, exit statuses and outputs of this session.
 
 | ID | Action | Why |
 |---|---|---|
-| OA-1 | Merge order: PR #16 first (this branch is stacked on it), then this work. PR #17 is independent. PR #16 targets `main`, which now contains PR #18. Once PR #16 has absorbed `main`, this branch follows by merge. | §1.3, §1.5 |
+| OA-1 | Merge order: PR #16 first (this branch is stacked on it), then this work. PR #17 is independent. PR #16 took in `main`, and with it PR #18, at `229815c`; this branch took in PR #16's head `2fda26f`. | §1.3, §1.5 |
 | OA-2 | Assign Agent 03 to review §5 to §7 (NK-AMATH-015) and to decide F-1, F-2, O-1 and O-2 | Self-review is not independent review |
 | OA-3 | After PR #17 merges: make the NK-MATH fixture cross-check permanent (Agent 01) | §1.3 |
 | OA-4 | Provide a Lean toolchain (local run or a session policy that allows the download). Then formalize C1's integer form in NK-MATH's `formal/lean`. | AM-23 |
@@ -623,7 +638,7 @@ commands, exit statuses and outputs of this session.
 | OA-7 | Agent 03: inventory and CBOM schema | Unblocks AM-12 and AM-13 |
 | OA-8 | Approve one CI step in `ci.yml` (Python fixture check) | `AGENT_COORDINATION.md`: CI changes |
 | OA-9 | None needed for cost: no expenditure | §12 |
-| OA-10 | NK-DEF lane: decide O-3. Say that `Confidence` is uncalibrated, and use exact binomial limits for any real-world evaluation. | §1.5 |
+| OA-10 | NK-DEF lane: decide O-3. Say that `Confidence` is uncalibrated, and use exact binomial limits for any real-world evaluation. Consider a test in `nokitty-assess` that fails if a floating-point type or a probability term enters the crate before calibration data exists. | §1.5, AM-14 |
 
 ## 14. What is not established
 

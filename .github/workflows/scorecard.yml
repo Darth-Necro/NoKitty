@@ -1,0 +1,62 @@
+# OpenSSF Scorecard (https://github.com/ossf/scorecard). Results go to code scanning as SARIF and are
+# kept as a workflow artifact. On the default branch and on the schedule the results are published to
+# the Scorecard API (this needs `id-token: write`). On pull requests scorecard-action scans the checkout
+# locally, runs only the file-based checks and publishes nothing. Findings that need owner settings are
+# listed in PROJECT_STATUS.md.
+name: Scorecard
+
+on:
+  branch_protection_rule:
+  schedule:
+    - cron: "17 6 * * 3"
+  push:
+    branches: ["main"]
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - ".clusterfuzzlite/**"
+      - "fuzz/**"
+      - "SECURITY.md"
+
+permissions: read-all
+
+concurrency:
+  group: scorecard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      # Upload the SARIF results to code scanning.
+      security-events: write
+      # Publish results to the Scorecard API (OIDC); not used on pull requests.
+      id-token: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: ${{ github.event_name != 'pull_request' }}
+
+      - name: Upload results artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: scorecard-sarif
+          path: results.sarif
+          retention-days: 30
+
+      - name: Upload SARIF to code scanning
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: results.sarif
