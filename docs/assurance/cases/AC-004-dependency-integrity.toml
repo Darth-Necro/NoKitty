@@ -1,0 +1,120 @@
+# AC-004: the product's dependency set is the reviewed set and contains no service-capable crate.
+# Format and meaning of every field: docs/assurance/README.md. Validated by scripts/check-evidence.sh.
+# Authorship: AI-assisted engineering session. No human has reviewed this case (review_status = "outstanding").
+
+id = "AC-004"
+title = "The dependency set is exactly the reviewed set"
+claim_type = "negative-behavior"
+claim = """
+The set of packages in the product lock file is exactly the reviewed set; no package in any lock file of the
+repository is a network, telemetry or AI-service crate; the core crate depends only on the memory-wiping crate;
+and no serialization or logging crate is in the product graph. Registry and git sources outside the default
+registry are denied by the dependency-policy configuration.
+"""
+scope = """
+Names of the packages in every Cargo.lock under the repository, the dependencies of nokitty-core, and the
+dependency policy file. Versions and checksums are carried by the lock file and by cargo-deny, not by these tests.
+"""
+context = """
+Requirements NK-FND-007 and NK-FND-008 (vulnerability audit and licence check by cargo-deny, run in CI),
+NK-ARCH-012 (no serialization or logging crate in nokitty-core) and NK-VERIFY-041. The review table of the
+reviewed set is section 4 of docs/security/DIGITAL_SOVEREIGNTY.md.
+"""
+status = "SUPPORTED"
+review_status = "outstanding"
+requirements = ["NK-FND-007", "NK-FND-008", "NK-ARCH-012", "NK-VERIFY-041"]
+limitations = [
+  "The tests match package names. A malicious crate published under a reviewed name is not detected by them; that is the role of the lock file checksums and of cargo-deny's source policy.",
+  "No test or tool in this case runs cargo-deny. Its advisory and licence verdicts are separate runs, and this case does not establish that they run in CI.",
+  "The source audit that backs the review table is textual (tools/audit_dependency_sources.py). It does not see macro-generated code or build-script output, and a declared network function is not a call.",
+  "Build-time crates run arbitrary code in build scripts on the developer's machine. The offline build shows that the build succeeds without a network; it does not show that no build script attempts a connection.",
+  "Only lock files named Cargo.lock are scanned.",
+]
+unresolved = [
+  "The recorded result of a cargo-deny run at this revision is not cited by this case.",
+  "Execution of the dependency policy in CI (VERIFIED_CI) is not established here.",
+  "Independent review of the reviewed-set table is outstanding (NK-LONG-029).",
+]
+
+[[assumptions]]
+id = "A1"
+text = "Cargo.lock is the complete record of what a locked build compiles. A build run without --locked can differ."
+
+[[argument]]
+id = "S1"
+text = """
+The packages in the product lock equal the reviewed list, so an added or removed package fails a test and forces
+a review against the table; the five lock files that exist, and any added later, contain no service-capable
+package, and the directory walk that finds them is shown to find the known files and to skip build output.
+"""
+evidence = ["E1", "E2", "E3", "E7"]
+
+[[argument]]
+id = "S2"
+text = """
+The core crate depends on the memory-wiping crate only, the product graph contains no serialization or logging
+crate, and the lock file parses and names every product crate.
+"""
+evidence = ["E4", "E5", "E6"]
+
+[[argument]]
+id = "S3"
+text = """
+Sources are restricted by configuration: unknown registries and unknown git sources are denied, and the
+dependency-policy command is part of the documented local verification sequence.
+"""
+evidence = ["E8", "E9", "E10"]
+
+[[evidence]]
+id = "E1"
+kind = "test"
+ref = "crates/nokitty-cli/tests/sovereignty.rs::the_resolved_dependency_universe_is_exactly_the_reviewed_set"
+
+[[evidence]]
+id = "E2"
+kind = "test"
+ref = "crates/nokitty-cli/tests/sovereignty.rs::no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository"
+
+[[evidence]]
+id = "E3"
+kind = "test"
+ref = "crates/nokitty-cli/tests/sovereignty.rs::the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory"
+
+[[evidence]]
+id = "E4"
+kind = "test"
+ref = "crates/nokitty-core/tests/dependency_policy.rs::the_core_crate_depends_only_on_zeroize"
+
+[[evidence]]
+id = "E5"
+kind = "test"
+ref = "crates/nokitty-core/tests/dependency_policy.rs::no_serialization_or_logging_dependency_in_the_product_graph"
+
+[[evidence]]
+id = "E6"
+kind = "test"
+ref = "crates/nokitty-core/tests/dependency_policy.rs::the_lock_file_parses_and_names_every_product_crate"
+
+[[evidence]]
+id = "E7"
+kind = "document"
+ref = "docs/security/DIGITAL_SOVEREIGNTY.md"
+contains = "`Cargo.lock` resolves exactly 14 packages."
+
+[[evidence]]
+id = "E8"
+kind = "document"
+ref = "deny.toml"
+contains = 'unknown-registry = "deny"'
+
+[[evidence]]
+id = "E9"
+kind = "document"
+ref = "deny.toml"
+contains = 'unknown-git = "deny"'
+
+[[evidence]]
+id = "E10"
+kind = "script"
+ref = "scripts/verify.sh"
+contains = "cargo deny --locked check advisories bans licenses sources"

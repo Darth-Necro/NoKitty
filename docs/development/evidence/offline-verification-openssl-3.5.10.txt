@@ -1,0 +1,357 @@
+# NoKitty evidence record: offline operation and digital-sovereignty verification
+#
+# Purpose    One execution of the verification described in docs/security/DIGITAL_SOVEREIGNTY.md,
+#            cited by assurance case AC-003 and by NK-LONG-010, NK-LONG-011 and NK-LONG-022.
+# Produced   By an AI-assisted engineering session on 2026-12-09. No human watched or reviewed the run.
+# Revision   5fd52e5006026ecf3250cd4cc17bb66c9d1107628b00dbd401a19e8d0a7b3216
+#            The run was made in a fresh `git clone` of the repository checked out at that committed
+#            revision (no uncommitted change, no untracked file, empty build directory) by a small shell
+#            script that is not part of the repository. It ran the commands below in order and
+#            redirected each command's standard output and standard error to a file, followed by its
+#            exit status. The sections below are those files, concatenated, not edited.
+# Window     2026-12-09T07:54:25Z to 2026-12-09T07:55:33Z (UTC)
+# Host       One machine (section 1). This is not an independent reproduction.
+# Later work The commits after this revision add documents, assurance cases, the evidence validator
+#            and records. The code these commands exercise is shown unchanged in
+#            longevity-change-set-checks.txt.
+#
+# Reproduce  export OPENSSL_DIR=/path/to/openssl-3.5.x-prefix LD_LIBRARY_PATH="$OPENSSL_DIR/lib"
+#            cargo test --locked -p nokitty-cli --test sovereignty --test plain_output -- --include-ignored
+#            cargo test --locked -p nokitty-cli --test sovereignty the_provider_ffi_surface -- --nocapture
+#            bash scripts/verify-offline.sh
+#            bash scripts/mutation-sovereignty.sh
+#
+# Reading    Section 5 is the evidence for the lock-scan blind spot recorded in
+#            docs/security/DIGITAL_SOVEREIGNTY.md section 8.1 (finding 3). It compares two revisions on
+#            purpose: the revision before the fix and this one.
+# Limits     Linux x86-64, one host, the exercised workflow, a trusted environment (see section 9 of
+#            the sovereignty document). A pass here is not a claim about any other path or platform.
+
+====================================================================================================
+1. Source state and tool versions
+command: git status and tool version queries
+====================================================================================================
+revision: 5fd52e5006026ecf3250cd4cc17bb66c9d1107628b00dbd401a19e8d0a7b3216
+tracked-file changes: 0
+untracked files:      0
+started: 2026-12-09T07:54:25Z
+finished: 2026-12-09T07:55:33Z
+
+kernel:  Linux 6.18.44-fc-v1422 x86_64
+rustc:   rustc 1.97.0 (2d8144b78 2026-07-07)
+cargo:   cargo 1.97.0 (c980f4866 2026-06-30)
+openssl: OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+strace:  strace -- version 6.8
+python:  Python 3.13.18
+OPENSSL_DIR=/root/nokitty-prefix/openssl-3.5.10
+
+====================================================================================================
+2. Static layer
+command: cargo test --locked -p nokitty-cli --test sovereignty --test plain_output -- --include-ignored
+====================================================================================================
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling vcpkg v0.2.15
+   Compiling pkg-config v0.3.34
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling zeroize v1.9.2
+   Compiling nokitty-core v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty-core)
+   Compiling nokitty-assess v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty-assess)
+   Compiling openssl-sys v0.9.118
+   Compiling nokitty-openssl v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty-openssl)
+   Compiling nokitty v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty)
+   Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.47s
+     Running tests/plain_output.rs (target/debug/deps/plain_output-76cc8c29425790a6)
+
+running 13 tests
+test an_unknown_argument_names_the_remedy ... ok
+test a_failure_prints_nothing_on_stdout_and_a_success_nothing_on_stderr ... ok
+test assess_fixture_reports_are_plain_text ... ok
+test help_and_version_are_plain_text_on_stdout_only ... ok
+test assess_json_escapes_control_and_display_altering_characters ... ok
+test control_characters_in_arguments_cannot_reach_the_terminal ... ok
+test invalid_utf8_arguments_are_decoded_lossily_and_cannot_panic ... ok
+test static_tables_are_plain_text_and_need_no_provider ... ok
+test the_checker_detects_what_it_is_meant_to_detect ... ok
+test usage_errors_are_plain_text_and_start_with_error ... ok
+test provider_dependent_commands_are_plain_text ... ok
+test a_hostile_file_name_cannot_reach_the_terminal_through_assess ... ok
+test hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/sovereignty.rs (target/debug/deps/sovereignty-193e37b87dce4cc0)
+
+running 16 tests
+test every_reviewed_workspace_crate_is_source_scanned ... ok
+test the_binary_predicates_detect_what_they_are_meant_to_detect ... ok
+test no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository ... ok
+test the_cli_binary_links_no_network_or_tls_library ... ok
+test the_ffi_extractor_detects_what_it_is_meant_to_detect ... ok
+test the_assessment_crate_contains_no_write_capable_filesystem_or_process_api ... ok
+test the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families ... ok
+test the_resolved_dependency_universe_is_exactly_the_reviewed_set ... ok
+test the_service_crate_predicate_detects_what_it_is_meant_to_detect ... ok
+test the_source_scanner_detects_what_it_is_meant_to_detect ... ok
+test the_unsafe_scanner_detects_what_it_is_meant_to_detect ... ok
+test the_write_capable_scanner_detects_what_it_is_meant_to_detect ... ok
+test the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory ... ok
+test the_cli_binary_imports_no_socket_or_resolver_entry_points ... ok
+test unsafe_code_is_confined_to_the_owned_ffi_module ... ok
+test product_sources_contain_no_network_process_or_resolver_api ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+exit status: 0
+
+====================================================================================================
+3. Native API surface measurement (section 5 of the sovereignty document)
+command: cargo test --locked -p nokitty-cli --test sovereignty the_provider_ffi_surface -- --nocapture
+====================================================================================================
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/sovereignty.rs (target/debug/deps/sovereignty-193e37b87dce4cc0)
+
+running 1 test
+native surface: 68 identifiers; EVP_=53 OSSL_PARAM=4 OSSL_LIB_CTX=3 OSSL_PROVIDER=3 OPENSSL_version_=3 RAND_bytes_ex=1 ERR_clear_error=1
+test the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+exit status: 0
+
+====================================================================================================
+4. Runtime layer
+command: bash scripts/verify-offline.sh
+====================================================================================================
+
+==> Environment
+   Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty-cli)
+    Finished `release` profile [optimized] target(s) in 4.10s
+revision:   5fd52e500602
+binary:     /tmp/claude-0/s/652115636726/scratchpad/clone/target/release/nokitty
+binary sha: 366729c3d4b4007da2986080426033b7e5b129a9d4ca2a28f3fa556b3225432c
+openssl:    OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+libcrypto:  /root/nokitty-prefix/openssl-3.5.10/lib/libcrypto.so.3
+strace:     strace -- version 6.8
+unshare:    unshare from util-linux 2.39.3
+kernel:     Linux 6.18.44-fc-v1422 x86_64
+
+==> Phase 0: detector controls (each detector must fire on a known-positive input)
+  0a network tracer detects socket()+connect(): 3 traced calls
+  0b exec counter detects a child program: 17 execve calls
+  0c path classification: deny-list fires on 8 of 8 hostile paths; unreviewed path flagged; 6 reviewed paths accepted
+  0d transcript comparison detects a changed exit status
+  0e write detector: 9 modification calls in a real capture, 8 of 8 synthetic, 0 of 3 read-only; open and metadata detectors discriminate
+  -> PASS: all 5 detectors fire on known-positive input
+
+==> Reference workflow, normal environment (baseline transcript)
+  step=version rc=0 stdout=8849ff013e0f8332 stderr=e3b0c44298fc1c14
+  step=help rc=0 stdout=724f2c442eae71a7 stderr=e3b0c44298fc1c14
+  step=usage-error rc=2 stdout=e3b0c44298fc1c14 stderr=7e05afb1b262b56a
+  step=registry rc=0 stdout=cd2afad326cb52fc stderr=e3b0c44298fc1c14
+  step=policy-default rc=0 stdout=8199a1e6ca145c78 stderr=e3b0c44298fc1c14
+  step=policy-strict rc=0 stdout=2d2e22ed4e17e076 stderr=e3b0c44298fc1c14
+  step=providers rc=0 stdout=156c88819be8ebdd stderr=e3b0c44298fc1c14
+  step=hash-kat rc=0 stdout=3d5bab6eca5ff84f stderr=e3b0c44298fc1c14
+  step=hash-stdin rc=0 stdout=3037103b5833a3a6 stderr=e3b0c44298fc1c14
+  step=hash-unknown-alg rc=6 stdout=e3b0c44298fc1c14 stderr=f89764bc01efcaad
+  step=hash-missing-file rc=7 stdout=e3b0c44298fc1c14 stderr=16681ba4ecd345e4
+  step=sign-keygen rc=0 stdout=5552a83d5c032e91 stderr=e3b0c44298fc1c14
+  artifact=k.pem mode=600 size=128
+  artifact=p.pem mode=644 size=2726
+  step=sign-create rc=0 stdout=1b45db020c51760b stderr=e3b0c44298fc1c14
+  artifact=sig mode=644 size=3309
+  step=sign-verify rc=0 stdout=8d684f4042b244dd stderr=e3b0c44298fc1c14
+  step=sign-wrong-context rc=3 stdout=e3b0c44298fc1c14 stderr=b24a8fa7eb78a5cd
+  step=sign-tampered-message rc=3 stdout=e3b0c44298fc1c14 stderr=b24a8fa7eb78a5cd
+  step=kem-keygen rc=0 stdout=a0c16e3e08dac563 stderr=e3b0c44298fc1c14
+  artifact=kk.pem mode=600 size=172
+  artifact=kp.pem mode=644 size=1686
+  step=kem-encapsulate rc=0 stdout=126a89ac4e7aff85 stderr=e3b0c44298fc1c14
+  step=kem-decapsulate rc=0 stdout=7218ac65be02f500 stderr=e3b0c44298fc1c14
+  artifact=ct mode=644 size=1088
+  artifact=s1 mode=600 size=32
+  artifact=s2 mode=600 size=32
+  check=kem-shared-secrets-equal
+  step=assess-cert-clean rc=0 stdout=a114e384a204b70e stderr=e3b0c44298fc1c14
+  step=assess-cert-weak rc=20 stdout=4f7abea87483efca stderr=e3b0c44298fc1c14
+  step=assess-cert-json rc=0 stdout=76d5562a1325d0f1 stderr=e3b0c44298fc1c14
+  step=assess-pubkey rc=0 stdout=984b255d6d144802 stderr=e3b0c44298fc1c14
+  step=assess-missing rc=21 stdout=e9b581d4af5bfd1a stderr=e3b0c44298fc1c14
+  step=assess-keyfile-0600 rc=0 stdout=e12589d2520a4736 stderr=e3b0c44298fc1c14
+  step=assess-keyfile-0644 rc=20 stdout=2527556330476138 stderr=e3b0c44298fc1c14
+  check=assess-inputs-unchanged entries=8
+  26 steps, 8 artifacts
+
+==> Phase 1: network-class system calls (strace -f -e trace=%network, every step)
+  traced steps: 26; network-class system calls observed: 0
+  -> PASS: 0 network-class system calls across 26 steps; behaviour identical to the untraced run
+
+==> Phase 2: program launch and file access (strace -f -e trace=execve,%file, every step)
+  assess steps: 7 traced; modification attempts: 0 steps; key files opened: 0 of 2 (metadata calls seen on both)
+  steps traced: 26; execve calls: 26; path accesses classified: 435
+  distinct paths touched across the workflow (all in the reviewed set unless listed as FAIL above):
+    /etc/ld.so.cache
+    /etc/ld.so.preload
+    /lib/x86_64-linux-gnu/libc.so.6
+    /lib/x86_64-linux-gnu/libgcc_s.so.1
+    /proc/self/maps
+    <OPENSSL_DIR>/lib/glibc-hwcaps/x86-64-v2/
+    <OPENSSL_DIR>/lib/glibc-hwcaps/x86-64-v2/libcrypto.so.3
+    <OPENSSL_DIR>/lib/glibc-hwcaps/x86-64-v3/
+    <OPENSSL_DIR>/lib/glibc-hwcaps/x86-64-v3/libcrypto.so.3
+    <OPENSSL_DIR>/lib/glibc-hwcaps/x86-64-v4/
+    <OPENSSL_DIR>/lib/glibc-hwcaps/x86-64-v4/libcrypto.so.3
+    <OPENSSL_DIR>/lib/libc.so.6
+    <OPENSSL_DIR>/lib/libcrypto.so.3
+    <OPENSSL_DIR>/lib/libgcc_s.so.1
+    <OPENSSL_DIR>/ssl/openssl.cnf
+    <binary>
+    <work>/abc.txt
+    <work>/ct
+    <work>/does-not-exist
+    <work>/fx/does-not-exist.pem
+    <work>/fx/ec-p256.cert.pem
+    <work>/fx/ed25519.pub.pem
+    <work>/fx/rsa1024-sha256.cert.pem
+    <work>/fx/rsa2048-sha1.cert.pem
+    <work>/k.pem
+    <work>/kf
+    <work>/kf/key-0600.key
+    <work>/kf/key-0644.key
+    <work>/kk.pem
+    <work>/kp.pem
+    <work>/msg
+    <work>/msg2
+    <work>/p.pem
+    <work>/s1
+    <work>/s2
+    <work>/sig
+  -> PASS: 1 execve per step; 0 denied paths; 0 paths outside the reviewed set
+
+==> Phase 3: offline equivalence (empty network namespace)
+  isolation mechanism: unprivileged user namespace (unshare -rn)
+  network interfaces outside the namespace: lo ifb0 ifb1 eth0 
+  network interfaces inside the namespace:  lo 
+  control, TCP connect inside the namespace: bash: connect: Network is unreachable
+  -> PASS: 26 steps identical (exit status, stdout digest, stderr digest, artifact sizes) with only 'lo' present
+
+==> Phase 4: hidden state (empty HOME and XDG directories, dead proxies)
+  files under the empty HOME after the workflow: 0
+  files in the output directory: abc.txt ct fx k.pem kf kk.pem kp.pem msg msg2 p.pem s1 s2 sig
+  -> PASS: 0 files created outside the explicit outputs; behaviour unchanged by HOME, XDG and proxy variables
+
+==> Phase 5: offline build (cold build from the local registry cache, empty network namespace)
+  cold build finished: Finished `release` profile [optimized] target(s) in 4.10s
+  built binary reports: nokitty 0.1.0
+  -> PASS: cold release build of the CLI succeeded with only 'lo' present; the built binary runs
+
+==> Summary
+  0 detector controls          PASS     all 5 detectors fire on known-positive input
+  1 network syscalls           PASS     0 network-class system calls across 26 steps; behaviour identical to the untraced run
+  2 launch and file access     PASS     1 execve per step; 0 denied paths; 0 paths outside the reviewed set
+  3 offline equivalence        PASS     26 steps identical (exit status, stdout digest, stderr digest, artifact sizes) with only 'lo' present
+  4 hidden state               PASS     0 files created outside the explicit outputs; behaviour unchanged by HOME, XDG and proxy variables
+  5 offline build              PASS     cold release build of the CLI succeeded with only 'lo' present; the built binary runs
+
+verify-offline.sh: all 6 phases passed
+exit status: 0
+
+====================================================================================================
+5. Lock-scan blind spot: one injection, run against the revision before the fix (3658d21) and against this revision
+command: bash m16-demo.sh <label> <tree exported with git archive of the revision>
+====================================================================================================
+[before: revision 3658d21] unmutated tree:
+    test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+[before: revision 3658d21] after appending a locked 'reqwest' package to research/recovery-model/Cargo.lock:
+    test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+[after: revision 5fd52e5] unmutated tree:
+    test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+[after: revision 5fd52e5] after appending a locked 'reqwest' package to research/recovery-model/Cargo.lock:
+    test no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository ... FAILED
+    test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+====================================================================================================
+6. Detector controls (mutation campaign)
+command: bash scripts/mutation-sovereignty.sh
+====================================================================================================
+==> Unmutated copy (control): every detector must pass
+  control: no static test fails and no runtime phase fails
+
+==> M1 net-connect: the binary opens a TCP connection to the loopback discard port
+  DETECTED  M1-net-connect         static  sovereignty: product_sources_contain_no_network_process_or_resolver_api
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M1-net-connect         static  sovereignty: the_cli_binary_imports_no_socket_or_resolver_entry_points
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M1-net-connect         runtime phase 1 (network system calls): -> FAIL: network-class system calls in: assess-cert-clean assess-cert-json assess-cert-weak assess-keyfile-060
+
+==> M2 spawn-child: the binary launches another program
+  DETECTED  M2-spawn-child         static  sovereignty: product_sources_contain_no_network_process_or_resolver_api
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M2-spawn-child         runtime phase 2 (program launch): FAIL: step assess-cert-clean made 2 execve calls (expected exactly 1: the binary itself)
+
+==> M3 read-resolver-config: the binary reads /etc/resolv.conf
+  GAP       M3-read-resolv-conf    static  sovereignty passes (documented limit of the static layer)
+  DETECTED  M3-read-resolv-conf    runtime phase 2 (denied path): FAIL: step assess-cert-clean accessed a denied path: /etc/resolv.conf
+
+==> M4 hidden-state: the binary writes an identifier file under HOME
+  GAP       M4-hidden-state        static  sovereignty passes (documented limit of the static layer)
+  DETECTED  M4-hidden-state        runtime phase 4 (hidden state): FAIL: files created under the empty HOME:
+
+==> M5 raw-syscall: the binary opens a socket through syscall(2), bypassing the import-table and token checks
+  DETECTED  M5-raw-syscall         static  sovereignty: unsafe_code_is_confined_to_the_owned_ffi_module
+            all failing tests in sovereignty: [unsafe_code_is_confined_to_the_owned_ffi_module]
+  DETECTED  M5-raw-syscall         runtime phase 1 (network system calls): -> FAIL: network-class system calls in: assess-cert-clean assess-cert-json assess-cert-weak assess-keyfile-060
+
+==> M6 ansi-output: help text starts with a colour escape
+  DETECTED  M6-ansi-output         static  plain_output: help_and_version_are_plain_text_on_stdout_only
+            all failing tests in plain_output: [help_and_version_are_plain_text_on_stdout_only]
+
+==> M7 non-ascii-output: help text contains a non-ASCII character
+  DETECTED  M7-non-ascii-output    static  plain_output: help_and_version_are_plain_text_on_stdout_only
+            all failing tests in plain_output: [help_and_version_are_plain_text_on_stdout_only]
+
+==> M8 ffi-network-symbol: the provider crate source references an OpenSSL network BIO
+  DETECTED  M8-ffi-network-symbol  static  sovereignty: the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families
+            all failing tests in sovereignty: [the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families product_sources_contain_no_network_process_or_resolver_api]
+
+==> M9 lock-network-crate: a network crate appears in the resolved dependency set
+  DETECTED  M9-lock-network-crate  static  sovereignty: the_resolved_dependency_universe_is_exactly_the_reviewed_set
+  DETECTED  M9-lock-network-crate  static  sovereignty: no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository
+
+==> M10 assess-writes: the read-only assessment crate writes a file
+  DETECTED  M10-assess-writes      static  sovereignty: the_assessment_crate_contains_no_write_capable_filesystem_or_process_api
+            all failing tests in sovereignty: [the_assessment_crate_contains_no_write_capable_filesystem_or_process_api]
+  DETECTED  M10-assess-writes      runtime phase 2 (launch and file access): FAIL: step assess-cert-clean attempted to modify the filesystem:
+
+==> M11 assess-opens-keyfile: the key-file check opens the file it must only stat
+  GAP       M11-assess-opens-keyfile static  sovereignty passes (documented limit of the static layer)
+  DETECTED  M11-assess-opens-keyfile runtime phase 2 (launch and file access): FAIL: step assess-keyfile-0600 opened the key file /tmp/tmp.QUEHpVSEXh/file/work/kf/key-0600.key (it must be e
+
+==> M12 assess-net-connect: the assessment crate opens a TCP connection (a crate the first source-scan list skipped)
+  DETECTED  M12-assess-net-connect static  sovereignty: product_sources_contain_no_network_process_or_resolver_api
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M12-assess-net-connect static  sovereignty: the_cli_binary_imports_no_socket_or_resolver_entry_points
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M12-assess-net-connect runtime phase 1 (network system calls): -> FAIL: network-class system calls in: assess-cert-clean assess-cert-json assess-cert-weak assess-keyfile-060
+
+==> M13 assess-unescaped-path: the text report prints file names without escaping
+  DETECTED  M13-assess-unescaped-path static  plain_output: a_hostile_file_name_cannot_reach_the_terminal_through_assess
+            all failing tests in plain_output: [a_hostile_file_name_cannot_reach_the_terminal_through_assess]
+
+==> M14 assess-unescaped-label: evidence values (PEM labels read from the input) are printed without escaping
+  DETECTED  M14-assess-unescaped-label static  plain_output: hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess
+            all failing tests in plain_output: [hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess]
+
+==> M15 assess-json-c1: the JSON report escapes only the C0 controls and the two separators (the original behaviour)
+  DETECTED  M15-assess-json-c1     static  plain_output: assess_json_escapes_control_and_display_altering_characters
+            all failing tests in plain_output: [assess_json_escapes_control_and_display_altering_characters]
+
+==> M16 lock-network-crate-in-a-research-lock: a network crate is locked in a standalone workspace that the first version of the scan did not name
+  DETECTED  M16-research-lock      static  sovereignty: no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository
+
+mutation-sovereignty.sh: every expected detection occurred
+exit status: 0

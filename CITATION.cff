@@ -1,0 +1,36 @@
+# Citation metadata for NoKitty, in Citation File Format 1.2.0.
+#
+# PROPOSED. The authorship statement below is taken from NOTICE and Cargo.toml and must be confirmed by the
+# project owner (question Q-6 in docs/roadmap/NK-LONG_TRACEABILITY.md) before anyone relies on it.
+#
+# Deliberately absent, because nothing supports them today:
+#   version, date-released  no release, tag or published crate exists; the workspace version 0.1.0 is a
+#                           development version. Cite a specific commit instead.
+#   doi, identifiers        nothing has been deposited in any archive.
+#   orcid, affiliation,     no individual author has been named by the owner.
+#   email, contact
+#   references,             no citation has been verified against its source.
+#   preferred-citation
+# tools/tests/test_citation.py checks that these stay absent and that the fields below agree with Cargo.toml.
+cff-version: 1.2.0
+message: >-
+  If you use NoKitty or its research records, please cite the repository at the commit you used. NoKitty is
+  experimental, has had no independent review, and is not suitable for protecting sensitive information.
+type: software
+title: "NoKitty"
+abstract: >-
+  NoKitty is an experimental open-source project in defensive cryptographic engineering: a policy-enforcing
+  cryptographic core and facade, an OpenSSL-backed provider, a command-line tool, a read-only cryptographic
+  health check, and reproducible research records. It has had no independent review and is not audited or
+  validated.
+authors:
+  - name: "Grey Hat Cartel LLC"
+repository-code: "https://github.com/Darth-Necro/NoKitty"
+url: "https://github.com/Darth-Necro/NoKitty"
+license: Apache-2.0
+keywords:
+  - cryptography
+  - post-quantum cryptography
+  - cryptographic agility
+  - defensive security
+  - research software

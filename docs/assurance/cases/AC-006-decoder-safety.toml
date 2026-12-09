@@ -1,0 +1,93 @@
+# AC-006: decoders reject malformed input safely. INCOMPLETE: the fuzzing evidence its claim type requires is outstanding.
+# Format and meaning of every field: docs/assurance/README.md. Validated by scripts/check-evidence.sh.
+# Authorship: AI-assisted engineering session. No human has reviewed this case (review_status = "outstanding").
+
+id = "AC-006"
+title = "Malformed encodings are rejected without a panic, unbounded allocation or key release"
+claim_type = "robustness"
+claim = """
+The decoders that accept untrusted bytes (DER, PEM, SPKI and PKCS#8 import in the facade, and the certificate,
+public-key and key-file parsers of the assessment crate) reject malformed input without panicking, without
+allocating or recursing in proportion to an attacker-chosen length, and without releasing key material.
+"""
+scope = """
+The import path of the facade for non-minimal DER lengths, trailing data and truncation; the assessment parsers
+for every truncation and single-byte flip of their fixtures, for deeply nested structures and for huge declared
+lengths. This is the part of the claim that hand-written tests can support. The part that requires fuzzing is not
+supported.
+"""
+context = """
+The claim type robustness requires fuzzing evidence (docs/security/SECURITY_CLAIMS.md section 3). Fuzz harnesses for
+the PEM, PKCS#8, SPKI, OID and ML-KEM key-check decoders exist only on open pull request 16 and have not been run
+against this tree.
+"""
+status = "INCOMPLETE"
+review_status = "outstanding"
+requirements = ["NK-INV-001", "NK-DEF-004"]
+limitations = [
+  "Hand-written enumerations bound what was thought of. They do not establish that no panic or unbounded allocation exists for inputs nobody enumerated; that is what fuzzing is for.",
+  "Memory behaviour (peak allocation) is argued from the absence of length-proportional allocation in the code paths the tests reach, not measured under a resource limit.",
+  "The native-provider decode test is ignored unless a supported OpenSSL is present.",
+]
+unresolved = [
+  "No fuzzing has been run against this tree. The harnesses on open pull request 16 are not part of it, and their results would need to be recorded before this case can be SUPPORTED.",
+  "No sanitizer run (address, undefined behaviour) is recorded for the decoders.",
+  "Independent review is outstanding (NK-LONG-029).",
+]
+
+[[assumptions]]
+id = "A1"
+text = "The fixtures used by the assessment tests include well-formed inputs of each kind, so that every truncation and byte flip is a mutation of a valid encoding."
+
+[[argument]]
+id = "S1"
+text = """
+The facade's import path rejects non-minimal DER lengths, trailing data and truncated encodings with an error
+and no key, and the OpenSSL-backed import rejects malformed DER and PEM without reaching a key.
+"""
+evidence = ["E1", "E2"]
+
+[[argument]]
+id = "S2"
+text = """
+The assessment parsers handle every truncation and every single-byte flip of their fixtures without a panic,
+refuse files above their size bound and symbolic links, and do not allocate or recurse in proportion to a huge
+declared length or a deeply nested structure.
+"""
+evidence = ["E3", "E4", "E5"]
+
+[[argument]]
+id = "S3"
+text = "Coverage-guided fuzzing of the decoders finds no crash, hang or out-of-memory condition."
+evidence = ["E6"]
+
+[[evidence]]
+id = "E1"
+kind = "test"
+ref = "crates/nokitty/tests/negative.rs::n12_der_non_minimal_lengths_trailing_and_truncated_through_import"
+
+[[evidence]]
+id = "E2"
+kind = "test"
+ref = "crates/nokitty/tests/openssl_e2e.rs::malformed_der_and_pem_are_rejected_without_reaching_a_key"
+
+[[evidence]]
+id = "E3"
+kind = "test"
+ref = "crates/nokitty-assess/tests/assess.rs::every_truncation_and_byte_flip_is_handled_without_panic"
+
+[[evidence]]
+id = "E4"
+kind = "test"
+ref = "crates/nokitty-assess/tests/assess.rs::deeply_nested_or_huge_lengths_do_not_allocate_or_recurse"
+
+[[evidence]]
+id = "E5"
+kind = "test"
+ref = "crates/nokitty-assess/tests/assess.rs::file_bounds_and_symlinks"
+
+[[evidence]]
+id = "E6"
+kind = "fuzz"
+outstanding = true
+reason = "The fuzz harnesses exist only on open pull request 16 and no fuzzing has been run against this tree."
