@@ -13,10 +13,10 @@ network. It does not write files.
 
 | ID | Limitation | Consequence |
 |---|---|---|
-| SL-1 | No cryptographic functionality is implemented. | There is nothing to protect data with. Do not treat NoKitty as a security tool. |
+| SL-1 | Experimental cryptographic operations exist (OpenSSL-backed ML-KEM, ML-DSA, hashing, AES-256-GCM through the facade). They are unreviewed. There is no file-encryption command or envelope format. | Do not use NoKitty to protect sensitive data. Corrected 2026-12-09: the earlier text ("no cryptographic functionality") predated the provider work. |
 | SL-2 | No independent cryptographic audit has been performed. | No security property has external review. |
 | SL-3 | Not FIPS validated. No module is validated, and no FIPS claim is made. | Do not use NoKitty where FIPS validation is required. |
-| SL-4 | No quantum-resistance claim is made. No parameter set, algorithm, or construction has been approved. | Do not assume quantum resistance. |
+| SL-4 | No quantum-resistance claim is made. ML-KEM and ML-DSA are standardized algorithms (FIPS 203, 204); this implementation of them is unreviewed. | Do not assume quantum resistance. |
 | SL-5 | No claim of resistance to future cryptanalysis, including AI-assisted cryptanalysis. | None. |
 | SL-6 | No supported production release exists. | Behavior and interfaces may change without notice. |
 | SL-7 | The lint policy and test suite do not establish cryptographic security. | Passing CI is a code-quality result only. |
@@ -24,6 +24,7 @@ network. It does not write files.
 | SL-9 | The vulnerability reporting channel is not fully configured. See `SECURITY.md`. | Reports should use the channels described there when configured; otherwise contact the owner through the designated channel. |
 | SL-10 | Windows and macOS builds are not verified in CI. | Behavior on those platforms is unknown. |
 | SL-11 | The SBOM is generated from Cargo metadata. It contains no cryptographic inventory (CBOM). | Cryptographic assets are not enumerated. |
+| SL-12 | `nokitty assess` reads declared fields only: it verifies no signature, builds no chain, checks no revocation, and has not been fuzzed or independently reviewed. Its thresholds are cited from memory and await reviewer confirmation (`docs/development/ASSESSMENT.md` §4). | A clean report is not a statement that a certificate or key is trustworthy or secure. |
 
 ## 3. Limitations of the upstream providers (as stated by upstream)
 

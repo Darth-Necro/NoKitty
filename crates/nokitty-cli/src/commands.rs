@@ -416,3 +416,57 @@ pub(crate) fn kem_decapsulate(rest: &[&str]) -> CmdResult {
     write_secret(out_secret, ss.expose_secret())?;
     Ok("decapsulated; shared secret written to the secret file\n".to_owned())
 }
+
+// ----------------------------------------------------------------------------------------------- assessment
+
+/// `assess cert|pubkey|keyfile`: read-only health check of explicitly named files. It needs no provider and
+/// performs no network access; exit status is `nokitty_assess::exit_status`.
+pub(crate) fn assess(sub: &str, rest: &[&str]) -> Result<(String, i32), Failure> {
+    use nokitty_assess::{Kind, Report, inspect};
+    let a = Args::parse(rest, &["format", "paths", "now"])?;
+    if a.positional.is_empty() {
+        return Err(Failure::usage(
+            "at least one FILE is required (no directory is searched)",
+        ));
+    }
+    let json = match a.get("format") {
+        None | Some("text") => false,
+        Some("json") => true,
+        Some(other) => return Err(Failure::usage(format!("unknown --format {other:?}"))),
+    };
+    let redact = match a.get("paths") {
+        None | Some("show") => false,
+        Some("redact") => true,
+        Some(other) => return Err(Failure::usage(format!("unknown --paths {other:?}"))),
+    };
+    let now = match a.get("now") {
+        None => nokitty_assess::now_unix(),
+        Some(v) => v
+            .parse::<i64>()
+            .map_err(|_| Failure::usage("--now must be an integer number of Unix seconds"))?,
+    };
+    let kind = match sub {
+        "cert" => Kind::Certificate,
+        "pubkey" => Kind::PublicKey,
+        _ => Kind::KeyFile,
+    };
+    let mut report = Report {
+        evaluated_at: now,
+        ..Report::default()
+    };
+    for p in &a.positional {
+        inspect(&mut report, kind, Path::new(p));
+    }
+    if redact {
+        report.redact_assets();
+    }
+    let status = nokitty_assess::exit_status(&report);
+    Ok((
+        if json {
+            report.to_json()
+        } else {
+            report.to_text()
+        },
+        status,
+    ))
+}
