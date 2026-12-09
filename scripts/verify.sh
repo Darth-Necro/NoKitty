@@ -22,6 +22,14 @@ step cargo run --locked -q -p nokitty-cli -- --version
 step bash scripts/check-docs.sh
 step bash scripts/check-vector-provenance.sh
 
+# NK-AMATH-014: the committed collision fixture is exactly what the independent reference generates.
+if command -v python3 >/dev/null 2>&1; then
+  step python3 verification/nokitty-amath/tools/collision_reference.py --check
+else
+  echo
+  echo "NOTE: python3 not installed; the collision reference fixture was NOT regenerated." >&2
+fi
+
 if command -v cargo-deny >/dev/null 2>&1; then
   step cargo deny --locked check advisories bans licenses sources
 else
