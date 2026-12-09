@@ -715,3 +715,13 @@ model checker. The other properties are covered only by property tests and fuzzi
 | Row | Command | Exit | Result |
 |---|---|---|---|
 | C59 | `bash scripts/verify.sh` (Kani record commit) | 0 | `verify.sh: all executed steps passed` |
+
+## Part 2 delivery gate (2026-12-09, at 3a05246)
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C60 | `cargo deny --locked check advisories bans licenses sources` (cargo-deny 0.22.3, `multiple-versions = "deny"`) | 0 | `advisories ok, bans ok, licenses ok, sources ok` |
+| C61 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | 292 passed, 0 failed, 0 ignored; the four facade examples ran; `ci-provider-openssl.sh: all steps passed` |
+| C62 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | 257 passed, 0 failed; no AddressSanitizer or LeakSanitizer report; `ci-asan.sh: all packages passed under AddressSanitizer` |
+| C63 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<TSan-instrumented 3.5.10> bash scripts/ci-tsan.sh` | 0 | 101 passed, 0 failed; no ThreadSanitizer warning; `ci-tsan.sh: all packages passed under ThreadSanitizer` |
+| C64 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
