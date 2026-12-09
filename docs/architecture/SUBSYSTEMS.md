@@ -13,6 +13,13 @@ Status: current for `main` as of 2026-12-06. The crate boundaries follow
 | `nokitty-openssl` | Operational provider (OpenSSL 3.5.x or 4.0/4.1). The only workspace crate with `unsafe`, which is confined to `src/ffi/`. | Implemented, experimental |
 | `nokitty-cli` | The `nokitty` command-line interface. | Implemented, experimental |
 
+## Verification crates (workspace members, never dependencies of a product crate)
+
+| Crate | Responsibility | Requirement | Status |
+|---|---|---|---|
+| `verification/nokitty-properties` | Property-based tests (proptest) of canonical encodings, policy and lifecycle | `TESTING.md` §1 | Implemented, test-only |
+| `verification/nokitty-amath` | Exact-arithmetic collision bounds, the advisory AES-GCM safety-budget calculator, an explicit-state checker for the two CAS loops and the lifecycle, recovery cut sets ([ADVANCED_MATH_ASSURANCE.md](../assurance/ADVANCED_MATH_ASSURANCE.md)). Depends only on `nokitty-core`; `tests/isolation.rs` enforces that no crate depends on it. | NK-AMATH-002 to -006, -009, -011, -017 | Implemented, verification only |
+
 ## Research crates (not workspace members)
 
 | Crate | Responsibility | Status |
