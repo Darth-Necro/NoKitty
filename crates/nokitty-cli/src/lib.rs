@@ -78,6 +78,20 @@ fn dispatch(words: &[&str]) -> Option<Outcome> {
         ["providers", rest @ ..] => (&["providers"], rest),
         ["policy", "show", rest @ ..] => (&["policy", "show"], rest),
         ["registry", rest @ ..] => (&["registry"], rest),
+        ["assess", sub @ ("cert" | "pubkey" | "keyfile"), rest @ ..] => {
+            return Some(match commands::assess(sub, rest) {
+                Ok((stdout, exit_code)) => Outcome {
+                    stdout,
+                    stderr: String::new(),
+                    exit_code,
+                },
+                Err(f) => Outcome {
+                    stdout: String::new(),
+                    stderr: format!("error: {}\n", f.message),
+                    exit_code: f.code,
+                },
+            });
+        }
         ["hash", rest @ ..] => (&["hash"], rest),
         ["sign", sub @ ("keygen" | "create" | "verify"), rest @ ..] => {
             return Some(finish(match *sub {
@@ -168,6 +182,14 @@ pub fn help_text() -> String {
         "  kem keygen --alg ml-kem-768|ml-kem-1024 --out-key K --out-pub P"
     );
     let _ = writeln!(out, "  kem encapsulate --pub P --out-ct CT --out-secret S");
+    let _ = writeln!(
+        out,
+        "  assess cert|pubkey|keyfile [--format text|json] [--paths show|redact] [--now UNIX] FILE..."
+    );
+    let _ = writeln!(
+        out,
+        "                                    Read-only health check of the named files; changes nothing"
+    );
     let _ = writeln!(out, "  kem decapsulate --key K --in-ct CT --out-secret S");
     let _ = writeln!(out);
     let _ = writeln!(

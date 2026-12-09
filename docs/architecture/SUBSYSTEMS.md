@@ -12,6 +12,7 @@ Status: current for `main` as of 2026-12-06. The crate boundaries follow
 | `nokitty` | Public facade. `Context` gates every operation behind a policy grant before any provider call. | Implemented, experimental |
 | `nokitty-openssl` | Operational provider (OpenSSL 3.5.x or 4.0/4.1). The only workspace crate with `unsafe`, which is confined to `src/ffi/`. | Implemented, experimental |
 | `nokitty-cli` | The `nokitty` command-line interface. | Implemented, experimental |
+| `nokitty-assess` | Read-only cryptographic health check (certificates, public keys, key-file permissions, post-quantum classification). Contains no cryptographic primitive. | Implemented, experimental ([ADR-0201](../decisions/ADR-0201-assessment-crate.md), accepted) |
 
 ## Research crates (not workspace members)
 

@@ -7,6 +7,12 @@ release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Added (2026-12-09, defensive health check)
+
+- `nokitty-assess` crate and `nokitty assess cert|pubkey|keyfile`: read-only, local, bounded health check with
+  evidence-based findings (text and JSON), post-quantum classification, synthetic fixtures and accuracy corpus
+  (NK-DEF-004 to NK-DEF-009, 017, 018; ADR-0201 accepted).
+
 ### Added (2026-12-09, mutation testing)
 
 - `scripts/ci-mutants.sh`, `.cargo/mutants.toml` and a weekly, non-blocking `mutants` job in

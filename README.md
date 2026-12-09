@@ -19,6 +19,7 @@ algorithm or the provider is a policy and configuration change, not a rewrite.
 | Policy engine: algorithm, provider and usage grants; the named `default` and `strict` profiles; AEAD invocation budgets | `nokitty-core`, `nokitty` | Invariant tests, and compile-fail doctests for capability types |
 | Strict codecs: DER, SPKI, seed-only PKCS#8, PEM, OID | `nokitty-core` | Negative suite, property tests, fuzz targets (`fuzz/`) |
 | CLI: `providers`, `policy show`, `registry`, `hash`, `sign keygen\|create\|verify`, `kem keygen\|encapsulate\|decapsulate` | `nokitty-cli` | Exit-status matrix and `openssl` CLI interop tests |
+| `nokitty assess cert\|pubkey\|keyfile`: local, read-only health check of files you name (expiry, deprecated algorithms, RSA/EC sizes, key-file permissions, post-quantum classification). It verifies no signatures and builds no chains. | `nokitty-assess` ([ADR-0201](docs/decisions/ADR-0201-assessment-crate.md), accepted) | Local verification; experimental, unreviewed ([docs](docs/development/ASSESSMENT.md)) |
 
 The provider is OpenSSL, which must be 3.5.x or 4.0/4.1 at runtime. Any other version is refused. A
 liboqs provider exists for research only (`crates/nokitty-oqs`, the non-default `research-oqs`
