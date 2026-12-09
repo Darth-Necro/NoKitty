@@ -27,6 +27,9 @@ All notable changes to NoKitty are recorded here. Format follows
   the report.
 - `nokitty`, `nokitty-cli` (library and binary) and `nokitty-assess` declare `#![forbid(unsafe_code)]`, and a
   test fails if a crate root loses it (NK-ARCH-002).
+- `scripts/check-no-research.sh` (H-5, H-6) inspects the binary that cargo built when `CARGO_TARGET_DIR` is set.
+  It used to read `target/release/nokitty` regardless, so it failed with "not built" in a clean checkout or
+  examined a stale file.
 
 ### Added
 - `nokitty-assess` crate and `nokitty assess cert|pubkey|keyfile`: read-only, local, bounded health check with
