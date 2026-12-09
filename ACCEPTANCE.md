@@ -637,4 +637,3 @@ requests, scorecard-action runs only the file-based checks, locally (`options.go
 Fixes from C25: `codeql.yml` (CodeQL for Rust and Actions, build-mode none; `github/codeql-action`
 `init` and `analyze` at the same commit as `upload-sarif`), and the private-reporting URL in
 `SECURITY.md`. Settings-only items are listed in `PROJECT_STATUS.md`.
-
