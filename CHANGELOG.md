@@ -15,6 +15,12 @@ release has been published; every entry below is on `main` and unreleased.
 - Concurrent provider initialization raced inside libcrypto's `default` provider load. Loads and
   unloads are now serialized (T-4).
 
+### Added (2026-12-09, API stability gate)
+
+- `missing_docs` is a workspace lint; every public item of the library crates is documented.
+- `api/`: cargo-public-api snapshots of `nokitty` and `nokitty-core`, checked by
+  `scripts/check-public-api.sh` and the `public-api` job in `assurance.yml`.
+
 ### Added (2026-12-09, thread safety)
 
 - `crates/nokitty/tests/concurrency.rs`: multi-threaded tests on one shared `Context`, mandatory in

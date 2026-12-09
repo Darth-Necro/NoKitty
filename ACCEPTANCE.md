@@ -415,3 +415,18 @@ Findings (details in `docs/security/UNSAFE_INVENTORY.md`):
 - T-1, T-2: two `unsafe impl` rest on general guidance in openssl-threads(7), recorded.
 
 Not verified: OpenSSL 4.0/4.1 under TSan, any platform other than Linux x86-64, `nokitty-oqs`.
+
+## API stability gate record (2026-12-09)
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| B5 | `cargo check --workspace --all-targets --locked` with `missing_docs = "warn"` in `[workspace.lints.rust]`, counting `missing documentation` | 0 | 0 warnings. Before the docs were written: 2 (two `export_*_pem` functions), plus 5 enums that carried `#[allow(missing_docs)]` (`ErrorKind`, `Algorithm`, `migration::Kind`, `migration::Phase`, `recovery::Phase`), all now documented and the allows removed. The 35 identifiers written into `Algorithm` docs were checked against `canonical_id()`: 0 mismatches |
+| B6 | `bash scripts/check-public-api.sh` (cargo-public-api 0.53.0, `nightly-2026-12-05`) | 0 | `nokitty-core matches api/nokitty-core.txt (1731 lines)`, `nokitty matches api/nokitty.txt (369 lines)` |
+| B7 | Same, after appending `pub fn api_gate_probe() {}` to `nokitty-core/src/lib.rs` (reverted afterwards) | 1 | `+pub fn nokitty_core::api_gate_probe()` and `the public API of nokitty-core differs from api/nokitty-core.txt` |
+| B8 | `bash scripts/verify.sh` | 0 | 184 passed, 64 ignored |
+
+Finding (documentation, not code): `migration::Kind` has seven variants; `MIGRATION_ENGINE.md` §2 lists
+five kinds, of which two (parameter change, construction change) have no variant and four variants
+(`ReEncryption`, `ReSigning`, `TrustAnchorReplacement`, `ProtocolMigration`) have no row. The variant
+docs say so. Reconciling them is a specification decision for Agent 03.
+

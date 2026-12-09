@@ -19,6 +19,8 @@ governed by `docs/security/SECURITY_CLAIMS.md` §3.
 | Fuzzing (6) | No panic on arbitrary input, canonical-encoding properties, agreement with the reference model | `fuzz/` (see [fuzz/README.md](../../fuzz/README.md)) | `cd fuzz && cargo +nightly fuzz run <target>` | `Assurance` |
 | Miri | No undefined behavior in `nokitty-core`, test suite included | — | `MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-disable-isolation" cargo +nightly miri test -p nokitty-core` | `Assurance` |
 | AddressSanitizer | No Rust-side memory errors or leaks across the OpenSSL FFI boundary | `scripts/ci-asan.sh` | `OPENSSL_DIR=<prefix> bash scripts/ci-asan.sh` | `Assurance` |
+| ThreadSanitizer | No data race reported across the OpenSSL FFI boundary for the tests that run, including multi-threaded stress tests on one shared `Context`; std rebuilt and libcrypto instrumented | `scripts/ci-tsan.sh`, `crates/nokitty/tests/concurrency.rs`, `scripts/tsan-suppressions.txt` | `OPENSSL_DIR=<TSan-instrumented prefix> bash scripts/ci-tsan.sh` | `Assurance` |
+| Public API snapshot | The public API of `nokitty` and `nokitty-core` changes only together with a reviewed snapshot in `api/` | `api/`, `scripts/check-public-api.sh` | `bash scripts/check-public-api.sh` | `Assurance` |
 | Coverage | Line coverage, including provider tests (reported, not gated) | — | `cargo llvm-cov --workspace -- --include-ignored` | `Assurance` |
 | Installed binary | `cargo install` result performs real sign, verify and KEM workflows with correct exit codes | `scripts/verify-install.sh` | `bash scripts/verify-install.sh` | native jobs |
 

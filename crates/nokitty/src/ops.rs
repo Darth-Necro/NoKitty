@@ -363,6 +363,8 @@ impl Signatures<'_> {
         Ok(VerifyingKey::new(h, key.origin))
     }
 
+    /// Export a verification key as strict PEM (`PUBLIC KEY`): the SPKI DER of
+    /// [`Self::export_verifying_key`], base64-encoded with 64-character lines.
     pub fn export_verifying_key_pem(&self, key: &VerifyingKey) -> Result<String, Error> {
         let der = self.export_verifying_key(key)?;
         let p = pem::encode(pem::LABEL_PUBLIC_KEY, &der)?;
@@ -570,6 +572,8 @@ impl Kem<'_> {
         Ok(EncapsulationKey::new(h, key.origin))
     }
 
+    /// Export a encapsulation key as strict PEM (`PUBLIC KEY`): the SPKI DER of
+    /// [`Self::export_encapsulation_key`], base64-encoded with 64-character lines.
     pub fn export_encapsulation_key_pem(&self, key: &EncapsulationKey) -> Result<String, Error> {
         let der = self.export_encapsulation_key(key)?;
         let p = pem::encode(pem::LABEL_PUBLIC_KEY, &der)?;

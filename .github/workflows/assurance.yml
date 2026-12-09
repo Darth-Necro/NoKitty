@@ -8,6 +8,8 @@
 #             OpenSSL 3.5.10, covering the FFI boundary (UNSAFE_INVENTORY.md, NK-PROV-014).
 # - tsan:     the provider and facade tests, including the multi-threaded stress tests, under
 #             ThreadSanitizer with a rebuilt std and a TSan-instrumented OpenSSL 3.5.10 (NK-PROV-014).
+# - public-api: the public API of nokitty and nokitty-core compared with the snapshots in api/
+#             (cargo-public-api); any difference without an updated snapshot fails.
 # - coverage: line coverage of the workspace, including the provider tests, as an artifact. No
 #             threshold gate.
 #
@@ -27,6 +29,8 @@ on:
       - "scripts/ci-asan.sh"
       - "scripts/ci-tsan.sh"
       - "scripts/tsan-suppressions.txt"
+      - "scripts/check-public-api.sh"
+      - "api/**"
   schedule:
     - cron: "41 3 * * 0"
   workflow_dispatch:
@@ -45,6 +49,7 @@ env:
   NIGHTLY: nightly-2026-12-05
   CARGO_FUZZ_VERSION: 0.13.2
   CARGO_LLVM_COV_VERSION: 0.9.4
+  CARGO_PUBLIC_API_VERSION: 0.53.0
   OPENSSL_VERSION: 3.5.10
   OPENSSL_SHA256: 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
 
@@ -187,6 +192,34 @@ jobs:
         run: |
           export OPENSSL_DIR="$HOME/nokitty-prefix/openssl-$OPENSSL_VERSION-tsan"
           bash scripts/ci-tsan.sh
+
+
+  public-api:
+    name: Public API snapshot (nokitty, nokitty-core)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned nightly
+        run: rustup toolchain install "$NIGHTLY" --profile minimal
+
+      - name: Restore cargo-public-api
+        id: cpa-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-public-api
+          key: cargo-public-api-${{ env.CARGO_PUBLIC_API_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install cargo-public-api
+        if: steps.cpa-cache.outputs.cache-hit != 'true'
+        run: cargo install cargo-public-api --version "$CARGO_PUBLIC_API_VERSION" --locked
+
+      - name: Compare the public API with api/
+        run: bash scripts/check-public-api.sh
 
   coverage:
     name: Coverage (report only)
