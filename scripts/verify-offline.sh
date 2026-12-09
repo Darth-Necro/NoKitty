@@ -10,7 +10,10 @@
 #                          connect(2) in the trace.
 #   2  program launch/file strace -f on every step: exactly one execve (the binary itself, no child program);
 #                          no access to name-resolution, certificate-store, credential or network-config
-#                          paths; every accessed path is in the reviewed set.
+#                          paths; every accessed path is in the reviewed set. For the `assess` steps (the
+#                          read-only health check, NK-DEF-004/018): no system call that modifies the
+#                          filesystem or opens a file for writing, the input files unchanged afterwards, and
+#                          the key file examined through metadata only (never opened).
 #   3  offline equivalence The workflow in an empty network namespace (only `lo`) yields the same exit
 #                          statuses and the same stdout/stderr digests as in the normal environment.
 #   4  hidden state        With an empty HOME, empty XDG directories and dead proxy variables, nothing is
@@ -24,6 +27,8 @@
 #   NOKITTY_BIN=<path>   use this binary instead of building target/release/nokitty
 #   NOKITTY_NETNS_MODE=auto|unprivileged|sudo   which namespace mechanism phases 3 and 5 use (default auto:
 #                        unshare -rn, then sudo -n unshare -n)
+#   NOKITTY_SKIP_BUILD=1 report phase 5 (the cold offline build) as SKIPPED, which makes the script exit 77.
+#                        Used by scripts/mutation-sovereignty.sh, which looks only for failing phases.
 # Exit status: 0 = every phase PASS; 1 = at least one FAIL; 77 = no FAIL but at least one SKIPPED.
 # Requires Linux, strace, and for phase 3 either unprivileged user namespaces (unshare -rn) or sudo -n.
 set -euo pipefail
@@ -95,6 +100,39 @@ workflow() {
   artifact ct; artifact s1; artifact s2
   cmp -s "$wd/s1" "$wd/s2" || { echo "FAIL: KEM shared secrets differ" >&2; exit 1; }
   echo "check=kem-shared-secrets-equal"
+
+  # The read-only health check on synthetic public fixtures and on two placeholder key files (a PEM-looking
+  # body that is not a key; the check must never open it). --now fixes the clock so reports are reproducible.
+  local fixtures now=1796860800
+  fixtures="$(cd "$(dirname "$SELF")/.." && pwd)/crates/nokitty-assess/tests/fixtures"
+  mkdir -p "$wd/fx" "$wd/kf"
+  cp "$fixtures/ec-p256.cert.pem" "$fixtures/rsa1024-sha256.cert.pem" "$fixtures/rsa2048-sha1.cert.pem" \
+     "$fixtures/ed25519.pub.pem" "$wd/fx/"
+  printf -- '-----BEGIN PRIVATE KEY-----\nplaceholder-not-a-key\n-----END PRIVATE KEY-----\n' >"$wd/kf/key-0600.key"
+  cp "$wd/kf/key-0600.key" "$wd/kf/key-0644.key"
+  chmod 600 "$wd/kf/key-0600.key"; chmod 644 "$wd/kf/key-0644.key"
+  fingerprint() { # name, content digest, mode and mtime of every input file and directory the assess steps may touch
+    (cd "$wd" && find fx kf | LC_ALL=C sort | while IFS= read -r f; do
+      if [ -f "$f" ]; then printf '%s %s %s %s\n' "$f" "$(sha256sum <"$f" | cut -c1-16)" "$(stat -c %a "$f")" "$(stat -c %Y "$f")"
+      else printf '%s dir %s %s\n' "$f" "$(stat -c %a "$f")" "$(stat -c %Y "$f")"; fi
+    done)
+  }
+  local before after
+  before="$(fingerprint)"
+  step assess-cert-clean     0 assess cert --now "$now" "$wd/fx/ec-p256.cert.pem"
+  step assess-cert-weak     20 assess cert --now "$now" "$wd/fx/rsa1024-sha256.cert.pem"
+  step assess-cert-json      0 assess cert --format json --paths redact --now "$now" "$wd/fx/rsa2048-sha1.cert.pem"
+  step assess-pubkey         0 assess pubkey --now "$now" "$wd/fx/ed25519.pub.pem"
+  step assess-missing       21 assess cert --now "$now" "$wd/fx/does-not-exist.pem"
+  step assess-keyfile-0600   0 assess keyfile --now "$now" "$wd/kf/key-0600.key"
+  step assess-keyfile-0644  20 assess keyfile --now "$now" "$wd/kf/key-0644.key"
+  after="$(fingerprint)"
+  if [ "$before" != "$after" ]; then
+    echo "FAIL: the assess steps changed their input files or directories" >&2
+    diff <(echo "$before") <(echo "$after") >&2 || true
+    exit 1
+  fi
+  echo "check=assess-inputs-unchanged entries=$(echo "$before" | wc -l)"
 }
 
 if [ "${1:-}" = "--workflow" ]; then
@@ -192,6 +230,20 @@ trace_paths() { # <trace file>
     }' "$1" | sort -u
 }
 exec_count() { grep -cE '^([0-9]+ +)?(execve|execveat)\(' "$1" || true; }
+# Attempted modifications in a strace file-class trace: any system call that creates, removes, renames, links,
+# re-permissions, truncates or re-times a filesystem object, or opens a file for writing. Attempts count whether
+# or not they succeeded.
+write_calls() { # <trace file>
+  awk '{ line = $0; sub(/^[0-9]+ +/, "", line) }
+       line ~ /^(creat|mkdir|mkdirat|rmdir|unlink|unlinkat|rename|renameat|renameat2|link|linkat|symlink|symlinkat|chmod|fchmodat|fchmodat2|chown|lchown|fchownat|truncate|utime|utimes|utimensat|futimesat|mknod|mknodat|setxattr|lsetxattr|removexattr|lremovexattr)\(/ { print line; next }
+       line ~ /^(open|openat|openat2)\(/ && line ~ /O_(WRONLY|RDWR|CREAT|TRUNC|APPEND)/ { print line }' "$1"
+}
+opens_path() { # <trace file> <path>: open-family calls that name the path
+  grep -E '^([0-9]+ +)?(open|openat|openat2)\(' "$1" | grep -F "\"$2\"" || true
+}
+stats_path() { # <trace file> <path>: metadata calls that name the path
+  grep -E '^([0-9]+ +)?(stat|lstat|newfstatat|statx|fstatat64|stat64|lstat64)\(' "$1" | grep -F "\"$2\"" || true
+}
 
 # ---------------------------------------------------------------------------------------------------
 say "Phase 0: detector controls (each detector must fire on a known-positive input)"
@@ -243,7 +295,40 @@ BIN="$BIN_SAVE"
 # 0d. A transcript difference is detected.
 if diff <(echo 'step=a rc=0') <(echo 'step=a rc=1') >/dev/null; then echo "  0d FAILED: diff did not detect a difference"; c_ok=0
 else echo "  0d transcript comparison detects a changed exit status"; fi
-if [ "$c_ok" = 1 ]; then phase_result "0 detector controls" PASS "all 4 detectors fire on known-positive input"
+# 0e. The write, open and metadata detectors, on a real strace capture of a real writer and on synthetic lines
+# (the strace output format is the detectors' input, so a real capture is the control that matters).
+: >"$tmp/c.victim"
+strace -f -qq -o "$tmp/c.write" -e trace=%file bash -c 'echo x >"$1"; chmod 600 "$1"; stat "$1" >/dev/null; rm "$1"' _ "$tmp/c.victim" >/dev/null 2>&1 || true
+cat >"$tmp/c.write.synthetic" <<'EOF'
+12 openat(AT_FDCWD, "/work/out", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3
+12 openat(AT_FDCWD, "/work/in", O_RDWR|O_CLOEXEC) = 3
+12 openat(AT_FDCWD, "/work/log", O_WRONLY|O_APPEND) = 3
+12 unlink("/work/x") = 0
+12 rename("/work/a", "/work/b") = 0
+12 chmod("/work/k", 0644) = 0
+12 mkdir("/work/d", 0777) = 0
+12 utimensat(AT_FDCWD, "/work/k", NULL, 0) = 0
+EOF
+cat >"$tmp/c.read.synthetic" <<'EOF'
+12 openat(AT_FDCWD, "/work/in", O_RDONLY|O_CLOEXEC) = 3
+12 statx(AT_FDCWD, "/work/k", AT_STATX_SYNC_AS_STAT|AT_SYMLINK_NOFOLLOW, STATX_ALL, {stx_mask=STATX_ALL}) = 0
+12 newfstatat(AT_FDCWD, "/work/d", {st_mode=S_IFDIR|0755}, 0) = 0
+EOF
+e_ok=1
+real_writes="$(write_calls "$tmp/c.write")"
+case "$real_writes" in
+  *O_WRONLY*chmod*|*chmod*O_WRONLY*) ;;
+  *) echo "  0e FAILED: the write detector missed open-for-write or chmod in a real capture"; e_ok=0 ;;
+esac
+case "$real_writes" in *unlink*) ;; *) echo "  0e FAILED: the write detector missed unlink in a real capture"; e_ok=0 ;; esac
+[ "$(write_calls "$tmp/c.write.synthetic" | wc -l)" -eq 8 ] || { echo "  0e FAILED: the write detector found $(write_calls "$tmp/c.write.synthetic" | wc -l) of 8 synthetic modifications"; e_ok=0; }
+[ -z "$(write_calls "$tmp/c.read.synthetic")" ] || { echo "  0e FAILED: the write detector flagged read-only calls"; e_ok=0; }
+[ -n "$(opens_path "$tmp/c.read.synthetic" /work/in)" ] || { echo "  0e FAILED: the open detector missed an open"; e_ok=0; }
+[ -z "$(opens_path "$tmp/c.read.synthetic" /work/k)" ] || { echo "  0e FAILED: the open detector flagged a metadata call as an open"; e_ok=0; }
+{ [ -n "$(stats_path "$tmp/c.read.synthetic" /work/k)" ] && [ -n "$(stats_path "$tmp/c.read.synthetic" /work/d)" ]; } || { echo "  0e FAILED: the metadata detector missed a statx or newfstatat"; e_ok=0; }
+if [ "$e_ok" = 1 ]; then echo "  0e write detector: $(echo "$real_writes" | wc -l) modification calls in a real capture, 8 of 8 synthetic, 0 of 3 read-only; open and metadata detectors discriminate"
+else c_ok=0; fi
+if [ "$c_ok" = 1 ]; then phase_result "0 detector controls" PASS "all 5 detectors fire on known-positive input"
 else phase_result "0 detector controls" FAIL "a detector failed its positive control; later phases are not trustworthy"; fi
 
 # ---------------------------------------------------------------------------------------------------
@@ -293,6 +378,27 @@ for f in "$tmp"/file/trace/*.file.trace; do
     fi
   done < <(trace_paths "$f")
 done
+# The assess steps: read-only, and the key file is examined through metadata only.
+assess_steps=0; assess_writes=0
+for f in "$tmp"/file/trace/assess-*.file.trace; do
+  label="$(basename "$f" .file.trace)"; assess_steps=$((assess_steps + 1))
+  w="$(write_calls "$f")"
+  if [ -n "$w" ]; then
+    echo "  FAIL: step $label attempted to modify the filesystem:"; echo "$w" | head -3 | sed 's/^/    /'
+    assess_writes=$((assess_writes + 1)); p2_bad=1
+  fi
+done
+for k in 0600 0644; do
+  f="$tmp/file/trace/assess-keyfile-$k.file.trace"; kp="$WD/kf/key-$k.key"
+  if [ -n "$(opens_path "$f" "$kp")" ]; then echo "  FAIL: step assess-keyfile-$k opened the key file $kp (it must be examined through metadata only)"; p2_bad=1; fi
+  # Non-vacuity: the trace does show the key file being examined by metadata, so the absence of an open is real.
+  if [ -z "$(stats_path "$f" "$kp")" ]; then echo "  FAIL: step assess-keyfile-$k shows no metadata call on $kp, so the absence of an open proves nothing"; p2_bad=1; fi
+done
+# Non-vacuity for the open detector: the certificate step does open its input.
+if [ -z "$(opens_path "$tmp/file/trace/assess-cert-clean.file.trace" "$WD/fx/ec-p256.cert.pem")" ]; then
+  echo "  FAIL: step assess-cert-clean shows no open of its input, so the open detector is blind"; p2_bad=1
+fi
+echo "  assess steps: $assess_steps traced; modification attempts: $assess_writes steps; key files opened: 0 of 2 (metadata calls seen on both)"
 echo "  steps traced: $(ls "$tmp"/file/trace/*.file.trace | wc -l); execve calls: $total_exec; path accesses classified: $total_paths"
 echo "  distinct paths touched across the workflow (all in the reviewed set unless listed as FAIL above):"
 sort -u "$all_paths" | sed -e "s#^$tmp/file/work#<work>#" -e "s#^$OPENSSL_DIR#<OPENSSL_DIR>#" -e "s#^$BIN\$#<binary>#" | sort -u | sed 's/^/    /'
@@ -344,8 +450,8 @@ env HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_CACHE_HOME="$home/.cache" X
     HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9 NO_PROXY= \
     "$SELF" --workflow "$BIN" "$WD" "$tmp/state/logs" >"$tmp/transcript.state"
 created="$(find "$home" -mindepth 1 | sort)"
-expected_files="abc.txt ct k.pem kk.pem kp.pem msg msg2 p.pem s1 s2 sig"
-got_files="$(ls -A "$WD" | tr '\n' ' ' | sed 's/ $//')"
+expected_files="abc.txt ct fx k.pem kf kk.pem kp.pem msg msg2 p.pem s1 s2 sig"
+got_files="$(LC_ALL=C ls -A "$WD" | tr '\n' ' ' | sed 's/ $//')"
 state_ok=1
 [ -z "$created" ] || { echo "  FAIL: files created under the empty HOME:"; echo "$created" | sed 's/^/    /'; state_ok=0; }
 [ "$got_files" = "$expected_files" ] || { echo "  FAIL: output directory holds [$got_files], expected [$expected_files]"; state_ok=0; }
@@ -358,7 +464,9 @@ else phase_result "4 hidden state" FAIL "hidden state or environment dependence 
 # ---------------------------------------------------------------------------------------------------
 say "Phase 5: offline build (cold build from the local registry cache, empty network namespace)"
 # ---------------------------------------------------------------------------------------------------
-if [ "${#netns[@]}" -eq 0 ]; then
+if [ "${NOKITTY_SKIP_BUILD:-0}" = 1 ]; then
+  phase_result "5 offline build" SKIPPED "skipped on request (NOKITTY_SKIP_BUILD=1)"
+elif [ "${#netns[@]}" -eq 0 ]; then
   phase_result "5 offline build" SKIPPED "no network-namespace mechanism available (see phase 3)"
 elif ! cargo fetch --locked --offline >"$tmp/fetch.log" 2>&1; then
   phase_result "5 offline build" SKIPPED "the local registry cache does not hold every locked crate; run 'cargo fetch --locked' once while online"

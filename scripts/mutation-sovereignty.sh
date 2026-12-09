@@ -8,6 +8,9 @@
 # A mutant that a layer is documented not to catch is reported as a GAP, not as a pass: the gaps are the
 # stated limits of each layer.
 #
+# The runtime script runs with NOKITTY_SKIP_BUILD=1 here: this script looks for failing phases only, and the
+# cold offline build (phase 5) would be repeated for every mutant without being able to detect any of them.
+#
 # Usage: OPENSSL_DIR=<prefix of OpenSSL >= 3.5> scripts/mutation-sovereignty.sh
 # Exit status: 0 if every expected detection occurred (gaps are listed, not failures); 1 otherwise.
 set -uo pipefail
@@ -15,6 +18,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 : "${OPENSSL_DIR:?set OPENSSL_DIR to an OpenSSL >= 3.5 install prefix}"
 export LD_LIBRARY_PATH="$OPENSSL_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PATH="$OPENSSL_DIR/bin:$PATH"
+export NOKITTY_SKIP_BUILD=1
 for t in python3 tar awk strace; do command -v "$t" >/dev/null || { echo "FAIL: required tool not found: $t" >&2; exit 1; }; done
 
 work="$(mktemp -d)"
@@ -25,6 +29,9 @@ export CARGO_TARGET_DIR="$work/target"
 MAIN=crates/nokitty-cli/src/main.rs
 LIB=crates/nokitty-cli/src/lib.rs
 OSSL=crates/nokitty-openssl/src/lib.rs
+ASSESS_LIB=crates/nokitty-assess/src/lib.rs
+ASSESS_PERMS=crates/nokitty-assess/src/perms.rs
+ASSESS_REPORT=crates/nokitty-assess/src/report.rs
 BIN="$CARGO_TARGET_DIR/debug/nokitty"
 mismatches=0
 
@@ -155,6 +162,54 @@ for want in the_resolved_dependency_universe_is_exactly_the_reviewed_set no_netw
   esac
 done
 restore Cargo.lock
+
+
+echo; echo "==> M10 assess-writes: the read-only assessment crate writes a file"
+patch "$ASSESS_LIB" 'pub fn inspect(report: &mut Report, kind: Kind, path: &Path) {' 'pub fn inspect(report: &mut Report, kind: Kind, path: &Path) {
+    let _ = std::fs::write("nokitty-assess-mutant.txt", b"x");'
+expect_static  M10-assess-writes sovereignty the_assessment_crate_contains_no_write_capable_filesystem_or_process_api
+expect_runtime M10-assess-writes 2 "launch and file access" 'attempted to modify the filesystem'
+
+restore "$ASSESS_LIB"
+
+echo; echo "==> M11 assess-opens-keyfile: the key-file check opens the file it must only stat"
+patch "$ASSESS_PERMS" '    use std::os::unix::fs::PermissionsExt;
+    let mut out = Vec::new();' '    use std::os::unix::fs::PermissionsExt;
+    let _ = std::fs::File::open(path);
+    let mut out = Vec::new();'
+# File::open is on the static allow-list because certificate inspection legitimately uses it; only the runtime
+# layer can tell which path is opened.
+expect_static_gap M11-assess-opens-keyfile sovereignty
+expect_runtime    M11-assess-opens-keyfile 2 "launch and file access" 'opened the key file'
+
+restore "$ASSESS_PERMS"
+
+echo; echo "==> M12 assess-net-connect: the assessment crate opens a TCP connection (a crate the first source-scan list skipped)"
+patch "$ASSESS_LIB" 'pub fn inspect(report: &mut Report, kind: Kind, path: &Path) {' 'pub fn inspect(report: &mut Report, kind: Kind, path: &Path) {
+    let _ = std::net::TcpStream::connect("127.0.0.1:9");'
+expect_static  M12-assess-net-connect sovereignty product_sources_contain_no_network_process_or_resolver_api
+expect_static  M12-assess-net-connect sovereignty the_cli_binary_imports_no_socket_or_resolver_entry_points
+expect_runtime M12-assess-net-connect 1 "network system calls" 'network-class system calls in: *[a-z]'
+
+restore "$ASSESS_LIB"
+
+echo; echo "==> M13 assess-unescaped-path: the text report prints file names without escaping"
+patch "$ASSESS_REPORT" '"  asset:       {}", esc(&f.asset));' '"  asset:       {}", f.asset);'
+expect_static M13-assess-unescaped-path plain_output a_hostile_file_name_cannot_reach_the_terminal_through_assess
+
+restore "$ASSESS_REPORT"
+
+echo; echo "==> M14 assess-unescaped-label: evidence values (PEM labels read from the input) are printed without escaping"
+patch "$ASSESS_REPORT" '"  evidence:    {} = {}", esc(k), esc(v));' '"  evidence:    {} = {}", esc(k), v);'
+expect_static M14-assess-unescaped-label plain_output hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess
+
+restore "$ASSESS_REPORT"
+
+echo; echo "==> M15 assess-json-c1: the JSON report escapes only the C0 controls and the two separators (the original behaviour)"
+patch "$ASSESS_REPORT" 'c if (c as u32) < 0x20 || display_unsafe(c) => {' "c if (c as u32) < 0x20 || c == '\u{2028}' || c == '\u{2029}' => {"
+expect_static M15-assess-json-c1 plain_output assess_json_escapes_control_and_display_altering_characters
+
+restore "$ASSESS_REPORT"
 
 echo
 if [ "$mismatches" -eq 0 ]; then echo "mutation-sovereignty.sh: every expected detection occurred"; exit 0; fi
