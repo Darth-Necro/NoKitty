@@ -15,6 +15,11 @@ release has been published; every entry below is on `main` and unreleased.
 - Concurrent provider initialization raced inside libcrypto's `default` provider load. Loads and
   unloads are now serialized (T-4).
 
+### Added (2026-12-09, error contract)
+
+- `crates/nokitty/src/tests/error_contract.rs`: every `ErrorKind` is provoked through the facade or
+  reserved with a reason; exit codes are checked against `ERROR_CONTRACT.md` and `GETTING_STARTED.md`.
+
 ### Added (2026-12-09, differential oracle)
 
 - `diff_refmodel` compares `oid::encode` and `Policy::evaluate` between `nokitty-core` and the reference

@@ -52,6 +52,8 @@ struct MockProvider {
     caps: Vec<(Algorithm, Operation)>,
     calls: AtomicUsize,
     fail: bool,
+    /// The kind a failing mock reports (`fail = true`).
+    fail_kind: ErrorKind,
     verify_result: Result<(), ErrorKind>,
     open_result: Result<(), ErrorKind>,
     short_output: bool,
@@ -79,6 +81,7 @@ impl MockProvider {
             caps,
             calls: AtomicUsize::new(0),
             fail: false,
+            fail_kind: ErrorKind::InternalProviderFailure,
             verify_result: Ok(()),
             open_result: Ok(()),
             short_output: false,
@@ -99,10 +102,7 @@ impl MockProvider {
     }
     fn failure(&self) -> Result<(), Error> {
         if self.fail {
-            Err(Error::new(
-                ErrorKind::InternalProviderFailure,
-                "mock failure",
-            ))
+            Err(Error::new(self.fail_kind, "mock failure"))
         } else {
             Ok(())
         }
@@ -1338,3 +1338,5 @@ fn provider_identity_names_only_the_bound_provider_and_only_for_tested_algorithm
         ErrorKind::PolicyDenied
     );
 }
+
+mod error_contract;

@@ -79,7 +79,8 @@ Exit statuses:
 | Internal error | 70 |
 
 The mapping is `ErrorKind::exit_code` in `crates/nokitty-core/src/errors.rs`, and it is tested in
-`crates/nokitty-cli/tests/exit_codes.rs`.
+`crates/nokitty-cli/tests/exit_codes.rs`. `crates/nokitty/src/tests/error_contract.rs` checks this table
+and the "Exit" column of `specifications/ERROR_CONTRACT.md` against the code.
 
 ## 6. Test
 

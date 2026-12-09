@@ -462,3 +462,20 @@ field; a mismatch aborts generation. All other committed vector files regenerate
 | B14 | Same target, 120 s, after inserting `if req.algorithm == Algorithm::Sha3_256 { return Deny(DenyReason::TimeRequired); }` into core `Policy::evaluate` (reverted with `git checkout`; `git diff` empty afterwards) | nonzero (output piped) | `panicked at fuzz_targets/diff_refmodel.rs:178:13` |
 | B15 | `RUSTFLAGS="--cfg fuzzing" cargo clippy --locked --manifest-path fuzz/Cargo.toml --bins` | 0 | no warnings |
 | B16 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+## Error-contract completeness record (2026-12-09)
+
+`crates/nokitty/src/tests/error_contract.rs`: 24 of 27 `ErrorKind` variants are provoked through the public
+facade API (20 by the facade or `nokitty-core` from caller input, 4 passed through from a mock provider:
+`AuthenticationFailed`, `InvalidSignature`, `RandomnessFailure`, `InternalProviderFailure`). Reserved with a
+reason: `UnauthorizedMigration` and `UnauthorizedRecovery` (no public migration or recovery operation; no
+constructor outside `errors.rs`) and `Internal` (defect indicator; producers unreachable by construction).
+The variant list is checked against the `ErrorKind` declaration, and exit codes against
+`ERROR_CONTRACT.md` §2 and `GETTING_STARTED.md`.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| B17 | `cargo test --locked -p nokitty --lib error_contract` | 0 | 3 passed |
+| B18 | Same, after changing `ProviderMismatch`'s Exit cell in `ERROR_CONTRACT.md` from 9 to 8 (restored; `git diff` empty) | nonzero (output piped) | `exit_codes_match_error_contract_and_getting_started` panicked; `2 passed; 1 failed` |
+| B19 | `cargo clippy --locked -p nokitty --all-targets -- -D warnings` | 0 | no warnings |
+| B20 | `bash scripts/verify.sh` | 0 | 187 passed, 65 ignored |
