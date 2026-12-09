@@ -62,3 +62,70 @@ ship OpenSSL 3.0, which the provider refuses. They run with `-- --include-ignore
 Results are recorded in `ACCEPTANCE.md` with the exact command and exit status. A requirement is
 `VERIFIED_LOCAL` only after a command has run successfully and the result is recorded. It is
 `VERIFIED_CI` only after a GitHub Actions run for the same commit has passed.
+
+## 6. Mutation testing
+
+`scripts/ci-mutants.sh` runs cargo-mutants 27.1.0 (installed with
+`cargo install cargo-mutants --version 27.1.0 --locked`) over two scopes:
+
+- all of `nokitty-core`;
+- the facade's policy-enforcement paths: `crates/nokitty/src/{context,ops,keys}.rs`. This run
+  includes the `#[ignore]`d tests that need OpenSSL 3.5 at runtime (`-- -- --include-ignored`), so it
+  needs `OPENSSL_DIR`.
+
+The `mutants` job in `.github/workflows/assurance.yml` runs the script weekly and on manual dispatch.
+It is non-blocking (`continue-on-error: true`) and uploads both `mutants.out` directories. A missed
+mutant is a test gap: kill it with a test, or record it below as equivalent and add its exact
+`file:line:col` pattern to `.cargo/mutants.toml`. Because each pattern names the line and column, it
+stops matching when the code moves, and the mutant is reported again rather than staying hidden.
+
+### Scores (2026-12-09)
+
+Score = caught / (caught + missed). Unviable mutants (they do not compile) are not counted.
+
+| Scope | Run | Caught | Missed | Unviable | Score |
+|---|---|---|---|---|---|
+| nokitty-core | before | 641 | 104 | 65 | 86.0 % |
+| nokitty-core | after the new tests, no exclusions | 723 | 22 | 65 | 97.0 % |
+| facade (3 files) | before, mock-provider tests only | 76 | 42 | 62 | 64.4 % |
+| facade (3 files) | before, with native tests | 100 | 18 | 62 | 84.7 % |
+| facade (3 files) | after, with native tests, E-5 excluded | 117 | 0 | 62 | 100 % |
+
+The core "after" run with the exclusions is recorded in `ACCEPTANCE.md` (rows C1 and C2). The tests
+added to kill mutants are in:
+
+- `crates/nokitty-core/tests/mutation_kills.rs`;
+- the `#[cfg(test)]` modules of `key_formats.rs` and `policy.rs`;
+- `crates/nokitty/src/tests/mutation_kills.rs`, together with the mock provider's `skew` field.
+  `skew` returns a key with the wrong provider, algorithm or kind, so the facade's provider-output
+  consistency checks become reachable.
+
+### Equivalent and unkillable mutants
+
+- **E-1: `|` to `^` on disjoint bits.** The sites are:
+  - `fips203.rs` 51:34 and 52:39;
+  - `key_formats.rs` 189:58;
+  - `oid.rs` 71:44 and 121:26;
+  - `pem.rs` 42:28, 42:40 and 122:26.
+
+  At each site the two operands have no set bit in common (for example `0x80 | (v & 0x7f)`, or a
+  value shifted left combined with one masked below the shift). With no common bit, `a | b == a ^ b`
+  for every input. Equivalent.
+- **E-2: `aead_limits.rs` 98:74, `>` to `==` or `>=` in the `SP800_38D_MAX_PLAINTEXT` comparison.**
+  The left operand of `||`, `len > NOKITTY_ONE_SHOT_MAX`, already rejects every length above
+  `NOKITTY_ONE_SHOT_MAX` (64 MiB). That limit is below `SP800_38D_MAX_PLAINTEXT`, so the right
+  operand is only evaluated with `len <= 64 MiB`, where `>`, `==` and `>=` are all false. Equivalent
+  while the one-shot limit is the smaller one. A compile-time assertion in
+  `crates/nokitty-core/tests/mutation_kills.rs` checks that ordering, so if it changes the test
+  target stops compiling and the exclusion has to be reconsidered.
+- **E-3: `keyfile.rs` 134:5 and 146:5.** These are the `cfg(not(unix))` stubs. They are not compiled
+  on Linux, where mutation testing runs, so the mutants cannot be tested here; they are not
+  equivalent. Windows CI is not in scope.
+- **E-4: `keyfile.rs` 52:33, `||` to `&&` in the device/inode re-check.** This check detects a path
+  swapped between `symlink_metadata` and `open`. Killing the mutant takes a swap that changes the
+  inode but keeps the device (or the reverse) inside that window, which a deterministic test cannot
+  arrange without fault injection. It is not equivalent: the mutant weakens a time-of-check to
+  time-of-use defense. It is deliberately **not** excluded, so it stays visible as the one missed
+  mutant in every report.
+- **E-5: `context.rs` 113:9, `Context::builder()` to `Default::default()`.** The function body is
+  `ContextBuilder::default()`, so the mutant returns the same value. Equivalent.
