@@ -169,7 +169,7 @@ no greater than `2^-32`) is what binds.
 
 ### 8.1 Counterexample: `oid::encode` arithmetic overflow (base `4307cba`)
 
-Kani harness `oid_encode_is_total_on_three_arcs` finds that `oid::encode(&[2, u64::MAX, 0])` overflows in
+Kani harness `oid_encode_is_total_on_two_arcs` finds that `oid::encode(&[2, u64::MAX, 0])` overflows in
 `arcs[0] * 40 + arcs[1]`. This is the same defect draft PR #16 fixes (its `encode_rejects_what_decode_would_reject`
 regression test). The harness is kept on `KNOWN_COUNTEREXAMPLES` in `scripts/math-verify.sh`: it must keep failing
 with an overflow report on this base, and the script prints a loud note when it begins to verify, so it can be

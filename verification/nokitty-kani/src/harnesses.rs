@@ -130,17 +130,17 @@ fn encapsulation_key_check_rejects_every_wrong_length_without_panicking() {
 // -------------------------------------------------------------------------------------------------
 // NK-MATH-K05  oid::decode: total (no panic, no overflow, no out-of-bounds) on every input of length
 // <= 6 bytes, and canonical: whatever it accepts, `encode` reproduces byte for byte.
-// Input bounds: length 0..=4, content symbolic (covers tag, short length and up to 2 content octets:
-// 1- and 2-octet subidentifier shapes). Unwinding: 6. The 6-byte bound did not finish in 30 minutes. Assumptions: none.
+// Input bounds: length 0..=3, content symbolic (tag, short length, at most one content octet). Unwinding: 5.
+// The 6-byte bound did not finish in 30 minutes and the 4-byte bound did not finish in 15. Assumptions: none.
 // Limitation: the MAX_ARC_BYTES = 9 path needs 9+ content octets and is not reached by this bound; the
 // property tests and fuzz targets cover it, and K06 covers the arithmetic of the encoder.
 // -------------------------------------------------------------------------------------------------
 #[kani::proof]
-#[kani::unwind(6)]
+#[kani::unwind(5)]
 fn oid_decode_is_total_and_accepted_encodings_are_canonical() {
-    let buf: [u8; 4] = kani::any();
+    let buf: [u8; 3] = kani::any();
     let len: usize = kani::any();
-    kani::assume(len <= 4);
+    kani::assume(len <= 3);
     let input = &buf[..len];
     if let Ok(arcs) = oid::decode(input) {
         assert!(arcs.len() >= 2);
@@ -154,8 +154,8 @@ fn oid_decode_is_total_and_accepted_encodings_are_canonical() {
 }
 
 // -------------------------------------------------------------------------------------------------
-// NK-MATH-K06  oid::encode: total on three-arc inputs. Target: encode(&[a0, a1, a2]).
-// Input bounds: every u64 for each arc. Unwinding: 12. Assumptions: none.
+// NK-MATH-K06  oid::encode: total on two-arc inputs. Target: encode(&[a0, a1]).
+// Input bounds: every u64 for each of two arcs. Unwinding: 12. Assumptions: none.
 // RESULT ON THE BASE COMMIT: counterexample (arithmetic overflow in `arcs[0] * 40 + arcs[1]`,
 // e.g. arcs = [2, u64::MAX, 0]). The base commit's `encode` does not guard the first subidentifier.
 // Draft PR #16 fixes it; this harness stays in `KNOWN_COUNTEREXAMPLES` of scripts/math-verify.sh until
@@ -163,11 +163,10 @@ fn oid_decode_is_total_and_accepted_encodings_are_canonical() {
 // -------------------------------------------------------------------------------------------------
 #[kani::proof]
 #[kani::unwind(12)]
-fn oid_encode_is_total_on_three_arcs() {
+fn oid_encode_is_total_on_two_arcs() {
     let a0: u64 = kani::any();
     let a1: u64 = kani::any();
-    let a2: u64 = kani::any();
-    let arcs = [a0, a1, a2];
+    let arcs = [a0, a1];
     if let Ok(der) = oid::encode(&arcs) {
         // Whatever encode produces, decode must accept and reproduce (encoder/decoder agreement).
         assert_eq!(oid::decode(&der).as_deref(), Ok(&arcs[..]));

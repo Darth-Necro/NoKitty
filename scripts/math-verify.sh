@@ -77,7 +77,7 @@ if [ "$SKIP_KANI" -eq 0 ]; then
             mlkem512_modulus_check_is_exact_and_reports_the_first_offender
             oid_decode_is_total_and_accepted_encodings_are_canonical"
     DETECTION="detection_check_a_defective_size_gate_is_caught detection_check_a_defective_modulus_check_is_caught"
-    KNOWN_COUNTEREXAMPLES="oid_encode_is_total_on_three_arcs"
+    KNOWN_COUNTEREXAMPLES="oid_encode_is_total_on_two_arcs"
     for h in $PROVEN; do step "kani-$h" kani_run "$h" proven; done
     for h in $DETECTION; do step "kani-$h" kani_run "$h" expect-panic; done
     for h in $KNOWN_COUNTEREXAMPLES; do step "kani-$h" kani_run "$h" known-counterexample; done
