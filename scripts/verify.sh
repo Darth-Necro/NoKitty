@@ -19,7 +19,6 @@ step cargo test --workspace --locked
 RUSTDOCFLAGS="-D warnings" step cargo doc --workspace --no-deps --locked
 step cargo run --locked -q -p nokitty-cli -- --help
 step cargo run --locked -q -p nokitty-cli -- --version
-step bash scripts/check-docs.sh
 
 # Structured assurance cases and the NK-LONG ledger (docs/assurance/README.md). Needs Python 3.11 or later;
 # without it the check is reported as NOT run (exit 77). A skipped check is never reported as a pass.
@@ -63,6 +62,8 @@ else
   echo
   echo "NOTE: Linux, strace or OPENSSL_DIR missing; runtime offline-operation verification NOT run (scripts/verify-offline.sh)." >&2
 fi
+
+step bash scripts/check-docs.sh
 
 if command -v cargo-deny >/dev/null 2>&1; then
   step cargo deny --locked check advisories bans licenses sources
