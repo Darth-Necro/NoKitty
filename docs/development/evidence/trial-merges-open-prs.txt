@@ -1,11 +1,11 @@
 Trial merges of this branch with main and the open draft pull requests (read-only; no working tree or ref is changed)
 git: git version 2.43.0
-date (UTC): 2026-12-09T08:39:11Z
+date (UTC): 2026-12-09T09:48:20Z
 command per pair: git merge-tree --write-tree --name-only --no-messages <this-branch> <other>   (exit 0: clean; exit 1: conflicts, listed after the tree id)
 
-this branch: bc304c53698920951b77209d5aa34a1fc389ef5df52ebcb87ac0890cde4fc652  (claude/laughing-bell-f547fs)
+this branch: 0c281e313e53a4f2c9c253e54930545f17e8ed5119310fc1c41d851e4122354d  (claude/laughing-bell-f547fs)
 other: main = origin/main = 83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192
-other: PR16-lane-A = origin/claude/affectionate-volta-5lnhi1 = 2fda26f7d50cbc7f5c673cc03ce339c70116988dbdb19b7415e5b358b38dad3d
+other: PR16-lane-A = origin/claude/affectionate-volta-5lnhi1 = 2f6074f6c71e9d1b568803e93d0ce8854e36ade92ab8ade237afe64123d77fd5
 other: PR17-lane-C = origin/claude/ecstatic-hamilton-m7veap = b1175eac3a64a4f75ff3aa29569f345a96bac235b46234be28449283a95935cf
 other: PR19-lane-D = origin/claude/gracious-johnson-ob2jel = 5350ec10fbe73710156a61400c73ac6d46d53bedbf1658a85bc0a26bf9a5c0dc
 other: PR20-lane-P = origin/claude/lucid-cray-kcdz6x = 09d6db6e1b77bde7753446789c1134a67531d754437a9bc9ceb10ec22537e0f3
@@ -13,43 +13,577 @@ other: PR20-lane-P = origin/claude/lucid-cray-kcdz6x = 09d6db6e1b77bde7753446789
 ---- this branch with main
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/main
 exit status: 0
-tree: 2a64224532b4a65d6f957d83ec8c68083ee6639a363b44b44ab3f4fe25b03534
+tree: aefdb6d902c18a2e20afa856146e8161212710750049c4f2e7d0ccb7cb63d1d0
 conflicted paths: 0
 
 ---- this branch with PR16-lane-A
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/affectionate-volta-5lnhi1
-exit status: 1
-tree: 1c273f6f00f821f2e8ce37e325867ae4d59fd8fea57887f068244c7d97e0e885
-conflicted paths: 1
-  scripts/mandatory-tests.txt
+exit status: 0
+tree: db2f2e6797ffa12a2848dad1607f2c72d8a1dbc98481df0199fa9ef7b33203b6
+conflicted paths: 0
 
 ---- this branch with PR17-lane-C
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/ecstatic-hamilton-m7veap
 exit status: 0
-tree: 61660fc231d9cfa187d47d648e1b1c947fe70cefc71d8bbfb7f701741c8a82f7
+tree: 8f0b25df8780bf3c03c65dda1ef6776319f82622e1aca49a336ed6fbaf48efa3
 conflicted paths: 0
 
 ---- this branch with PR19-lane-D
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/gracious-johnson-ob2jel
-exit status: 1
-tree: a683e30aaeebbd89cf5d399b329921655538109af90de397c2ecf694ac7c1a7d
-conflicted paths: 1
-  scripts/mandatory-tests.txt
+exit status: 0
+tree: 053a7322b64a1ffea11777fa1307aacfda84a24d3fa61c3bd49bb3353a637ec6
+conflicted paths: 0
 
 ---- this branch with PR20-lane-P
 + git merge-tree --write-tree --name-only --no-messages HEAD origin/claude/lucid-cray-kcdz6x
 exit status: 0
-tree: 4e477eeb0741f2c48e39c878dd0bb9579b4a641853ea66d4e561434fefb434b2
+tree: d54c4d71ca7c1fd356ce37edbc362c16f40fdf432e3b23b033e8991b05efcef3
 conflicted paths: 0
 
+==== pairs of heads that do not involve this branch (same command; git computes each pair's merge base)
+These show which textual conflicts exist among the open pull requests themselves, whatever this branch does.
+---- main with PR16-lane-A
++ git merge-tree --write-tree --name-only --no-messages origin/main origin/claude/affectionate-volta-5lnhi1
+exit status: 0
+conflicted paths: 0
+---- main with PR17-lane-C
++ git merge-tree --write-tree --name-only --no-messages origin/main origin/claude/ecstatic-hamilton-m7veap
+exit status: 0
+conflicted paths: 0
+---- main with PR19-lane-D
++ git merge-tree --write-tree --name-only --no-messages origin/main origin/claude/gracious-johnson-ob2jel
+exit status: 0
+conflicted paths: 0
+---- main with PR20-lane-P
++ git merge-tree --write-tree --name-only --no-messages origin/main origin/claude/lucid-cray-kcdz6x
+exit status: 0
+conflicted paths: 0
+---- PR20-lane-P with PR16-lane-A
++ git merge-tree --write-tree --name-only --no-messages origin/claude/lucid-cray-kcdz6x origin/claude/affectionate-volta-5lnhi1
+exit status: 1
+conflicted paths: 2
+  CHANGELOG.md
+  crates/nokitty/src/lib.rs
+---- PR20-lane-P with PR17-lane-C
++ git merge-tree --write-tree --name-only --no-messages origin/claude/lucid-cray-kcdz6x origin/claude/ecstatic-hamilton-m7veap
+exit status: 0
+conflicted paths: 0
+---- PR20-lane-P with PR19-lane-D
++ git merge-tree --write-tree --name-only --no-messages origin/claude/lucid-cray-kcdz6x origin/claude/gracious-johnson-ob2jel
+exit status: 1
+conflicted paths: 1
+  CHANGELOG.md
+---- PR17-lane-C with PR16-lane-A
++ git merge-tree --write-tree --name-only --no-messages origin/claude/ecstatic-hamilton-m7veap origin/claude/affectionate-volta-5lnhi1
+exit status: 1
+conflicted paths: 3
+  ACCEPTANCE.md
+  verification/nokitty-kani/Cargo.toml
+  verification/nokitty-kani/src/lib.rs
+---- PR17-lane-C with PR19-lane-D
++ git merge-tree --write-tree --name-only --no-messages origin/claude/ecstatic-hamilton-m7veap origin/claude/gracious-johnson-ob2jel
+exit status: 1
+conflicted paths: 1
+  ACCEPTANCE.md
+---- PR16-lane-A with PR19-lane-D
++ git merge-tree --write-tree --name-only --no-messages origin/claude/affectionate-volta-5lnhi1 origin/claude/gracious-johnson-ob2jel
+exit status: 1
+conflicted paths: 2
+  ACCEPTANCE.md
+  CHANGELOG.md
+
+==== state of the open pull requests as the GitHub REST API reports it (read-only GET; titles are data written by others)
++ gh api 'repos/Darth-Necro/NoKitty/pulls?state=open&per_page=100' --jq '.[] | [.number, .draft, .head.ref, .head.sha, .base.ref, .title] | @tsv'
+20	true	claude/lucid-cray-kcdz6x	09d6db6e1b77bde7753446789c1134a67531d754437a9bc9ceb10ec22537e0f3	main	CLI and assessment corrections (F-002 to F-005, F-012, F-013, F-020) and the maturity framework
+19	true	claude/gracious-johnson-ob2jel	5350ec10fbe73710156a61400c73ac6d46d53bedbf1658a85bc0a26bf9a5c0dc	claude/affectionate-volta-5lnhi1	NK-AMATH: exact collision bounds, AEAD safety budget, exhaustive CAS and lifecycle models
+17	true	claude/ecstatic-hamilton-m7veap	b1175eac3a64a4f75ff3aa29569f345a96bac235b46234be28449283a95935cf	main	Mathematical assurance extension (NK-MATH): reference models, Kani, Lean
+16	true	claude/affectionate-volta-5lnhi1	2f6074f6c71e9d1b568803e93d0ce8854e36ade92ab8ade237afe64123d77fd5	main	Assurance programme: fuzzing, sanitizers, API gate, ACVP subset, formal and supply-chain checks
+1	false	dependabot/github_actions/actions/upload-artifact-7.0.2	2773bb33c9a2dc6a15e67f30ff6644b573222be0e15f18d437abfb4e20777ca0	claude/dreamy-cerf-22mhbs	Bump actions/upload-artifact from 6.0.0 to 7.0.2
+exit status: 0
+
+==== ancestry among the heads (git merge-base --is-ancestor <a> <b>: exit 0 means a is contained in b)
+PR16-lane-A is an ancestor of PR19-lane-D: exit 1
+main is an ancestor of PR16-lane-A: exit 0
+main is an ancestor of PR17-lane-C: exit 0
+main is an ancestor of PR19-lane-D: exit 0
+main is an ancestor of PR20-lane-P: exit 0
+main is an ancestor of this-branch: exit 0
+
+==== files each open pull request changes relative to main: git diff --name-status -M origin/main...<head>
+---- PR16-lane-A (2f6074f6c71e9d1b568803e93d0ce8854e36ade92ab8ade237afe64123d77fd5)
++ git diff --name-status -M origin/main...origin/claude/affectionate-volta-5lnhi1
+A	.cargo/mutants.toml
+A	.clusterfuzzlite/Dockerfile
+A	.clusterfuzzlite/build.sh
+A	.clusterfuzzlite/project.yaml
+M	.github/ISSUE_TEMPLATE/feature_proposal.md
+A	.github/workflows/assurance.yml
+A	.github/workflows/cflite_batch.yml
+A	.github/workflows/cflite_pr.yml
+M	.github/workflows/ci.yml
+A	.github/workflows/codeql.yml
+D	.github/workflows/crypto-provider.yml
+A	.github/workflows/release.yml
+A	.github/workflows/scorecard.yml
+M	.github/workflows/supply-chain.yml
+M	ACCEPTANCE.md
+M	AGENTS.md
+M	CHANGELOG.md
+M	CLAUDE.md
+M	CONTRIBUTING.md
+M	Cargo.lock
+M	Cargo.toml
+M	GOVERNANCE.md
+M	PROJECT_STATUS.md
+M	README.md
+M	ROADMAP.md
+M	SECURITY.md
+M	THREAT_MODEL.md
+A	api/README.md
+A	api/nokitty-core.txt
+A	api/nokitty.txt
+M	crates/nokitty-assess/tests/common.rs
+M	crates/nokitty-cli/src/lib.rs
+M	crates/nokitty-cli/tests/release_features.rs
+M	crates/nokitty-core/src/errors.rs
+M	crates/nokitty-core/src/ids.rs
+M	crates/nokitty-core/src/key_formats.rs
+M	crates/nokitty-core/src/migration.rs
+M	crates/nokitty-core/src/oid.rs
+M	crates/nokitty-core/src/policy.rs
+M	crates/nokitty-core/src/recovery.rs
+A	crates/nokitty-core/tests/mutation_kills.rs
+M	crates/nokitty-openssl/src/ffi/mod.rs
+M	crates/nokitty-openssl/src/lib.rs
+A	crates/nokitty/examples/aes_gcm_seal_open.rs
+A	crates/nokitty/examples/custom_policy_deny.rs
+A	crates/nokitty/examples/mldsa_sign_verify.rs
+A	crates/nokitty/examples/mlkem_roundtrip.rs
+M	crates/nokitty/src/context.rs
+M	crates/nokitty/src/lib.rs
+M	crates/nokitty/src/ops.rs
+M	crates/nokitty/src/tests.rs
+A	crates/nokitty/src/tests/error_contract.rs
+A	crates/nokitty/src/tests/mutation_kills.rs
+M	crates/nokitty/tests/acvp.rs
+A	crates/nokitty/tests/concurrency.rs
+M	crates/nokitty/tests/vectors/hkdf.provenance.toml
+M	crates/nokitty/tests/vectors/hkdf.txt
+A	crates/nokitty/tests/vectors/wycheproof_aes256gcm.provenance.toml
+A	crates/nokitty/tests/vectors/wycheproof_aes256gcm.txt
+M	deny.toml
+M	docs/architecture/SUBSYSTEMS.md
+M	docs/architecture/SUPPLY_CHAIN.md
+A	docs/community/THE_KITCHEN.md
+M	docs/development/GETTING_STARTED.md
+M	docs/development/OPUS_TO_SONNET_CONTRACT.md
+M	docs/development/PROVIDER_REQUIREMENTS.md
+M	docs/development/TESTING.md
+R100	docs/development/AGENT_03_REVIEW.md	docs/process/AGENT_03_REVIEW.md
+R100	docs/governance/AGENT_COORDINATION.md	docs/process/AGENT_COORDINATION.md
+A	docs/process/README.md
+R094	docs/development/SONNET_HANDOFF.md	docs/process/SONNET_HANDOFF.md
+A	docs/process/STATUS_LEDGER_2026-12-05.md
+M	docs/security/SECURITY_LIMITATIONS.md
+M	docs/security/UNSAFE_INVENTORY.md
+A	fuzz/.gitignore
+A	fuzz/Cargo.lock
+A	fuzz/Cargo.toml
+A	fuzz/README.md
+A	fuzz/corpus/ek_check/seed-ml-kem-1024
+A	fuzz/corpus/ek_check/seed-ml-kem-512
+A	fuzz/corpus/ek_check/seed-ml-kem-768
+A	fuzz/corpus/oid/seed-ed25519
+A	fuzz/corpus/oid/seed-hkdf-sha-256
+A	fuzz/corpus/oid/seed-ml-dsa-44
+A	fuzz/corpus/oid/seed-ml-dsa-65
+A	fuzz/corpus/oid/seed-ml-kem-1024
+A	fuzz/corpus/oid/seed-ml-kem-512
+A	fuzz/corpus/oid/seed-ml-kem-768
+A	fuzz/corpus/oid/seed-shake128
+A	fuzz/corpus/oid/seed-slh-dsa-sha2-256s
+A	fuzz/corpus/oid/seed-x25519
+A	fuzz/corpus/pem/seed-ml-dsa-65-private
+A	fuzz/corpus/pem/seed-ml-dsa-87-private
+A	fuzz/corpus/pem/seed-ml-kem-1024-private
+A	fuzz/corpus/pem/seed-ml-kem-1024-public
+A	fuzz/corpus/pem/seed-ml-kem-512-public
+A	fuzz/corpus/pem/seed-ml-kem-768-public
+A	fuzz/corpus/pkcs8/seed-ml-dsa-44
+A	fuzz/corpus/pkcs8/seed-ml-dsa-65
+A	fuzz/corpus/pkcs8/seed-ml-dsa-87
+A	fuzz/corpus/pkcs8/seed-ml-kem-1024
+A	fuzz/corpus/pkcs8/seed-ml-kem-512
+A	fuzz/corpus/pkcs8/seed-ml-kem-768
+A	fuzz/corpus/spki/seed-ml-dsa-44
+A	fuzz/corpus/spki/seed-ml-dsa-65
+A	fuzz/corpus/spki/seed-ml-dsa-87
+A	fuzz/corpus/spki/seed-ml-kem-1024
+A	fuzz/corpus/spki/seed-ml-kem-512
+A	fuzz/corpus/spki/seed-ml-kem-768
+A	fuzz/examples/make_seeds.rs
+A	fuzz/fuzz_targets/diff_refmodel.rs
+A	fuzz/fuzz_targets/ek_check.rs
+A	fuzz/fuzz_targets/oid.rs
+A	fuzz/fuzz_targets/pem.rs
+A	fuzz/fuzz_targets/pkcs8.rs
+A	fuzz/fuzz_targets/spki.rs
+A	reference-models/nokitty-refmodel/README.md
+D	scripts/build-openssl.sh
+M	scripts/check-docs.sh
+M	scripts/check-mandatory-tests.sh
+A	scripts/check-public-api.sh
+A	scripts/check-reproducible.sh
+A	scripts/check-vector-provenance.sh
+A	scripts/ci-asan.sh
+M	scripts/ci-build-openssl.sh
+A	scripts/ci-kani.sh
+A	scripts/ci-mutants.sh
+M	scripts/ci-provider-openssl.sh
+A	scripts/ci-tsan.sh
+A	scripts/fuzz-coverage.sh
+M	scripts/mandatory-tests.txt
+A	scripts/tsan-suppressions.txt
+M	scripts/verify.sh
+M	tools/extract_vectors.py
+A	verification/nokitty-bench/Cargo.lock
+A	verification/nokitty-bench/Cargo.toml
+A	verification/nokitty-bench/README.md
+A	verification/nokitty-bench/RESULTS.md
+A	verification/nokitty-bench/benches/facade_vs_provider.rs
+A	verification/nokitty-kani/Cargo.lock
+A	verification/nokitty-kani/Cargo.toml
+A	verification/nokitty-kani/src/lib.rs
+A	verification/nokitty-properties/Cargo.toml
+A	verification/nokitty-properties/src/lib.rs
+A	verification/nokitty-properties/tests/exhaustive_reencode.rs
+A	verification/nokitty-properties/tests/properties.rs
+---- PR17-lane-C (b1175eac3a64a4f75ff3aa29569f345a96bac235b46234be28449283a95935cf)
++ git diff --name-status -M origin/main...origin/claude/ecstatic-hamilton-m7veap
+A	.github/workflows/math-assurance.yml
+M	.gitignore
+M	ACCEPTANCE.md
+A	crates/nokitty-core/tests/math_differential.rs
+A	crates/nokitty-core/tests/policy_properties.rs
+A	docs/assurance/MATH_ASSURANCE_PLAN.md
+A	docs/assurance/MATH_REPRODUCIBILITY.md
+A	docs/assurance/MATH_STANDARDS_AND_ASSUMPTIONS.md
+A	docs/assurance/PQ_RESEARCH_REGISTER.md
+A	docs/assurance/STATISTICAL_ASSURANCE_METHODOLOGY.md
+A	formal/lean/NoKittyFormal.lean
+A	formal/lean/NoKittyFormal/Compress.lean
+A	formal/lean/NoKittyFormal/Encoding.lean
+A	formal/lean/NoKittyFormal/UsageLimits.lean
+A	formal/lean/NoKittyFormal/Zq.lean
+A	formal/lean/lake-manifest.json
+A	formal/lean/lakefile.toml
+A	formal/lean/lean-toolchain
+A	reference-models/nokitty-mathref/.gitignore
+A	reference-models/nokitty-mathref/Cargo.lock
+A	reference-models/nokitty-mathref/Cargo.toml
+A	reference-models/nokitty-mathref/fixtures/PROVENANCE.txt
+A	reference-models/nokitty-mathref/fixtures/birthday_exact.txt
+A	reference-models/nokitty-mathref/fixtures/collision_bounds.txt
+A	reference-models/nokitty-mathref/fixtures/compress_d1.txt
+A	reference-models/nokitty-mathref/fixtures/compress_d10.txt
+A	reference-models/nokitty-mathref/fixtures/compress_d11.txt
+A	reference-models/nokitty-mathref/fixtures/compress_d4.txt
+A	reference-models/nokitty-mathref/fixtures/compress_d5.txt
+A	reference-models/nokitty-mathref/fixtures/decompress_d1.txt
+A	reference-models/nokitty-mathref/fixtures/decompress_d10.txt
+A	reference-models/nokitty-mathref/fixtures/decompress_d11.txt
+A	reference-models/nokitty-mathref/fixtures/decompress_d4.txt
+A	reference-models/nokitty-mathref/fixtures/decompress_d5.txt
+A	reference-models/nokitty-mathref/fixtures/inverses_mldsa_sample.txt
+A	reference-models/nokitty-mathref/fixtures/inverses_mlkem.txt
+A	reference-models/nokitty-mathref/fixtures/max_invocations.txt
+A	reference-models/nokitty-mathref/fixtures/mldsa_rounding.txt
+A	reference-models/nokitty-mathref/fixtures/zq_facts.txt
+A	reference-models/nokitty-mathref/src/compress.rs
+A	reference-models/nokitty-mathref/src/lib.rs
+A	reference-models/nokitty-mathref/src/probability.rs
+A	reference-models/nokitty-mathref/src/rounding.rs
+A	reference-models/nokitty-mathref/src/zq.rs
+A	reference-models/nokitty-mathref/tests/compress.rs
+A	reference-models/nokitty-mathref/tests/probability.rs
+A	reference-models/nokitty-mathref/tests/rounding.rs
+A	reference-models/nokitty-mathref/tests/support/mod.rs
+A	reference-models/nokitty-mathref/tests/zq.rs
+A	reference-models/nokitty-mathref/tools/gen_fixtures.py
+A	reference-models/nokitty-mathref/tools/mutation_check.py
+A	scripts/check-math-isolation.sh
+A	scripts/math-verify.sh
+A	verification/nokitty-kani/.gitignore
+A	verification/nokitty-kani/Cargo.lock
+A	verification/nokitty-kani/Cargo.toml
+A	verification/nokitty-kani/src/harnesses.rs
+A	verification/nokitty-kani/src/lib.rs
+---- PR19-lane-D (5350ec10fbe73710156a61400c73ac6d46d53bedbf1658a85bc0a26bf9a5c0dc)
++ git diff --name-status -M origin/main...origin/claude/gracious-johnson-ob2jel
+A	.cargo/mutants.toml
+A	.clusterfuzzlite/Dockerfile
+A	.clusterfuzzlite/build.sh
+A	.clusterfuzzlite/project.yaml
+M	.github/ISSUE_TEMPLATE/feature_proposal.md
+A	.github/workflows/assurance.yml
+A	.github/workflows/cflite_batch.yml
+A	.github/workflows/cflite_pr.yml
+M	.github/workflows/ci.yml
+A	.github/workflows/codeql.yml
+D	.github/workflows/crypto-provider.yml
+A	.github/workflows/release.yml
+A	.github/workflows/scorecard.yml
+M	.github/workflows/supply-chain.yml
+M	ACCEPTANCE.md
+M	AGENTS.md
+M	CHANGELOG.md
+M	CLAUDE.md
+M	CONTRIBUTING.md
+M	Cargo.lock
+M	Cargo.toml
+M	GOVERNANCE.md
+M	PROJECT_STATUS.md
+M	README.md
+M	REQUIREMENTS.md
+M	ROADMAP.md
+M	SECURITY.md
+A	api/README.md
+A	api/nokitty-core.txt
+A	api/nokitty.txt
+M	crates/nokitty-assess/tests/common.rs
+M	crates/nokitty-cli/src/lib.rs
+M	crates/nokitty-core/src/errors.rs
+M	crates/nokitty-core/src/ids.rs
+M	crates/nokitty-core/src/key_formats.rs
+M	crates/nokitty-core/src/migration.rs
+M	crates/nokitty-core/src/oid.rs
+M	crates/nokitty-core/src/policy.rs
+M	crates/nokitty-core/src/recovery.rs
+A	crates/nokitty-core/tests/mutation_kills.rs
+M	crates/nokitty-openssl/src/ffi/mod.rs
+M	crates/nokitty-openssl/src/lib.rs
+M	crates/nokitty/src/ops.rs
+M	crates/nokitty/src/tests.rs
+A	crates/nokitty/src/tests/error_contract.rs
+A	crates/nokitty/src/tests/mutation_kills.rs
+M	crates/nokitty/tests/acvp.rs
+A	crates/nokitty/tests/concurrency.rs
+M	crates/nokitty/tests/vectors/hkdf.provenance.toml
+M	crates/nokitty/tests/vectors/hkdf.txt
+A	crates/nokitty/tests/vectors/wycheproof_aes256gcm.provenance.toml
+A	crates/nokitty/tests/vectors/wycheproof_aes256gcm.txt
+M	deny.toml
+M	docs/architecture/SUBSYSTEMS.md
+M	docs/architecture/SUPPLY_CHAIN.md
+A	docs/assurance/ADVANCED_MATH_ASSURANCE.md
+A	docs/community/THE_KITCHEN.md
+M	docs/development/GETTING_STARTED.md
+M	docs/development/OPUS_TO_SONNET_CONTRACT.md
+M	docs/development/PROVIDER_REQUIREMENTS.md
+M	docs/development/TESTING.md
+R100	docs/development/AGENT_03_REVIEW.md	docs/process/AGENT_03_REVIEW.md
+R100	docs/governance/AGENT_COORDINATION.md	docs/process/AGENT_COORDINATION.md
+A	docs/process/README.md
+R094	docs/development/SONNET_HANDOFF.md	docs/process/SONNET_HANDOFF.md
+A	docs/process/STATUS_LEDGER_2026-12-05.md
+M	docs/security/SECURITY_LIMITATIONS.md
+M	docs/security/UNSAFE_INVENTORY.md
+A	fuzz/.gitignore
+A	fuzz/Cargo.lock
+A	fuzz/Cargo.toml
+A	fuzz/README.md
+A	fuzz/corpus/ek_check/seed-ml-kem-1024
+A	fuzz/corpus/ek_check/seed-ml-kem-512
+A	fuzz/corpus/ek_check/seed-ml-kem-768
+A	fuzz/corpus/oid/seed-ed25519
+A	fuzz/corpus/oid/seed-hkdf-sha-256
+A	fuzz/corpus/oid/seed-ml-dsa-44
+A	fuzz/corpus/oid/seed-ml-dsa-65
+A	fuzz/corpus/oid/seed-ml-kem-1024
+A	fuzz/corpus/oid/seed-ml-kem-512
+A	fuzz/corpus/oid/seed-ml-kem-768
+A	fuzz/corpus/oid/seed-shake128
+A	fuzz/corpus/oid/seed-slh-dsa-sha2-256s
+A	fuzz/corpus/oid/seed-x25519
+A	fuzz/corpus/pem/seed-ml-dsa-65-private
+A	fuzz/corpus/pem/seed-ml-dsa-87-private
+A	fuzz/corpus/pem/seed-ml-kem-1024-private
+A	fuzz/corpus/pem/seed-ml-kem-1024-public
+A	fuzz/corpus/pem/seed-ml-kem-512-public
+A	fuzz/corpus/pem/seed-ml-kem-768-public
+A	fuzz/corpus/pkcs8/seed-ml-dsa-44
+A	fuzz/corpus/pkcs8/seed-ml-dsa-65
+A	fuzz/corpus/pkcs8/seed-ml-dsa-87
+A	fuzz/corpus/pkcs8/seed-ml-kem-1024
+A	fuzz/corpus/pkcs8/seed-ml-kem-512
+A	fuzz/corpus/pkcs8/seed-ml-kem-768
+A	fuzz/corpus/spki/seed-ml-dsa-44
+A	fuzz/corpus/spki/seed-ml-dsa-65
+A	fuzz/corpus/spki/seed-ml-dsa-87
+A	fuzz/corpus/spki/seed-ml-kem-1024
+A	fuzz/corpus/spki/seed-ml-kem-512
+A	fuzz/corpus/spki/seed-ml-kem-768
+A	fuzz/examples/make_seeds.rs
+A	fuzz/fuzz_targets/diff_refmodel.rs
+A	fuzz/fuzz_targets/ek_check.rs
+A	fuzz/fuzz_targets/oid.rs
+A	fuzz/fuzz_targets/pem.rs
+A	fuzz/fuzz_targets/pkcs8.rs
+A	fuzz/fuzz_targets/spki.rs
+A	reference-models/nokitty-refmodel/README.md
+D	scripts/build-openssl.sh
+M	scripts/check-docs.sh
+M	scripts/check-mandatory-tests.sh
+A	scripts/check-public-api.sh
+A	scripts/check-reproducible.sh
+A	scripts/check-vector-provenance.sh
+A	scripts/ci-asan.sh
+M	scripts/ci-build-openssl.sh
+A	scripts/ci-mutants.sh
+M	scripts/ci-provider-openssl.sh
+A	scripts/ci-tsan.sh
+A	scripts/fuzz-coverage.sh
+M	scripts/mandatory-tests.txt
+A	scripts/tsan-suppressions.txt
+M	scripts/verify.sh
+M	tools/extract_vectors.py
+A	verification/nokitty-amath/Cargo.toml
+A	verification/nokitty-amath/examples/aead_budget.rs
+A	verification/nokitty-amath/examples/nkmath_crosscheck.rs
+A	verification/nokitty-amath/src/budget.rs
+A	verification/nokitty-amath/src/collision.rs
+A	verification/nokitty-amath/src/explore.rs
+A	verification/nokitty-amath/src/lib.rs
+A	verification/nokitty-amath/src/nat.rs
+A	verification/nokitty-amath/src/ratio.rs
+A	verification/nokitty-amath/src/reliability.rs
+A	verification/nokitty-amath/tests/aead_limits_budget.rs
+A	verification/nokitty-amath/tests/cas_protocols.rs
+A	verification/nokitty-amath/tests/collision_bounds.rs
+A	verification/nokitty-amath/tests/collision_reference.rs
+A	verification/nokitty-amath/tests/fixtures/collision_reference.txt
+A	verification/nokitty-amath/tests/isolation.rs
+A	verification/nokitty-amath/tests/lifecycle_model.rs
+A	verification/nokitty-amath/tests/recovery_reliability.rs
+A	verification/nokitty-amath/tools/collision_reference.py
+A	verification/nokitty-bench/Cargo.lock
+A	verification/nokitty-bench/Cargo.toml
+A	verification/nokitty-bench/README.md
+A	verification/nokitty-bench/RESULTS.md
+A	verification/nokitty-bench/benches/facade_vs_provider.rs
+A	verification/nokitty-properties/Cargo.toml
+A	verification/nokitty-properties/src/lib.rs
+A	verification/nokitty-properties/tests/properties.rs
+---- PR20-lane-P (09d6db6e1b77bde7753446789c1134a67531d754437a9bc9ceb10ec22537e0f3)
++ git diff --name-status -M origin/main...origin/claude/lucid-cray-kcdz6x
+M	ACCEPTANCE.md
+M	CHANGELOG.md
+M	crates/nokitty-assess/src/input.rs
+M	crates/nokitty-assess/src/report.rs
+M	crates/nokitty-assess/tests/assess.rs
+M	crates/nokitty-cli/src/commands.rs
+A	crates/nokitty-cli/src/commands/fileio.rs
+M	crates/nokitty-cli/src/lib.rs
+M	crates/nokitty-cli/src/main.rs
+A	crates/nokitty-cli/tests/architecture_policy.rs
+A	crates/nokitty-cli/tests/argv_encoding.rs
+M	crates/nokitty-cli/tests/assess_cli.rs
+A	crates/nokitty-cli/tests/output_cleanup.rs
+M	crates/nokitty-core/src/keyfile.rs
+M	crates/nokitty/src/lib.rs
+M	docs/development/ASSESSMENT.md
+A	docs/development/MATURITY_FRAMEWORK.md
+A	docs/development/evidence/nkpro-agent-reviews.txt
+A	docs/development/evidence/nkpro-baseline-main-4307cba.txt
+A	docs/development/evidence/nkpro-ci-on-P.txt
+A	docs/development/evidence/nkpro-defect-reproductions.txt
+A	docs/development/evidence/nkpro-fail-before.txt
+A	docs/development/evidence/nkpro-github-state.txt
+A	docs/development/evidence/nkpro-lane-a-ci-details.txt
+A	docs/development/evidence/nkpro-lane-b-ci-repro.txt
+A	docs/development/evidence/nkpro-reproducibility.txt
+A	docs/development/evidence/nkpro-trial-merges.txt
+A	docs/development/evidence/nkpro-verification-P.txt
+M	scripts/check-no-research.sh
+M	scripts/mandatory-tests.txt
+A	scripts/repro-build-check.sh
+---- this branch (0c281e313e53a4f2c9c253e54930545f17e8ed5119310fc1c41d851e4122354d)
++ git diff --name-status -M origin/main...HEAD   (first 200 lines; the full list is the pull request's file list)
+M	ACCEPTANCE.md
+A	CITATION.cff
+M	REQUIREMENTS.md
+M	crates/nokitty-assess/src/report.rs
+A	crates/nokitty-cli/tests/plain_output.rs
+A	crates/nokitty-cli/tests/sovereignty.rs
+A	docs/assurance/README.md
+A	docs/assurance/cases/AC-001-policy-enforcement-and-no-fallback.toml
+A	docs/assurance/cases/AC-002-research-provider-isolation.toml
+A	docs/assurance/cases/AC-003-privacy-and-local-operation.toml
+A	docs/assurance/cases/AC-004-dependency-integrity.toml
+A	docs/assurance/cases/AC-005-authentication-failure-behavior.toml
+A	docs/assurance/cases/AC-006-decoder-safety.toml
+A	docs/decisions/ADR-0301-longevity-programme-governance.md
+M	docs/decisions/README.md
+A	docs/development/evidence/assurance-validator-run.txt
+A	docs/development/evidence/egress-probe.txt
+A	docs/development/evidence/integration-trial-pr20.txt
+A	docs/development/evidence/local-verification-run.txt
+A	docs/development/evidence/longevity-change-set-checks.txt
+A	docs/development/evidence/native-tests-openssl-3.5.10.txt
+A	docs/development/evidence/offline-verification-openssl-3.5.10.txt
+A	docs/development/evidence/plain-output-on-main-report.txt
+A	docs/development/evidence/recovery-model-reproduction.txt
+A	docs/development/evidence/trial-merges-open-prs.txt
+A	docs/roadmap/NK-LONG_TRACEABILITY.md
+A	docs/security/AI_CONTRIBUTION_POLICY.md
+A	docs/security/DIGITAL_SOVEREIGNTY.md
+A	research/recovery-model/.gitignore
+A	research/recovery-model/Cargo.lock
+A	research/recovery-model/Cargo.toml
+A	research/recovery-model/README.md
+A	research/recovery-model/scenarios/archive-with-shared-site.report.txt
+A	research/recovery-model/scenarios/archive-with-shared-site.txt
+A	research/recovery-model/scenarios/beta-factor-pair.report.txt
+A	research/recovery-model/scenarios/beta-factor-pair.txt
+A	research/recovery-model/scenarios/quorum-with-shared-provider.report.txt
+A	research/recovery-model/scenarios/quorum-with-shared-provider.txt
+A	research/recovery-model/scenarios/shared-registrar-quorum.report.txt
+A	research/recovery-model/scenarios/shared-registrar-quorum.txt
+A	research/recovery-model/scenarios/three-of-five-custodians.report.txt
+A	research/recovery-model/scenarios/three-of-five-custodians.txt
+A	research/recovery-model/src/analysis.rs
+A	research/recovery-model/src/error.rs
+A	research/recovery-model/src/lib.rs
+A	research/recovery-model/src/main.rs
+A	research/recovery-model/src/model.rs
+A	research/recovery-model/src/ratio.rs
+A	research/recovery-model/src/report.rs
+A	research/recovery-model/src/scenario.rs
+A	research/recovery-model/tests/cli.rs
+A	research/recovery-model/tests/differential.rs
+A	research/recovery-model/tests/known_answers.rs
+A	research/recovery-model/tests/local_only.rs
+A	research/recovery-model/tests/negative.rs
+A	research/recovery-model/tools/crosscheck.py
+A	research/recovery-model/tools/reproduce.sh
+A	scripts/check-evidence.sh
+M	scripts/mandatory-tests.txt
+A	scripts/mutation-sovereignty-scanner.py
+A	scripts/mutation-sovereignty.sh
+A	scripts/verify-offline.sh
+M	scripts/verify.sh
+A	tools/audit_dependency_sources.py
+A	tools/check_evidence.py
+A	tools/check_rule_controls.py
+A	tools/review_lock_additions.py
+A	tools/tests/test_check_evidence.py
+A	tools/tests/test_check_rule_controls.py
+A	tools/tests/test_citation.py
+
 Notes (author's reading; check against the records above)
-- Every conflict is in a line-oriented list that several branches append to. No pair conflicts in a Rust source file.
-- scripts/mandatory-tests.txt: this branch adds one line; PR #16 and PR #19 (which contains PR #16's head 2fda26f) add lines in the same place.
-  Resolution is to keep both sets of lines.
-- crates/nokitty-assess/src/report.rs does not conflict with PR #20 because this branch carries PR #20's file byte for byte
-  (git diff of the file against PR #20's head is empty at the revision above). It conflicted before that change; see
-  integration-trial-pr20.txt.
-- The heads of PR #19 and PR #20 moved between 08:26 and 08:39 UTC while this work ran: PR #19 merged PR #16's head into itself (5350ec1) and PR #20
-  added one documentation commit (09d6db6). These results are a snapshot; the commands above re-derive them.
-- git merge-tree reports textual conflicts only. It does not show whether the merged tree builds or passes its tests; for PR #20 that was run, see
-  integration-trial-pr20.txt. It was not run for PR #16, PR #17 or PR #19.
+- git merge-tree reports textual conflicts only. It does not show whether the merged tree builds or passes its tests; the
+  integration trials do (docs/development/evidence/integration-trials-open-prs.txt, integration-trial-pr20.txt).
+- crates/nokitty-assess/src/report.rs does not conflict with PR #20 because this branch carries PR #20's file byte for byte:
+  git diff of the file against PR #20's head is empty at the revision above.
+- The measurement is of the revision named above. Later commits on this branch that only add evidence files cannot create a textual
+  conflict; re-run the commands above before relying on the table if any head has moved.

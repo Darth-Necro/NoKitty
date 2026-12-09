@@ -13,3 +13,7 @@ indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
+
+# Evidence records quote command output verbatim, including white space at the end of a line.
+[docs/development/evidence/*.txt]
+trim_trailing_whitespace = false

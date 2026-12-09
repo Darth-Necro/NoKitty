@@ -1,0 +1,382 @@
+DEPENDENCY REVIEW FOR THE PACKAGES THAT MERGING THE OPEN PULL REQUESTS #16 AND #19 ADDS TO CARGO.LOCK
+
+Revision of this branch: 0c281e313e53a4f2c9c253e54930545f17e8ed5119310fc1c41d851e4122354d (tools/review_lock_additions.py is part of it).
+What this is: the output of a reading aid over the lock and the cached crate sources, plus the dependency-graph queries that
+the annex (docs/roadmap/NK-LONG_TRACEABILITY.md section 2.1) cites. It is NOT a proof of absence of network or telemetry
+capability: the scan is a set of regular expressions over source text and sees neither macros nor generated code. It is not a
+licence or vulnerability review (cargo deny does those; scripts/verify.sh runs it on the merged tree, see the trial records).
+The author is an AI agent; no human has reviewed this record.
+Trees: scratch merges of this branch with the PR heads recorded in docs/development/evidence/integration-trials-open-prs.txt.
+
+----------------------------------------------------------------------------------------------------
+COMMAND self-test of the tool (positive and negative controls)
+$ python3 -B -I tools/review_lock_additions.py --self-test   (cwd: /home/user/NoKitty)
+self-test: 5 groups of positive and negative controls passed
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND review of PR #19's merged tree before the pin update (output of the trial, mix5-pr19/review.txt)
+-- command: python3 -B -I tools/review_lock_additions.py
+lock packages: 31; pinned names: 14
+added to the lock (not in the pin): ['autocfg', 'bitflags', 'cfg-if', 'chacha20', 'core_detect', 'cpufeatures', 'getrandom', 'nokitty-amath', 'nokitty-properties', 'num-traits', 'proptest', 'r-efi', 'rand', 'rand_core', 'rand_xorshift', 'regex-syntax', 'unarray']
+removed from the lock (in the pin): []
+service-class package names anywhere in the lock: []
+
+== package autocfg 1.5.1 (registry)
+   depends on: []
+   depended on by: ['num-traits 0.2.19']
+   license: Apache-2.0 OR MIT; build script: no; links: -
+   network API lines: 0
+   process API lines: 7
+      src/rustc.rs:4: use std::process::Command;
+      src/rustc.rs:34: let mut command = Command::new(rustc.next().unwrap());
+      src/rustc.rs:56: try_version!(Command::new(rw).args(&[rww, rustc]));
+      src/rustc.rs:58: try_version!(Command::new(rw).arg(rustc));
+      src/rustc.rs:61: try_version!(Command::new(rww).arg(rustc));
+      src/rustc.rs:63: Version::from_command(&mut Command::new(rustc))
+   files API lines: 3
+      src/lib.rs:341: let _ = fs::remove_file(file);
+      tests/tests.rs:143: std::fs::create_dir(&dir).unwrap();
+      tests/tests.rs:150: std::fs::remove_dir(&dir).unwrap();
+
+== package bitflags 2.13.2 (registry)
+   depends on: []
+   depended on by: ['proptest 1.12.0']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package cfg-if 1.0.5 (registry)
+   depends on: []
+   depended on by: ['chacha20 0.10.2', 'getrandom 0.4.3']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package chacha20 0.10.2 (registry)
+   depends on: ['cfg-if', 'cpufeatures', 'rand_core']
+   depended on by: ['proptest 1.12.0']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   target-gated dependency tables: 1
+      cfg(any(target_arch = "x86_64", target_arch = "x86"))
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package core_detect 1.0.0 (registry)
+   depends on: []
+   depended on by: ['proptest 1.12.0']
+   license: MIT/Apache-2.0; build script: no; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package cpufeatures 0.3.1 (registry)
+   depends on: ['libc']
+   depended on by: ['chacha20 0.10.2']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   target-gated dependency tables: 4
+      cfg(all(target_arch = "aarch64", target_os = "android"))
+      cfg(all(target_arch = "aarch64", target_os = "linux"))
+      cfg(all(target_arch = "aarch64", target_vendor = "apple"))
+      cfg(all(target_arch = "loongarch64", target_os = "linux"))
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package getrandom 0.4.3 (registry)
+   depends on: ['cfg-if', 'libc', 'r-efi', 'rand_core']
+   depended on by: ['rand 0.10.4']
+   license: MIT OR Apache-2.0; build script: yes; links: -
+   target-gated dependency tables: 11
+      cfg(all(any(target_os = "linux", target_os = "android"), not(any(all(target_os = "linux", target_env = ""), getrandom_backend = "custom", ge
+      cfg(all(target_family = "wasm", any(target_os = "unknown", target_os = "none")))
+      cfg(all(target_family = "wasm", any(target_os = "unknown", target_os = "none"), target_feature = "atomics"))
+      cfg(all(target_os = "uefi", getrandom_backend = "efi_rng"))
+      cfg(any(target_os = "dragonfly", target_os = "freebsd", target_os = "hurd", target_os = "illumos", target_os = "cygwin", all(target_os = "ho
+      cfg(any(target_os = "haiku", target_os = "redox", target_os = "nto", target_os = "aix"))
+      cfg(any(target_os = "ios", target_os = "visionos", target_os = "watchos", target_os = "tvos"))
+      cfg(any(target_os = "macos", target_os = "openbsd", target_os = "vita", target_os = "emscripten"))
+      cfg(target_os = "netbsd")
+      cfg(target_os = "solaris")
+      cfg(target_os = "vxworks")
+   network API lines: 0
+   process API lines: 0
+   files API lines: 2
+      src/backends/use_file.rs:21: const FILE_PATH: &CStr = c"/dev/urandom";
+      src/backends/use_file.rs:197: let fd = open_readonly(c"/dev/random")?;
+
+== package nokitty-amath 0.1.0 (workspace member)
+   depends on: ['nokitty-core']
+   depended on by: []
+   workspace member: its sources are read by the source scans of sovereignty.rs
+
+== package nokitty-properties 0.1.0 (workspace member)
+   depends on: ['nokitty-core', 'proptest']
+   depended on by: []
+   workspace member: its sources are read by the source scans of sovereignty.rs
+
+== package num-traits 0.2.19 (registry)
+   depends on: ['autocfg']
+   depended on by: ['proptest 1.12.0']
+   license: MIT OR Apache-2.0; build script: yes; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package proptest 1.12.0 (registry)
+   depends on: ['bitflags', 'chacha20', 'core_detect', 'num-traits', 'rand', 'rand_xorshift', 'regex-syntax', 'unarray']
+   depended on by: ['nokitty-properties 0.1.0']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   network API lines: 3
+      src/arbitrary/_std/net.rs:12: use std::net::*;
+      src/arbitrary/_std/net.rs:68: use std::net::Shutdown::*;
+      src/arbitrary/_std/net.rs:87: use std::net::Ipv6MulticastScope::*;
+   process API lines: 0
+   files API lines: 9
+      src/arbitrary/_std/fs.rs:12: use std::fs::DirBuilder;
+      src/test_runner/replay.rs:73: pub(crate) fn open_file(path: impl AsRef<Path>) -> io::Result<fs::File> {
+      src/test_runner/replay.rs:74: fs::OpenOptions::new()
+      src/test_runner/runner.rs:128: file: Option<fs::File>,
+      src/test_runner/runner.rs:1145: let _ = fs::remove_file(FILE);
+      src/test_runner/runner.rs:1188: let _ = fs::remove_file(FILE);
+
+== package r-efi 6.0.0 (registry)
+   depends on: []
+   depended on by: ['getrandom 0.4.3']
+   license: MIT OR Apache-2.0 OR LGPL-2.1-or-later; build script: no; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package rand 0.10.4 (registry)
+   depends on: ['getrandom', 'rand_core']
+   depended on by: ['proptest 1.12.0']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package rand_core 0.10.1 (registry)
+   depends on: []
+   depended on by: ['chacha20 0.10.2', 'getrandom 0.4.3', 'rand 0.10.4', 'rand_xorshift 0.5.0']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package rand_xorshift 0.5.0 (registry)
+   depends on: ['rand_core']
+   depended on by: ['proptest 1.12.0']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package regex-syntax 0.8.12 (registry)
+   depends on: []
+   depended on by: ['proptest 1.12.0']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+
+== package unarray 0.1.4 (registry)
+   depends on: []
+   depended on by: ['proptest 1.12.0']
+   license: MIT OR Apache-2.0; build script: no; links: -
+   network API lines: 0
+   process API lines: 0
+   files API lines: 0
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND review of PR #16's merged tree before the pin update (first lines of the trial output; the sections that follow are the 15 registry packages above)
+-- command: python3 -B -I tools/review_lock_additions.py
+lock packages: 30; pinned names: 14
+added to the lock (not in the pin): ['autocfg', 'bitflags', 'cfg-if', 'chacha20', 'core_detect', 'cpufeatures', 'getrandom', 'nokitty-properties', 'num-traits', 'proptest', 'r-efi', 'rand', 'rand_core', 'rand_xorshift', 'regex-syntax', 'unarray']
+removed from the lock (in the pin): []
+service-class package names anywhere in the lock: []
+
+== package autocfg 1.5.1 (registry)
+... (170 lines in total; sections: 16)
+
+----------------------------------------------------------------------------------------------------
+COMMAND control: empty cargo cache, so no registry package is cached and the exit status must be 2
+$ CARGO_HOME=<empty directory> python3 -B -I /home/user/NoKitty/tools/review_lock_additions.py --tree <archive of PR #19's merged tree before the pin update>
+output head:
+lock packages: 31; pinned names: 14
+added to the lock (not in the pin): ['autocfg', 'bitflags', 'cfg-if', 'chacha20', 'core_detect', 'cpufeatures', 'getrandom', 'nokitty-amath', 'nokitty-properties', 'num-traits', 'proptest', 'r-efi', 'rand', 'rand_core', 'rand_xorshift', 'regex-syntax', 'unarray']
+removed from the lock (in the pin): []
+service-class package names anywhere in the lock: []
+... (89 lines)
+lines containing 'NOT IN THE LOCAL CACHE': 15
+exit status: 2
+
+----------------------------------------------------------------------------------------------------
+COMMAND control: unknown option, the exit status must be 1
+$ python3 -B -I /home/user/NoKitty/tools/review_lock_additions.py --bogus   (cwd: /home/user/NoKitty)
+Static capability review of the packages that a merge adds to the Cargo.lock dependency universe.
+
+`crates/nokitty-cli/tests/sovereignty.rs` pins the exact set of package names that the root `Cargo.lock` resolves
+(`REVIEWED_UNIVERSE`) and fails on any addition or removal, so that no package enters the build without a review for
+network, telemetry and service capability. This tool prepares that review. It compares the lock with the pin, then
+reports, for every added registry package that is in the local cargo cache: the lock edges, the licence, the build
+script, the target-gated dependency tables, and the lines of its Rust sources that use networking, process, file or
+device APIs.
+
+What it is: a reading aid. What it is not: a proof of absence (the scan is a set of regular expressions over source
+text, it sees neither macros nor generated code, and it does not execute anything), a licence review, or a
+vulnerability review (`cargo deny` does those). A person still reads the output and decides.
+
+Reads only `Cargo.lock`, the pin, and the sources already in the cargo cache. No network access, nothing is
+modified. Run `cargo fetch --locked` first for packages that are not cached.
+
+    python3 -B -I tools/review_lock_additions.py [--tree DIR]     review the lock of DIR (default: this repository)
+    python3 -B -I tools/review_lock_additions.py --self-test      positive controls of the scanner
+
+Exit status: 0 the review was produced for every added package; 1 usage error or the pin cannot be read; 2 at least
+one added registry package could not be inspected (not cached); 3 self-test failure.
+exit status: 1
+
+----------------------------------------------------------------------------------------------------
+COMMAND control: a directory without Cargo.lock, the exit status must be 1
+$ python3 -B -I /home/user/NoKitty/tools/review_lock_additions.py --tree /tmp/prepin-6ogosxzg/no-such-directory   (cwd: /home/user/NoKitty)
+error: [Errno 2] No such file or directory: '/tmp/prepin-6ogosxzg/no-such-directory/Cargo.lock'
+exit status: 1
+
+----------------------------------------------------------------------------------------------------
+COMMAND r-efi is not in the Linux dependency graph
+$ cargo tree --locked --offline -p nokitty-properties -i r-efi --target x86_64-unknown-linux-gnu   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+warning: nothing to print.
+
+To find dependencies that require specific target platforms, try to use option `--target all` first, and then narrow your search scope accordingly.
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND r-efi is reached through getrandom, rand, proptest, a dev-dependency, when every target is considered
+$ cargo tree --locked --offline -p nokitty-properties -i r-efi --target all   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+r-efi v6.0.0
+└── getrandom v0.4.3
+    └── rand v0.10.4
+        └── proptest v1.12.0
+            [dev-dependencies]
+            └── nokitty-properties v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/verification/nokitty-properties)
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND the manifest line that gates r-efi inside getrandom
+$ grep -n 'r-efi' ~/.cargo/registry/src/*/getrandom-0.4.3/Cargo.toml   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+103:[target.'cfg(all(target_os = "uefi", getrandom_backend = "efi_rng"))'.dependencies.r-efi]
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND the product CLI's normal and build dependency closure on Linux
+$ cargo tree --locked --offline -p nokitty-cli -e normal,build --prefix none --target x86_64-unknown-linux-gnu   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+nokitty-cli v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/crates/nokitty-cli)
+nokitty v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/crates/nokitty)
+nokitty-core v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/crates/nokitty-core)
+zeroize v1.9.2
+nokitty-openssl v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/crates/nokitty-openssl)
+nokitty-core v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/crates/nokitty-core) (*)
+openssl-sys v0.9.118
+libc v0.2.191
+cc v1.13.0
+find-msvc-tools v0.1.17
+shlex v2.0.1
+pkg-config v0.3.34
+vcpkg v0.2.15
+zeroize v1.9.2
+zeroize v1.9.2
+nokitty-assess v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/crates/nokitty-assess)
+nokitty-core v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/crates/nokitty-core) (*)
+zeroize v1.9.2
+exit status: 0
+
+packages of the added set that are in the product CLI's normal and build closure: []
+
+----------------------------------------------------------------------------------------------------
+COMMAND who depends on proptest, and with which kind of edge
+$ cargo tree --locked --offline -p nokitty-properties -e normal,build,dev --depth 1   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+nokitty-properties v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/verification/nokitty-properties)
+└── nokitty-core v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree/crates/nokitty-core)
+[dev-dependencies]
+└── proptest v1.12.0
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND build script of num-traits
+$ cat ~/.cargo/registry/src/*/num-traits-0.2.19/build.rs   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+fn main() {
+    let ac = autocfg::new();
+
+    ac.emit_expression_cfg("1f64.total_cmp(&2f64)", "has_total_cmp"); // 1.62
+
+    autocfg::rerun_path("build.rs");
+}
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND build script of getrandom (11 lines)
+$ cat ~/.cargo/registry/src/*/getrandom-0.4.3/build.rs   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+//! Build script for memory sanitization support
+
+fn main() {
+    // Automatically detect cfg(sanitize = "memory") even if cfg(sanitize) isn't
+    // supported. Build scripts get cfg() info, even if the cfg is unstable.
+    println!("cargo:rerun-if-changed=build.rs");
+    let sanitizers = std::env::var("CARGO_CFG_SANITIZE").unwrap_or_default();
+    if sanitizers.contains("memory") {
+        println!("cargo:rustc-cfg=getrandom_msan");
+    }
+}
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND how proptest opens files (failure persistence and replay)
+$ grep -nE 'OpenOptions|create_dir_all|fs::File|File::open' ~/.cargo/registry/src/*/proptest-1.12.0/src/test_runner/failure_persistence/file.rs ~/.cargo/registry/src/*/proptest-1.12.0/src/test_runner/replay.rs   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proptest-1.12.0/src/test_runner/failure_persistence/file.rs:101:                io::BufReader::new(fs::File::open(path)?)
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proptest-1.12.0/src/test_runner/failure_persistence/file.rs:316:        fs::create_dir_all(parent)?;
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proptest-1.12.0/src/test_runner/failure_persistence/file.rs:319:    let mut options = fs::OpenOptions::new();
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proptest-1.12.0/src/test_runner/replay.rs:73:pub(crate) fn open_file(path: impl AsRef<Path>) -> io::Result<fs::File> {
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proptest-1.12.0/src/test_runner/replay.rs:74:    fs::OpenOptions::new()
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND how proptest uses std::net (value generation only)
+$ grep -nE 'prop_map|arbitrary!\(' ~/.cargo/registry/src/*/proptest-1.12.0/src/arbitrary/_std/net.rs | head -12   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+21:arbitrary!(AddrParseError; "".parse::<Ipv4Addr>().unwrap_err());
+23:arbitrary!(Ipv4Addr,
+32:        10 => any::<u32>().prop_map_into()
+36:arbitrary!(Ipv6Addr,
+43:        1 => any::<[u16; 8]>().prop_map_into()
+47:arbitrary!(SocketAddrV4, SMapped<(Ipv4Addr, u16), Self>;
+51:arbitrary!(SocketAddrV6, SMapped<(Ipv6Addr, u16, u32, u32), Self>;
+56:arbitrary!(IpAddr,
+60:        any::<Ipv4Addr>().prop_map_into(),
+61:        any::<Ipv6Addr>().prop_map_into()
+65:arbitrary!(Shutdown,
+72:arbitrary!(SocketAddr,
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+COMMAND socket and connection APIs anywhere in the 15 registry packages (the expected result is no line)
+$ cd ~/.cargo/registry/src/*/ && grep -rnE 'TcpStream|TcpListener|UdpSocket|getaddrinfo|gethostbyname|libc::(socket|connect|bind|listen|accept|sendto|recvfrom)' autocfg-1.5.1 bitflags-2.13.2 cfg-if-1.0.5 chacha20-0.10.2 core_detect-1.0.0 cpufeatures-0.3.1 getrandom-0.4.3 num-traits-0.2.19 proptest-1.12.0 r-efi-6.0.0 rand-0.10.4 rand_core-0.10.1 rand_xorshift-0.5.0 regex-syntax-0.8.12 unarray-0.1.4 --include='*.rs' | grep -v '^r-efi-6.0.0/src/protocols/' | head -20   (cwd: /tmp/claude-0/s/652115636726/scratchpad/mix5-pr19-tree)
+note: r-efi's protocol modules (tcp4, tcp6, udp4, udp6, ip4, ip6, managed_network, simple_network) are type definitions for UEFI firmware protocols and are excluded from this grep by path; they are not compiled on Linux (see the cargo tree commands above)
+
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+READING (the author's, an AI agent's; to be checked against the outputs above, not taken from here)
+1. No package of the merged lock has a service-class name (network client, TLS, async runtime, telemetry, AI-service client).
+2. None of the 15 registry packages is in the product CLI's normal and build closure on Linux; they are reached only through
+   nokitty-properties' dev-dependency on proptest. The product binary's imports are checked separately by sovereignty.rs.
+3. No socket, resolver or connection API appears in the 15 packages (the grep above prints no line apart from none). proptest
+   names std::net types to generate values. proptest creates directories and opens files for failure persistence and replay.
+4. getrandom reads the OS random source (/dev/urandom, /dev/random as fallbacks, the getrandom system call). cpufeatures reads
+   CPU feature registers. autocfg starts rustc during a build; it is a build-time dependency of num-traits.
+5. r-efi is absent from the Linux dependency graph; with every target considered it is reached only via getrandom's
+   target_os = uefi table with the efi_rng backend. It is locked and not compiled here.
+Not established: behaviour on other targets; absence of capability in generated code or macros; licences (cargo deny); advisories.
