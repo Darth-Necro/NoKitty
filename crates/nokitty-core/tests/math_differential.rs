@@ -243,7 +243,7 @@ fn production_modulus_constant_and_parameters_agree_with_the_model() {
 
 #[test]
 fn aead_limit_constants_equal_the_derived_values() {
-    // SP 800-38D §8.3 random-IV limit: derived as the largest q whose exact pair bound is <= 2^-33.
+    // SP 800-38D §8.3 random-IV limit: checked as the largest q whose exact pair bound is <= 2^-33 (a criterion consistent with the standard's fixed limit, not a derivation of it).
     assert_eq!(
         SP800_38D_RANDOM_IV_LIMIT,
         probability::gcm_random_iv_limit().unwrap()
@@ -284,10 +284,9 @@ fn production_size_gate_has_no_gap_around_the_derived_standard_limit() {
 }
 
 #[test]
-fn production_budget_never_exceeds_the_derived_limit_even_when_asked_to() {
-    // `with_limit(u64::MAX)` must be clamped to the derived 2^32; observable without 2^32 calls by
-    // checking that a limit just above the derived value behaves like the derived value: the first
-    // reservation succeeds and reports 1, and an exhausted budget stays exhausted.
+fn production_budget_basic_behaviour_with_extreme_limits() {
+    // Behaviour at the two extreme limits only. Whether `with_limit(u64::MAX)` is clamped to 2^32 is NOT
+    // observable here without 2^32 calls; the clamp is covered by the unit test in `aead_limits.rs`.
     let b = InvocationBudget::with_limit(u64::MAX);
     assert_eq!(b.reserve(), Ok(1));
     assert_eq!(b.used(), 1);

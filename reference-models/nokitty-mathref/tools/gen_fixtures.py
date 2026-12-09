@@ -351,6 +351,9 @@ def main() -> int:
             bad += 1
     ext = "applied" if _external_kyber() and _external_dilithium() else "NOT applied (libraries absent)"
     print(f"external cross-check: {ext}")
+    if os.environ.get("NOKITTY_REQUIRE_EXTERNAL") == "1" and not (_external_kyber() and _external_dilithium()):
+        print("NOKITTY_REQUIRE_EXTERNAL=1 and the cross-check libraries are not importable: failing")
+        return 1
     print("fixtures match" if not bad else f"{bad} fixture(s) differ")
     return 1 if bad else 0
 

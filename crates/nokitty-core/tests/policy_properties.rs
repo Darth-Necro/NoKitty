@@ -15,7 +15,7 @@
     clippy::too_many_lines
 )]
 
-use nokitty_core::ids::{Algorithm, Operation};
+use nokitty_core::ids::{Algorithm, Family, Operation};
 use nokitty_core::key_lifecycle::KeyState;
 use nokitty_core::policy::{
     Decision, Effect, KeyContext, KeyOrigin, LIBOQS, Mode, OPENSSL, Policy, PolicyDocument,
@@ -72,7 +72,8 @@ fn key_contexts(alg: Algorithm) -> Vec<Option<KeyContext>> {
         origin: KeyOrigin::Imported,
     }));
     // A key for a different algorithm must never authorize.
-    let other = Algorithm::ALL[(Algorithm::ALL.iter().position(|a| *a == alg).unwrap() + 1) % 35];
+    let other = Algorithm::ALL
+        [(Algorithm::ALL.iter().position(|a| *a == alg).unwrap() + 1) % Algorithm::ALL.len()];
     v.push(Some(KeyContext {
         algorithm: other,
         state: KeyState::Active,
@@ -344,6 +345,14 @@ fn grant_soundness_every_allow_names_exactly_the_request_and_satisfies_every_gat
                 if let Some(k) = r.key {
                     assert_eq!(k.algorithm, r.algorithm);
                     assert!(k.state.permits(r.operation));
+                    // The imported-key gate, re-derived from the document: sealing with an imported
+                    // AEAD key is granted only when the document allows it.
+                    if r.algorithm.family() == Family::Aead
+                        && r.operation == Operation::Seal
+                        && k.origin == KeyOrigin::Imported
+                    {
+                        assert!(doc.allow_seal_with_imported_symmetric_key);
+                    }
                 }
                 if let Some(na) = doc.not_after {
                     assert!(r.now.is_some_and(|t| t < na));

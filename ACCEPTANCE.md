@@ -391,7 +391,7 @@ Kani 0.68.0, harness crate `verification/nokitty-kani` (standalone workspace), `
 |---|---|---|---|
 | `check_sizes_is_total_and_equals_its_specification` | all `(u64, u64)` | SUCCESSFUL | 0.06 s |
 | `invocation_budget_never_exceeds_its_limit` | unwind 6, 4 steps | SUCCESSFUL | 0.66 s |
-| `encapsulation_key_check_rejects_every_wrong_length_without_panicking` | length 0..=40, unwind 5 | SUCCESSFUL | 0.83 s |
+| `encapsulation_key_check_rejects_lengths_0_to_40_with_wrong_length_error` | length 0..=40, unwind 5 | SUCCESSFUL | 0.83 s |
 | `mlkem512_modulus_check_is_exact_and_reports_the_first_offender` | all 800-byte ML-KEM-512 keys, unwind 520 | SUCCESSFUL | 109.7 s |
 | `oid_decode_is_total` | length 0..=6, unwind 8 | SUCCESSFUL (0 of 383 failed, 5 unreachable) | 83.0 s |
 | `detection_check_a_defective_size_gate_is_caught` | planted off-by-one | SUCCESSFUL as expected (assertion fired) | 0.07 s |
@@ -423,7 +423,7 @@ anything outside the listed bounds. Bounded model checking is not an unrestricte
 | NK-MATH-007 | `IN_PROGRESS` | Five harnesses proven within stated bounds and two detection checks fire (table above); one real counterexample (PR #16 fixes it); canonicality of OID decoding not verified. |
 | NK-MATH-008 | `VERIFIED_CI` | Machine-checked in Lean 4.20.0 core. **Abstract-model theorems only, not the Rust code.** Trusted base: the Lean kernel and its `propext`, `Classical.choice`, `Quot.sound`. Not covered: Boole's inequality (needs a probability library). |
 | NK-MATH-009 | `VERIFIED_CI` | Exact dyadic arithmetic, no floating point. Upper bound only; assumes uniform independent IVs. No Monte Carlo. |
-| NK-MATH-010 | `VERIFIED_CI` (analysis) | The SP 800-38D limits `2^32` and `2^36 - 32` bytes are derived and equal the production constants (differential test, Lean). Runtime enforcement, persistent state and cross-process uniqueness are **not** implemented (plan §6.3); `NOT_STARTED`, needs an Agent 03 contract and owner approval. |
+| NK-MATH-010 | `VERIFIED_CI` (analysis) | The SP 800-38D limits `2^32` and `2^36 - 32` bytes are checked to be consistent with their stated criterion and equal the production constants (the standard fixes the limits by decree) (differential test, Lean). Runtime enforcement, persistent state and cross-process uniqueness are **not** implemented (plan §6.3); `NOT_STARTED`, needs an Agent 03 contract and owner approval. |
 | NK-MATH-011 | `VERIFIED_CI` | Lemmas 2, 3, 5, 6, 7 on the real `Policy::evaluate`, exhaustive over the stated finite space (built-in profiles, listed providers). Composed multi-step policy updates beyond existing `PolicyStore` tests are not covered. |
 | NK-MATH-012 | `IMPLEMENTED` | Methodology document only. Any dudect or timing implementation stays `BLOCKED_EXTERNAL` (Agent 03 contract, owner). |
 | NK-MATH-013 | `IN_PROGRESS` | `PQ_RESEARCH_REGISTER.md` exists; rows coded K are not re-verified against primary sources. |
@@ -436,3 +436,25 @@ anything outside the listed bounds. Bounded model checking is not an unrestricte
 | NK-MATH-020 | `BLOCKED_EXTERNAL` | Needs review by Agent 03 and the owner. No review of this scope has occurred. |
 
 Costs incurred: none. Anticipated: none (free runners, open-source tools).
+
+### Adversarial read of the NK-MATH branch, 2026-12-09
+
+A separate model session read the branch at `dd3fef9` without being told the author's conclusions. This is a
+finding source for the author, **not** the independent review required by `GOVERNANCE.md` (NK-MATH-020 stays
+`BLOCKED_EXTERNAL`). It ran the two new Rust test files (14 passed) and the model tests (35 passed); it ran no
+Kani, Lean or mutation step. It found no soundness defect in the mathematics. Findings and dispositions:
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | CI installed the cross-check libraries with `pip --user`, but the scripts use `python3 -I`, so the libraries were not importable and `check` still exited 0 | Fixed: venv on `PATH`; `NOKITTY_REQUIRE_EXTERNAL=1` (set when `CI` is set) makes `check` fail without them |
+| 2 | A missing `cargo-kani` or `lake` was a silent SKIPPED with exit 0 | Fixed: in CI a missing tool fails the run; explicit `--skip-*` flags still skip and are labelled |
+| 3 | 35 generated files under `formal/lean/.lake` were tracked | Fixed: untracked and ignored |
+| 4 | Test comment claimed a clamp the test does not observe | Fixed: test renamed and comment states the clamp is covered only by the unit test in `aead_limits.rs` |
+| 5 | The "derivation" of 2^32 from a 2^-33 criterion is circular | Fixed in wording: consistency check, the standard fixes the limit by decree |
+| 6 | Grant-soundness test did not assert the imported-key gate | Fixed: assertion added (not mutation-tested) |
+| 7 | Kani harness name and plan text overclaimed ("every wrong length", "canonicity") | Fixed: harness renamed `encapsulation_key_check_rejects_lengths_0_to_40_with_wrong_length_error`; plan text corrected |
+| 8, 9 | Plan said CI had not run; register said Lean covers d = 1..11 | Fixed |
+| 10 | NK-MATH-004/005 `VERIFIED_CI` while model and oracle share an author | Kept; the limit is stated in the table. The owner or Agent 03 may downgrade it |
+| 11, 12 | Kani covers ML-KEM-512 only; detection harnesses check copies of defective code, not production | Disclosed; not changed. They show the specification assertion has power, not that K01 or K03 would catch every production defect |
+| 14 | `% 35` literal | Fixed |
+| 16 | The Kani cache key does not rotate with the toolchain; top-level pip pins only | Open, low priority |

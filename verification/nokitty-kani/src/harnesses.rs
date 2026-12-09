@@ -107,7 +107,7 @@ fn mlkem512_modulus_check_is_exact_and_reports_the_first_offender() {
 // -------------------------------------------------------------------------------------------------
 #[kani::proof]
 #[kani::unwind(5)]
-fn encapsulation_key_check_rejects_every_wrong_length_without_panicking() {
+fn encapsulation_key_check_rejects_lengths_0_to_40_with_wrong_length_error() {
     let buf: [u8; 40] = kani::any();
     let len: usize = kani::any();
     kani::assume(len <= 40);

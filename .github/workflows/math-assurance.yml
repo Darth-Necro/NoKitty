@@ -46,7 +46,10 @@ jobs:
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install the third-party cross-check libraries (pinned; evidence only, never a NoKitty dependency)
-        run: python3 -m pip install --user kyber-py==1.2.0 dilithium-py==1.5.1
+        run: |
+          python3 -m venv "$RUNNER_TEMP/xcheck"
+          "$RUNNER_TEMP/xcheck/bin/pip" install kyber-py==1.2.0 dilithium-py==1.5.1
+          echo "$RUNNER_TEMP/xcheck/bin" >> "$GITHUB_PATH"
       - name: Models, oracle fixtures, differential and policy tests
         run: bash scripts/math-verify.sh --skip-kani --skip-lean
       - name: Upload evidence

@@ -32,6 +32,9 @@ step() { # name, command...
   printf '%s\t%s\t%s\t%s\n' "$name" "$rc" "$((t1 - t0))" "$*" >> "$EVID/steps.tsv"
   [ "$rc" -eq 0 ] || { echo "STEP FAILED: $name (exit $rc)"; FAILED=1; }
 }
+# In CI (CI set) a missing tool is a failure, never a silent skip; explicit --skip-* flags stay allowed.
+if [ -n "${CI:-}" ]; then export NOKITTY_REQUIRE_EXTERNAL=1; fi
+missing_tool() { skipped "$1" "$2"; if [ -n "${CI:-}" ]; then echo "STEP FAILED: $1 (required tool missing in CI)"; FAILED=1; fi; }
 skipped() { echo; echo "==> [$1] SKIPPED ($2)"; printf '%s\tSKIPPED\t0\t%s\n' "$1" "$2" >> "$EVID/steps.tsv"; }
 
 if [ "$SKIP_MODELS" -eq 0 ]; then
@@ -73,7 +76,7 @@ if [ "$SKIP_KANI" -eq 0 ]; then
   if command -v cargo-kani >/dev/null 2>&1; then
     { cargo kani --version; } > "$EVID/kani-version.txt" 2>&1
     PROVEN="check_sizes_is_total_and_equals_its_specification invocation_budget_never_exceeds_its_limit
-            encapsulation_key_check_rejects_every_wrong_length_without_panicking
+            encapsulation_key_check_rejects_lengths_0_to_40_with_wrong_length_error
             mlkem512_modulus_check_is_exact_and_reports_the_first_offender
             oid_decode_is_total"
     DETECTION="detection_check_a_defective_size_gate_is_caught detection_check_a_defective_modulus_check_is_caught"
@@ -82,7 +85,7 @@ if [ "$SKIP_KANI" -eq 0 ]; then
     for h in $DETECTION; do step "kani-$h" kani_run "$h" expect-panic; done
     for h in $KNOWN_COUNTEREXAMPLES; do step "kani-$h" kani_run "$h" known-counterexample; done
   else
-    skipped kani "cargo-kani not installed (cargo install kani-verifier --locked && cargo kani setup)"
+    missing_tool kani "cargo-kani not installed (cargo install kani-verifier --locked && cargo kani setup)"
   fi
 else skipped kani "--skip-kani"; fi
 
@@ -105,7 +108,7 @@ if [ "$SKIP_LEAN" -eq 0 ]; then
   if command -v lake >/dev/null 2>&1; then
     lean --version > "$EVID/lean-version.txt" 2>&1
     step lean lean_check
-  else skipped lean "lake not on PATH (see docs/assurance/MATH_REPRODUCIBILITY.md)"; fi
+  else missing_tool lean "lake not on PATH (see docs/assurance/MATH_REPRODUCIBILITY.md)"; fi
 else skipped lean "--skip-lean"; fi
 
 # ---- manifest -------------------------------------------------------------------------------------------

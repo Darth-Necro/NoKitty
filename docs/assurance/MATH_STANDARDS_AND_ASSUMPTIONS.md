@@ -40,9 +40,9 @@ Not claimed: FIPS 140-3 validation, CAVP certification, independent peer review.
 | F2 | q-1 = 2^8 * 13 for ML-KEM; 8380416 = 2^13 * 3 * 11 * 31 for ML-DSA | `fixtures/zq_facts.txt`; Lean `q_pred_factorization` | E |
 | F3 | zeta=17 has order 256 in Z_3329; zeta=1753 has order 512 in Z_8380417 | Rust `structural_facts_match_the_independent_oracle`; Lean `zeta_pow_128`, `zeta_pow_256` | E |
 | F4 | No element of Z_3329 has order 512, so ML-KEM's NTT is necessarily incomplete | Rust exhaustive test; Lean `no_unit_of_order_512` | E |
-| F5 | `Decompress_d(Compress_d(x))` is within `round(q/2^(d+1))` of `x`, and the bound is attained, for d = 1..11 | Rust `roundtrip_error_never_exceeds_the_standards_bound`; Lean `roundtrip_error_bound_{1,4,5,10,11}` | E |
-| F6 | `Compress_d(Decompress_d(y)) = y` for all y in Z_{2^d}, d = 1..11 | Rust and Lean (as F5) | E |
-| F7 | The SP 800-38D random-IV limit 2^32 is exactly the largest q with `q(q-1)/2^97 <= 2^-33`; the plaintext limit is `16 (2^32 - 2) = 2^36 - 32` bytes | Rust `gcm_limits_are_derived_from_their_criteria`; Lean `gcm_iv_limit_exact`, `gcm_max_plaintext_bytes` | E |
+| F5 | `Decompress_d(Compress_d(x))` is within `round(q/2^(d+1))` of `x`, and the bound is attained, for d in {1,4,5,10,11} in Lean (Rust tests cover every d in 1..=11); "bound attained" is checked in Rust and the fixtures, not in Lean | Rust `roundtrip_error_never_exceeds_the_standards_bound`; Lean `roundtrip_error_bound_{1,4,5,10,11}` | E |
+| F6 | `Compress_d(Decompress_d(y)) = y` for all y in Z_{2^d}, d in {1,4,5,10,11} in Lean (Rust: d in 1..=11) | Rust and Lean (as F5) | E |
+| F7 | The SP 800-38D random-IV limit 2^32 is the largest q with `q(q-1)/2^97 <= 2^-33` (a criterion chosen to be consistent with the standard's limit, which the standard fixes by decree; the standard's own criterion is collision probability at most 2^-32, so this is a consistency check, not a derivation); the plaintext limit is `16 (2^32 - 2) = 2^36 - 32` bytes | Rust `gcm_limits_are_derived_from_their_criteria`; Lean `gcm_iv_limit_exact`, `gcm_max_plaintext_bytes` | E |
 | F8 | The 12-bit packing of FIPS 203 Alg. 5 is a bijection between 3-byte strings and pairs of 12-bit values | Lean `packing_injective`, `packing_surjective` | E |
 
 F1-F8 hold for the mathematical definitions as transcribed in the models. The transcription is checked
