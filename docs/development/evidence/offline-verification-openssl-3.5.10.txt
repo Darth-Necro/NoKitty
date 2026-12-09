@@ -1,29 +1,35 @@
 # NoKitty evidence record: offline operation and digital-sovereignty verification
 #
 # Purpose    One execution of the verification described in docs/security/DIGITAL_SOVEREIGNTY.md,
-#            cited by assurance case AC-003 and by NK-LONG-010, NK-LONG-011 and NK-LONG-022.
+#            cited by assurance case AC-003 and by NK-LONG-010, NK-LONG-011, NK-LONG-017 and NK-LONG-022.
 # Produced   By an AI-assisted engineering session on 2026-12-09. No human watched or reviewed the run.
-# Revision   5fd52e5006026ecf3250cd4cc17bb66c9d1107628b00dbd401a19e8d0a7b3216
+# Revision   d0bca5fa94088b53a6dc988ea700638de49df277facc32c08eae030708ed5a47
 #            The run was made in a fresh `git clone` of the repository checked out at that committed
 #            revision (no uncommitted change, no untracked file, empty build directory) by a small shell
 #            script that is not part of the repository. It ran the commands below in order and
 #            redirected each command's standard output and standard error to a file, followed by its
 #            exit status. The sections below are those files, concatenated, not edited.
-# Window     2026-12-09T07:54:25Z to 2026-12-09T07:55:33Z (UTC)
+# Window     2026-12-09T10:01:24Z to 2026-12-09T10:02:37Z (UTC)
 # Host       One machine (section 1). This is not an independent reproduction.
-# Later work The commits after this revision add documents, assurance cases, the evidence validator
-#            and records. The code these commands exercise is shown unchanged in
-#            longevity-change-set-checks.txt.
+# Later work The commit that adds this record changes no file under crates/, scripts/, tools/ or research/
+#            and no Cargo manifest or lock file; it adds this record and its siblings and edits the acceptance
+#            rows, assurance-case pins and documents that cite them. Check it with
+#            git diff --stat d0bca5fa9408 <the commit that adds this record> -- crates scripts tools research Cargo.toml Cargo.lock
 #
 # Reproduce  export OPENSSL_DIR=/path/to/openssl-3.5.x-prefix LD_LIBRARY_PATH="$OPENSSL_DIR/lib"
 #            cargo test --locked -p nokitty-cli --test sovereignty --test plain_output -- --include-ignored
 #            cargo test --locked -p nokitty-cli --test sovereignty the_provider_ffi_surface -- --nocapture
 #            bash scripts/verify-offline.sh
 #            bash scripts/mutation-sovereignty.sh
+#            python3 -B -I scripts/mutation-sovereignty-scanner.py
 #
 # Reading    Section 5 is the evidence for the lock-scan blind spot recorded in
 #            docs/security/DIGITAL_SOVEREIGNTY.md section 8.1 (finding 3). It compares two revisions on
 #            purpose: the revision before the fix and this one.
+#            Section 7 is the run of scripts/mutation-sovereignty-scanner.py, which mutates the scanners' own
+#            exclusion logic and workspace-member control (S1 to S16, not the M1 to M16 of section 6). It
+#            temporarily edits crates/nokitty-cli/tests/sovereignty.rs in the clone and restores it byte for
+#            byte; the git state after the run is in section 1.
 # Limits     Linux x86-64, one host, the exercised workflow, a trusted environment (see section 9 of
 #            the sovereignty document). A pass here is not a claim about any other path or platform.
 
@@ -31,11 +37,13 @@
 1. Source state and tool versions
 command: git status and tool version queries
 ====================================================================================================
-revision: 5fd52e5006026ecf3250cd4cc17bb66c9d1107628b00dbd401a19e8d0a7b3216
+revision: d0bca5fa94088b53a6dc988ea700638de49df277facc32c08eae030708ed5a47
 tracked-file changes: 0
 untracked files:      0
-started: 2026-12-09T07:54:25Z
-finished: 2026-12-09T07:55:33Z
+started: 2026-12-09T10:01:24Z
+finished: 2026-12-09T10:02:37Z
+tracked-file changes after the run: 0
+untracked files after the run:      0
 
 kernel:  Linux 6.18.44-fc-v1422 x86_64
 rustc:   rustc 1.97.0 (2d8144b78 2026-07-07)
@@ -49,8 +57,8 @@ OPENSSL_DIR=/root/nokitty-prefix/openssl-3.5.10
 2. Static layer
 command: cargo test --locked -p nokitty-cli --test sovereignty --test plain_output -- --include-ignored
 ====================================================================================================
-   Compiling find-msvc-tools v0.1.17
    Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
    Compiling vcpkg v0.2.15
    Compiling pkg-config v0.3.34
    Compiling cc v1.13.0
@@ -62,7 +70,7 @@ command: cargo test --locked -p nokitty-cli --test sovereignty --test plain_outp
    Compiling nokitty-openssl v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty-openssl)
    Compiling nokitty v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty)
    Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty-cli)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.47s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.08s
      Running tests/plain_output.rs (target/debug/deps/plain_output-76cc8c29425790a6)
 
 running 13 tests
@@ -72,37 +80,38 @@ test assess_fixture_reports_are_plain_text ... ok
 test help_and_version_are_plain_text_on_stdout_only ... ok
 test assess_json_escapes_control_and_display_altering_characters ... ok
 test control_characters_in_arguments_cannot_reach_the_terminal ... ok
-test invalid_utf8_arguments_are_decoded_lossily_and_cannot_panic ... ok
+test invalid_utf8_arguments_cannot_panic_or_reach_the_terminal ... ok
 test static_tables_are_plain_text_and_need_no_provider ... ok
 test the_checker_detects_what_it_is_meant_to_detect ... ok
-test usage_errors_are_plain_text_and_start_with_error ... ok
 test provider_dependent_commands_are_plain_text ... ok
-test a_hostile_file_name_cannot_reach_the_terminal_through_assess ... ok
+test usage_errors_are_plain_text_and_start_with_error ... ok
 test hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess ... ok
+test a_hostile_file_name_cannot_reach_the_terminal_through_assess ... ok
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 
      Running tests/sovereignty.rs (target/debug/deps/sovereignty-193e37b87dce4cc0)
 
-running 16 tests
+running 17 tests
 test every_reviewed_workspace_crate_is_source_scanned ... ok
-test the_binary_predicates_detect_what_they_are_meant_to_detect ... ok
+test only_inline_test_modules_are_skipped_by_the_source_scans ... ok
 test no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository ... ok
+test the_binary_predicates_detect_what_they_are_meant_to_detect ... ok
 test the_cli_binary_links_no_network_or_tls_library ... ok
 test the_ffi_extractor_detects_what_it_is_meant_to_detect ... ok
+test the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory ... ok
 test the_assessment_crate_contains_no_write_capable_filesystem_or_process_api ... ok
 test the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families ... ok
-test the_resolved_dependency_universe_is_exactly_the_reviewed_set ... ok
 test the_service_crate_predicate_detects_what_it_is_meant_to_detect ... ok
 test the_source_scanner_detects_what_it_is_meant_to_detect ... ok
 test the_unsafe_scanner_detects_what_it_is_meant_to_detect ... ok
+test the_resolved_dependency_universe_is_exactly_the_reviewed_set ... ok
 test the_write_capable_scanner_detects_what_it_is_meant_to_detect ... ok
-test the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory ... ok
 test the_cli_binary_imports_no_socket_or_resolver_entry_points ... ok
 test unsafe_code_is_confined_to_the_owned_ffi_module ... ok
 test product_sources_contain_no_network_process_or_resolver_api ... ok
 
-test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
 exit status: 0
 
@@ -117,7 +126,7 @@ running 1 test
 native surface: 68 identifiers; EVP_=53 OSSL_PARAM=4 OSSL_LIB_CTX=3 OSSL_PROVIDER=3 OPENSSL_version_=3 RAND_bytes_ex=1 ERR_clear_error=1
 test the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
 
 exit status: 0
 
@@ -128,10 +137,10 @@ command: bash scripts/verify-offline.sh
 
 ==> Environment
    Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/clone/crates/nokitty-cli)
-    Finished `release` profile [optimized] target(s) in 4.10s
-revision:   5fd52e500602
+    Finished `release` profile [optimized] target(s) in 3.71s
+revision:   d0bca5fa9408
 binary:     /tmp/claude-0/s/652115636726/scratchpad/clone/target/release/nokitty
-binary sha: 366729c3d4b4007da2986080426033b7e5b129a9d4ca2a28f3fa556b3225432c
+binary sha: 2e6e5cc598e7bec12261946ef74dea081044af3a5f5427bc06a6d23f3a98b8aa
 openssl:    OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
 libcrypto:  /root/nokitty-prefix/openssl-3.5.10/lib/libcrypto.so.3
 strace:     strace -- version 6.8
@@ -244,7 +253,7 @@ kernel:     Linux 6.18.44-fc-v1422 x86_64
   -> PASS: 0 files created outside the explicit outputs; behaviour unchanged by HOME, XDG and proxy variables
 
 ==> Phase 5: offline build (cold build from the local registry cache, empty network namespace)
-  cold build finished: Finished `release` profile [optimized] target(s) in 4.10s
+  cold build finished: Finished `release` profile [optimized] target(s) in 3.80s
   built binary reports: nokitty 0.1.0
   -> PASS: cold release build of the CLI succeeded with only 'lo' present; the built binary runs
 
@@ -268,11 +277,11 @@ command: bash m16-demo.sh <label> <tree exported with git archive of the revisio
 [before: revision 3658d21] after appending a locked 'reqwest' package to research/recovery-model/Cargo.lock:
     test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
-[after: revision 5fd52e5] unmutated tree:
-    test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-[after: revision 5fd52e5] after appending a locked 'reqwest' package to research/recovery-model/Cargo.lock:
+[after: revision d0bca5f] unmutated tree:
+    test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+[after: revision d0bca5f] after appending a locked 'reqwest' package to research/recovery-model/Cargo.lock:
     test no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository ... FAILED
-    test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+    test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 
 ====================================================================================================
 6. Detector controls (mutation campaign)
@@ -329,7 +338,7 @@ command: bash scripts/mutation-sovereignty.sh
 
 ==> M11 assess-opens-keyfile: the key-file check opens the file it must only stat
   GAP       M11-assess-opens-keyfile static  sovereignty passes (documented limit of the static layer)
-  DETECTED  M11-assess-opens-keyfile runtime phase 2 (launch and file access): FAIL: step assess-keyfile-0600 opened the key file /tmp/tmp.QUEHpVSEXh/file/work/kf/key-0600.key (it must be e
+  DETECTED  M11-assess-opens-keyfile runtime phase 2 (launch and file access): FAIL: step assess-keyfile-0600 opened the key file /tmp/tmp.XY4tnBAlhi/file/work/kf/key-0600.key (it must be e
 
 ==> M12 assess-net-connect: the assessment crate opens a TCP connection (a crate the first source-scan list skipped)
   DETECTED  M12-assess-net-connect static  sovereignty: product_sources_contain_no_network_process_or_resolver_api
@@ -354,4 +363,28 @@ command: bash scripts/mutation-sovereignty.sh
   DETECTED  M16-research-lock      static  sovereignty: no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository
 
 mutation-sovereignty.sh: every expected detection occurred
+exit status: 0
+
+====================================================================================================
+7. Scanner-logic controls (mutation campaign on the scanners' own exclusion logic and workspace-member control)
+command: python3 -B -I scripts/mutation-sovereignty-scanner.py
+====================================================================================================
+baseline: the unmutated tests pass
+killed         S1  any predicate containing the word test counts as test-only
+killed         S2  all(..) needs every conjunct to be test-only
+killed         S3  any(..) needs only one test-only alternative
+killed         S4  string literals are not recognized
+killed         S5  line comments are not recognized
+killed         S6  character literals are not recognized
+killed         S7  newlines are dropped, so line numbers move
+killed         S8  any item after the attribute is treated as a module
+killed         S9  a brace on a later part of a `mod x;` line is accepted
+killed         S10 no attribute is ever test-only
+killed         S11 every cfg attribute is test-only
+killed         S12 a closing brace does not lower the depth
+killed         S13 raw strings are not recognized
+killed         S14 block comments do not nest
+killed         S15 a workspace member is left out of the scanned set
+killed         S16 a registry package is counted as built from this repository
+16 of 16 mutants killed
 exit status: 0

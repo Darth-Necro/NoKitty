@@ -4,7 +4,7 @@
 #            of the research record research/recovery-model/README.md. Cited by NK-LONG-003 and NK-LONG-016.
 # Produced   By an AI-assisted engineering session on 2026-12-09, the same session that wrote the model.
 #            No human watched or reviewed the run, and the run is NOT an independent reproduction.
-# Revision   5fd52e5006026ecf3250cd4cc17bb66c9d1107628b00dbd401a19e8d0a7b3216
+# Revision   d0bca5fa94088b53a6dc988ea700638de49df277facc32c08eae030708ed5a47
 #            Fresh `git clone` of the repository at that committed revision with no uncommitted change. The
 #            standalone crate had no build directory before the run (the capture script refuses to run
 #            otherwise), so the build is cold. Git state is recorded before and after the run.
@@ -19,33 +19,33 @@
 #
 # Captured output follows, not edited.
 ====================================================================================================
-revision: 5fd52e5006026ecf3250cd4cc17bb66c9d1107628b00dbd401a19e8d0a7b3216
+revision: d0bca5fa94088b53a6dc988ea700638de49df277facc32c08eae030708ed5a47
 tracked-file changes before the run: 0
 command:  bash research/recovery-model/tools/reproduce.sh
-started:  2026-12-09T08:01:41Z
+started:  2026-12-09T10:02:45Z
 
 ==> environment
 cargo 1.97.0 (c980f4866 2026-06-30)
 rustc 1.97.0 (2d8144b78 2026-07-07)
 Python 3.13.18
-5fd52e5006026ecf3250cd4cc17bb66c9d1107628b00dbd401a19e8d0a7b3216
+d0bca5fa94088b53a6dc988ea700638de49df277facc32c08eae030708ed5a47
 
 ==> build (locked, offline)
    Compiling nokitty-recovery-model v0.0.1 (/tmp/claude-0/s/652115636726/scratchpad/clone/research/recovery-model)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.98s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.12s
 
 ==> tests: unit, known answers, differential against the oracle, negative, command line
    Compiling nokitty-recovery-model v0.0.1 (/tmp/claude-0/s/652115636726/scratchpad/clone/research/recovery-model)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.88s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s
      Running unittests src/lib.rs (target/debug/deps/nokitty_recovery_model-2b376e8bbb61501e)
 
 running 7 tests
+test ratio::tests::arithmetic_is_exact ... ok
 test analysis::tests::combinations_enumerate_every_subset_once ... ok
 test ratio::tests::ordering_never_overflows ... ok
 test ratio::tests::decimal_expansion_truncates ... ok
-test ratio::tests::arithmetic_is_exact ... ok
-test ratio::tests::overflow_is_reported_not_wrapped ... ok
 test ratio::tests::reduces_and_rejects_a_zero_denominator ... ok
+test ratio::tests::overflow_is_reported_not_wrapped ... ok
 test ratio::tests::wide_multiplication_matches_known_values ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -59,16 +59,16 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/cli.rs (target/debug/deps/cli-5d4ece718afb68e6)
 
 running 10 tests
-test an_event_named_like_the_disagreement_marker_does_not_change_the_exit_status ... ok
 test a_file_named_like_the_disagreement_marker_does_not_change_the_exit_status ... ok
 test a_hostile_file_name_is_not_echoed_raw ... ok
+test an_event_named_like_the_disagreement_marker_does_not_change_the_exit_status ... ok
 test an_exact_answer_that_cannot_fit_is_refused_while_validating_and_exits_three ... ok
 test an_unreadable_or_invalid_scenario_exits_three ... ok
 test the_tool_does_not_modify_its_input ... ok
-test too_many_cut_sets_for_the_exact_method_exit_four_without_printing_a_number ... ok
 test reports_are_plain_ascii_without_control_characters ... ok
-test a_scenario_produces_the_golden_report ... ok
+test too_many_cut_sets_for_the_exact_method_exit_four_without_printing_a_number ... ok
 test usage_errors_exit_two_and_print_the_usage ... ok
+test a_scenario_produces_the_golden_report ... ok
 
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
@@ -78,35 +78,35 @@ running 2 tests
 test the_generator_exercises_every_gate_kind_and_both_sizes_of_tree ... ok
 test cut_sets_and_probabilities_agree_with_the_exhaustive_oracle ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.88s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.16s
 
      Running tests/known_answers.rs (target/debug/deps/known_answers-a65029c421b0016b)
 
 running 15 tests
-test a_certain_or_impossible_event_is_handled_exactly ... ok
 test and_of_independent_events_multiplies ... ok
-test birnbaum_importance_of_two_of_three_is_two_p_times_one_minus_p ... ok
-test building_a_model_cannot_create_a_cycle ... ok
 test a_shared_dependency_defeats_redundancy ... ok
-test either_beta_factor_member_lost_matches_the_hand_derivation ... ok
 test a_single_event_has_its_own_probability ... ok
+test a_certain_or_impossible_event_is_handled_exactly ... ok
+test building_a_model_cannot_create_a_cycle ... ok
 test k_equal_to_one_is_or_and_k_equal_to_n_is_and ... ok
-test or_of_independent_events_is_one_minus_the_product_of_complements ... ok
+test either_beta_factor_member_lost_matches_the_hand_derivation ... ok
+test birnbaum_importance_of_two_of_three_is_two_p_times_one_minus_p ... ok
 test the_beta_factor_marginal_is_the_documented_first_order_value ... ok
+test or_of_independent_events_is_one_minus_the_product_of_complements ... ok
 test the_beta_factor_pair_matches_the_hand_derivation ... ok
 test two_of_three_matches_the_binomial_formula ... ok
 test three_of_five_matches_the_binomial_formula ... ok
 test the_scenario_files_reproduce_the_hand_derived_values ... ok
 test three_of_six_at_the_largest_exact_size_matches_the_binomial_formula ... ok
 
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
 
      Running tests/local_only.rs (target/debug/deps/local_only-19e88e7d61c86741)
 
 running 4 tests
 test the_crate_is_a_standalone_workspace_and_not_a_product_member ... ok
-test the_crate_has_no_dependencies_of_any_kind ... ok
 test the_scan_detects_what_it_is_looking_for ... ok
+test the_crate_has_no_dependencies_of_any_kind ... ok
 test sources_use_no_network_process_environment_write_or_unsafe_api ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -114,19 +114,19 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/negative.rs (target/debug/deps/negative-34b0813f6021f935)
 
 running 13 tests
-test a_beta_group_needs_two_distinct_members_and_leaves_no_trace_when_refused ... ok
 test forward_references_and_cycles_cannot_be_written ... ok
-test an_exact_answer_that_does_not_fit_is_refused_not_rounded ... ok
+test a_beta_group_needs_two_distinct_members_and_leaves_no_trace_when_refused ... ok
 test a_model_without_a_top_or_with_unused_nodes_is_refused ... ok
+test an_exact_answer_that_does_not_fit_is_refused_not_rounded ... ok
 test hostile_text_in_a_scenario_cannot_reach_the_terminal_through_an_error ... ok
 test malformed_gates_are_refused ... ok
 test malformed_scenarios_are_refused_with_a_line_number ... ok
 test names_are_restricted_and_unique ... ok
 test more_than_the_event_limit_is_refused ... ok
 test probabilities_outside_zero_to_one_are_refused ... ok
+test scenario_size_limits_are_enforced ... ok
 test the_label_of_a_report_cannot_inject_terminal_sequences ... ok
 test too_many_cut_sets_for_the_exact_method_is_a_refusal_but_the_oracle_still_answers ... ok
-test scenario_size_limits_are_enforced ... ok
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -140,29 +140,31 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 ==> differential run statistics (prints the models checked)
 test cut_sets_and_probabilities_agree_with_the_exhaustive_oracle ... differential: models=3000 ie_checked=2934 ie_skipped_over_16_cut_sets=66 largest_cut_set_count=91 largest_event_count=9 max_exact_cut_sets=22
 test the_generator_exercises_every_gate_kind_and_both_sizes_of_tree ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.80s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.63s
 
 ==> lints and formatting
     Checking nokitty-recovery-model v0.0.1 (/tmp/claude-0/s/652115636726/scratchpad/clone/research/recovery-model)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
 
 ==> scenario reports are byte-identical to the committed reports
 identical: scenarios/archive-with-shared-site.txt
 identical: scenarios/beta-factor-pair.txt
 identical: scenarios/quorum-with-shared-provider.txt
+identical: scenarios/shared-registrar-quorum.txt
 identical: scenarios/three-of-five-custodians.txt
 
 ==> independent Python cross-check, including the live binary
 archive-with-shared-site: OK  P(top) = 1417903/25000000 = 0.056716120000  minimal cut sets: 4
 beta-factor-pair: OK  P(top) = 821/31250 = 0.026272000000  minimal cut sets: 2
 quorum-with-shared-provider: OK  P(top) = 17743/625000 = 0.028388800000  minimal cut sets: 11
+shared-registrar-quorum: OK  P(top) = 5004876047/500000000000 = 0.010009752094  minimal cut sets: 11
 three-of-five-custodians: OK  P(top) = 107/12500 = 0.008560000000  minimal cut sets: 10
-crosscheck: all 44 check groups passed over 4 scenarios
+crosscheck: all 55 check groups passed over 5 scenarios
 
 ==> negative control: the cross-check must reject a tampered report
 negative control: the tampered report was rejected for the expected reason
 
 reproduce.sh: all steps passed
 exit status: 0
-finished: 2026-12-09T08:02:04Z
+finished: 2026-12-09T10:03:08Z
 tracked-file changes after the run: 0

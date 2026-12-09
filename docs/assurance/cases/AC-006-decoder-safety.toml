@@ -103,12 +103,12 @@ reason = "The fuzz harnesses exist only on open pull request 16 and no fuzzing h
 id = "E7"
 kind = "record"
 ref = "docs/development/evidence/native-tests-openssl-3.5.10.txt"
-pin = "sha256:a120eac2875709edea06632f592ced65906b41d806072b5c5b4aa0098e1b90f0"
+pin = "sha256:816430941ccc7cd7813027883c349e64b51fc9f6c2003908054c3e685c275918"
 contains = "n12_der_non_minimal_lengths_trailing_and_truncated_through_import ... ok"
 
 [[evidence]]
 id = "E8"
 kind = "record"
 ref = "docs/development/evidence/native-tests-openssl-3.5.10.txt"
-pin = "sha256:a120eac2875709edea06632f592ced65906b41d806072b5c5b4aa0098e1b90f0"
+pin = "sha256:816430941ccc7cd7813027883c349e64b51fc9f6c2003908054c3e685c275918"
 contains = "malformed_der_and_pem_are_rejected_without_reaching_a_key ... ok"

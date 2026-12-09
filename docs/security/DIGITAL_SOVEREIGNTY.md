@@ -242,7 +242,9 @@ the workspace-member control of row 6) and requires a scanner test to fail for e
 M3, M4 and M11 show why the runtime layer exists: the static layer cannot see them. M5 shows the opposite limit: a raw `syscall(2)` passes the import-table test and the source scanner and is caught by the unsafe-confinement test and by the runtime layer. In the
 recorded campaign the unmutated copy passed everything, the 16 mutants produced 24 detections by the named
 layers, the 3 documented static gaps (M3, M4, M11) were each detected at runtime, and no expected detection was
-missed. The full output is in the evidence record.
+missed. The full output is in the evidence record. The run of `scripts/mutation-sovereignty-scanner.py` is section 7
+of the same record: all 16 scanner mutants (S1 to S16) were killed, and the file the script edits was restored byte
+for byte (the clone shows no tracked-file change afterwards).
 
 ### 8.1 Defects and blind spots found while building these checks
 

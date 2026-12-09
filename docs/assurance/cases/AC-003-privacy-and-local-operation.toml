@@ -122,7 +122,7 @@ ref = "crates/nokitty-cli/tests/sovereignty.rs::unsafe_code_is_confined_to_the_o
 id = "E7"
 kind = "record"
 ref = "docs/development/evidence/offline-verification-openssl-3.5.10.txt"
-pin = "sha256:ed43ba80d7b4234c72ecb4ff743b6026a26e7b731e6dda4d9e7d9a912956fde0"
+pin = "sha256:46ef2776c1c3caf4e1671fcc4beca24c2904a7c64fd886e3bddaed997dd6bf01"
 contains = "verify-offline.sh: all 6 phases passed"
 
 [[evidence]]
@@ -134,7 +134,7 @@ ref = "scripts/verify-offline.sh"
 id = "E9"
 kind = "record"
 ref = "docs/development/evidence/offline-verification-openssl-3.5.10.txt"
-pin = "sha256:ed43ba80d7b4234c72ecb4ff743b6026a26e7b731e6dda4d9e7d9a912956fde0"
+pin = "sha256:46ef2776c1c3caf4e1671fcc4beca24c2904a7c64fd886e3bddaed997dd6bf01"
 contains = "mutation-sovereignty.sh: every expected detection occurred"
 
 [[evidence]]
