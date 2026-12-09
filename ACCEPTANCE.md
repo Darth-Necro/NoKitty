@@ -479,3 +479,17 @@ The variant list is checked against the `ErrorKind` declaration, and exit codes 
 | B18 | Same, after changing `ProviderMismatch`'s Exit cell in `ERROR_CONTRACT.md` from 9 to 8 (restored; `git diff` empty) | nonzero (output piped) | `exit_codes_match_error_contract_and_getting_started` panicked; `2 passed; 1 failed` |
 | B19 | `cargo clippy --locked -p nokitty --all-targets -- -D warnings` | 0 | no warnings |
 | B20 | `bash scripts/verify.sh` | 0 | 187 passed, 65 ignored |
+
+## Benchmark record (2026-12-09)
+
+`verification/nokitty-bench` (standalone workspace, criterion =0.8.2, own `Cargo.lock`; the root
+`Cargo.lock` is unchanged). Medians and the machine description are in
+`verification/nokitty-bench/RESULTS.md`.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| B21 | `OPENSSL_DIR=<3.5.10> LD_LIBRARY_PATH=<3.5.10>/lib cargo bench --locked` (in `verification/nokitty-bench`) | 0 | 16 benchmarks measured; medians in RESULTS.md |
+| B22 | Same, `-- --test` | 0 | every benchmark `Success` |
+| B23 | `cargo deny --manifest-path verification/nokitty-bench/Cargo.toml --locked check licenses bans sources advisories` | 0 | `advisories ok, bans ok, licenses ok, sources ok` (first run: `bans FAILED`, wildcard path dependencies; fixed by adding `version = "0.1.0"`) |
+| B24 | `cargo clippy --locked --manifest-path verification/nokitty-bench/Cargo.toml --benches -- -D warnings`; `cargo fmt --manifest-path verification/nokitty-bench/Cargo.toml --check` | 0, 0 | no warnings; formatted |
+| B25 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |

@@ -5,7 +5,8 @@
 #             the decoders; long on the weekly schedule. Crashes are uploaded as artifacts.
 # - miri:     every nokitty-core test under Miri (undefined behavior in safe code and in std usage).
 # - asan:     the OpenSSL provider, facade and CLI tests under AddressSanitizer against a real
-#             OpenSSL 3.5.10, covering the FFI boundary (UNSAFE_INVENTORY.md, NK-PROV-014).
+#             OpenSSL 3.5.10, covering the FFI boundary (UNSAFE_INVENTORY.md, NK-PROV-014). The same
+#             job builds verification/nokitty-bench and runs each benchmark once (no measurement).
 # - tsan:     the provider and facade tests, including the multi-threaded stress tests, under
 #             ThreadSanitizer with a rebuilt std and a TSan-instrumented OpenSSL 3.5.10 (NK-PROV-014).
 # - public-api: the public API of nokitty and nokitty-core compared with the snapshots in api/
@@ -150,6 +151,14 @@ jobs:
         run: |
           export OPENSSL_DIR="$HOME/nokitty-prefix/openssl-$OPENSSL_VERSION"
           bash scripts/ci-asan.sh
+
+      # Not a measurement: criterion's --test mode runs every benchmark once, so the bench crate keeps
+      # building and its facade and provider paths keep working. Numbers are taken locally (RESULTS.md).
+      - name: Benchmarks build and run once (verification/nokitty-bench)
+        run: |
+          export OPENSSL_DIR="$HOME/nokitty-prefix/openssl-$OPENSSL_VERSION"
+          export LD_LIBRARY_PATH="$OPENSSL_DIR/lib"
+          cargo bench --locked --manifest-path verification/nokitty-bench/Cargo.toml -- --test
 
 
   tsan:

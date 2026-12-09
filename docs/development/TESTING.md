@@ -21,6 +21,8 @@ governed by `docs/security/SECURITY_CLAIMS.md` §3.
 | AddressSanitizer | No Rust-side memory errors or leaks across the OpenSSL FFI boundary | `scripts/ci-asan.sh` | `OPENSSL_DIR=<prefix> bash scripts/ci-asan.sh` | `Assurance` |
 | ThreadSanitizer | No data race reported across the OpenSSL FFI boundary for the tests that run, including multi-threaded stress tests on one shared `Context`; std rebuilt and libcrypto instrumented | `scripts/ci-tsan.sh`, `crates/nokitty/tests/concurrency.rs`, `scripts/tsan-suppressions.txt` | `OPENSSL_DIR=<TSan-instrumented prefix> bash scripts/ci-tsan.sh` | `Assurance` |
 | Public API snapshot | The public API of `nokitty` and `nokitty-core` changes only together with a reviewed snapshot in `api/` | `api/`, `scripts/check-public-api.sh` | `bash scripts/check-public-api.sh` | `Assurance` |
+| Error-contract completeness | Every `ErrorKind` is provoked through the facade or reserved with a reason; exit codes match `ERROR_CONTRACT.md` and `GETTING_STARTED.md` | `crates/nokitty/src/tests/error_contract.rs` | `cargo test --locked -p nokitty --lib error_contract` | `CI` |
+| Benchmarks (not a gate) | Facade overhead against direct provider calls; CI only checks that every benchmark runs once | `verification/nokitty-bench/` | `cargo bench --locked --manifest-path verification/nokitty-bench/Cargo.toml` | `Assurance` (`--test` mode) |
 | Coverage | Line coverage, including provider tests (reported, not gated) | — | `cargo llvm-cov --workspace -- --include-ignored` | `Assurance` |
 | Installed binary | `cargo install` result performs real sign, verify and KEM workflows with correct exit codes | `scripts/verify-install.sh` | `bash scripts/verify-install.sh` | native jobs |
 

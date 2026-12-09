@@ -15,6 +15,11 @@ release has been published; every entry below is on `main` and unreleased.
 - Concurrent provider initialization raced inside libcrypto's `default` provider load. Loads and
   unloads are now serialized (T-4).
 
+### Added (2026-12-09, benchmarks)
+
+- `verification/nokitty-bench`: criterion benchmarks of the facade against direct provider calls, with
+  recorded local results; the ASan job runs each benchmark once.
+
 ### Added (2026-12-09, error contract)
 
 - `crates/nokitty/src/tests/error_contract.rs`: every `ErrorKind` is provoked through the facade or
