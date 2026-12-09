@@ -173,8 +173,8 @@ pub struct OpenSslProvider {
 }
 
 impl OpenSslProvider {
-    /// Initialize: check the runtime version, create a private library context with only the default
-    /// provider, verify seed retention, run self-tests, and record only capabilities that passed.
+    /// Initialize: check the runtime version, obtain the process-wide private library context with only
+    /// the default provider (created on first use, never freed; see `ffi::LibCtx::shared`), verify seed retention, run self-tests, and record only capabilities that passed.
     ///
     /// # Errors
     /// `ProviderVersionRejected` if the runtime version is outside the accepted ranges;
@@ -189,7 +189,7 @@ impl OpenSslProvider {
                 "OpenSSL runtime version not accepted",
             ));
         }
-        let lib = LibCtx::new()?;
+        let lib = LibCtx::shared()?;
         let mut p = OpenSslProvider {
             lib,
             identity: ProviderIdentity {

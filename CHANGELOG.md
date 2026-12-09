@@ -7,6 +7,21 @@ release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Fixed (2026-12-09, thread safety)
+
+- The OpenSSL provider leaked the per-thread DRBGs of every worker thread that outlived the provider's
+  library context (about 5.9 KB per thread). The provider now uses one process-wide private library
+  context that is never freed (`UNSAFE_INVENTORY.md` T-3).
+- Concurrent provider initialization raced inside libcrypto's `default` provider load. Loads and
+  unloads are now serialized (T-4).
+
+### Added (2026-12-09, thread safety)
+
+- `crates/nokitty/tests/concurrency.rs`: multi-threaded tests on one shared `Context`, mandatory in
+  the native job.
+- `scripts/ci-tsan.sh`, `scripts/tsan-suppressions.txt` and a `tsan` job in `assurance.yml`;
+  `scripts/ci-build-openssl.sh` accepts `CONFIGURE_EXTRA`.
+
 ### Added
 
 - **`nokitty-core`**: the algorithm registry, policy engine with named `default` and `strict`

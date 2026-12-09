@@ -388,3 +388,30 @@ computed the first subidentifier without overflow checking (property test, A5). 
 
 Not done here: macOS and the new `Assurance` workflow have never run in CI. The `native-macos`
 job is non-blocking until it does.
+
+## Thread-safety verification record (2026-12-09, NK-PROV-014)
+
+Environment: Linux x86-64; `rustc 1.97.0`; `rustc 1.102.0-nightly (61893d563 2026-12-04)`
+(`nightly-2026-12-05`, LLVM 23.1.7) for the sanitizers; OpenSSL 3.5.10 built by
+`scripts/ci-build-openssl.sh` (SHA-256 and OpenPGP verified), once plain and once with
+`CC=clang` (Ubuntu clang 18.1.3) and `CONFIGURE_EXTRA="-fsanitize=thread -g -O1"`. Local results on the
+working tree of this change; CI results are not claimed until a run on the pushed commit exists.
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| B1 | `bash scripts/verify.sh` | 0 | 184 passed, 64 ignored (the OpenSSL-runtime tests); fmt, clippy `-D warnings`, doc, check-docs, provenance pass |
+| B2 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 234 tests passed, 0 ignored`, including the three new mandatory concurrency tests |
+| B3 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | nokitty-core, nokitty-openssl, nokitty, nokitty-cli pass under ASan with leak detection. Before the T-3 fix, `worker_threads_may_exit_after_the_context_is_dropped` aborted: `SUMMARY: AddressSanitizer: 23565 byte(s) leaked in 101 allocation(s)` |
+| B4 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10 TSan> bash scripts/ci-tsan.sh` | 0 | 89 passed, 0 ignored (nokitty-openssl 20, nokitty 69), std rebuilt with `-Zbuild-std`, libcrypto instrumented. `Matched 1 suppressions: 1 race:init_thread_deregister` (S-2, T-5). Earlier runs on the same tree before the fixes reported races in `ossl_prov_bio_from_dispatch` (T-4) and `CRYPTO_malloc` `allow_customize` (gone after the T-4 fix) |
+
+Findings (details in `docs/security/UNSAFE_INVENTORY.md`):
+
+- T-3 (defect, fixed): per-provider `OSSL_LIB_CTX` freed while worker threads lived, leaking their
+  DRBGs. Regression test `worker_threads_may_exit_after_the_context_is_dropped` (mandatory).
+- T-4 (defect, fixed): concurrent `default` provider loads race on libcrypto globals. Loads are now
+  serialized. Regression: the parallel `ffi::tests` under `scripts/ci-tsan.sh`.
+- T-5 (OpenSSL 3.5.10 defect in `crypto/initthread.c`): not reachable through the provider after T-3;
+  suppressed by function name for the two unit tests that free contexts.
+- T-1, T-2: two `unsafe impl` rest on general guidance in openssl-threads(7), recorded.
+
+Not verified: OpenSSL 4.0/4.1 under TSan, any platform other than Linux x86-64, `nokitty-oqs`.
