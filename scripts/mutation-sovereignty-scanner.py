@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Mutation check for the test-module exclusion in crates/nokitty-cli/tests/sovereignty.rs.
+"""Mutation check for the scanner logic in crates/nokitty-cli/tests/sovereignty.rs: the test-module exclusion
+(S1 to S14) and the workspace-member control (S15, S16).
 
 The source scanners of the sovereignty tests skip inline test modules (`#[cfg(test)] mod tests { .. }`), because a
 unit test may launch a helper such as `mkfifo` and that is not product behaviour. The exclusion is also the one
@@ -28,10 +29,11 @@ TESTS = [
     "the_source_scanner",
     "product_sources",
     "the_assessment_crate",
+    "every_reviewed_workspace_crate",
 ]
 
-# (name, text that must occur exactly once, replacement). The names S1 to S14 are not the M1 to M16 of
-# scripts/mutation-sovereignty.sh, which mutate product code; these mutate the scanner's own exclusion logic.
+# (name, text that must occur exactly once, replacement). The names S1 to S16 are not the M1 to M16 of
+# scripts/mutation-sovereignty.sh, which mutate product code; these mutate the scanners' own logic.
 MUTANTS = [
     ("S1  any predicate containing the word test counts as test-only",
      'if p == "test" {\n        return true;\n    }',
@@ -75,6 +77,12 @@ MUTANTS = [
     ("S14 block comments do not nest",
      "                        nest += 1;\n                        i += 2;",
      "                        i += 2;"),
+    ("S15 a workspace member is left out of the scanned set",
+     ".filter(|l| !l.is_empty() && !l.starts_with('#'))\n        .map(|member| {",
+     ".filter(|l| !l.is_empty() && !l.starts_with('#') && !l.ends_with(\"nokitty-assess\"))\n        .map(|member| {"),
+    ("S16 a registry package is counted as built from this repository",
+     "            } else if line.starts_with(\"source = \") {\n                sourced = true;",
+     "            } else if line.starts_with(\"source = \") {\n                sourced = false;"),
 ]
 
 

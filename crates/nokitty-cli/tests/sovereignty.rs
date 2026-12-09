@@ -625,11 +625,29 @@ fn scan_source(text: &str) -> Vec<(usize, &'static str)> {
     hits
 }
 
-/// The `src` directory of every workspace member, read from the root manifest. A crate added to the workspace
-/// is scanned without anyone remembering to list it here: the first version of these tests named four crates
-/// by hand and silently skipped `nokitty-assess` when it was merged (`every_reviewed_workspace_crate_is_source_scanned`
-/// is the control for that).
-fn product_source_dirs() -> Vec<PathBuf> {
+/// The package name declared in a crate manifest: the first `name = "..."` line of the `[package]` table.
+fn package_name(manifest: &str) -> String {
+    let package = manifest
+        .split("[package]")
+        .nth(1)
+        .expect("a [package] table");
+    package
+        .lines()
+        .map(str::trim)
+        .take_while(|l| !l.starts_with('['))
+        .find_map(|l| l.strip_prefix("name = "))
+        .expect("a package name")
+        .trim_matches('"')
+        .to_owned()
+}
+
+/// `(package name, src directory)` of every workspace member, read from the root manifest and from each member's
+/// own manifest. A crate added to the workspace is scanned without anyone remembering to list it here: the first
+/// version of these tests named four crates by hand and silently skipped `nokitty-assess` when it was merged
+/// (`every_reviewed_workspace_crate_is_source_scanned` is the control for that). The directory is whatever the
+/// manifest says (`crates/...`, `verification/...`): the first version of that control assumed `crates/<name>`,
+/// which a merge of the open assurance pull requests (members under `verification/`) would have broken.
+fn product_crates() -> Vec<(String, PathBuf)> {
     let manifest = read("Cargo.toml");
     let start = manifest
         .find("members = [")
@@ -643,25 +661,63 @@ fn product_source_dirs() -> Vec<PathBuf> {
         .lines()
         .map(|l| l.trim().trim_end_matches(',').trim_matches('"'))
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .map(|member| root().join(member).join("src"))
+        .map(|member| {
+            let name = package_name(&read(&format!("{member}/Cargo.toml")));
+            (name, root().join(member).join("src"))
+        })
         .collect()
+}
+
+/// The `src` directory of every workspace member.
+fn product_source_dirs() -> Vec<PathBuf> {
+    product_crates().into_iter().map(|(_, dir)| dir).collect()
+}
+
+/// Names of the packages a lock text records without a `source`: the crates built from this repository
+/// (workspace members and path dependencies), as opposed to registry packages.
+fn path_packages(lock: &str) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for block in lock.split("[[package]]").skip(1) {
+        let mut name = None;
+        let mut sourced = false;
+        for line in block.lines().map(str::trim) {
+            if let Some(v) = line.strip_prefix("name = ") {
+                name = Some(v.trim_matches('"').to_owned());
+            } else if line.starts_with("source = ") {
+                sourced = true;
+            }
+        }
+        if !sourced {
+            out.insert(name.expect("package without a name"));
+        }
+    }
+    out
 }
 
 #[test]
 fn every_reviewed_workspace_crate_is_source_scanned() {
-    let dirs = product_source_dirs();
-    for name in REVIEWED_UNIVERSE {
-        // `nokitty-oqs` is the research provider: outside the workspace, with its own lock, and reachable only
-        // through the non-default `research-oqs` feature (NK-INV-004, H-5, H-6).
-        if name.starts_with("nokitty") && name != "nokitty-oqs" {
-            let want = root().join("crates").join(name).join("src");
-            assert!(
-                dirs.contains(&want),
-                "{name} is in the reviewed universe but its sources are not scanned"
-            );
-        }
+    let members = product_crates();
+    let scanned: BTreeSet<&str> = members.iter().map(|(name, _)| name.as_str()).collect();
+    // `nokitty-oqs` is the research provider: outside the workspace, with its own lock, and reachable only
+    // through the non-default `research-oqs` feature (NK-INV-004, H-5, H-6).
+    let mut built = path_packages(&read("Cargo.lock"));
+    assert!(
+        built.remove("nokitty-oqs"),
+        "the research provider is no longer a path package of the workspace lock; update this control"
+    );
+    let built: BTreeSet<&str> = built.iter().map(String::as_str).collect();
+    assert_eq!(
+        built, scanned,
+        "the crates the lock builds from this repository (left) and the workspace members whose sources the \
+         scans read (right) differ"
+    );
+    for name in &scanned {
+        assert!(
+            REVIEWED_UNIVERSE.contains(name),
+            "{name} is a workspace member but not in the reviewed universe"
+        );
     }
-    for dir in &dirs {
+    for (_, dir) in &members {
         assert!(
             dir.is_dir(),
             "{} is a workspace member without a src directory",
@@ -669,9 +725,9 @@ fn every_reviewed_workspace_crate_is_source_scanned() {
         );
     }
     assert!(
-        dirs.len() >= 5,
+        members.len() >= 5,
         "only {} workspace members found",
-        dirs.len()
+        members.len()
     );
 }
 
