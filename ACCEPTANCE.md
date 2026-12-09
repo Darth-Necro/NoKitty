@@ -672,3 +672,16 @@ returned `HTTP 403 Resource not accessible by integration`. The session's token 
 workflows. GitHub also lists dispatchable workflows from the default branch, which is not `main` (B-1).
 Status: BLOCKED_EXTERNAL. The owner must dispatch `Release` with `dry_run` true once the workflow is on
 the default branch.
+
+## Developer documentation and examples record (2026-12-09, Part 2 item 7)
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C40 | `cargo clippy -p nokitty --examples --locked -- -D warnings` | 0 | no warnings (examples allow `clippy::print_stdout` only) |
+| C41 | `OPENSSL_DIR=<3.5.10> LD_LIBRARY_PATH=<3.5.10>/lib cargo run -q -p nokitty --locked --example <e>`, each of the four | 0 each | `ML-DSA-65 signature of 3309 bytes verified`; `tampered message: InvalidSignature (exit code 3)`; `ML-KEM-768: 1088-byte ciphertext, shared secrets match`; `short ciphertext: InvalidInputLength`; `wrong AAD: AuthenticationFailed`; `changed tag: AuthenticationFailed`; `sign: PolicyDenied, CLI exit code 5: operation denied by policy`; `ML-DSA-87 sign and verify still allowed` |
+| C42 | `cargo test -p nokitty --doc --locked` | 0 | `12 passed` (new: 9 compile-only `no_run` doctests, which need the provider, and 3 executed: `Digest::output_len`, `ContextBuilder::build`, `policy::Builtin::from_name`) plus the 11 existing compile-fail doctests |
+| C43 | `RUSTDOCFLAGS="-D warnings" cargo doc -p nokitty --no-deps --locked` | 0 | crate guide renders with no warnings |
+
+The `no_run` doctests are compiled but not executed. The behavior they show is executed by the examples
+(C41) and by the existing native tests. `scripts/ci-provider-openssl.sh` now runs the four examples, so
+every native CI job executes them.

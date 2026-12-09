@@ -22,6 +22,10 @@ step cargo test -p nokitty-openssl --locked -- --include-ignored
 # Facade and CLI against the real provider: enforcement path, negative tests, `openssl` CLI interop.
 step cargo test -p nokitty --locked -- --include-ignored
 step cargo test -p nokitty-cli --locked -- --include-ignored
+# The facade examples (crates/nokitty/examples) need OpenSSL >= 3.5 at runtime, so they run here.
+for ex in mldsa_sign_verify mlkem_roundtrip aes_gcm_seal_open custom_policy_deny; do
+  step cargo run -p nokitty --locked --example "$ex"
+done
 # Fail on false green: every test in scripts/mandatory-tests.txt must have run and passed.
 sync; sleep 1
 step bash scripts/check-mandatory-tests.sh "$log"

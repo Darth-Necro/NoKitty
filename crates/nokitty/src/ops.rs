@@ -154,6 +154,25 @@ impl Context {
 // ------------------------------------------------------------------------------------------ signatures
 
 /// Signature operations.
+///
+/// # Examples
+///
+/// ```no_run
+/// # use nokitty::{Algorithm, Context, openssl_provider, policy::Builtin};
+/// # fn main() -> Result<(), nokitty::Error> {
+/// let ctx = Context::builder()
+///     .policy(Builtin::Default)
+///     .provider(openssl_provider()?)
+///     .build()?;
+/// use nokitty::SignatureContext;
+/// let sig = ctx.signature();
+/// let pair = sig.generate(Algorithm::MlDsa65)?;
+/// let context = SignatureContext::new(b"my-protocol v1")?;
+/// let s = sig.sign(&pair.signing, b"message", &context)?;
+/// sig.verify(Algorithm::MlDsa65, &pair.verifying, b"message", &context, &s)?;
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Debug)]
 pub struct Signatures<'a>(&'a Context);
 
@@ -398,6 +417,24 @@ impl Signatures<'_> {
 // ------------------------------------------------------------------------------------------------- KEM
 
 /// KEM operations.
+///
+/// # Examples
+///
+/// ```no_run
+/// # use nokitty::{Algorithm, Context, openssl_provider, policy::Builtin};
+/// # fn main() -> Result<(), nokitty::Error> {
+/// let ctx = Context::builder()
+///     .policy(Builtin::Default)
+///     .provider(openssl_provider()?)
+///     .build()?;
+/// let kem = ctx.kem();
+/// let receiver = kem.generate(Algorithm::MlKem768)?;
+/// let (ciphertext, sender_secret) = kem.encapsulate(&receiver.encapsulation)?;
+/// let receiver_secret = kem.decapsulate(&receiver.decapsulation, &ciphertext)?;
+/// assert_eq!(sender_secret.expose_secret(), receiver_secret.expose_secret());
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Debug)]
 pub struct Kem<'a>(&'a Context);
 
@@ -611,6 +648,24 @@ impl Kem<'_> {
 
 /// AES-256-GCM operations. There is no nonce parameter: the provider draws a fresh random 96-bit nonce per
 /// seal, and the key's invocation budget is reserved first.
+///
+/// # Examples
+///
+/// ```no_run
+/// # use nokitty::{Algorithm, Context, openssl_provider, policy::Builtin};
+/// # fn main() -> Result<(), nokitty::Error> {
+/// let ctx = Context::builder()
+///     .policy(Builtin::Default)
+///     .provider(openssl_provider()?)
+///     .build()?;
+/// let aead = ctx.aead();
+/// let key = aead.generate_key()?;
+/// let sealed = aead.seal(&key, b"header", b"plaintext")?;
+/// let opened = aead.open(&key, &sealed, b"header")?;
+/// assert_eq!(opened.expose_secret().as_slice(), b"plaintext");
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Debug)]
 pub struct Aead<'a>(&'a Context);
 
@@ -741,6 +796,32 @@ impl Aead<'_> {
 // ------------------------------------------------------------------------------------------------- KDF
 
 /// HKDF operations (`KEY_DERIVATION.md`).
+///
+/// # Examples
+///
+/// ```no_run
+/// # use nokitty::{Algorithm, Context, openssl_provider, policy::Builtin};
+/// # fn main() -> Result<(), nokitty::Error> {
+/// let ctx = Context::builder()
+///     .policy(Builtin::Default)
+///     .provider(openssl_provider()?)
+///     .build()?;
+/// use nokitty::InfoFields;
+/// // Turn a fresh ML-KEM shared secret into an AES-256-GCM key bound to its purpose.
+/// let kem = ctx.kem();
+/// let pair = kem.generate(Algorithm::MlKem768)?;
+/// let (_ciphertext, secret) = kem.encapsulate(&pair.encapsulation)?;
+/// let fields = InfoFields {
+///     purpose: "nokitty.aead-key.v1",
+///     algorithms: &[Algorithm::MlKem768, Algorithm::Aes256Gcm],
+///     protocol_version: 1,
+///     output_len: 32,
+///     context: b"example",
+/// };
+/// let key = ctx.kdf().derive_aead_key(Algorithm::HkdfSha256, secret, None, &fields)?;
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Debug)]
 pub struct Kdf<'a>(&'a Context);
 
@@ -834,12 +915,39 @@ impl Kdf<'_> {
 // --------------------------------------------------------------------------------------------- digests
 
 /// Digest operations.
+///
+/// # Examples
+///
+/// ```no_run
+/// # use nokitty::{Algorithm, Context, openssl_provider, policy::Builtin};
+/// # fn main() -> Result<(), nokitty::Error> {
+/// let ctx = Context::builder()
+///     .policy(Builtin::Default)
+///     .provider(openssl_provider()?)
+///     .build()?;
+/// let digest = ctx.digest().hash(Algorithm::Sha3_256, b"abc")?;
+/// assert_eq!(digest.len(), 32);
+/// let mut h = ctx.digest().hasher(Algorithm::Shake256)?;
+/// h.update(b"abc")?;
+/// let out = h.finish_xof(64)?;
+/// assert_eq!(out.len(), 64);
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Debug)]
 pub struct Digest<'a>(&'a Context);
 
 impl Digest<'_> {
     /// Natural output length in bytes for a fixed-output hash.
     #[must_use]
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use nokitty::{Algorithm, Digest};
+    /// assert_eq!(Digest::output_len(Algorithm::Sha256), Some(32));
+    /// assert_eq!(Digest::output_len(Algorithm::Shake256), None);
+    /// ```
     pub fn output_len(alg: Algorithm) -> Option<usize> {
         match alg {
             Algorithm::Sha256 | Algorithm::Sha3_256 => Some(32),

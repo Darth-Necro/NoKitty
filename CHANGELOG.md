@@ -7,6 +7,14 @@ release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Added (2026-12-09, developer documentation)
+
+- `crates/nokitty/examples/`: `mldsa_sign_verify`, `mlkem_roundtrip`, `aes_gcm_seal_open`,
+  `custom_policy_deny`; the native CI jobs run them.
+- A crate-level guide in `nokitty` (the `Context`, the policy grant model, error handling) and doctests
+  on the operation groups, `Context::builder`, `ContextBuilder::build`, `Digest::output_len`,
+  `policy::Builtin::from_name` and `openssl_provider`.
+
 ### Added (2026-12-09, release pipeline, not used)
 
 - `.github/workflows/release.yml`: on a `v*` tag or a manual dispatch (`dry_run` defaults to true),
