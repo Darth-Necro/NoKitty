@@ -391,7 +391,7 @@ key-file finding was first classed `confirmed-weakness` although the file conten
 | NK-DEF-003 | Prioritized, justified plan | `DEFENSIVE_PLAN.md` §2, `ASSESSMENT.md` §8 | IMPLEMENTED | Agent 01 area |
 | NK-DEF-004 | Local read-only assessment implemented and verified | D1, D2, D3; `inspection_never_modifies_its_inputs` | VERIFIED_LOCAL | Agent 01 area |
 | NK-DEF-005 | Findings carry id, evidence, confidence, explanation, remediation | D2 (`json_is_well_formed_and_stable`) | VERIFIED_LOCAL | Agent 01 area |
-| NK-DEF-006 | Inputs bounded and negative-tested | D2 (bounds, symlink, truncation and bit-flip tests). **Gap:** no fuzz target | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-006 | Inputs bounded and negative-tested | D2 (bounds, symlink, truncation and bit-flip tests); `a_fifo_or_a_device_is_refused_without_blocking_in_open` (finding F-012 of `docs/development/MATURITY_FRAMEWORK.md`: the file type was checked after `open`, so a FIFO blocked the process; corrected, evidence in `docs/development/evidence/`). **Gaps:** no fuzz target; a path swapped for a FIFO between `lstat` and `open` can still block | VERIFIED_LOCAL | Agent 01 area |
 | NK-DEF-007 | Sensitive data excluded from default reports | D2 (privacy tests); `ASSESSMENT_PRIVACY.md` | VERIFIED_LOCAL | Agent 01 area |
 | NK-DEF-008 | PQ methodology standards-based and reproducible | `ASSESSMENT.md` §5. **Gap:** NIST IR 8547 primary text unread; citations unverified against primary sources | IN_PROGRESS | Agent 01 area |
 | NK-DEF-009 | PQ assessment executable and tested | D2 (`pq::tests`, certificate tests); classification only | VERIFIED_LOCAL | Agent 01 area |
