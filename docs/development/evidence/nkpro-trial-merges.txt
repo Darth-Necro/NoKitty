@@ -1,0 +1,31 @@
+Trial merges between the heads of the concurrent lanes (git merge-tree, nothing touched)
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed.
+P is pinned to its last code commit 1669205c075b. The commit that adds this document changes only files under docs/development; a run with that commit gave the same matrix (not recorded separately).
+
+date (UTC): 2026-12-09T08:01:17Z
+git: git version 2.43.0
+
+heads:
+  P     1669205c075b                                     1669205c075b
+  main  origin/main                                      83b8526978fa
+  A     origin/claude/affectionate-volta-5lnhi1          2fda26f7d50c
+  C     origin/claude/ecstatic-hamilton-m7veap           b1175eac3a64
+  D     origin/claude/gracious-johnson-ob2jel            b879038d3b02
+
+relation of each head to main (commits only on main, commits only on the head):
+  P   0 8
+  A   0 17
+  C   0 13
+  D   3 17
+
+pairs: $ git merge-tree --write-tree --name-only <first> <second>   (exit 0 = clean, 1 = conflicts)
+  P + main  exit=0
+  P + A     exit=1  conflicting: CHANGELOG.md
+  P + C     exit=0
+  P + D     exit=1  conflicting: ACCEPTANCE.md CHANGELOG.md Cargo.lock README.md docs/architecture/SUBSYSTEMS.md docs/security/SECURITY_LIMITATIONS.md scripts/check-docs.sh
+  main + A  exit=0
+  main + C  exit=0
+  main + D  exit=1  conflicting: ACCEPTANCE.md CHANGELOG.md Cargo.lock README.md docs/architecture/SUBSYSTEMS.md docs/security/SECURITY_LIMITATIONS.md scripts/check-docs.sh
+  A + C     exit=1  conflicting: ACCEPTANCE.md
+  A + D     exit=1  conflicting: ACCEPTANCE.md CHANGELOG.md Cargo.lock
+  C + D     exit=1  conflicting: ACCEPTANCE.md CHANGELOG.md Cargo.lock README.md docs/architecture/SUBSYSTEMS.md docs/security/SECURITY_LIMITATIONS.md scripts/check-docs.sh

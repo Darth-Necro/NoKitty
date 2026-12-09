@@ -1,0 +1,128 @@
+Local re-run of lane B's failing CI job script at its head (finding F-011)
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed.
+
+worktree revision: a0a133154aec3641fed4d5f452e8d2145571c0ab652ec2416d10956f29ffe696
+command: bash scripts/ci-provider-openssl.sh   (OPENSSL_DIR=/tmp/claude-0/s/307801912563/scratchpad/prefix/openssl-3.5.10)
+started: 2026-12-09T06:54:35Z
+running 7 tests
+test hkdf_binds_purpose_and_digests_match_known_answers ... ok
+test aead_round_trip_and_tamper_suite_is_uniform ... ok
+test kem_round_trip_and_implicit_rejection_and_length_checks ... ok
+test malformed_der_and_pem_are_rejected_without_reaching_a_key ... ok
+test signing_keys_round_trip_through_spki_pkcs8_and_pem ... ok
+test signatures_round_trip_and_reject_every_mutation ... ok
+test policy_denied_algorithms_cannot_be_generated_or_imported ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests nokitty
+
+running 11 tests
+test crates/nokitty/src/keys.rs - keys (line 33) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 26) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 21) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 16) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 45) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 39) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 54) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 58) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 62) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys::KemSharedSecret (line 294) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys::KemSharedSecret (line 299) - compile fail ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+==> cargo test -p nokitty-cli --locked -- --include-ignored
+   Compiling nokitty-assess v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-B/crates/nokitty-assess)
+   Compiling nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-B/crates/nokitty)
+   Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-B/crates/nokitty-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-laneB/debug/deps/nokitty_cli-273b1a901924f4c3)
+
+running 8 tests
+test tests::help_short_and_long_succeed ... ok
+test tests::control_characters_in_arguments_are_escaped ... ok
+test tests::help_declares_identity_and_maturity ... ok
+test tests::leading_unknown_argument_wins_over_later_valid_flag ... ok
+test tests::no_arguments_prints_help_and_succeeds ... ok
+test tests::version_short_and_long_succeed ... ok
+test tests::unknown_argument_is_a_usage_error ... ok
+test tests::version_text_matches_manifest_version ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/tmp/claude-0/s/307801912563/scratchpad/target-laneB/debug/deps/nokitty-8a0c5f9528b7b334)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/assess_cli.rs (/tmp/claude-0/s/307801912563/scratchpad/target-laneB/debug/deps/assess_cli-d6d9c29d0dd501b7)
+
+running 6 tests
+test help_lists_the_command ... ok
+test unreadable_target_is_incomplete_not_clean ... ok
+test expired_certificate_is_judged_against_the_supplied_time ... ok
+test clean_certificate_exits_zero ... ok
+test usage_errors_exit_two ... ok
+test weak_certificate_exits_twenty_and_json_is_selectable ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli.rs (/tmp/claude-0/s/307801912563/scratchpad/target-laneB/debug/deps/cli-83b4676e32d8983c)
+
+running 9 tests
+test help_declares_experimental_maturity_and_no_review ... ok
+test help_exits_zero_and_declares_identity ... ok
+test positional_argument_is_rejected ... ok
+test no_arguments_prints_help_and_exits_zero ... ok
+test unknown_argument_before_valid_flag_is_rejected ... ok
+test unknown_flag_exits_with_usage_status ... ok
+test version_prints_crate_version_and_exits_zero ... ok
+test short_help_matches_long_help ... ok
+test short_version_matches_long_version ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/exit_codes.rs (/tmp/claude-0/s/307801912563/scratchpad/target-laneB/debug/deps/exit_codes-b51b8d4d3b9b34a6)
+
+running 3 tests
+test policy_show_prints_the_named_defaults ... ok
+test hash_command_reproduces_the_authoritative_digests_from_a_file_and_stdin ... ok
+test every_documented_exit_status_that_the_cli_can_produce ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/interop.rs (/tmp/claude-0/s/307801912563/scratchpad/target-laneB/debug/deps/interop-8e566d64e42e5f31)
+
+running 4 tests
+test ml_dsa_87_interop ... ok
+test ml_dsa_65_interop ... ok
+test ml_kem_768_interop ... ok
+test ml_kem_1024_interop ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/release_features.rs (/tmp/claude-0/s/307801912563/scratchpad/target-laneB/debug/deps/release_features-510bdd26b8c4f4db)
+
+running 3 tests
+test the_cli_binary_does_not_link_liboqs ... ok
+test the_check_sees_kat_internal_where_a_test_build_enables_it ... ok
+test the_release_cli_does_not_resolve_kat_internal ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests nokitty_cli
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+==> bash scripts/check-mandatory-tests.sh /tmp/tmp.TLx7z12K42
+check-mandatory-tests: all mandatory tests ran and passed
+
+ci-provider-openssl.sh: all steps passed
+exit=0
+finished: 2026-12-09T06:54:46Z
