@@ -1,0 +1,19 @@
+[package]
+name = "nokitty-kani"
+description = "Kani bounded model-checking harnesses for nokitty-core decoders (test-only; not a workspace member)"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+nokitty-core = { version = "0.1.0", path = "../../crates/nokitty-core" }
+
+[lints.rust]
+# `cfg(kani)` is set by cargo-kani.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
+# Standalone workspace, like fuzz/: kept out of the product workspace and its Cargo.lock.
+[workspace]
+members = ["."]
