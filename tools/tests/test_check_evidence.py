@@ -1,5 +1,6 @@
 """Unit tests for tools/check_evidence.py. Every rule has a positive case and a negative control: a validator
-that has never been seen to reject a bad input proves nothing.
+that has never been seen to reject a bad input proves nothing. tools/check_rule_controls.py enforces the
+claim by removing each rule in turn and requiring a test in this file to fail.
 
 Run: python3 -I -m unittest discover -s tools/tests -v   (from the repository root)
 """
@@ -237,6 +238,59 @@ class CaseTests(unittest.TestCase):
         self.assertIsNone(row)
         self.assert_error(report, "must match AC-NNN")
 
+    def test_a_completed_review_needs_review_evidence_not_only_a_name(self) -> None:
+        completed = swap(BASE_CASE, 'review_status = "outstanding"', 'review_status = "completed"')
+        named = swap(
+            completed,
+            "limitations =",
+            'reviewer = "Dr. A. Reviewer, Example University"\nreview_date = "2026-12-09"\nreview_scope = "AC-001"\nlimitations =',
+        )
+        report, row = self.check(named)
+        self.assert_error(report, "completed review needs counted evidence of kind 'review'")
+        self.assertEqual(row["status"], "INCOMPLETE")
+
+    def test_a_case_file_name_must_start_with_the_case_id(self) -> None:
+        report, _ = self.repo.validate(self.repo.case(BASE_CASE, "AC-009-wrong.toml"))
+        self.assert_error(report, "file name must start with AC-001-")
+
+    def test_each_structural_rule_rejects_its_own_bad_input(self) -> None:
+        """One bad input per remaining rule, each asserted by a fragment unique to that rule.
+
+        tools/check_rule_controls.py removes each rule in turn and requires a failure here, so a rule added
+        to the validator without a case in this table is reported as unguarded.
+        """
+        evidence_block = '[[evidence]]\nid = "E1"\nkind = "test"\nref = "crates/a/tests/t.rs::rejects_x"\n'
+        argument_block = '[[argument]]\nid = "S1"\ntext = "A test asserts the rejection."\nevidence = ["E1"]\n'
+        extra_argument = '\n[[argument]]\nid = "S1"\ntext = "again"\nevidence = ["E1"]\n'
+        bare_argument = '\n[[argument]]\nid = "S2"\ntext = "bare assertion"\nevidence = []\n'
+        anonymous_evidence = '\n[[evidence]]\nkind = "test"\nref = "crates/a/tests/t.rs::rejects_x"\n'
+        duplicate_evidence = '\n[[evidence]]\nid = "E1"\nkind = "test"\nref = "crates/a/tests/t.rs::rejects_x"\n'
+        blank_assumption = '\n[[assumptions]]\nid = "A1"\ntext = ""\n'
+        twice_assumption = '\n[[assumptions]]\nid = "A1"\ntext = "one"\n[[assumptions]]\nid = "A1"\ntext = "two"\n'
+        table = [
+            ("evidence kind", swap(BASE_CASE, 'kind = "test"', 'kind = "vibes"'), "unknown evidence kind 'vibes'"),
+            ("evidence ref", swap(BASE_CASE, 'ref = "crates/a/tests/t.rs::rejects_x"', ""), "evidence has no ref"),
+            ("empty title", swap(BASE_CASE, 'title = "Example"', 'title = ""'), "missing or empty 'title'"),
+            ("empty claim", swap(BASE_CASE, 'claim = "Operation X is rejected."', 'claim = " "'), "missing or empty 'claim'"),
+            ("empty scope", swap(BASE_CASE, 'scope = "Facade only."', 'scope = ""'), "missing or empty 'scope'"),
+            ("review status", swap(BASE_CASE, '"outstanding"', '"sure"'), "review_status must be one of"),
+            ("requirements", swap(BASE_CASE, 'requirements = ["NK-INV-002"]', "requirements = []"), "at least one requirement identifier"),
+            ("assumption text", BASE_CASE + blank_assumption, "each assumption needs an id and text"),
+            ("assumption id", BASE_CASE + twice_assumption, "duplicate assumption id A1"),
+            ("evidence id", BASE_CASE + anonymous_evidence, "evidence needs an id"),
+            ("evidence duplicate", BASE_CASE + duplicate_evidence, "duplicate evidence id"),
+            ("no evidence", swap(BASE_CASE, evidence_block, ""), "a case needs at least one evidence item"),
+            ("no argument", swap(BASE_CASE, argument_block, ""), "a case needs at least one argument node"),
+            ("argument text", swap(BASE_CASE, 'text = "A test asserts the rejection."', 'text = ""'), "argument needs an id and text"),
+            ("argument duplicate", BASE_CASE + extra_argument, "duplicate argument id"),
+            ("argument bare", BASE_CASE + bare_argument, "argument cites no evidence"),
+            ("case status", swap(BASE_CASE, 'status = "SUPPORTED"', 'status = "DONE"'), "status must be one of"),
+        ]
+        for name, text, fragment in table:
+            with self.subTest(rule=name):
+                report, _ = self.check(text)
+                self.assert_error(report, fragment)
+
 
 def ledger_repo(statuses: dict[str, str] | None = None, classes: dict[str, str] | None = None) -> Repo:
     """A repository with consistent NK-LONG rows in the three files; overrides inject faults."""
@@ -319,6 +373,35 @@ class LedgerTests(unittest.TestCase):
         edit_file(acc, "| NK-LONG-001 | cond | method | `scripts/x.sh` |", "| NK-LONG-001 | cond | method | `scripts/x.sh`, AC-777 |")
         report = self.validate(repo)
         self.assertTrue(any("cites assurance case AC-777" in e for e in report.errors), report.errors)
+
+    def test_an_annex_row_with_too_few_columns_is_rejected(self) -> None:
+        repo = ledger_repo()
+        annex = repo.root / "docs/roadmap/NK-LONG_TRACEABILITY.md"
+        edit_file(annex, "| NK-LONG-004 | NK-SCI | REQUIRED NOW | NK-FND-001 |", "| NK-LONG-004 | NK-SCI |")
+        report = self.validate(repo)
+        self.assertTrue(any("annex NK-LONG-004" in e and "expected columns" in e for e in report.errors), report.errors)
+
+    def test_an_annex_discipline_outside_the_seven_labels_is_rejected(self) -> None:
+        repo = ledger_repo()
+        annex = repo.root / "docs/roadmap/NK-LONG_TRACEABILITY.md"
+        edit_file(annex, "| NK-LONG-005 | NK-SCI |", "| NK-LONG-005 | NK-FOO |")
+        report = self.validate(repo)
+        self.assertTrue(any("annex NK-LONG-005" in e and "discipline 'NK-FOO'" in e for e in report.errors), report.errors)
+
+    def test_an_acceptance_row_must_have_six_columns(self) -> None:
+        repo = ledger_repo()
+        acc = repo.root / "ACCEPTANCE.md"
+        edit_file(acc, "| NK-LONG-006 | cond | method | `scripts/x.sh` | IN_PROGRESS | Agent 01 |", "| NK-LONG-006 | cond | method | `scripts/x.sh` | IN_PROGRESS |")
+        report = self.validate(repo)
+        self.assertTrue(any("NK-LONG-006" in e and "expected 6 columns, found 5" in e for e in report.errors), report.errors)
+
+    def test_implemented_needs_an_existing_artifact_path(self) -> None:
+        repo = ledger_repo({"NK-LONG-007": "IMPLEMENTED"})
+        self.assertEqual(self.validate(repo).errors, [])
+        acc = repo.root / "ACCEPTANCE.md"
+        edit_file(acc, "| NK-LONG-007 | cond | method | `scripts/x.sh` |", "| NK-LONG-007 | cond | method | prose only |")
+        report = self.validate(repo)
+        self.assertTrue(any("NK-LONG-007" in e and "IMPLEMENTED requires at least one existing artifact path" in e for e in report.errors), report.errors)
 
 
 class RunTests(unittest.TestCase):
