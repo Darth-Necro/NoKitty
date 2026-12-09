@@ -367,7 +367,7 @@ Further owner decisions, 2026-12-04:
 Base revision `b0d4884` plus the uncommitted change set that this section ships with. Toolchain `rustc 1.97.0
 (2d8144b78 2026-07-07)`, `cargo-deny 0.22.3`, Linux x86_64, OpenSSL 3.0.13 CLI (fixture generation only).
 Native OpenSSL tests (`#[ignore]`d, need OpenSSL 3.5+/4.x) were **not** run here and are unaffected by this change.
-No CI run exists for this change set yet; nothing below is `VERIFIED_CI`.
+No CI run existed for this change set when this section was written, so none of D1 to D3 was `VERIFIED_CI` then (written before PR #18 merged; the NK-DEF-006 row below cites later CI runs).
 
 | # | Command | Exit | Result |
 |---|---|---|---|
@@ -391,7 +391,7 @@ key-file finding was first classed `confirmed-weakness` although the file conten
 | NK-DEF-003 | Prioritized, justified plan | `DEFENSIVE_PLAN.md` §2, `ASSESSMENT.md` §8 | IMPLEMENTED | Agent 01 area |
 | NK-DEF-004 | Local read-only assessment implemented and verified | D1, D2, D3; `inspection_never_modifies_its_inputs` | VERIFIED_LOCAL | Agent 01 area |
 | NK-DEF-005 | Findings carry id, evidence, confidence, explanation, remediation | D2 (`json_is_well_formed_and_stable`) | VERIFIED_LOCAL | Agent 01 area |
-| NK-DEF-006 | Inputs bounded and negative-tested | D2 (bounds, symlink, truncation and bit-flip tests); `a_fifo_or_a_device_is_refused_without_blocking_in_open` (finding F-012 of `docs/development/MATURITY_FRAMEWORK.md`: the file type was checked after `open`, so a FIFO blocked the process; corrected, evidence in `docs/development/evidence/`). **Gaps:** no fuzz target; a path swapped for a FIFO between `lstat` and `open` can still block | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-006 | Inputs bounded and negative-tested | D2 (bounds, symlink, truncation and bit-flip tests); `a_fifo_or_a_device_is_refused_without_blocking_in_open` (finding F-012 of `docs/development/MATURITY_FRAMEWORK.md`: the file type was checked after `open`, so a FIFO blocked the process; corrected, evidence in `docs/development/evidence/`). CI: https://github.com/Darth-Necro/NoKitty/actions/runs/48257496925 (push) and https://github.com/Darth-Necro/NoKitty/actions/runs/48257698085 (pull_request), both `success` for `7b3ee614249f`; job "Verify (ubuntu-24.04)": all 13 unit, 1 accuracy and 19 behavioural `nokitty-assess` tests `ok`, 236 passed and 0 failed in the job (`docs/development/evidence/nkpro-ci-on-P.txt`). The commit that records this row changes `ACCEPTANCE.md` and files under `docs/development` only. **Gaps:** no fuzz target; a path swapped for a FIFO between `lstat` and `open` can still block | VERIFIED_CI | Agent 01 area |
 | NK-DEF-007 | Sensitive data excluded from default reports | D2 (privacy tests); `ASSESSMENT_PRIVACY.md` | VERIFIED_LOCAL | Agent 01 area |
 | NK-DEF-008 | PQ methodology standards-based and reproducible | `ASSESSMENT.md` §5. **Gap:** NIST IR 8547 primary text unread; citations unverified against primary sources | IN_PROGRESS | Agent 01 area |
 | NK-DEF-009 | PQ assessment executable and tested | D2 (`pq::tests`, certificate tests); classification only | VERIFIED_LOCAL | Agent 01 area |

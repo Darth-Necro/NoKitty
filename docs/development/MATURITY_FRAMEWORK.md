@@ -5,8 +5,8 @@
 | Status | **PROPOSED.** Written by an agent under the owner directive "NK-PRO" of 2026-12-09. Not accepted by the owner. It contains agent review only. No independent human review exists (section 9). |
 | Base revision examined | `main` at `83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192` (SHA-256 object format; PR #18 merged 2026-12-09T06:58:41Z) |
 | Earlier baseline | `main` at `4307cba2fc7aa18d10df3888ad1b733eb1e2f81b352228ecfab3dec25bb0d2bc`, where the baseline verification B01 to B07 ran before PR #18 merged |
-| Code under verification | branch `claude/lucid-cray-kcdz6x`: code commit `1669205c075b`; verification and the reproducibility experiment ran at `8dfc6af36329` (the difference is one script, section 1.3) |
-| Snapshot time | 2026-12-09T08:01Z to 08:02Z for lane heads, trial merges, CI results and repository settings. All of these move; the commands in section 10 re-derive them |
+| Code under verification | branch `claude/lucid-cray-kcdz6x`: code commit `1669205c075b`; verification and the reproducibility experiment ran at `8dfc6af36329` (the difference is one script, section 1.3). CI ran on the head `7b3ee614249f`, which differs from the code commit in documentation only (section 1.8) |
+| Snapshot time | 2026-12-09T08:01Z to 08:02Z for lane heads, trial merges, CI results of the other lanes and repository settings; 08:21Z to 08:23Z for the CI results of this branch (1.8) and for F-011. All of these move; the commands in section 10 re-derive them |
 | Registry impact | None. This document adds no row to `REQUIREMENTS.md` or `ACCEPTANCE.md` and creates no requirement family. Proposed ledger rows are in Appendix A |
 | Evidence | `docs/development/evidence/nkpro-*.txt` (index in section 10) |
 
@@ -25,7 +25,9 @@ Conventions:
   `IMPLEMENTED`, `VERIFIED_LOCAL`, `VERIFIED_CI`, `BLOCKED_EXTERNAL`, `FAILED`, `NOT_APPLICABLE`. No stronger word is
   introduced. Where another document uses different words (finding F-015) they are quoted, not adopted.
 - `VERIFIED_LOCAL` is used only where a command was executed in this environment and its output is recorded in an
-  evidence file. Nothing here is `VERIFIED_CI` for a commit that has not run in CI.
+  evidence file. `VERIFIED_CI` is used only for the code of commit `7b3ee614249f`, whose CI run is recorded in
+  section 1.8, and for the other lanes' results quoted in 1.4 and 1.6. Commits added after `7b3ee614249f` have check
+  runs of their own, which this file cannot record.
 - "Lane" names a concurrent stream of work. **A**: draft PR #16, assurance programme. **B**: NK-DEF read-only assessment,
   merged as PR #18. **C**: draft PR #17, NK-MATH. **D**: draft PR #19, NK-AMATH, stacked on lane A's branch. **P**: this
   branch.
@@ -43,9 +45,10 @@ Conventions:
 Limits of this assessment (what was not done):
 
 - CI-only jobs were not re-run here: native OpenSSL 4.1.1, the liboqs research job, the SBOM job and the macOS and
-  arm64 jobs. Their results are quoted from the GitHub check-run API.
-- Job logs are not readable through the egress proxy (Actions paths return HTTP 403). The causes of CI job failures
-  are therefore not established from CI output.
+  arm64 jobs. Their results are quoted from the GitHub check-run API and, for this branch, from its job logs (1.8).
+- Job logs: the egress proxy refused the Actions paths early in this work (HTTP 403). Later the run, job and job-log
+  paths answered. The logs of this branch's jobs (1.8), of the failed job behind F-011, and of lane A's and lane D's
+  macOS jobs (F-022) were read. Logs of other jobs were not.
 - Lane A, C and D content was read as file lists, diffs and documents and was trial-merged. It was not built or run
   here, except that lane A's FFI diff was read line by line by a reviewer agent and its `unsafe` blocks were run under
   valgrind (section 3.5). Correctness of lanes C and D is not asserted. Neither the Kani lane nor the Lean lane was
@@ -61,7 +64,7 @@ Limits of this assessment (what was not done):
 
 | Item | Value | Evidence |
 |---|---|---|
-| Source revision | `main` `83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192`; branch P is `main` plus 8 commits (`git rev-list --left-right --count origin/main...HEAD` returns `0 8`) | trial-merge record, section 10 |
+| Source revision | `main` `83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192`; branch P is `main` plus 8 code commits (`git rev-list --left-right --count origin/main...1669205c075b` returns `0 8`) and the commits that add this document and its evidence | trial-merge record, section 10 |
 | Toolchain | cargo 1.97.0 (c980f4866 2026-06-30); rustc 1.97.0 (2d8144b78 2026-07-07), LLVM 22.1.6, host `x86_64-unknown-linux-gnu`; `cc` 13.3.0; GNU ld 2.42; glibc 2.39 | V02, repro record |
 | Other tools | cargo-deny 0.22.3; git 2.43.0; gh 2.89.0 | V02 |
 | System OpenSSL headers | 3.0.13. The runtime gate rejects 3.0.x, so native tests need 3.5.x | V03 |
@@ -99,8 +102,9 @@ worktree, so no build artefact of earlier work could influence them. V01 to V10 
 | V09 | `cargo deny --locked --manifest-path <m> check advisories bans licenses sources` for all four manifests | 0 | "advisories ok, bans ok, licenses ok, sources ok" for each of `Cargo.toml`, `crates/nokitty-oqs`, `reference-models/nokitty-refmodel`, `research/provider-probes` |
 | V10 | `bash scripts/check-docs.sh`; `git diff --check origin/main..HEAD` | 0, 0 | "all required files present; no broken relative links" |
 
-Not executed: OpenSSL 4.1.1 native jobs, the liboqs research job, the SBOM job, any fuzzing, Miri, sanitizer, Kani or
-Lean run (none exists on `main`; they exist on lanes A and C and were not run).
+Not executed here: OpenSSL 4.1.1 native jobs, the liboqs research job, the SBOM job, any fuzzing, Miri, sanitizer, Kani or
+Lean run (the last five do not exist on `main`; they exist on lanes A and C and were not run). The first three ran in CI
+on this branch's head (1.8).
 
 ### 1.4 CI on the `main` head (check-run API, 2026-12-09T08:02Z)
 
@@ -133,7 +137,7 @@ Recorded in `docs/development/evidence/nkpro-github-state.txt`.
 | B | merged: PR #18 into `main` 2026-12-09T06:58:41Z | included in `main` | #18 merged | Crate `nokitty-assess`, `nokitty assess` CLI command, ADR-0201, NK-DEF-001 to 030 | `main` 8 of 8 `success` (1.4) |
 | C | `claude/ecstatic-hamilton-m7veap` `b1175eac3a64` | 0, 13 (the lane merged `main`) | #17 draft; `mergeable: true`, state `clean`; 58 files, 13 commits | `reference-models/nokitty-mathref`, `verification/nokitty-kani`, `formal/lean`, `docs/assurance/*`, a mathematical-assurance workflow, NK-MATH-001 to 020 ledger section (present at `ACCEPTANCE.md:420`) | 19 runs, all `success`, including "Kani bounded model checking", "Lean 4 proofs" and "Reference models, differential tests, mutation check". Reported by the API; not executed here |
 | D | `claude/gracious-johnson-ob2jel` `b879038d3b02` | 3, 17 | #19 draft, base is lane A's branch; `mergeable: false`, state `dirty` (it conflicts with its base, 1.7); 30 files, 7 commits | `verification/nokitty-amath`, `docs/assurance/ADVANCED_MATH_ASSURANCE.md`, NK-AMATH-001 to 020 registered in its ledger | 20 runs: 17 success, 1 failure ("Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)"), 1 in progress (Miri), 1 skipped. The same test fails in this head's own job log as in lane A's (F-022) |
-| P | `claude/lucid-cray-kcdz6x` `1669205c075b` (this branch) | 0, 8 code commits plus the commits of this document | none yet | 19 files changed before this document: sections 3.1 and 3.2 | not run yet |
+| P | `claude/lucid-cray-kcdz6x` `7b3ee614249f` (the head when CI was read, 08:23Z; code commit `1669205c075b`; later commits add documentation only) | 0, 9 | #20 draft; `mergeable: true`, state `clean`; 30 files, 9 commits; no review and no comment | 19 files changed before this document: sections 3.1 and 3.2 | 6 workflow runs and 16 check runs, all `success` (1.8) |
 | Other | Dependabot PR #1, base is the stale default branch | | #1 open | `actions/upload-artifact` 6.0.0 to 7.0.2 | 3 runs, all `success` |
 
 Observed movement of lane heads during this work, from successive fetches: A `09f8fa270656`, `229815c`,
@@ -164,6 +168,31 @@ several lanes append to. P merges into `main` without conflict, and so do lanes 
 `CHANGELOG.md` only; A with C conflicts in `ACCEPTANCE.md` only, so whichever of the two merges second resolves an
 append-append conflict. Lane D conflicts with `main` itself in seven files because it is stacked on a lane A head that
 predates PR #18; it follows lane A. These facts drive the merge-order decision D-1 in section 6.
+
+### 1.8 CI on this branch's head (Actions and check-run APIs, 2026-12-09T08:23Z)
+
+Head `7b3ee614249f` is the commit that added this document and its evidence. It differs from the code commit
+`1669205c075b` in 11 files, all under `docs/development` (`git diff --name-only 1669205c075b 7b3ee614249f`). Recorded
+verbatim in `docs/development/evidence/nkpro-ci-on-P.txt`: the runs, check runs and jobs with their durations, the steps of
+each job, the result line of every test added on P, the totals, the gates, and what each event checked out.
+
+| Quantity | Observed |
+|---|---|
+| Workflow runs for the head | 6, all `success`, none re-attempted: `CI`, `Crypto provider` and `Supply chain`, each once for `push` and once for `pull_request` |
+| Check runs | 16, all `success`: the eight job names of 1.4, each twice |
+| What each event built | `push`: the branch at the head. `pull_request`: the merge commit `61ae7cc2474b` of the head into `main` (`83b8526`). Its tree is identical to the head's tree (`git fetch origin refs/pull/20/merge`, then `git rev-parse <commit>^{tree}` for both), so both events tested the same files |
+| Verify job | 34 test binaries, 236 passed, 0 failed, 65 ignored: the same three numbers as V04 (1.3) |
+| Each native job (OpenSSL 3.5.10 and OpenSSL 4.1.1) | 29 test binaries, 268 passed, 0 failed, 0 ignored: the same numbers as V05 for 3.5.10. "ci-provider-openssl.sh: all steps passed", "verify-install.sh: all steps passed" and "check-mandatory-tests: all mandatory tests ran and passed" |
+| Ignored-test job; reference-model job | 20 passed in 5 binaries (the job's own count guard, 20, held); 86 passed in 3 binaries |
+| The 37 tests added on P (none removed) | Each has an `ok` line in at least one job of each run, and none has a `FAILED` line. Verify: 33 `ok`, and the 4 `output_cleanup` tests `ignored` ("needs a supported OpenSSL at runtime"). Each native job: 33 `ok`, including those 4, which cause a real `RLIMIT_FSIZE` write failure. The 4 `nokitty-assess` tests are outside the native jobs' selection and are `ok` in Verify |
+| The mandatory-test gate | `scripts/mandatory-tests.txt` names the four `output_cleanup` tests and `nk_arch_002_core_facade_and_cli_forbid_unsafe_code` (all five added on P). The gate passed in both native jobs, so those five ran and passed there. The gate fails when a named test is absent or ignored |
+| Run by no workflow | `scripts/check-no-research.sh` (F-020) and `scripts/repro-build-check.sh` (E-1): `git grep` over `.github` and `scripts` at the head finds no reference, and neither name occurs in the nine job logs read. F-016, F-020 and E-1 therefore stay `VERIFIED_LOCAL` |
+| The duplicated event (F-007) | `push`: 8 jobs, 346 job-seconds. `pull_request`: 8 jobs, 320 job-seconds. 666 in all (sums of `completed_at` minus `started_at`; overlap not removed). The `Crypto provider` push run (08:04:39Z to 08:07:36Z) was still running when the `pull_request` run was created (08:05:58Z) and was not cancelled |
+
+Reading. In the ledger's sense ("a GitHub Actions run for the same commit succeeded") the regression tests of F-002, F-003, F-004,
+F-005, F-012 and F-013 are `VERIFIED_CI` at `7b3ee614249f`. The local and the CI totals agree exactly, which
+is a reproduction of V04 and V05 on a second machine image, not an independent review. Fuzzing, Miri, sanitizer, Kani and
+Lean jobs do not exist on this branch's workflows, so nothing here speaks to them.
 
 ## 2. Reconciliation of existing initiatives
 
@@ -232,7 +261,7 @@ Checked by reading the `main` tree (`git show origin/main:...`, `git grep`) unle
 | Item | Requirement (short) | State on `main` | Basis |
 |---|---|---|---|
 | H-1 | workspace members, SUBSYSTEMS pointer | `IMPLEMENTED` | five members in `Cargo.toml` (`nokitty`, `nokitty-cli`, `nokitty-assess`, `nokitty-core`, `nokitty-openssl`); `nokitty-oqs` excluded by design |
-| H-2 | per-crate `forbid(unsafe_code)` in core, facade and CLI | **`IN_PROGRESS`**: core only | The facade, CLI library, CLI binary and `nokitty-assess` roots lacked the attribute. Corrected on P with an enforcing test (F-005, `VERIFIED_LOCAL`) |
+| H-2 | per-crate `forbid(unsafe_code)` in core, facade and CLI | **`IN_PROGRESS`**: core only | The facade, CLI library, CLI binary and `nokitty-assess` roots lacked the attribute. Corrected on P with an enforcing test (F-005, `VERIFIED_CI` at `7b3ee614249f`) |
 | H-3 | pinned, signature-verified OpenSSL build | `IMPLEMENTED` | `scripts/ci-build-openssl.sh` (tarball SHA-256 and OpenPGP signature). Key fingerprint not cross-checked against the publisher (S16 gap, OA-10) |
 | H-4 | non-blocking research job | `VERIFIED_CI` | check run "Research liboqs cross-provider (non-blocking)" success on `83b8526` |
 | H-5 | dependency-graph assertions | `VERIFIED_CI` | `dependency_policy.rs` in `cargo test --workspace`; `check-no-research.sh` (B07, V07 re-run) |
@@ -305,10 +334,10 @@ legacy items as `NK-PRO-0nn (legacy)`. No requirement file is changed.
 |---|---|---|---|
 | D001 | Authoritative project baseline | NK-FND-016, NK-FND-020, H-13 | `IN_PROGRESS`. Section 1 records the baseline; ledgers are stale in places (F-008) |
 | D002 | Consolidated roadmap | `ROADMAP.md`, `RELEASE_V0_1.md`, sections 2 and 5 | `IN_PROGRESS`. Proposal; `ROADMAP.md` not edited |
-| D003 | Architecture quality | NK-ARCH-001 to 014, ADR-0108, H-1, H-2, H-5 | `IN_PROGRESS`. NK-ARCH-002 `VERIFIED_LOCAL` on P (F-005) |
+| D003 | Architecture quality | NK-ARCH-001 to 014, ADR-0108, H-1, H-2, H-5 | `IN_PROGRESS`. NK-ARCH-002 `VERIFIED_CI` on P at `7b3ee614249f` (F-005) |
 | D004 | Cryptographic standards | NK-CRYPTO-*, `STANDARDS_REGISTER.md`, H-9, S4, S6 to S8 | `IN_PROGRESS`. H-9 absent; primary standards not consulted here |
 | D005 | Mathematical integrity | `MATHEMATICAL_SECURITY_MODEL.md`, reference model, NK-MATH-* (lane C), NK-AMATH-* (lane D) | `IN_PROGRESS` on lanes C and D; nothing machine-checked on `main`; neither lane executed here |
-| D006 | Secure implementation | NK-INV-007, NK-ARCH-002, NK-FND-021, S11, S12 | `IN_PROGRESS`. F-002 to F-005, F-012, F-013 `VERIFIED_LOCAL` on P; F-019 open on `main` |
+| D006 | Secure implementation | NK-INV-007, NK-ARCH-002, NK-FND-021, S11, S12 | `IN_PROGRESS`. F-002 to F-005, F-012, F-013: regression tests `ok` in CI on P at `7b3ee614249f` (`VERIFIED_CI`); F-019 open on `main` |
 | D007 | Public API quality | `PUBLIC_API.md`, lane A API gate | `IN_PROGRESS`. Specification gaps F-018 |
 | D008 | Comprehensive assurance | NK-VERIFY-*, `TESTING.md`, H-8, lane A | `IN_PROGRESS`. Mutation evidence on P is manual (E-2); lane A: F-021 open |
 | D009 | Supply-chain security | NK-FND-007, 008, 019; NK-VERIFY-040, 041; H-3, H-11; S16, S17 | `IN_PROGRESS`. F-006, H-11 |
@@ -316,7 +345,7 @@ legacy items as `NK-PRO-0nn (legacy)`. No requirement file is changed.
 | D011 | Release integrity | `SUPPLY_CHAIN.md` section 5, `RELEASE_V0_1.md` section 5 | SBOM `VERIFIED_CI` (NK-FND-019). Signing and provenance `NOT_STARTED`; no release is authorized |
 | D012 | Reliability | `RESOURCE_LIMITS.md`, `ERROR_CONTRACT.md` | `IN_PROGRESS`. F-003, F-004, F-012 `VERIFIED_LOCAL` |
 | D013 | Privacy | NK-ARCH-010, NK-ARCH-012, NK-DEF-007, NK-DEF-018 | `IN_PROGRESS`. No executable test that the release CLI performs no network access |
-| D014 | Practical usefulness | NK-DEF-004 to 009, 017, 030; S2 | `IMPLEMENTED` on `main` (lane B merged). The `Verify` job is green on `main`; the ledger rows on `main` carry their own status words (NK-DEF-006 is `VERIFIED_LOCAL`). Defects F-012 and F-013 corrected on P |
+| D014 | Practical usefulness | NK-DEF-004 to 009, 017, 030; S2 | `IMPLEMENTED` on `main` (lane B merged). The `Verify` job is green on `main`; the ledger rows on `main` carry their own status words (NK-DEF-006 is `VERIFIED_LOCAL` on `main`; P records `VERIFIED_CI` at `7b3ee614249f`). Defects F-012 and F-013 corrected on P |
 | D015 | Scientific reproducibility | NK-DEF-022, 024; NK-MATH reproducibility document; S13 | `IN_PROGRESS` |
 | D016 | Citation integrity | `STANDARDS_REGISTER.md`, NK-DEF-027 | `IN_PROGRESS`. Lanes B, C and D each record primary sources they could not read |
 | D017 | Documentation consistency | NK-FND-014, 022; S15; H-15 | `IN_PROGRESS`. F-001, F-008 |
@@ -342,31 +371,31 @@ None of these is declared complete.
 
 Priorities are those of the directive's Part 36 (P0 release-blocking correctness, P1 essential assurance, P2 practical
 benefit, P3 maintainability, P4 research). "Disposition" says what was done; the parenthesis gives the verification state in
-the ledger vocabulary. A correction on P is `VERIFIED_LOCAL` only: none of it has run in CI. The identifiers F-002, F-004,
+the ledger vocabulary. The regression tests of the corrections on P ran in CI on `7b3ee614249f` (1.8): a correction whose test is `ok` there is `VERIFIED_CI`; F-016 and F-020 concern scripts that no workflow runs and stay `VERIFIED_LOCAL`. The identifiers F-002, F-004,
 F-012 and F-013 are cited from test sources and from the ledger row of NK-DEF-006.
 
 | ID | Finding and evidence | Pri | Disposition | Check | Owner |
 |---|---|---|---|---|---|
 | F-001 | **Security statements on `main` contradict the implementation and each other.** `SECURITY.md` lines 13 to 14: "The current release implements no cryptographic operations". `docs/security/SECURITY_LIMITATIONS.md` section 1 (line 8): the executable "performs no cryptographic operation" and SL-8 (line 23): "No provider (OpenSSL, liboqs) is a dependency", while SL-1 (line 16) of the same file, `README.md` lines 47 to 58 and the code say the opposite. `RELEASE_V0_1.md` S15 and H-15 require this document to be accurate | P0 | Open on `main` (`FAILED`). Lane A rewrites both documents (its `SECURITY.md` line 14 states that real operations exist); not merged. Single-owner files, so not edited here. Exact replacement text: handoff 8.1 | none feasible beyond review; handoff 8.1 proposes a `check-docs.sh` guard | owner, Agent 03 |
-| F-002 | **The CLI rewrote non-UTF-8 arguments.** The binary converted its arguments with a lossy conversion that replaces each invalid byte with U+FFFD, so a command could read or create a file other than the one named, and two different names collapsed into one. Reproduced on the baseline by the failing tests of E-2 (FB-C1) | P0 | Corrected in `a736517`: `collect_args` refuses such an argument with exit status 2 and shows it escaped. File names that are not valid UTF-8 are therefore unsupported (documented limitation, not a fix). (`VERIFIED_LOCAL`) | `crates/nokitty-cli/tests/argv_encoding.rs` (drives the real binary), unit tests in `lib.rs`; after-run `nkpro-defect-reproductions.txt` | Agent 02 (CLI contract) |
-| F-003 | **A FIFO could block the process inside `open(2)`**, in the private-key reader (`keyfile`), the CLI input readers and `--pub`, `--key` paths. A path that is a FIFO with no writer hangs the command indefinitely | P1 | Corrected in `74965b2` (`keyfile`: `lstat` type check before opening) and `de70eb9` (CLI readers). A path swapped for a FIFO between the `lstat` and the `open` can still block; stated in the `fileio` header. (`VERIFIED_LOCAL`) | `keyfile::tests::a_fifo_is_refused_before_it_is_opened`, `commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open`; mutants M-keyfile-type and M-fileio-input (E-2); after-run: exit 7 within the 5 s limit | Agent 02, Agent 03 (`nokitty-core` file) |
-| F-004 | **A failed command left orphan or partial outputs and misreported cleanup.** (a) `sign keygen` created the secret key before the public key; if `--out-pub` existed it failed with `orphan.pem` left behind. (b) `kem encapsulate` with an existing `--out-secret` left the public output behind. (c) A write that failed part-way left a truncated file while the message said "the partial file was removed" even when the removal itself failed (`let _ = remove_file(..)`). (d) Errors that surface only at flush were reported as success | P1 | Corrected in `74965b2` and `de70eb9`: public output first, secret last, the public output removed if the secret cannot be created, the real removal outcome reported, output flushed and synced. Not covered: a killed process (stated in the `fileio` header). (`VERIFIED_LOCAL`) | unit tests with injected failures; 4 native tests with a real `RLIMIT_FSIZE` failure (`tests/output_cleanup.rs`, V08); mutants M-fileio-order, M-fileio-claim, M-fileio-flush, M-keyfile-claim; fail-before FB-C3-native | Agent 02 |
-| F-005 | **NK-ARCH-002 was not enforced.** `#![forbid(unsafe_code)]` was missing from the roots of the facade `nokitty`, `nokitty-cli` (library and binary) and `nokitty-assess` (H-2 `IN_PROGRESS`) | P1 | Corrected in `41c58f3`: the attribute added to every root, and a test that fails when a root loses it or hides it in a comment, a nested module or after other code. `research-oqs` builds need liboqs and were not compiled under the new attribute; `git grep unsafe crates/nokitty` finds nothing. (`VERIFIED_LOCAL`) | `tests/architecture_policy.rs` (3 tests), added to `scripts/mandatory-tests.txt`; fail-before FB-C4; mutant M-forbid-facade | Agent 03 (invariant), Agent 01 |
+| F-002 | **The CLI rewrote non-UTF-8 arguments.** The binary converted its arguments with a lossy conversion that replaces each invalid byte with U+FFFD, so a command could read or create a file other than the one named, and two different names collapsed into one. Reproduced on the baseline by the failing tests of E-2 (FB-C1) | P0 | Corrected in `a736517`: `collect_args` refuses such an argument with exit status 2 and shows it escaped. File names that are not valid UTF-8 are therefore unsupported (documented limitation, not a fix). (`VERIFIED_CI`: the regression tests are `ok` in the run for `7b3ee614249f`, 1.8) | `crates/nokitty-cli/tests/argv_encoding.rs` (drives the real binary), unit tests in `lib.rs`; after-run `nkpro-defect-reproductions.txt` | Agent 02 (CLI contract) |
+| F-003 | **A FIFO could block the process inside `open(2)`**, in the private-key reader (`keyfile`), the CLI input readers and `--pub`, `--key` paths. A path that is a FIFO with no writer hangs the command indefinitely | P1 | Corrected in `74965b2` (`keyfile`: `lstat` type check before opening) and `de70eb9` (CLI readers). A path swapped for a FIFO between the `lstat` and the `open` can still block; stated in the `fileio` header. (`VERIFIED_CI`: the regression tests are `ok` in the run for `7b3ee614249f`, 1.8) | `keyfile::tests::a_fifo_is_refused_before_it_is_opened`, `commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open`; mutants M-keyfile-type and M-fileio-input (E-2); after-run: exit 7 within the 5 s limit | Agent 02, Agent 03 (`nokitty-core` file) |
+| F-004 | **A failed command left orphan or partial outputs and misreported cleanup.** (a) `sign keygen` created the secret key before the public key; if `--out-pub` existed it failed with `orphan.pem` left behind. (b) `kem encapsulate` with an existing `--out-secret` left the public output behind. (c) A write that failed part-way left a truncated file while the message said "the partial file was removed" even when the removal itself failed (`let _ = remove_file(..)`). (d) Errors that surface only at flush were reported as success | P1 | Corrected in `74965b2` and `de70eb9`: public output first, secret last, the public output removed if the secret cannot be created, the real removal outcome reported, output flushed and synced. Not covered: a killed process (stated in the `fileio` header). (`VERIFIED_CI`: the regression tests are `ok` in the run for `7b3ee614249f`, 1.8) | unit tests with injected failures; 4 native tests with a real `RLIMIT_FSIZE` failure (`tests/output_cleanup.rs`, V08); mutants M-fileio-order, M-fileio-claim, M-fileio-flush, M-keyfile-claim; fail-before FB-C3-native | Agent 02 |
+| F-005 | **NK-ARCH-002 was not enforced.** `#![forbid(unsafe_code)]` was missing from the roots of the facade `nokitty`, `nokitty-cli` (library and binary) and `nokitty-assess` (H-2 `IN_PROGRESS`) | P1 | Corrected in `41c58f3`: the attribute added to every root, and a test that fails when a root loses it or hides it in a comment, a nested module or after other code. `research-oqs` builds need liboqs and were not compiled under the new attribute; `git grep unsafe crates/nokitty` finds nothing. (`VERIFIED_CI`: the regression tests are `ok` in the run for `7b3ee614249f`, 1.8) | `tests/architecture_policy.rs` (3 tests), added to `scripts/mandatory-tests.txt`; fail-before FB-C4; mutant M-forbid-facade | Agent 03 (invariant), Agent 01 |
 | F-006 | **CI runs cargo-deny for the root workspace only.** `.github/workflows/supply-chain.yml` lines 42 to 43 run `cargo deny --locked check advisories bans licenses sources` once. Three further lockfiles (`crates/nokitty-oqs`, `reference-models/nokitty-refmodel`, `research/provider-probes`) are outside it, and `.github/dependabot.yml` lists the `cargo` ecosystem for the directory `/` only | P1 | Open. The four-manifest run passes locally (V09). Workflow edits need owner approval: handoff 8.5 | V09 | owner (CI), Agent 01 |
-| F-007 | **Workflows start twice per push to a PR branch.** `ci.yml`, `crypto-provider.yml` and `supply-chain.yml` trigger on `push` to `main`, `claude/**` and `haiku/**` and on `pull_request`. A push to a `claude/**` branch with an open PR starts each workflow for both events. The check-run listings in 1.6 show one run per name and the Actions API paths are refused here, so the doubling is inferred from the trigger configuration, not counted | P3 | Open. Options D-4 in section 6; workflow edits need owner approval | none | owner |
+| F-007 | **Workflows start twice per push to a PR branch.** `ci.yml`, `crypto-provider.yml` and `supply-chain.yml` trigger on `push` to `main`, `claude/**` and `haiku/**` and on `pull_request`. A push to a `claude/**` branch with an open PR starts each workflow for both events. Counted on PR #20 (1.8): the head `7b3ee614249f` has 6 workflow runs (3 workflows, 2 events each) and 16 check runs for 8 job names, 346 job-seconds for `push` and 320 for `pull_request`. The two events do not share a concurrency group (`github.ref` is `refs/heads/...` for one and `refs/pull/20/merge` for the other): the `Crypto provider` push run was still running when the `pull_request` run started, and was not cancelled | P3 | Open. Options D-4 in section 6; workflow edits need owner approval | `nkpro-ci-on-P.txt`, sections 2 to 5 | owner |
 | F-008 | **Stale status documents.** `ROADMAP.md` lines 13 to 41 list M1 to M7 as "not started". `PROJECT_STATUS.md` B-1 names `main` as `5f4788d` and identical to the default branch, B-6 says the description is unset, line 83 says PRs #1 and #3 were retargeted to `main` while PR #1 reports base `claude/dreamy-cerf-22mhbs` | P3 | Open; single-owner files. Handoff 8.2 | none | owner |
 | F-009 | **Identifier collision.** `REQUIREMENTS.md` defines NK-PRO-001 to 015 (legacy, "Proposed"); the directive defines NK-PRO-001 to 030 with different meanings | P3 | Open; decision D-2. This document uses `NK-PRO-Dnnn` meanwhile | none | owner |
 | F-010 | **Lane C's plan cited an evidence ledger that was absent from the branch.** `MATH_ASSURANCE_PLAN.md` line 8 names the ACCEPTANCE.md section "Mathematical assurance (NK-MATH)". At `1e009389936b` the file held no NK-MATH text (`git show 1e009389936b:ACCEPTANCE.md \| grep -c NK-MATH` printed 0) | P3 | **Resolved by the lane**: from `dd3fef93c270` the section exists (`ACCEPTANCE.md:365` there, `:420` at `b1175eac3a64`) | the same two commands | lane C |
-| F-011 | **A CI job failed on lane B's earlier head.** "OpenSSL provider, ignored tests (ubuntu-24.04)" failed on `a0a133154aec`. Logs are unreadable here | P1 | Closed as not reproduced: `scripts/ci-provider-openssl.sh` at that head exited 0 locally (`nkpro-lane-b-ci-repro.txt`), and that job is green on `main` at `83b8526`, which contains lane B. The failure is not explained | `nkpro-lane-b-ci-repro.txt`; section 1.4 | Agent 01 |
-| F-012 | **`nokitty assess cert\|pubkey` checked the file type after `open`**, so a FIFO with no writer blocked the process (timeout after 5 s, status 124) | P1 | Corrected in `3d5140b`: refused before opening, reported as `not-a-regular-file` (exit 21, not completely inspected). (`VERIFIED_LOCAL`) | `a_fifo_or_a_device_is_refused_without_blocking_in_open` (library and CLI); mutant M-assess-input; fail-before FB-C5; `nkpro-defect-reproductions.txt` | Agent 01 (lane B code) |
-| F-013 | **Assessment reports echoed attacker-chosen text unescaped.** File names and PEM labels reached the text and JSON reports verbatim, so a file named with `ESC [2K ESC [3A` or a newline plus a forged `[CRITICAL]` header could rewrite the terminal or forge a finding line | P1 | Corrected in `3d5140b`: control, bidirectional-format, DEL and C1 characters are written as escapes in text and JSON; ordinary names are unchanged. (`VERIFIED_LOCAL`) | `reports_cannot_carry_terminal_control_sequences_or_forged_lines`, `a_hostile_file_name_cannot_inject_terminal_control_sequences`, `report::tests::*`; mutant M-assess-escape; FB-C5 | Agent 01 |
+| F-011 | **A CI job failed on lane B's earlier head.** "OpenSSL provider, ignored tests (ubuntu-24.04)" failed on `a0a133154aec`. Run 48241970326, job 148090975123. Cause, from the job log: after all 20 tests passed, the job's own count guard printed `expected 13 passed tests including ignored ones, got 20`. The workflow file at that head set `EXPECTED_IGNORED_RUN: "13"`. Commit `8090cce` (2026-12-05) had already corrected it to `"20"` on `main`; lane B's branch did not contain `8090cce` | P1 | Explained and closed. Not a product defect: the tests passed and the branch's guard was stale. The guard is `"20"` on `main`, and the job passed on `main` at `83b8526` and on this branch at `7b3ee614249f` (20 passed). The local re-run of `ci-provider-openssl.sh` exited 0 because that script does not contain the guard, which sits in the workflow step | `nkpro-lane-b-ci-repro.txt`, parts 1 and 2 | Agent 01 |
+| F-012 | **`nokitty assess cert\|pubkey` checked the file type after `open`**, so a FIFO with no writer blocked the process (timeout after 5 s, status 124) | P1 | Corrected in `3d5140b`: refused before opening, reported as `not-a-regular-file` (exit 21, not completely inspected). (`VERIFIED_CI`: the regression tests are `ok` in the run for `7b3ee614249f`, 1.8) | `a_fifo_or_a_device_is_refused_without_blocking_in_open` (library and CLI); mutant M-assess-input; fail-before FB-C5; `nkpro-defect-reproductions.txt` | Agent 01 (lane B code) |
+| F-013 | **Assessment reports echoed attacker-chosen text unescaped.** File names and PEM labels reached the text and JSON reports verbatim, so a file named with `ESC [2K ESC [3A` or a newline plus a forged `[CRITICAL]` header could rewrite the terminal or forge a finding line | P1 | Corrected in `3d5140b`: control, bidirectional-format, DEL and C1 characters are written as escapes in text and JSON; ordinary names are unchanged. (`VERIFIED_CI`: the regression tests are `ok` in the run for `7b3ee614249f`, 1.8) | `reports_cannot_carry_terminal_control_sequences_or_forged_lines`, `a_hostile_file_name_cannot_inject_terminal_control_sequences`, `report::tests::*`; mutant M-assess-escape; FB-C5 | Agent 01 |
 | F-014 | **Observation, no defect asserted.** `nokitty assess pubkey` on a file that holds only a private key reports `objects=0 inspection=complete`, one informational NKA-INPUT-002 finding ("not decoded or inspected") and exits 0. `ASSESSMENT.md` section 3.4 defines exit 21 as "at least one target was not completely inspected". Whether a refused private key counts as incomplete is a design decision | P4 | Open question for lane B's owner | reproduction in this session, output not preserved | Agent 01, Agent 02 |
 | F-015 | **Status words outside the vocabulary.** `docs/development/PROVIDER_REQUIREMENTS.md` uses "VERIFIED", "DOCUMENTED" and "VERIFIED (preliminary)" for NK-PROV rows; the ledger vocabulary has no such words | P3 | Open; handoff 8.4 | none | Agent 02 |
-| F-016 | **The reproducibility script misreported its inputs.** It printed the system `pkg-config` OpenSSL version beside `OPENSSL_DIR`, so a 3.5.10 run read as "3.0.13" | P3 | Corrected before commit (`8dfc6af`): the header version is read from `$OPENSSL_DIR/include/openssl/opensslv.h`. (`VERIFIED_LOCAL`) | `nkpro-reproducibility.txt` header lines | Agent 01 |
+| F-016 | **The reproducibility script misreported its inputs.** It printed the system `pkg-config` OpenSSL version beside `OPENSSL_DIR`, so a 3.5.10 run read as "3.0.13" | P3 | Corrected before commit (`8dfc6af`): the header version is read from `$OPENSSL_DIR/include/openssl/opensslv.h`. (`VERIFIED_LOCAL`; no workflow runs this script, 1.8) | `nkpro-reproducibility.txt` header lines | Agent 01 |
 | F-017 | **Observation.** Lane C's Kani harnesses are bounded: `kani::unwind` values from 5 to 520, and two harnesses assume `len <= 40` and `len <= 6` (`verification/nokitty-kani/src/harnesses.rs`, lines 41 to 155). Its plan labels them bounded model checking. Nothing here asserts unrestricted correctness, and none of it was run here | P4 | No action; recorded so that the bounds travel with any citation of the result | `git grep` on lane C | lane C |
 | F-018 | **`PUBLIC_API.md` section 6 is silent** on argument encoding (F-002), non-regular input files (F-003) and output cleanup (F-004). The behaviour now exists and is documented only in code headers and `CHANGELOG.md` | P3 | Open; handoff 8.3 | none | Agent 02 |
 | F-019 | **`oid::encode` is not total.** `nokitty_core::oid::encode(&[2, u64::MAX])` panics with "attempt to add with overflow" at `crates/nokitty-core/src/oid.rs:59:10` (dev profile; release behaviour not run). `encode(&[2, 0, 1 << 63])` returns bytes that `decode` rejects with `ArcTooLarge`. The in-tree callers pass registry constants, so no untrusted-input path was found | P2 | Open on `main`. Lane A's `oid.rs` uses `checked_add` and a maximum arc of 2^63 - 1 (reviewer R2 read it and ran its boundary and 14 property tests). Not duplicated on P, to avoid a conflicting second change. Merge order decides: D-1 | `nkpro-defect-reproductions.txt` (probe, dev profile) | Agent 03 (core), lane A |
-| F-020 | **`check-no-research.sh` inspected `target/release/nokitty` regardless of `CARGO_TARGET_DIR`.** With the variable set it failed with "not built" in a clean checkout, and with a stale or decoy file at the default path it judged that file, not the build. A decoy containing `liboqs OQS_KEM` made it fail while the real binary was clean | P2 | Corrected in `1669205`: the script inspects `${CARGO_TARGET_DIR:-target}/release/nokitty`. A target directory set in `.cargo/config.toml` is still not detected (stated in the script). (`VERIFIED_LOCAL`) | decoy experiment (before exit 1, after exit 0, default directory exit 0) in `nkpro-defect-reproductions.txt`; V07 re-run | Agent 01 |
+| F-020 | **`check-no-research.sh` inspected `target/release/nokitty` regardless of `CARGO_TARGET_DIR`.** With the variable set it failed with "not built" in a clean checkout, and with a stale or decoy file at the default path it judged that file, not the build. A decoy containing `liboqs OQS_KEM` made it fail while the real binary was clean | P2 | Corrected in `1669205`: the script inspects `${CARGO_TARGET_DIR:-target}/release/nokitty`. A target directory set in `.cargo/config.toml` is still not detected (stated in the script). (`VERIFIED_LOCAL`; no workflow runs this script, 1.8) | decoy experiment (before exit 1, after exit 0, default directory exit 0) in `nkpro-defect-reproductions.txt`; V07 re-run | Agent 01 |
 | F-021 | **Lane A's code-scanning check fails with two critical "Hard-coded cryptographic value" alerts.** The check run "CodeQL" on `2fda26f7d50c` (app `github-advanced-security`) reports "2 new alerts including 2 critical severity security vulnerabilities", annotated at `crates/nokitty-openssl/src/lib.rs:640` (five flows, "used as a nonce") and `crates/nokitty/src/tests.rs:256` (three flows). Reading the code: line 640 is `let mut nonce = [0u8; 12];`, line 641 is `ffi::random_bytes(&self.lib, &mut nonce)?`, and `random_bytes` calls `RAND_bytes_ex` and returns an error unless it returns 1, so the nonce handed to `gcm_seal` at line 643 is always the generator's output. The second location is the output of a mock provider in a `#[cfg(test)]` module (`lib.rs` lines 19 to 20). Lines 640 to 643 are identical on `main`; the alerts appear because lane A adds `codeql.yml`, which `main` does not have. The check output does not say why the flow is reported, and the alert list is not readable with this token (HTTP 403), so the rule identifier is unknown | P1 | Open on lane A. **My classification, from reading the source and not from running CodeQL: both look like false positives** (a zero-initialised buffer overwritten by the generator before use; test code). That is a judgement, not a proof; the lane's maintainers and Agent 03 must make it. Options: D-5 | `nkpro-lane-a-ci-details.txt` sections 1a to 1d; `nkpro-github-state.txt` (annotations) | lane A (Agent 01), Agent 03 (nonce handling), owner (dismissal) |
 | F-022 | **The CLI test `the_cli_binary_does_not_link_liboqs` runs `ldd` and requires the text "libc.so", so it cannot pass where `ldd` does not exist.** On macOS it panics at `crates/nokitty-cli/tests/release_features.rs:83` with `run ldd: Os { code: 2, kind: NotFound }`, and lane A's non-blocking job "Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)" ends red (exit code 101), as does lane D's, which is stacked on it. In lane A's job OpenSSL 3.5.10 was built from the pinned tarball and 26 `test result: ok` lines totalling 277 passed tests (`--include-ignored` for the provider, facade and CLI) precede this binary. Cargo stops at the first failing test binary: the log shows no test binary and no `check-mandatory-tests` output after it. The test file is identical on `main`, lane A and lane D | P3 | Open; lane A owns the job. Not changed on P: macOS is outside the claimed platform (SL-10) and a change could not be run here. Handoff 8.7 states the change. The defect is in the test, not in the CLI or the provider on Linux x86-64, where `ldd` exists | `nkpro-lane-a-ci-details.txt` sections 2a to 2d | lane A (Agent 01), Agent 02 (CLI tests) |
 
@@ -538,7 +567,7 @@ JSON output parses, and a Spanish translation exists only as a tracked task.
 
 ### 5.1 Priorities of the open items
 
-| Priority | Open on `main` | Corrected on P, awaiting integration and CI |
+| Priority | Open on `main` | Corrected on P, awaiting integration (CI `success` at `7b3ee614249f`, 1.8) |
 |---|---|---|
 | P0 | F-001 (S15) | F-002 |
 | P1 | F-006; S16 decision; Agent 03 sign-offs; lane A CI decision (F-021) | F-003, F-004, F-005, F-012, F-013 |
@@ -546,7 +575,7 @@ JSON output parses, and a Spanish translation exists only as a tracked task.
 | P3 | F-007, F-008, F-009, F-015, F-018, F-022 | F-016 |
 | P4 | F-014, F-017 | none |
 
-Resolved without action on P: F-010 (lane C pushed the ledger), F-011 (not reproduced; job green on `main`).
+Resolved without action on P: F-010 (lane C pushed the ledger), F-011 (a stale count guard in lane B's branch; explained in 3.1).
 
 ## 6. Ownership allocation and decisions
 
@@ -556,7 +585,7 @@ Assignments follow `GOVERNANCE.md` and `docs/governance/AGENT_COORDINATION.md`. 
 
 | WP | Work package | Responsible | Needs | Blocked by |
 |---|---|---|---|---|
-| WP-01 | Review and integrate P, file by file | Agent 02 (CLI files), Agent 03 (`keyfile.rs`), Agent 01 (assess, scripts, docs); owner merges | owner authorization (OA-08); CI on P | CI has not run on P |
+| WP-01 | Review and integrate P, file by file | Agent 02 (CLI files), Agent 03 (`keyfile.rs`), Agent 01 (assess, scripts, docs); owner merges | owner authorization (OA-08); CI on the final head (`success` at `7b3ee614249f`, 1.8) | OA-08 |
 | WP-02 | Correct F-001 (handoff 8.1) | owner or Agent 03 (single-owner files) | decision D-3 | none |
 | WP-03 | Lane A: dispositions for R2-1 to R2-7 and F-021, the `ldd` test of F-022, CI decision, merge | lane A (Agent 01), Agent 02 and 03 review | OA-08, OA-09; decision D-5 | Miri still running (1.6) |
 | WP-04 | Per-manifest deny and Dependabot directories (F-006) | Agent 01 | owner approval for workflow edits (OA-13) | OA-13 |
@@ -603,13 +632,13 @@ the owner's.
 | 3 | Cherry-pick lane A's two documents into a separate PR | reuses reviewed text | the cherry-pick needs the owner's authorization for single-owner files, and A's later merge conflicts if the text differs |
 | 4 | Defer to the release PR | no work now | `main` keeps stating that no cryptographic operation exists; S15 stays `FAILED` |
 
-**D-4. Workflow trigger policy** (evidence: F-007; cost today $0 on public-repository runners).
+**D-4. Workflow trigger policy** (evidence: F-007, counted on PR #20: one push gave 6 runs and 666 job-seconds, 320 of them for the second event; cost today $0 on public-repository runners).
 
 | Option | Policy | Logic | Risk |
 |---|---|---|---|
 | 1 | Keep `push` on `claude/**` and `pull_request` | most signal | two runs per push to a PR branch |
 | 2 (recommended, with 3) | `push` on `main` only, `pull_request` for the rest | one run per PR update | a branch without a PR gets no CI |
-| 3 | Add `concurrency` with cancel-in-progress | cancels superseded runs of one event | the push and pull_request runs have different group keys unless normalized, so it does not remove the duplicate by itself |
+| 3 | Add `concurrency` with cancel-in-progress | cancels superseded runs of one event | the push and pull_request runs have different group keys unless normalized, so it does not remove the duplicate by itself (observed: the `Crypto provider` push run was not cancelled by the `pull_request` run that started while it ran) |
 | 4 | Path filters for the heavy jobs | fewer runs for documentation-only pushes | a required check that is skipped can block a merge once `main` is protected |
 
 **D-5. Disposition of lane A's two code-scanning alerts** (evidence: F-021; the alert list itself is not readable with this
@@ -639,7 +668,7 @@ values at 2026-12-09T08:02Z (`docs/development/evidence/nkpro-github-state.txt`)
 | OA-05 | Enable Dependabot alerts | The state is unknown here: the path is refused through the proxy. Version updates are configured in `.github/dependabot.yml`; alerts are a separate setting | medium; none | UI: Settings, Code security; now unknown | $0 for a public repository |
 | OA-06 | Review Actions permissions; enable secret scanning and push protection | Unknown here (paths refused); H-12 needs a scanner allowlist for test vectors once scanning is on | medium; none | UI: Settings, Actions, General; Settings, Code security; now unknown | $0 for a public repository |
 | OA-07 | Decide the identifier namespace (D-2) | F-009; this document uses `NK-PRO-Dnnn` meanwhile | medium; none | the chosen option appears in `REQUIREMENTS.md` | $0 |
-| OA-08 | Decide the merge order (D-1) and authorize integration: P (including its changes to Agent 02's CLI files and Agent 03's `keyfile.rs`), then lanes A, C and D; decide the disposition of lane A's two code-scanning alerts (D-5) | Trial merges (1.7); lane D's OA-1 states a compatible order; F-021 | high; CI result on P (none yet) | the PRs merge in the chosen order | $0 |
+| OA-08 | Decide the merge order (D-1) and authorize integration: P (including its changes to Agent 02's CLI files and Agent 03's `keyfile.rs`), then lanes A, C and D; decide the disposition of lane A's two code-scanning alerts (D-5) | Trial merges (1.7); lane D's OA-1 states a compatible order; F-021 | high; CI on P: `success` at `7b3ee614249f` (1.8) | the PRs merge in the chosen order | $0 |
 | OA-09 | Assign reviews: Agent 03 on NK-AMATH-015 and lane A's FFI (R2); sign-offs on S3, S4, S6 to S11; commission independent human review | `RELEASE_V0_1.md` section 5; sections 3.5 and 9; self-review is not independent review | medium; none | review records exist with revision, scope, findings, resolution | owner's choice; none assumed |
 | OA-10 | Cross-check the pinned OpenSSL signing-key fingerprint against the publisher from an unrestricted machine; state the reproducibility bar for S16 | S16; E-1 (3.3); B-3 (`openssl-library.org` refused by the proxy) | medium; a network path | fingerprint comparison recorded in the ledger | $0 |
 | OA-11 | Trademark and export-control review | B-4 (legal) | low; counsel | review record | outside this work's scope; none assumed |
@@ -743,7 +772,7 @@ The directive separates kinds of review. They are not interchangeable, and only 
 | Kind | Exists? | Subject and revision | Findings | Resolution | Limits |
 |---|---|---|---|---|---|
 | Author testing | yes | P: tests in 3.1 and 3.2, run at `8dfc6af36329` | none | n/a | the author wrote the tests and the fixes |
-| Automated testing | yes, local only for P | V04 to V10 (1.3); CI on `main` (1.4) | F-020 (found by V07) | corrected | CI has not run on P; OpenSSL 4.1.1, liboqs, SBOM and macOS jobs not re-run here |
+| Automated testing | yes, local and CI for P | V04 to V10 (1.3); CI on `main` (1.4); CI on P (1.8) | F-020 (found by V07) | corrected | no workflow runs `check-no-research.sh` or `repro-build-check.sh`; the OpenSSL 4.1.1, liboqs and SBOM jobs ran in CI on P but not here; the macOS and arm64 jobs exist only on lanes A and D |
 | Independent agent review | yes | R1: this branch's original series `4307cba..5aefdb0`. R2: lane A's FFI diff at an earlier head | R1: 0 critical, high or medium; 6 low, 4 nit. R2: 0 critical, high or medium; 5 low, 2 nit, 2 further nits | R1: dispositions in 3.5, checked by the author, **not re-reviewed** by the reviewer on the rebuilt series. R2: open, handoff 8.7 | A reviewer agent can share blind spots with the author agent. Neither report is an audit |
 | Independent human review | **no** | none | none | OA-09 | outstanding |
 | Professional cryptographic audit | **no** | none | none | OA-09 | outstanding; the corrections here are not cryptographic |
@@ -762,7 +791,7 @@ counts as reviewed.
 
 Flat files under `docs/development/evidence/`. Each begins with the commands it records; outputs are verbatim, except that
 trailing whitespace is removed, that `nkpro-fail-before.txt` keeps the summary line and the failing-test lines of each run, not the full cargo
-output, and that `nkpro-lane-a-ci-details.txt` removes the timestamps and colour sequences of CI log lines. Absolute paths in them are scratch directories of the working session.
+output, and that CI log lines in `nkpro-lane-a-ci-details.txt`, `nkpro-lane-b-ci-repro.txt` (part 2) and `nkpro-ci-on-P.txt` have the byte-order mark, the timestamps and the colour sequences removed. Absolute paths in them are scratch directories of the working session.
 
 | File | Content | Produced by |
 |---|---|---|
@@ -774,12 +803,15 @@ output, and that `nkpro-lane-a-ci-details.txt` removes the timestamps and colour
 | `nkpro-github-state.txt` | repository settings, branches, pull requests, check runs (1.4 to 1.6), and the output, annotations and job steps of every non-successful run | `gh api` (read-only), commands inline |
 | `nkpro-lane-a-ci-details.txt` | F-021 and F-022: the code each result points at on lane A and on `main`, the macOS job definition, the failing part of the job logs of lanes A and D | `git show`, `git grep`, `gh api .../actions/jobs/<id>/logs` |
 | `nkpro-trial-merges.txt` | the matrix of 1.7 | `git merge-tree --write-tree --name-only` |
-| `nkpro-lane-b-ci-repro.txt` | local re-run of lane B's failing CI job script (F-011) | `bash scripts/ci-provider-openssl.sh` at `a0a133154aec` |
+| `nkpro-lane-b-ci-repro.txt` | F-011: the local re-run of lane B's CI job script (part 1) and the cause found in the failed job's log, the guard in the workflow file and the commit that corrected it (part 2) | `bash scripts/ci-provider-openssl.sh` at `a0a133154aec`; `gh api .../actions/jobs/<id>/logs`; `git show`, `git log -S` |
+| `nkpro-ci-on-P.txt` | 1.8 and F-007: the runs, check runs and jobs of the head with durations, the steps of each job, the result line of every test added on P, the totals, the gates, and what each event checked out | `gh api` (read-only), `git`, `grep` on the job logs; commands inline |
 | `nkpro-agent-reviews.txt` | the reports of R1 and R2, verbatim | reviewer agents |
 
 To re-derive the perishable parts: `git fetch origin`, then `git merge-tree --write-tree --name-only <ref1> <ref2>` for the
 pairs of 1.7, `gh api repos/Darth-Necro/NoKitty/pulls/<n>` and `.../commits/<id>/check-runs` for 1.6, and
-`gh api repos/Darth-Necro/NoKitty` for 1.5. For F-021 and F-022: `gh api repos/Darth-Necro/NoKitty/check-runs/<id>/annotations`
+`gh api repos/Darth-Necro/NoKitty` for 1.5. For 1.8: `gh api 'repos/Darth-Necro/NoKitty/actions/runs?head_sha=<full id>'`, `.../actions/runs/<run id>/jobs` and
+`.../actions/jobs/<job id>/logs`; the merge commit of a `pull_request` run is `git fetch origin refs/pull/<n>/merge`, valid only
+while the head has not moved. For F-021 and F-022: `gh api repos/Darth-Necro/NoKitty/check-runs/<id>/annotations`
 and `gh api repos/Darth-Necro/NoKitty/actions/jobs/<id>/logs` (for an Actions job the job id equals the check-run id). To re-run the verification: `unset OPENSSL_DIR; bash scripts/verify.sh`; with a
 native OpenSSL 3.5.x in `OPENSSL_DIR`, `bash scripts/ci-provider-openssl.sh` and `bash scripts/verify-install.sh`; for the
 four manifests, the loop of handoff 8.5.
@@ -791,9 +823,9 @@ conflict, so these rows are proposals for whoever integrates. Statuses use the l
 
 | Identifier | Proposed status | Record | Gap |
 |---|---|---|---|
-| NK-ARCH-002, H-2 | `VERIFIED_LOCAL` on P | `architecture_policy.rs`; FB-C4; V04 | not in CI; `research-oqs` build not compiled under the attribute |
-| NK-DEF-006 | `VERIFIED_LOCAL` (row already edited on P) | F-012, F-013 tests; FB-C5 | no fuzz target; the check-to-open window |
-| H-5, H-6 | `VERIFIED_CI` for H-5; H-6 `IMPLEMENTED` | V07 re-run exit 0 | a separate H-6 CI job is absent |
+| NK-ARCH-002, H-2 | `VERIFIED_CI` at `7b3ee614249f` | `architecture_policy.rs` (3 tests `ok` in Verify and in both native jobs; the native gate names `nk_arch_002_core_facade_and_cli_forbid_unsafe_code`); FB-C4; V04 | `research-oqs` build not compiled under the attribute |
+| NK-DEF-006 | `VERIFIED_CI` (the one ledger row edited on P: its evidence text in `3d5140b`, its status and the run references in the follow-up commit) | F-012, F-013 tests; FB-C5; the 13 unit, 1 accuracy and 19 behavioural `nokitty-assess` tests `ok` in Verify at `7b3ee614249f` | no fuzz target; the check-to-open window |
+| H-5, H-6 | `VERIFIED_CI` for H-5; H-6 `IMPLEMENTED` | V07 re-run exit 0 (local; no workflow runs `check-no-research.sh`); `release_features.rs` ran in CI (3 tests `ok` in each native job) | a separate H-6 CI job is absent |
 | S2 (statuses 2 and 7) | `IN_PROGRESS` | `argv_encoding.rs`, `output_cleanup.rs` | statuses 4, 9, 10, 70; `PUBLIC_API.md` (8.3) |
 | S15, H-15 | `FAILED` on `main` | F-001 | handoff 8.1 |
 | S16 | `IN_PROGRESS` | E-1 | one host; the owner's bar (OA-10); fingerprint check |

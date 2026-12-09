@@ -1,6 +1,9 @@
-Local re-run of lane B's failing CI job script at its head (finding F-011)
+Finding F-011: the failed CI job of lane B's earlier head. Part 1: local re-run of its script. Part 2: the cause, from the job log
 Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed.
+Part 2 was recorded later, when the Actions job-log path became readable. CI log lines have the byte-order mark, the leading timestamp and the colour sequences removed.
 
+
+==== part 1: scripts/ci-provider-openssl.sh at that head, run locally (exit 0, which does not run the workflow's own count guard) ====
 worktree revision: a0a133154aec3641fed4d5f452e8d2145571c0ab652ec2416d10956f29ffe696
 command: bash scripts/ci-provider-openssl.sh   (OPENSSL_DIR=/tmp/claude-0/s/307801912563/scratchpad/prefix/openssl-3.5.10)
 started: 2026-12-09T06:54:35Z
@@ -126,3 +129,79 @@ check-mandatory-tests: all mandatory tests ran and passed
 ci-provider-openssl.sh: all steps passed
 exit=0
 finished: 2026-12-09T06:54:46Z
+
+==== part 2: the failed run, its job log, the count guard in the workflow file, and the commit that corrected it ====
+date (UTC): 2026-12-09T08:21:23Z
+gh: gh version 2.89.0 (2026-03-26)
+failed head: a0a133154aec3641fed4d5f452e8d2145571c0ab652ec2416d10956f29ffe696
+
+=== the workflow runs of the failed head
+$ gh api repos/Darth-Necro/NoKitty/actions/runs?head_sha=<failed head>
+6
+48248043098	CI	pull_request	completed	success	2026-12-09T06:58:33Z
+48248043005	Crypto provider	pull_request	completed	success	2026-12-09T06:58:33Z
+48248043149	Supply chain	pull_request	completed	success	2026-12-09T06:58:33Z
+48241970404	CI	push	completed	success	2026-12-09T06:12:57Z
+48241970326	Crypto provider	push	completed	failure	2026-12-09T06:12:57Z
+48241970400	Supply chain	push	completed	success	2026-12-09T06:12:57Z
+
+=== the failed run and its failing step
+$ gh api repos/Darth-Necro/NoKitty/actions/runs/48241970326/jobs
+{"completed_at":"2026-12-09T06:15:40Z","conclusion":"failure","failing_steps":["Run ignored provider tests against the pinned OpenSSL"],"id":148090975123,"name":"OpenSSL provider, ignored tests (ubuntu-24.04)","started_at":"2026-12-09T06:13:00Z"}
+
+=== the job log: lines around the failure (4088 lines in total, 1837139 bytes)
+$ grep -n -B3 -A2 'expected .* passed tests' /tmp/claude-0/s/307801912563/scratchpad/logs/f011/job-148090975123.log
+3985-cargo test -p nokitty-openssl --locked -- --include-ignored 2>&1 | tee "$RUNNER_TEMP/provider-tests.log"
+3986-ran="$(grep -E '^test result: ok\. [0-9]+ passed' "$RUNNER_TEMP/provider-tests.log" | sed -E 's/^test result: ok\. ([0-9]+) passed.*/\1/' | awk '{s+=$1} END {print s+0}')"
+3987-if [ "$ran" -ne "$EXPECTED_IGNORED_RUN" ]; then
+3988:  echo "expected $EXPECTED_IGNORED_RUN passed tests including ignored ones, got $ran" >&2
+3989-  exit 1
+3990-fi
+--
+4068-
+4069-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+4070-
+4071:expected 13 passed tests including ignored ones, got 20
+4072-##[error]Process completed with exit code 1.
+4073-Post job cleanup.
+
+=== the libtest result lines of that job (the sum is what the guard counts)
+4029:test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+4037:test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+4044:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+4063:test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+4069:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+sum of passed over those lines: 20
+
+=== the guard in the workflow file at the failed head
+$ git show a0a133154aec3641fed4d5f452e8d2145571c0ab652ec2416d10956f29ffe696:.github/workflows/crypto-provider.yml | grep -n EXPECTED_IGNORED_RUN
+32:      EXPECTED_IGNORED_RUN: "13"
+55:          if [ "$ran" -ne "$EXPECTED_IGNORED_RUN" ]; then
+56:            echo "expected $EXPECTED_IGNORED_RUN passed tests including ignored ones, got $ran" >&2
+
+=== the commit that corrected the value, and its change
+$ git log -S'EXPECTED_IGNORED_RUN: "20"' --format='%h %ad %s' --date=iso -- .github/workflows/crypto-provider.yml
+8090cce 2026-12-05 15:53:08 +0000 ci: correct the provider test count in the crypto-provider job
+$ git show 8090cce -- .github/workflows/crypto-provider.yml | grep -n -E '^[-+].*(EXPECTED|13|20)'
+28:-      # Must equal the number of #[ignore]d tests in crates/nokitty-openssl/tests (13 at this revision).
+29:-      EXPECTED_IGNORED_RUN: "13"
+32:+      # 20 = 18 #[ignore]d + 2 not ignored (src 4, der_interop 2, fork_safety 1, provider 13).
+33:+      EXPECTED_IGNORED_RUN: "20"
+
+=== is the correcting commit in the failed head's history?
+8090cce is NOT an ancestor of the failed head (exit 1)
+
+=== the guard on origin/main and on the pull request head
+$ git show origin/main:.github/workflows/crypto-provider.yml | grep -n 'EXPECTED_IGNORED_RUN: '
+34:      EXPECTED_IGNORED_RUN: "20"
+$ git show 7b3ee614249f:.github/workflows/crypto-provider.yml | grep -n 'EXPECTED_IGNORED_RUN: '
+34:      EXPECTED_IGNORED_RUN: "20"
+
+=== the same job in the CI run for 7b3ee614249f (push event, job 148142740617): result lines and the guard outcome
+4029:test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+4037:test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+4044:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+4063:test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+4069:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+failure messages (lines that start with 'expected N passed tests') in the failed run's log: 1
+failure messages (same pattern) in the log of the run for 7b3ee614249f: 0
