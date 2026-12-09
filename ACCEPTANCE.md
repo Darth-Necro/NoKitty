@@ -361,3 +361,58 @@ Further owner decisions, 2026-12-04:
 - `RELEASE_V0_1.md` stays PROPOSED as a document.
 - Default branch: the owner will set it to `main`. The API still reported `claude/dreamy-cerf-22mhbs` at
   recording time.
+
+## Defensive health check (NK-DEF) evidence, 2026-12-09
+
+Base revision `b0d4884` plus the uncommitted change set that this section ships with. Toolchain `rustc 1.97.0
+(2d8144b78 2026-07-07)`, `cargo-deny 0.22.3`, Linux x86_64, OpenSSL 3.0.13 CLI (fixture generation only).
+Native OpenSSL tests (`#[ignore]`d, need OpenSSL 3.5+/4.x) were **not** run here and are unaffected by this change.
+No CI run exists for this change set yet; nothing below is `VERIFIED_CI`.
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| D1 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` (fmt, check, clippy `-D warnings`, test, doc `-D warnings`, CLI smoke, check-docs, `cargo deny`: advisories ok, bans ok, licenses ok, sources ok) |
+| D2 | `cargo test -p nokitty-assess --locked` | 0 | 11 unit + 17 behavioural + 1 accuracy tests passed |
+| D3 | `cargo test -p nokitty-cli --locked --test assess_cli` | 0 | 6 passed |
+| D4 | `cargo test -p nokitty-assess --test accuracy -- --nocapture` | 0 | `corpus=24 true_positives=15 false_positives=0 false_negatives=0 incomplete_correct=24` (self-consistency on a small synthetic corpus; not a real-world accuracy figure) |
+| D5 | `cargo tree -p nokitty-assess --locked` | 0 | Dependencies: `nokitty-core`, `zeroize 1.9.2` only |
+| D6 | `bash scripts/gen-assess-fixtures.sh` | 0 | 14 public fixtures written; private keys not retained |
+
+Defects found while testing (all fixed before this record): the first draft reported an unrecognized-curve EC key
+without its quantum class (test expectation and behavior reconciled: any EC key is quantum-vulnerable); a test
+clock earlier than the fixtures' `notBefore` produced a not-yet-valid finding (fixed the test clock). A
+key-file finding was first classed `confirmed-weakness` although the file contents are never examined; it is now
+`potential-weakness` with medium confidence.
+
+| ID | Condition | Evidence | Status | Responsible |
+|---|---|---|---|---|
+| NK-DEF-001 | Existing functionality and gaps identified | `docs/development/DEFENSIVE_PLAN.md` §1 (open PRs not enumerable from this session) | IMPLEMENTED | Agent 01 area |
+| NK-DEF-002 | Consistent defensive/open-source identity | Not reconciled; README tone and mission wording are owner decisions | IN_PROGRESS | Owner |
+| NK-DEF-003 | Prioritized, justified plan | `DEFENSIVE_PLAN.md` §2, `ASSESSMENT.md` §8 | IMPLEMENTED | Agent 01 area |
+| NK-DEF-004 | Local read-only assessment implemented and verified | D1, D2, D3; `inspection_never_modifies_its_inputs` | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-005 | Findings carry id, evidence, confidence, explanation, remediation | D2 (`json_is_well_formed_and_stable`) | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-006 | Inputs bounded and negative-tested | D2 (bounds, symlink, truncation and bit-flip tests). **Gap:** no fuzz target | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-007 | Sensitive data excluded from default reports | D2 (privacy tests); `ASSESSMENT_PRIVACY.md` | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-008 | PQ methodology standards-based and reproducible | `ASSESSMENT.md` §5. **Gap:** NIST IR 8547 primary text unread; citations unverified against primary sources | IN_PROGRESS | Agent 01 area |
+| NK-DEF-009 | PQ assessment executable and tested | D2 (`pq::tests`, certificate tests); classification only | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-010 | CBOM architecture | Needs Agent 03 contract (NK-PRO-011) and owner authorization | BLOCKED_EXTERNAL | Agent 03 / Owner |
+| NK-DEF-011 | Policy-enforcement properties verified | Not started (WP-3) | NOT_STARTED | Agent 01 / Agent 03 |
+| NK-DEF-012 | Authenticity/integrity workflows tested | Not started (WP-4) | NOT_STARTED | Agent 01 / Agent 02 |
+| NK-DEF-013 | Key lifecycle reconciled | Not started | NOT_STARTED | Agent 03 |
+| NK-DEF-014 | Migration/recovery architecture | Needs Agent 03 contracts | BLOCKED_EXTERNAL | Agent 03 |
+| NK-DEF-015 | Mathematical assurance integrated | Not started | NOT_STARTED | Agent 03 |
+| NK-DEF-016 | Research isolated from production builds | Pre-existing (ADR-0111, `research-oqs` feature); not re-verified here | IMPLEMENTED | Agent 03 |
+| NK-DEF-017 | Accuracy evaluated on synthetic datasets | D4; small, same-author corpus | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-018 | Privacy requirements executable | D2 privacy tests | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-019 | Findings understandable and actionable | Text/JSON output reviewed by the author only; no user testing | IN_PROGRESS | Agent 01 area |
+| NK-DEF-020 | Accessibility established and tested | Plain text/JSON, no colour dependence by construction; no tests | IN_PROGRESS | Agent 01 area |
+| NK-DEF-021 | EN/ES documentation strategy | Not started | NOT_STARTED | Agent 01 area |
+| NK-DEF-022 | Technical examples reproducible | `ASSESSMENT.md` §6 commands executed locally; not run in CI | IN_PROGRESS | Agent 01 area |
+| NK-DEF-023 | Vulnerability reporting operational or blocker recorded | Pre-existing blocker B-2 (private reporting disabled) | BLOCKED_EXTERNAL | Owner |
+| NK-DEF-024 | Evidence reproducible | D1 to D6 | IN_PROGRESS | Agent 01 area |
+| NK-DEF-025 | CI complies with zero-cost target | No workflow changed; existing `cargo test --workspace` runs the new tests | IN_PROGRESS | Agent 01 |
+| NK-DEF-026 | No unauthorized paid infrastructure | None added; D5 shows no new dependency | VERIFIED_LOCAL | Agent 01 |
+| NK-DEF-027 | Claims match evidence | Stale `SECURITY_LIMITATIONS.md` SL-1/SL-4 corrected, SL-12 added; full reconciliation of other documents not done | IN_PROGRESS | Agent 01 |
+| NK-DEF-028 | Existing assurance not weakened | D1 passes with no test, lint or policy change | VERIFIED_LOCAL | Agent 01 |
+| NK-DEF-029 | Independent review completed | None. An agent cannot approve its own work | NOT_STARTED | Owner / Agent 03 |
+| NK-DEF-030 | Useful capability evaluable without trusting experimental crypto | `nokitty assess` runs without any provider; review pending | IN_PROGRESS | Agent 01 area |

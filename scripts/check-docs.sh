@@ -23,6 +23,8 @@ required=(
   docs/decisions/ADR-0005-proposed-licensing.md
   docs/decisions/ADR-0006-experimental-classification.md
   docs/governance/AGENT_COORDINATION.md
+  docs/development/ASSESSMENT.md docs/development/DEFENSIVE_PLAN.md
+  docs/security/ASSESSMENT_PRIVACY.md docs/decisions/ADR-0201-assessment-crate.md
   docs/legal/LICENSING.md
   docs/security/SECURITY_LIMITATIONS.md
   branding/BRAND_GUIDELINES.md

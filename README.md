@@ -52,6 +52,7 @@ explain; the algorithms keep their real names.
 | `nokitty` CLI: `providers`, `policy show`, `registry`, `hash`, `sign keygen/create/verify`, `kem keygen/encapsulate/decapsulate` | Works against OpenSSL 3.5.x or 4.0/4.1 at runtime. `crates/nokitty-cli`. KEM commands are primitive-level, not file encryption. |
 | ML-KEM-768/1024, ML-DSA-65/87, SHA-2, SHA-3, HKDF, AES-256-GCM through OpenSSL | Implemented in `crates/nokitty-openssl`, reached only through the policy-enforcing `nokitty` facade. Experimental, unreviewed. |
 | Policy enforcement, strict DER/SPKI/seed-only PKCS#8/PEM key handling | Implemented in `crates/nokitty-core` and `crates/nokitty`. Experimental, unreviewed. |
+| `nokitty assess cert\|pubkey\|keyfile`: local, read-only health check of files you name (expiry, deprecated algorithms, RSA/EC sizes, key-file permissions, post-quantum classification) | Implemented and locally verified; experimental, unreviewed, no CI evidence yet. It verifies no signatures and builds no chains. `crates/nokitty-assess`, [docs](docs/development/ASSESSMENT.md) |
 | Native tests in CI on OpenSSL 4.1.1 and 3.5.10 | Works. Known-answer, negative, `openssl` CLI interop and installed-binary checks run in the native jobs. |
 | Format, Clippy, tests, docs in CI | Works. See [ACCEPTANCE.md](ACCEPTANCE.md) |
 | Dependency policy: advisories, licenses, sources | Works. `deny.toml` |
