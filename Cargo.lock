@@ -91,6 +91,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nokitty-amath"
+version = "0.1.0"
+dependencies = [
+ "nokitty-core",
+]
+
+[[package]]
 name = "nokitty-cli"
 version = "0.1.0"
 dependencies = [

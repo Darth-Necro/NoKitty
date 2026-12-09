@@ -5,6 +5,7 @@ members = [
     "crates/nokitty-cli",
     "crates/nokitty-core",
     "crates/nokitty-openssl",
+    "verification/nokitty-amath",
     "verification/nokitty-properties",
 ]
 # Research provider: needs liboqs at build time; reached only via the facade's `research-oqs` feature.
