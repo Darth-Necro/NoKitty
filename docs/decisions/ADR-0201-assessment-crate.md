@@ -1,7 +1,8 @@
 # ADR-0201: `nokitty-assess` crate for the read-only health check
 
-- **Status:** Proposed. Owner acceptance required (a new workspace member, a new CLI command and a new
-  public interface). Implemented on the branch that carries this ADR so that it can be evaluated.
+- **Status:** Accepted (owner, 2026-12-09, recorded from the owner's reply "accepted" in the session).
+  Covers the new workspace member, the `assess` CLI command and the public interface. Independent review is
+  still outstanding and is not implied by acceptance.
 - **Date:** 2026-12-09
 - **Author:** Agent 01 area (non-cryptographic defensive assessment engineering), under the owner's
   defensive-engineering directive

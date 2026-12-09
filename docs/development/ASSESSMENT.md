@@ -2,7 +2,7 @@
 
 Status: **implemented, locally verified, experimental.** Not independently reviewed. Requirement identifiers
 NK-DEF-001 to NK-DEF-030; evidence in [ACCEPTANCE.md](../../ACCEPTANCE.md). Crate: `crates/nokitty-assess`
-([ADR-0201](../decisions/ADR-0201-assessment-crate.md)). Privacy analysis:
+([ADR-0201](../decisions/ADR-0201-assessment-crate.md), accepted). Privacy analysis:
 [ASSESSMENT_PRIVACY.md](../security/ASSESSMENT_PRIVACY.md).
 
 ## 1. Purpose and scope

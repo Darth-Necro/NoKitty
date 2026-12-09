@@ -14,7 +14,7 @@ All notable changes to NoKitty are recorded here. Format follows
 ### Added
 - `nokitty-assess` crate and `nokitty assess cert|pubkey|keyfile`: read-only, local, bounded health check with
   evidence-based findings (text and JSON), post-quantum classification, synthetic fixtures and accuracy corpus
-  (NK-DEF-004 to NK-DEF-009, 017, 018; ADR-0201 proposed).
+  (NK-DEF-004 to NK-DEF-009, 017, 018; ADR-0201 accepted).
 - Cargo workspace with pinned toolchain (`rust-toolchain.toml`, Rust 1.97.0).
 - `nokitty-cli` executable with `--help` and `--version`. It performs no cryptographic operations.
 - Automated tests: unit tests for argument handling and integration tests that run the compiled binary.

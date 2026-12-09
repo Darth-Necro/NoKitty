@@ -20,7 +20,7 @@ No placeholder crates exist for these subsystems. None are registered as Cargo w
 | `nokitty-intelligence` | Cryptographic advisories and algorithm intelligence | Not started. | M5 |
 | `nokitty-migration` | Cryptographic migration operations | Not started. | M6 |
 | `nokitty-recovery` | Cryptographic trust recovery | Not started. Reserved for Agent 03. | M6 |
-| `nokitty-assess` | Read-only cryptographic health check (certificates, public keys, key-file permissions, post-quantum classification) | **Implemented, experimental** ([ADR-0201](../decisions/ADR-0201-assessment-crate.md), proposed). Contains no cryptographic primitive. | D2 |
+| `nokitty-assess` | Read-only cryptographic health check (certificates, public keys, key-file permissions, post-quantum classification) | **Implemented, experimental** ([ADR-0201](../decisions/ADR-0201-assessment-crate.md), accepted). Contains no cryptographic primitive. | D2 |
 | `nokitty-cli` | User-facing command-line interface | **Implemented** (`--help`, `--version` only). | M0 |
 
 ## Dependency rules
