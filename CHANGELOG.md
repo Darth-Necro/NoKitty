@@ -7,6 +7,18 @@ release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Changed (2026-12-10, documentation)
+
+- `README.md`, `SECURITY.md`, `ROADMAP.md` and `PROJECT_STATUS.md` describe `main` as it is: no private
+  vulnerability-reporting route is confirmed, no release or tag exists, `release.yml` has never run, and
+  independent review, FIPS validation and production support are stated separately as absent.
+- `docs/development/ASSESSMENT.md` §10: syntax, scope, exit statuses and worked examples of
+  `nokitty assess`, including what it does not evaluate (signatures, chains, revocation, host names).
+- `docs/development/GETTING_STARTED.md`: a Linux x86-64 quickstart that was run from a fresh clone, and
+  the `assess` exit statuses.
+- `PROJECT_STATUS.md`: an experimental preview checklist and the follow-up steps for the default-branch
+  switch. No behavior changed.
+
 ### Added (2026-12-09, advanced mathematical assurance, NK-AMATH)
 
 - `verification/nokitty-amath` (verification only; no product crate depends on it):
