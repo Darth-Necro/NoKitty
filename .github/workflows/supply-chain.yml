@@ -63,16 +63,28 @@ jobs:
         run: cargo install cargo-cyclonedx --version 0.5.10 --locked
 
       - name: Generate SBOM
-        # cargo-cyclonedx writes next to each crate manifest and accepts only a bare
-        # filename for --override-filename. The file is then moved into sbom/.
+        # cargo-cyclonedx writes one file next to each workspace member's manifest and accepts only
+        # a bare filename for --override-filename. Each file is moved into sbom/ under its crate
+        # directory name; moving them all to one name kept only the last one found.
         run: |
           mkdir -p sbom
           cargo cyclonedx --format json --spec-version 1.5 --all-features \
             --override-filename nokitty-sbom
-          found=$(find . -name nokitty-sbom.json -not -path './target/*' -print)
+          found=$(find . -name nokitty-sbom.json -not -path './target/*' -not -path './sbom/*' -print)
           test -n "$found" || { echo "SBOM not generated" >&2; exit 1; }
-          echo "$found" | while read -r f; do mv "$f" sbom/; done
-          python3 -c "import json; d=json.load(open('sbom/nokitty-sbom.json')); assert d['bomFormat']=='CycloneDX'"
+          echo "$found" | while read -r f; do
+            mv "$f" "sbom/$(basename "$(dirname "$f")")-sbom.json"
+          done
+          members=$(cargo metadata --locked --no-deps --format-version 1 \
+            | python3 -c "import json,sys; print(len(json.load(sys.stdin)['workspace_members']))")
+          python3 - "$members" <<'PY'
+          import glob, json, sys
+          files = sorted(glob.glob("sbom/*-sbom.json"))
+          for f in files:
+              assert json.load(open(f))["bomFormat"] == "CycloneDX", f
+          assert len(files) == int(sys.argv[1]), (files, sys.argv[1])
+          print("\n".join(files))
+          PY
 
       - name: Upload SBOM artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
