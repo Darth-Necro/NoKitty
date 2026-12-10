@@ -101,9 +101,9 @@ recorded in `docs/development/evidence/assurance-validator-run.txt`.
 ## Consequences
 
 * The annex needs a pointer in `ROADMAP.md` once the assurance pull request has merged.
-* NK-AMATH is defined by open pull request 19, not on `main`. The recovery-model record stays filed under
-  NK-LONG-016 and touches none of that pull request's files; where it lives after that pull request merges is
-  question Q-1 (annex section 10.1).
+* NK-AMATH is defined by pull request 19, which was merged into the branch of open pull request 16 on 2026-12-10;
+  it is not on `main`. The recovery-model record stays filed under NK-LONG-016 and touches none of that pull
+  request's files; where it lives after pull request 16 merges is question Q-1 (annex section 10.1).
 * Acceptance of this ADR does not accept any NK-LONG requirement as verified.
 * Affected requirement IDs: NK-LONG-001 to NK-LONG-030.
 
