@@ -15,7 +15,7 @@ before merge.
    [REQUIREMENTS.md](REQUIREMENTS.md).
 2. Do not implement cryptographic algorithms, protocols, parameters, key or data formats, or
    trust-anchor mechanisms. These require approved architectural contracts (see
-   `docs/governance/AGENT_COORDINATION.md`). Pull requests that do so will be closed or held.
+   `docs/process/AGENT_COORDINATION.md`). Pull requests that do so will be closed or held.
 3. Do not add telemetry, advertising, subscriptions, or mandatory external services.
 4. Do not add a dependency without a rationale in the pull request and passing `cargo deny` results.
 5. Never include secrets, private keys, tokens, or real confidential data in code, tests, fixtures,

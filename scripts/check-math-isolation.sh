@@ -9,7 +9,7 @@
 #  4. The default CLI build graph (normal + build dependencies) contains neither.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-pat='nokitty[-_]mathref|nokitty[-_]kani|reference-models/nokitty-mathref|verification/nokitty-kani'
+pat='nokitty[-_]mathref|nokitty[-_]kani([-_]math)?|reference-models/nokitty-mathref|verification/nokitty-kani(-math)?'
 
 echo "1: workspace membership and lockfile"
 members="$(cargo metadata --locked --offline --format-version 1 --no-deps | python3 -I -c 'import json,sys; print("\n".join(p["name"] for p in json.load(sys.stdin)["packages"]))')"

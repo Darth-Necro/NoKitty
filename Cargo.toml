@@ -6,9 +6,11 @@ members = [
     "crates/nokitty-assess",
     "crates/nokitty-core",
     "crates/nokitty-openssl",
+    "verification/nokitty-amath",
+    "verification/nokitty-properties",
 ]
 # Research provider: needs liboqs at build time; reached only via the facade's `research-oqs` feature.
-exclude = ["crates/nokitty-oqs"]
+exclude = ["crates/nokitty-oqs", "fuzz"]
 
 [workspace.package]
 version = "0.1.0"
@@ -27,6 +29,7 @@ unsafe_code = "deny"
 missing_debug_implementations = "warn"
 rust_2018_idioms = { level = "warn", priority = -1 }
 unreachable_pub = "warn"
+missing_docs = "warn"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }

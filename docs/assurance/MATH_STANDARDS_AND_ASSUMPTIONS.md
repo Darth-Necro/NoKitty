@@ -93,7 +93,7 @@ against the independent oracle and, for Compress/Decompress and Decompose/Power2
 
 - Lean theorems (`formal/lean`) are statements about natural-number arithmetic and the definitions in the
   `.lean` files. They are **not** statements about Rust functions.
-- Kani harnesses (`verification/nokitty-kani`) are statements about the compiled Rust of `nokitty-core`, for all
+- Kani harnesses (`verification/nokitty-kani-math`, with PR #16 harnesses in `verification/nokitty-kani`) are statements about the compiled Rust of `nokitty-core`, for all
   inputs within the stated bounds, under Kani's model of Rust semantics.
 - Differential and exhaustive tests link the two where neither applies.
 - Trusted base of the Lean results: the Lean 4.20.0 kernel and the correctness of `decide +kernel`'s use of it.

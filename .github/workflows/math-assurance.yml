@@ -7,7 +7,7 @@ on:
   pull_request:
     paths:
       - "reference-models/nokitty-mathref/**"
-      - "verification/nokitty-kani/**"
+      - "verification/nokitty-kani-math/**"
       - "formal/**"
       - "crates/nokitty-core/**"
       - "scripts/math-verify.sh"
@@ -17,7 +17,7 @@ on:
     branches: ["main"]
     paths:
       - "reference-models/nokitty-mathref/**"
-      - "verification/nokitty-kani/**"
+      - "verification/nokitty-kani-math/**"
       - "formal/**"
       - "crates/nokitty-core/**"
   workflow_dispatch:

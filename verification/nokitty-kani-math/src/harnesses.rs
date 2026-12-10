@@ -146,10 +146,9 @@ fn oid_decode_is_total() {
 // -------------------------------------------------------------------------------------------------
 // NK-MATH-K06  oid::encode: total on two-arc inputs. Target: encode(&[a0, a1]).
 // Input bounds: every u64 for each of two arcs. Unwinding: 12. Assumptions: none.
-// EXPECTED ON THE BASE COMMIT (to be confirmed by a run, see ACCEPTANCE.md): counterexample, arithmetic
-// overflow in `arcs[0] * 40 + arcs[1]`, e.g. arcs = [2, u64::MAX]. The base commit's `encode` does not guard the first subidentifier.
-// Draft PR #16 fixes it; this harness stays in `KNOWN_COUNTEREXAMPLES` of scripts/math-verify.sh until
-// that fix is on the base branch, and the script reports loudly when it starts to verify.
+// HISTORY: on the pre-fix base this harness found a counterexample (arithmetic overflow in `arcs[0] * 40 + arcs[1]`,
+// e.g. arcs = [2, u64::MAX]). PR #16 fixed `encode`; with that fix on `main` the harness verifies
+// (VERIFICATION:- SUCCESSFUL, 2026-12-10) and is in `PROVEN`.
 // -------------------------------------------------------------------------------------------------
 #[kani::proof]
 #[kani::unwind(12)]

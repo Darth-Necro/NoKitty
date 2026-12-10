@@ -30,12 +30,12 @@ Observed in this session (commands in ACCEPTANCE.md):
 
 PR #16 is unmerged and still accumulating. This branch therefore:
 
-- adds only new paths (`reference-models/nokitty-mathref/`, `verification/nokitty-kani/`, `formal/`,
+- adds only new paths (`reference-models/nokitty-mathref/`, `verification/nokitty-kani-math/`, `formal/`,
   `docs/assurance/`, two new test files, two new scripts, one new workflow), plus one appended section in
   `ACCEPTANCE.md`;
 - does **not** touch `oid.rs`, `verify.sh`, `README.md`, `check-docs.sh` or any workflow PR #16 edits;
 - puts Kani harnesses in a standalone crate, so PR #16's later Kani work can reuse or supersede them without a
-  merge conflict. If PR #16's owner prefers a different Kani layout, moving `verification/nokitty-kani/` is mechanical;
+  merge conflict. If PR #16's owner prefers a different Kani layout, moving `verification/nokitty-kani-math/` is mechanical;
 - records, rather than silently fixes, the `oid::encode` overflow that PR #16 already fixes (§8).
 
 A trial merge of the PR #16 head into this branch is recorded in ACCEPTANCE.md.
@@ -171,9 +171,8 @@ no greater than `2^-32`) is what binds.
 
 Kani harness `oid_encode_is_total_on_two_arcs` finds that `oid::encode(&[2, u64::MAX])` overflows in
 `arcs[0] * 40 + arcs[1]`. This is the same defect draft PR #16 fixes (its `encode_rejects_what_decode_would_reject`
-regression test). The harness is kept on `KNOWN_COUNTEREXAMPLES` in `scripts/math-verify.sh`: it must keep failing
-with an overflow report on this base, and the script prints a loud note when it begins to verify, so it can be
-promoted to the proven list after PR #16 merges. No source change was made here to avoid duplicating that fix.
+regression test). PR #16 has merged; on `main` (`1cc83b5`) the harness verifies (local run, 2026-12-10) and has been moved from
+`KNOWN_COUNTEREXAMPLES` to `PROVEN` in `scripts/math-verify.sh`. No source change was made here to avoid duplicating that fix.
 
 ### 8.2 Independent adversarial read
 
@@ -183,11 +182,11 @@ It is a review by a separate model session of the produced code, not the governa
 ## 9. Isolation architecture (NK-MATH-016) and project identity (NK-MATH-019)
 
 - **Reference models** live in standalone Cargo workspaces (`reference-models/nokitty-mathref`,
-  `verification/nokitty-kani`), each with its own `[workspace]` table and lockfile. Neither is a member of
+  `verification/nokitty-kani-math`), each with its own `[workspace]` table and lockfile. Neither is a member of
   the product workspace, neither appears in `Cargo.lock`, and no product manifest names them.
 - **Test-only inclusion.** `crates/nokitty-core/tests/math_differential.rs` compiles two reference source files
   into a test binary with `#[path]`. Integration tests are not part of any library, binary or release artifact.
-- **Harnesses are `#[cfg(kani)]`.** An ordinary build of `nokitty-kani` is an empty library.
+- **Harnesses are `#[cfg(kani)]`.** An ordinary build of `nokitty-kani-math` is an empty library.
 - **No test-only hooks were added to production code.** `kat-internal` is untouched.
 - **Enforcement.** `scripts/check-math-isolation.sh` (negative-tested: a source mention and a manifest mention each
   make it fail) checks workspace members, `Cargo.lock`, manifests, non-test sources, and the default CLI dependency graph.

@@ -24,7 +24,7 @@ Lean uses core only (no Mathlib, no downloads at build time).
 | Regenerate fixtures | `python3 -I reference-models/nokitty-mathref/tools/gen_fixtures.py write` (about 35 s) |
 | Check fixtures | `python3 -I reference-models/nokitty-mathref/tools/gen_fixtures.py check` |
 | Model mutation check | `python3 -I reference-models/nokitty-mathref/tools/mutation_check.py` |
-| One Kani harness | `cd verification/nokitty-kani && cargo kani --harness <name>` |
+| One Kani harness | `cd verification/nokitty-kani-math && cargo kani --harness <name>` |
 | Isolation check | `bash scripts/check-math-isolation.sh` |
 
 ## Evidence produced (`target/math-evidence/`)

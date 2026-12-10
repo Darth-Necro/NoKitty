@@ -1,0 +1,19 @@
+[package]
+name = "nokitty-amath"
+description = "Exact-arithmetic and explicit-state verification for nokitty-core (verification-only crate; never a product dependency)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Workspace-internal only. The models call the production lifecycle, policy and recovery functions
+# directly, so a verified property is a property of that code, not of a re-implementation.
+nokitty-core = { version = "0.1.0", path = "../../crates/nokitty-core" }
+
+[lints]
+workspace = true

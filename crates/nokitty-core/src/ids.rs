@@ -77,44 +77,79 @@ pub enum Family {
 ///     }
 /// }
 /// ```
-#[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[non_exhaustive]
 pub enum Algorithm {
+    /// `ml-kem-512`: ML-KEM-512 (FIPS 203), security category 1.
     MlKem512,
+    /// `ml-kem-768`: ML-KEM-768 (FIPS 203), security category 3.
     MlKem768,
+    /// `ml-kem-1024`: ML-KEM-1024 (FIPS 203), security category 5.
     MlKem1024,
+    /// `ml-dsa-44`: ML-DSA-44 (FIPS 204), security category 2.
     MlDsa44,
+    /// `ml-dsa-65`: ML-DSA-65 (FIPS 204), security category 3.
     MlDsa65,
+    /// `ml-dsa-87`: ML-DSA-87 (FIPS 204), security category 5.
     MlDsa87,
+    /// `hash-ml-dsa-44-sha512`: HashML-DSA-44 with SHA-512 (FIPS 204 §5.4).
     HashMlDsa44Sha512,
+    /// `hash-ml-dsa-65-sha512`: HashML-DSA-65 with SHA-512 (FIPS 204 §5.4).
     HashMlDsa65Sha512,
+    /// `hash-ml-dsa-87-sha512`: HashML-DSA-87 with SHA-512 (FIPS 204 §5.4).
     HashMlDsa87Sha512,
+    /// `slh-dsa-sha2-128s`: SLH-DSA-SHA2-128s (FIPS 205), security category 1, small signatures.
     SlhDsaSha2_128s,
+    /// `slh-dsa-sha2-128f`: SLH-DSA-SHA2-128f (FIPS 205), security category 1, fast signing.
     SlhDsaSha2_128f,
+    /// `slh-dsa-sha2-192s`: SLH-DSA-SHA2-192s (FIPS 205), security category 3, small signatures.
     SlhDsaSha2_192s,
+    /// `slh-dsa-sha2-192f`: SLH-DSA-SHA2-192f (FIPS 205), security category 3, fast signing.
     SlhDsaSha2_192f,
+    /// `slh-dsa-sha2-256s`: SLH-DSA-SHA2-256s (FIPS 205), security category 5, small signatures.
     SlhDsaSha2_256s,
+    /// `slh-dsa-sha2-256f`: SLH-DSA-SHA2-256f (FIPS 205), security category 5, fast signing.
     SlhDsaSha2_256f,
+    /// `slh-dsa-shake-128s`: SLH-DSA-SHAKE-128s (FIPS 205), security category 1, small signatures.
     SlhDsaShake128s,
+    /// `slh-dsa-shake-128f`: SLH-DSA-SHAKE-128f (FIPS 205), security category 1, fast signing.
     SlhDsaShake128f,
+    /// `slh-dsa-shake-192s`: SLH-DSA-SHAKE-192s (FIPS 205), security category 3, small signatures.
     SlhDsaShake192s,
+    /// `slh-dsa-shake-192f`: SLH-DSA-SHAKE-192f (FIPS 205), security category 3, fast signing.
     SlhDsaShake192f,
+    /// `slh-dsa-shake-256s`: SLH-DSA-SHAKE-256s (FIPS 205), security category 5, small signatures.
     SlhDsaShake256s,
+    /// `slh-dsa-shake-256f`: SLH-DSA-SHAKE-256f (FIPS 205), security category 5, fast signing.
     SlhDsaShake256f,
+    /// `aes-256-gcm`: AES-256 in GCM mode (FIPS 197, SP 800-38D).
     Aes256Gcm,
+    /// `sha-256`: SHA-256 (FIPS 180-4).
     Sha256,
+    /// `sha-384`: SHA-384 (FIPS 180-4).
     Sha384,
+    /// `sha-512`: SHA-512 (FIPS 180-4).
     Sha512,
+    /// `sha3-256`: SHA3-256 (FIPS 202).
     Sha3_256,
+    /// `sha3-512`: SHA3-512 (FIPS 202).
     Sha3_512,
+    /// `shake128`: SHAKE128 extendable-output function (FIPS 202).
     Shake128,
+    /// `shake256`: SHAKE256 extendable-output function (FIPS 202).
     Shake256,
+    /// `hkdf-sha-256`: HKDF with SHA-256 (RFC 5869).
     HkdfSha256,
+    /// `hkdf-sha-384`: HKDF with SHA-384 (RFC 5869).
     HkdfSha384,
+    /// `hkdf-sha-512`: HKDF with SHA-512 (RFC 5869).
     HkdfSha512,
+    /// `x25519`: X25519 key agreement (RFC 7748).
     X25519,
+    /// `ed25519`: Ed25519 signatures (RFC 8032).
     Ed25519,
+    /// `x25519-ml-kem-768`: X25519 + ML-KEM-768 hybrid KEM. No final general-purpose specification
+    /// exists (`ALGORITHM_REGISTRY.md` §6).
     X25519MlKem768,
 }
 

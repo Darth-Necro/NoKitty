@@ -60,7 +60,7 @@ else skipped models "--skip-models"; fi
 # ---- Kani ---------------------------------------------------------------------------------------------
 kani_run() { # harness, mode (proven|expect-panic|known-counterexample)
   local h="$1" mode="$2" out rc
-  out="$(cd verification/nokitty-kani && cargo kani --harness "$h" 2>&1)"; rc=$?
+  out="$(cd verification/nokitty-kani-math && cargo kani --harness "$h" 2>&1)"; rc=$?
   printf '%s\n' "$out" > "$EVID/kani-$h.log"
   case "$mode" in
     proven) [ $rc -eq 0 ] && grep -q '^VERIFICATION:- SUCCESSFUL' <<<"$out" && ! grep -q 'as expected' <<<"$out";;
@@ -78,9 +78,9 @@ if [ "$SKIP_KANI" -eq 0 ]; then
     PROVEN="check_sizes_is_total_and_equals_its_specification invocation_budget_never_exceeds_its_limit
             encapsulation_key_check_rejects_lengths_0_to_40_with_wrong_length_error
             mlkem512_modulus_check_is_exact_and_reports_the_first_offender
-            oid_decode_is_total"
+            oid_decode_is_total oid_encode_is_total_on_two_arcs"
     DETECTION="detection_check_a_defective_size_gate_is_caught detection_check_a_defective_modulus_check_is_caught"
-    KNOWN_COUNTEREXAMPLES="oid_encode_is_total_on_two_arcs"
+    KNOWN_COUNTEREXAMPLES=""
     for h in $PROVEN; do step "kani-$h" kani_run "$h" proven; done
     for h in $DETECTION; do step "kani-$h" kani_run "$h" expect-panic; done
     for h in $KNOWN_COUNTEREXAMPLES; do step "kani-$h" kani_run "$h" known-counterexample; done
@@ -120,7 +120,7 @@ else skipped lean "--skip-lean"; fi
   command -v lean >/dev/null && sed 's/^/lean: /' "$EVID/lean-version.txt" 2>/dev/null
   echo "os: $(uname -srm)"
   echo "fixture and source hashes (sha256):"
-  ( cd "$ROOT" && sha256sum reference-models/nokitty-mathref/fixtures/* reference-models/nokitty-mathref/tools/*.py formal/lean/NoKittyFormal/*.lean verification/nokitty-kani/src/*.rs scripts/math-verify.sh ) | sed 's/^/  /'
+  ( cd "$ROOT" && sha256sum reference-models/nokitty-mathref/fixtures/* reference-models/nokitty-mathref/tools/*.py formal/lean/NoKittyFormal/*.lean verification/nokitty-kani-math/src/*.rs scripts/math-verify.sh ) | sed 's/^/  /'
   echo "steps (name, exit, seconds):"; cut -f1-3 "$EVID/steps.tsv" | sed 's/^/  /'
 } > "$EVID/MANIFEST.txt"
 

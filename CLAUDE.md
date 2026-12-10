@@ -1,6 +1,6 @@
 # CLAUDE.md — Operating instructions for Claude Code in this repository
 
-Read [AGENTS.md](AGENTS.md) and [docs/governance/AGENT_COORDINATION.md](docs/governance/AGENT_COORDINATION.md)
+Read [AGENTS.md](AGENTS.md) and [docs/process/AGENT_COORDINATION.md](docs/process/AGENT_COORDINATION.md)
 first.
 
 ## Commands

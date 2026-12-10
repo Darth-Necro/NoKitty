@@ -98,11 +98,23 @@ pub(crate) struct LibCtx {
     prov: *mut sys::OSSL_PROVIDER,
 }
 
-// SAFETY: OpenSSL documents OSSL_LIB_CTX as thread-safe for concurrent use (fetches, key and cipher
-// operations); this crate never mutates the context after construction. The pointers are never
-// handed out and are freed exactly once in `Drop`.
+// SAFETY: (Send) moving the owning struct to another thread is sound because openssl-threads(7)
+// documents no thread affinity for library objects, and the context and provider pointers are never
+// handed out; they are freed exactly once in `Drop`, after every `Pkey`/`Digest` holding the `Arc`
+// is gone. FINDING (UNSAFE_INVENTORY.md T-3): OPENSSL_init_crypto(3) (OpenSSL 3.5.10) says
+// OPENSSL_thread_stop_ex "should be called on all threads that will exit after the OSSL_LIB_CTX is
+// freed". Freeing a context while threads that used it are still alive leaked their per-thread DRBGs
+// (observed under ASan). The provider therefore uses one process-wide context that is never freed
+// (`LibCtx::shared`); contexts from `LibCtx::new` are freed in `Drop` and are used only by unit tests
+// on the creating thread. Regression test: `worker_threads_may_exit_after_the_context_is_dropped`.
 unsafe impl Send for LibCtx {}
-// SAFETY: see the `Send` justification above.
+// SAFETY: (Sync) ossl-guide-libraries-introduction(7) (OpenSSL 3.5.10, "MULTI-THREADED APPLICATIONS",
+// lines 126-127): "it is always safe to use an OSSL_LIB_CTX in multiple threads". After `new` returns,
+// the context is only passed to fetch and `*_new_from_*` functions (EVP_MD_fetch, EVP_CIPHER_fetch,
+// EVP_KDF_fetch, EVP_PKEY_CTX_new_from_name/_from_pkey); the provider is never reconfigured, and
+// OSSL_LIB_CTX_load_config, the one function OSSL_LIB_CTX(3) says "must not be called concurrently
+// from multiple threads on a single ctx", is never called. Exercised by
+// `crates/nokitty/tests/concurrency.rs` under ThreadSanitizer (`scripts/ci-tsan.sh`).
 unsafe impl Sync for LibCtx {}
 
 impl std::fmt::Debug for LibCtx {
@@ -111,8 +123,55 @@ impl std::fmt::Debug for LibCtx {
     }
 }
 
+/// The process-wide private library context used by every `OpenSslProvider` (see [`LibCtx::shared`]).
+static SHARED: std::sync::Mutex<Option<Arc<LibCtx>>> = std::sync::Mutex::new(None);
+
+/// Serializes every provider load and unload this crate performs (`LibCtx::new`, `LibCtx::drop`).
+///
+/// Loading the `default` provider runs `ossl_prov_bio_from_dispatch` (OpenSSL 3.5.10,
+/// `providers/common/bio_prov.c`), which does an unsynchronized check-then-set on ten process-global
+/// function pointers (`c_bio_new_file` ... `c_bio_vprintf`). Two loads into different library
+/// contexts at the same time are a data race in C, reported by the thread sanitizer
+/// (`UNSAFE_INVENTORY.md` T-4). This lock removes the race between loads made by this crate; loads made
+/// concurrently by other code in the same process cannot be serialized from here.
+static PROVIDER_LOAD: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn provider_load_guard() -> std::sync::MutexGuard<'static, ()> {
+    // The guarded data is `()`: a poisoned lock carries no broken invariant.
+    PROVIDER_LOAD
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 impl LibCtx {
+    /// The process-wide private library context, created on first use and never freed.
+    ///
+    /// libcrypto keeps per-thread state for each library context it is used with (for example the
+    /// per-thread public and private DRBGs, `rand_new_drbg`). It releases that state when a thread
+    /// exits only while the context is still alive; `OPENSSL_init_crypto(3)` (OpenSSL 3.5.10) asks
+    /// callers to run `OPENSSL_thread_stop_ex` on every thread that exits after the context is freed,
+    /// which a library cannot do on its callers' threads. Freeing a context per provider therefore
+    /// leaked about 5.9 KB per thread (`UNSAFE_INVENTORY.md` T-3; regression test
+    /// `worker_threads_may_exit_after_the_context_is_dropped` with the address sanitizer). Keeping one context for the
+    /// life of the process removes that order. It is still a private context with only the `default`
+    /// provider loaded, never the process default context.
+    ///
+    /// A failed creation is not cached; the next call tries again.
+    pub(crate) fn shared() -> Result<Arc<LibCtx>, Error> {
+        // Held across creation so that exactly one context is ever created (no loser to free).
+        let mut slot = SHARED
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(l) = slot.as_ref() {
+            return Ok(Arc::clone(l));
+        }
+        let l = LibCtx::new()?;
+        *slot = Some(Arc::clone(&l));
+        Ok(l)
+    }
+
     pub(crate) fn new() -> Result<Arc<LibCtx>, Error> {
+        let _load = provider_load_guard();
         // SAFETY: no preconditions; returns NULL on allocation failure.
         let ctx = unsafe { sys::OSSL_LIB_CTX_new() };
         if ctx.is_null() {
@@ -135,6 +194,7 @@ impl LibCtx {
 
 impl Drop for LibCtx {
     fn drop(&mut self) {
+        let _load = provider_load_guard();
         // SAFETY: `prov` was loaded into `ctx` and `ctx` was created by OSSL_LIB_CTX_new; both are owned
         // here and freed exactly once, provider first.
         unsafe {
@@ -195,11 +255,19 @@ pub(crate) struct Pkey {
     lib: Arc<LibCtx>,
 }
 
-// SAFETY: an EVP_PKEY is reference counted and, once constructed, is used here only through operations
-// OpenSSL documents as safe for concurrent use on the same key object (no setters are called after
-// construction). `lib` is `Send + Sync`. Concurrent use is exercised by `tests/provider.rs`.
+// SAFETY: (Send) an EVP_PKEY has no thread affinity in openssl-threads(7); ownership moves with the
+// struct and the key is freed exactly once in `Drop`, before `lib`. `lib` is `Send + Sync`.
 unsafe impl Send for Pkey {}
-// SAFETY: see the `Send` justification above.
+// SAFETY: (Sync) after EVP_PKEY_keygen/EVP_PKEY_fromdata returns, the key is never modified: through
+// `&self` it is only read by EVP_PKEY_get_octet_string_param (a getter) and used as the key of a fresh,
+// per-call EVP_PKEY_CTX or EVP_MD_CTX (EVP_PKEY_CTX_new_from_pkey, EVP_DigestSign/Verify,
+// EVP_PKEY_encapsulate/decapsulate). Parameters are set on those per-call contexts, never on the key.
+// openssl-threads(7) (OpenSSL 3.5.10, "DESCRIPTION"): objects are thread-safe while the APIs invoked do
+// not modify them; reference counts and cached values are updated under locks; "two threads can
+// calculate a signature using two different EVP_PKEY_CTX objects"; it is not safe to mutate a key while
+// another thread uses it, which this type never does. FINDING (UNSAFE_INVENTORY.md T-1): the manual
+// states this as general guidance, not as a guarantee on the EVP_PKEY page; exercised by
+// `crates/nokitty/tests/concurrency.rs` under ThreadSanitizer.
 unsafe impl Sync for Pkey {}
 
 impl Drop for Pkey {
@@ -762,8 +830,14 @@ pub(crate) struct Digest {
     _lib: Arc<LibCtx>,
 }
 
-// SAFETY: a `Digest` is used by one thread at a time (`Hasher: Send`, mutated via `&mut self`); the
-// underlying objects are not shared, and `_lib` is `Send + Sync`.
+// SAFETY: (Send only; `Digest` is deliberately not `Sync`): the EVP_MD_CTX and EVP_MD are owned solely
+// by this value and are mutated only through `&mut self`, so at most one thread touches them at a time.
+// openssl-threads(7) (OpenSSL 3.5.10, "DESCRIPTION") states that the same APIs "can usually be used
+// simultaneously on different objects without interference" and documents no thread affinity, so a
+// context created on one thread may be updated and finalized on another. `_lib` is `Send + Sync`.
+// FINDING (UNSAFE_INVENTORY.md T-2): the absence of thread affinity is inferred from the manual's
+// silence, not stated; exercised by moving `Hasher`s between threads in
+// `crates/nokitty/tests/concurrency.rs`.
 unsafe impl Send for Digest {}
 
 impl Digest {

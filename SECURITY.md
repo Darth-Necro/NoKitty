@@ -2,7 +2,8 @@
 
 ## Current status
 
-**NoKitty is under development (milestone M0, Foundation). Read this before use.**
+**NoKitty is experimental development software (maturity level M-0, `docs/security/SECURITY_CLAIMS.md`).
+Read this before use.**
 
 - NoKitty is **not independently cryptographically audited**.
 - NoKitty is **not approved for production-sensitive cryptographic use**.
@@ -10,8 +11,10 @@
 - NoKitty is **not guaranteed to resist all quantum attacks**.
 - NoKitty is **not guaranteed to resist future AI-assisted or classical cryptanalysis**.
 - No security certification is implied by this repository.
-- The current release implements no cryptographic operations. Its CLI reports identity and
-  maturity only.
+- The library and CLI perform real cryptographic operations (ML-KEM-768/1024, ML-DSA-65/87,
+  SHA-2, SHA-3, HKDF, AES-256-GCM). Every primitive is delegated to OpenSSL 3.5.x or 4.0/4.1; NoKitty
+  implements policy, encodings, validation and secret containment around it. None of this has had
+  independent review.
 
 Actual present limitations are recorded in
 [docs/security/SECURITY_LIMITATIONS.md](docs/security/SECURITY_LIMITATIONS.md).
@@ -32,7 +35,8 @@ when a release is authorized under [GOVERNANCE.md](GOVERNANCE.md).
 
 Use a private channel:
 
-- GitHub private vulnerability reporting for `Darth-Necro/NoKitty`. **Verified disabled on 2026-12-04**
+- GitHub private vulnerability reporting for `Darth-Necro/NoKitty`, at
+  <https://github.com/Darth-Necro/NoKitty/security/advisories/new>. **Verified disabled on 2026-12-04**
   (`GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` returned `enabled: false`). Enabling it is an
   owner action; see `PROJECT_STATUS.md`, "Owner actions".
 - If private reporting is not enabled, contact the project owner, Grey Hat Cartel LLC, through
@@ -53,6 +57,27 @@ No service-level commitment exists for this experimental project. The owner inte
 4. Credit the reporter, if the reporter wishes.
 
 These are intentions, not guarantees.
+
+## Verifying a release
+
+No release has been published. Releases are owner-authorized only ([GOVERNANCE.md](GOVERNANCE.md)).
+When one is published, it is built by `.github/workflows/release.yml`. Each artifact
+(`nokitty-<tag>-<target>.tar.gz`, `nokitty-cli-sbom.json` and `SHA256SUMS`) has a Sigstore bundle
+`<file>.sigstore.json` and SLSA build provenance. With [cosign](https://github.com/sigstore/cosign)
+v3 and the [GitHub CLI](https://cli.github.com/), for tag `vX.Y.Z`:
+
+```bash
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity "https://github.com/Darth-Necro/NoKitty/.github/workflows/release.yml@refs/tags/vX.Y.Z" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+sha256sum --check SHA256SUMS
+gh attestation verify nokitty-vX.Y.Z-x86_64-unknown-linux-gnu.tar.gz --repo Darth-Necro/NoKitty
+```
+
+The first command proves that `SHA256SUMS` was signed by the release workflow for that tag. The second
+checks the artifacts against it. The third checks the build provenance. Each artifact can also be
+verified on its own with its own `.sigstore.json` bundle. A valid signature shows where and how a file was
+built. It does not show that the code is secure ("Current status" above).
 
 ## Scope
 

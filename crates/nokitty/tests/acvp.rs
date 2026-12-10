@@ -282,6 +282,50 @@ fn gcm_known_answers_open_and_tamper() {
 
 #[test]
 #[ignore = "needs a supported OpenSSL at runtime"]
+fn wycheproof_aes256gcm_open_accepts_valid_and_rejects_invalid() {
+    // Decrypt direction only: `Aead::seal` draws its nonce internally, so fixed-IV encryption vectors
+    // cannot be run through the public API (blocked on an Agent 03 contract for a kat-internal hook).
+    let c = ctx(kat_policy());
+    let recs = records(include_str!("vectors/wycheproof_aes256gcm.txt"));
+    assert_eq!(recs.len(), 66);
+    let (mut valid, mut invalid) = (0, 0);
+    for r in &recs {
+        let key: [u8; 32] = hex(&r["key"]).try_into().unwrap();
+        let key = c.aead().import_key(&Secret::new(key)).unwrap();
+        let sealed = Sealed {
+            nonce: hex(&r["iv"]).try_into().unwrap(),
+            ciphertext: hex(&r["ct"]),
+            tag: hex(&r["tag"]).try_into().unwrap(),
+        };
+        let got = c.aead().open(&key, &sealed, &hex(&r["aad"]));
+        match r["result"].as_str() {
+            "valid" => {
+                valid += 1;
+                assert_eq!(
+                    got.unwrap().expose_secret(),
+                    &hex(&r["pt"]),
+                    "tcId {}",
+                    r["tcid"]
+                );
+            }
+            "invalid" => {
+                invalid += 1;
+                assert_eq!(
+                    got.unwrap_err().kind(),
+                    ErrorKind::AuthenticationFailed,
+                    "tcId {} {}",
+                    r["tcid"],
+                    r["flags"]
+                );
+            }
+            other => panic!("tcId {}: unexpected result {other}", r["tcid"]),
+        }
+    }
+    assert_eq!((valid, invalid), (39, 27));
+}
+
+#[test]
+#[ignore = "needs a supported OpenSSL at runtime"]
 fn digest_known_answers_one_shot_and_streaming() {
     let c = ctx(kat_policy());
     let recs = records(include_str!("vectors/digests.txt"));
@@ -606,7 +650,8 @@ fn hkdf_known_answers_at_the_provider_contract() {
     };
     let kdf = p.kdf().expect("provider has HKDF");
     let recs = records(include_str!("vectors/hkdf.txt"));
-    assert_eq!(recs.len(), 3);
+    // RFC 5869 A.1-A.3 (SHA-256), Wycheproof HKDF-SHA-384 and HKDF-SHA-512.
+    assert_eq!(recs.len(), 5);
     for r in &recs {
         // The file keeps the upstream spelling (`hkdf-sha256`); the canonical identifier is `hkdf-sha-256`.
         let a = alg(&r["alg"].replacen("hkdf-sha", "hkdf-sha-", 1));
