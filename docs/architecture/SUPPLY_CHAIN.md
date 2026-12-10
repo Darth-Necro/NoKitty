@@ -61,7 +61,15 @@ taken from the network.
 - `SOURCE_DATE_EPOCH` set for release builds.
 - Release builds record: toolchain version, `Cargo.lock` hash, OpenSSL tarball SHA-256, configure line,
   and the SHA-256 of the produced binaries.
-- Bit-for-bit reproducibility is a goal, not a v0.1 claim (S16 requires *documented* instructions only).
+- `scripts/check-reproducible.sh` builds `-p nokitty-cli --release --locked` twice, each in an empty
+  target directory, with `SOURCE_DATE_EPOCH` set to the commit time and
+  `--remap-path-prefix` for the checkout and Cargo home. The second build runs from a copy of the
+  checkout at a different absolute path. The check passes only if the two `nokitty` binaries have the
+  same SHA-256. It runs in the `reproducible` job of `supply-chain.yml`. On 2026-12-09 both local
+  builds were identical (`ACCEPTANCE.md` C20). Scope: one machine and toolchain, run twice; that is not
+  an independent rebuild on other hardware or by another party. The binary links `libcrypto`
+  dynamically, so the OpenSSL library is not part of what is compared.
+- Duplicate crate versions are denied (`deny.toml`, `[bans] multiple-versions = "deny"`).
 
 ## 5. Release artifacts and signing
 

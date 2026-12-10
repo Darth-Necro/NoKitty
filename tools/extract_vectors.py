@@ -67,11 +67,19 @@ UPSTREAM = {
         "23ada7293032361dd635a8eb27a4ddc06c742b954d42d535a3b9df1414384f46"),
     "evpmd_sha.txt": (f"https://github.com/openssl/openssl/blob/{OSSL}/test/recipes/30-test_evp_data/evpmd_sha.txt",
         "1cdaa355477300fd3c0ad453d2f6c13f528f3b127af83ff03dbfbf2bf33029c4"),
+    "hkdf_sha256_test.json": (f"https://github.com/C2SP/wycheproof/blob/{WYCHE}/testvectors_v1/hkdf_sha256_test.json",
+        "bb2b462a38b251cb52a2aede706d6d4b62b26864f4e80c95497507ddb07c5f1e"),
+    "aes_gcm_test.json": (f"https://github.com/C2SP/wycheproof/blob/{WYCHE}/testvectors_v1/aes_gcm_test.json",
+        "985e5ecc172e181eaf49e89508b9470dcf478002eb7e8559c707eb42dc97dfe7"),
     "hkdf_sha384_test.json": (f"https://github.com/C2SP/wycheproof/blob/{WYCHE}/testvectors_v1/hkdf_sha384_test.json",
         "69ff6ea3657bb9c1b8cdffbbb4e7832353d08fd15c0d9997b03f7a6b180e3678"),
     "hkdf_sha512_test.json": (f"https://github.com/C2SP/wycheproof/blob/{WYCHE}/testvectors_v1/hkdf_sha512_test.json",
         "bb9a21f4e86041caf5d7792b030349f8ff289087f195b2fbc0fc0afc39deca6f"),
 }
+
+# Retrieval date per upstream file; files not listed were retrieved on 2026-12-04. A manifest records the
+# latest retrieval date among its sources.
+RETRIEVED = {"hkdf_sha256_test.json": "2026-12-09", "aes_gcm_test.json": "2026-12-09"}
 
 LICENSES = {
     "ACVP-Server": "NIST software and data notice: public domain in the United States (17 U.S.C. 105), as stated in the repository",
@@ -127,7 +135,7 @@ def emit(out_dir, fname, header, records, sources, original, role, transformatio
         f.write("]\n")
         lic = sorted({v for k, v in LICENSES.items() if any(k in UPSTREAM[n][0] for n in sources)})
         f.write(f"license        = {json.dumps(lic)}\n")
-        f.write('retrieved      = "2026-12-04"\n')
+        f.write(f'retrieved      = "{max(RETRIEVED.get(n, "2026-12-04") for n in sources)}"\n')
         f.write(f'transformation = "{transformation}"\n')
         f.write(f'derived_sha256 = "{derived}"\n')
         f.write('reviewed_by    = "Agent 03 (pending independent review)"\n')
@@ -268,7 +276,25 @@ def main(src, out):
         return v[len(pfx):]
     recs = [[("alg", "HKDF-SHA256"), ("source", "rfc5869-a1"), ("ikm", ctl(blk[2], "hexkey:")), ("salt", ctl(blk[3], "hexsalt:")),
              ("info", ctl(blk[4], "hexinfo:")), ("okm", blk[5].split(" = ", 1)[1])]]
-    srcs = ["evpkdf_hkdf.txt"]
+    # RFC 5869 A.2 (lines 37-42) and A.3 (lines 58-63) as carried in the same OpenSSL file. Each is
+    # checked field by field against the Wycheproof hkdf_sha256 record that carries the same RFC case
+    # (tcId 3 = A.2, tcId 2 = A.3, comment "RFC 5869"): two independent carriers, no value computed here.
+    w256 = {t["tcId"]: t for g in json.loads(load(src, "hkdf_sha256_test.json"))["testGroups"] for t in g["tests"]}
+    for tag, start, tcid in (("rfc5869-a2", 37, 3), ("rfc5869-a3", 58, 2)):
+        b = L[start - 1:start + 5]
+        assert b[0] == "KDF = HKDF" and b[1] == "Ctrl.digest = digest:SHA256", b
+        salt = b[3].split(" = ", 1)[1]
+        info = b[4].split(" = ", 1)[1]
+        salt = "" if salt == "salt:" else salt[len("hexsalt:"):]
+        info = "" if info == "info:" else info[len("hexinfo:"):]
+        rec = {"ikm": ctl(b[2], "hexkey:"), "salt": salt, "info": info, "okm": b[5].split(" = ", 1)[1]}
+        w = w256[tcid]
+        assert w["comment"] == "RFC 5869" and w["result"] == "valid", w
+        for k in ("ikm", "salt", "info", "okm"):
+            assert rec[k].lower() == w[k].lower(), (tag, k)
+        recs.append([("alg", "HKDF-SHA256"), ("source", tag), ("ikm", rec["ikm"]), ("salt", rec["salt"]),
+                     ("info", rec["info"]), ("okm", rec["okm"])])
+    srcs = ["evpkdf_hkdf.txt", "hkdf_sha256_test.json"]
     for bits in ("384", "512"):
         fn = f"hkdf_sha{bits}_test.json"
         srcs.append(fn)
@@ -277,9 +303,26 @@ def main(src, out):
         assert t["result"] == "valid" and t["size"] * 2 == len(t["okm"])
         recs.append([("alg", f"HKDF-SHA{bits}"), ("source", "wycheproof-tcid-11"), ("ikm", t["ikm"]), ("salt", t["salt"]),
                      ("info", t["info"]), ("okm", t["okm"])])
-    emit(out, "hkdf.txt", ["HKDF extract-then-expand. SHA-256: RFC 5869 Appendix A.1 as carried in OpenSSL evpkdf_hkdf.txt lines 16-21.",
+    emit(out, "hkdf.txt", ["HKDF extract-then-expand. SHA-256: RFC 5869 Appendix A.1, A.2, A.3 as carried in OpenSSL evpkdf_hkdf.txt",
+                           "lines 16-21, 37-42, 58-63; A.2 and A.3 equal Wycheproof hkdf_sha256 tcId 3 and 2 field by field.",
                            "SHA-384 and SHA-512: Wycheproof tcId 11 (RFC 5869 defines no SHA-384/512 vectors)."],
-         recs, srcs, "RFC 5869 Appendix A.1; C2SP Wycheproof", "secondary", T)
+         recs, srcs, "RFC 5869 Appendix A.1-A.3; C2SP Wycheproof", "secondary", T)
+
+    # ---- AES-256-GCM decryption: Wycheproof, every 256-bit-key, 96-bit-IV, 128-bit-tag case ----
+    d = json.loads(load(src, "aes_gcm_test.json"))
+    recs = []
+    for g in d["testGroups"]:
+        if (g["keySize"], g["ivSize"], g["tagSize"]) != (256, 96, 128):
+            continue
+        for t in g["tests"]:
+            assert t["result"] in ("valid", "invalid"), t
+            recs.append([("tcid", t["tcId"]), ("result", t["result"]), ("flags", ",".join(t["flags"])),
+                         ("key", t["key"]), ("iv", t["iv"]), ("aad", t["aad"]), ("ct", t["ct"]), ("tag", t["tag"]),
+                         ("pt", t["msg"])])
+    assert len(recs) == 66, len(recs)
+    emit(out, "wycheproof_aes256gcm.txt", ["C2SP Wycheproof aes_gcm_test.json: every case with keySize 256, ivSize 96, tagSize 128.",
+                                           "result = valid: open returns pt; result = invalid: open fails (flags name the defect)."],
+         recs, ["aes_gcm_test.json"], "C2SP Wycheproof AES-GCM", "secondary", T)
 
     # ---- Digests ----
     L = load(src, "evpmd_sha.txt").decode().splitlines()

@@ -1,0 +1,369 @@
+pub mod nokitty
+pub use nokitty::Aes256Key
+pub use nokitty::Algorithm
+pub use nokitty::Error
+pub use nokitty::ErrorKind
+pub use nokitty::InfoFields
+pub use nokitty::KeyState
+pub use nokitty::Operation
+pub use nokitty::Policy
+pub use nokitty::Provider
+pub use nokitty::Sealed
+pub use nokitty::Secret
+pub use nokitty::SecretVec
+pub use nokitty::SharedSecret
+pub use nokitty::SignatureContext
+pub use nokitty::keyfile
+pub use nokitty::registry
+pub mod nokitty::formats
+pub use nokitty::formats::SeedPrivateKey
+pub use nokitty::formats::SubjectPublicKey
+pub use nokitty::formats::decode_pkcs8_seed
+pub use nokitty::formats::decode_spki
+pub use nokitty::formats::encode_pkcs8_seed
+pub use nokitty::formats::encode_spki
+pub use nokitty::formats::pem
+pub mod nokitty::policy
+pub use nokitty::policy::Effect
+pub use nokitty::policy::Mode
+pub use nokitty::policy::OPENSSL
+pub use nokitty::policy::OPENSSL_ACCEPTED
+pub use nokitty::policy::Policy
+pub use nokitty::policy::PolicyDefaults
+pub use nokitty::policy::PolicyDocument
+pub use nokitty::policy::ProviderClass
+pub use nokitty::policy::ProviderRequirement
+pub use nokitty::policy::Rule
+pub use nokitty::policy::VersionRange
+pub enum nokitty::policy::Builtin
+pub nokitty::policy::Builtin::Default
+pub nokitty::policy::Builtin::Strict
+impl nokitty::policy::Builtin
+pub fn nokitty::policy::Builtin::from_name(&str) -> core::option::Option<nokitty::policy::Builtin>
+pub fn nokitty::policy::Builtin::policy(self) -> nokitty_core::policy::Policy
+impl core::clone::Clone for nokitty::policy::Builtin
+pub fn nokitty::policy::Builtin::clone(&self) -> Self
+impl core::cmp::Eq for nokitty::policy::Builtin
+impl core::cmp::PartialEq for nokitty::policy::Builtin
+pub fn nokitty::policy::Builtin::eq(&self, &Self) -> bool
+impl core::convert::From<nokitty::policy::Builtin> for nokitty_core::policy::Policy
+pub fn nokitty_core::policy::Policy::from(nokitty::policy::Builtin) -> nokitty_core::policy::Policy
+impl core::fmt::Debug for nokitty::policy::Builtin
+pub fn nokitty::policy::Builtin::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty::policy::Builtin
+impl core::marker::StructuralPartialEq for nokitty::policy::Builtin
+impl core::marker::Forget for nokitty::policy::Builtin
+impl core::marker::Freeze for nokitty::policy::Builtin
+impl core::marker::Move for nokitty::policy::Builtin
+impl core::marker::Send for nokitty::policy::Builtin
+impl core::marker::Sync for nokitty::policy::Builtin
+impl core::marker::Unpin for nokitty::policy::Builtin
+impl core::marker::UnsafeUnpin for nokitty::policy::Builtin
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty::policy::Builtin
+impl core::panic::unwind_safe::UnwindSafe for nokitty::policy::Builtin
+pub struct nokitty::Aead<'a>(_)
+impl nokitty::Aead<'_>
+pub fn nokitty::Aead<'_>::generate_key(&self) -> core::result::Result<nokitty::AeadKey, nokitty_core::errors::Error>
+pub fn nokitty::Aead<'_>::generate_key_with_limit(&self, u64) -> core::result::Result<nokitty::AeadKey, nokitty_core::errors::Error>
+pub fn nokitty::Aead<'_>::import_key(&self, &nokitty_core::provider::Aes256Key) -> core::result::Result<nokitty::AeadKey, nokitty_core::errors::Error>
+pub fn nokitty::Aead<'_>::open(&self, &nokitty::AeadKey, &nokitty_core::provider::Sealed, &[u8]) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub fn nokitty::Aead<'_>::seal(&self, &nokitty::AeadKey, &[u8], &[u8]) -> core::result::Result<nokitty_core::provider::Sealed, nokitty_core::errors::Error>
+impl<'a> core::fmt::Debug for nokitty::Aead<'a>
+pub fn nokitty::Aead<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Forget for nokitty::Aead<'a>
+impl<'a> core::marker::Freeze for nokitty::Aead<'a>
+impl<'a> core::marker::Move for nokitty::Aead<'a>
+impl<'a> core::marker::Send for nokitty::Aead<'a>
+impl<'a> core::marker::Sync for nokitty::Aead<'a>
+impl<'a> core::marker::Unpin for nokitty::Aead<'a>
+impl<'a> core::marker::UnsafeUnpin for nokitty::Aead<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for nokitty::Aead<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for nokitty::Aead<'a>
+pub struct nokitty::AeadKey
+impl nokitty::AeadKey
+pub fn nokitty::AeadKey::algorithm(&self) -> nokitty_core::ids::Algorithm
+pub fn nokitty::AeadKey::invocations_used(&self) -> u64
+pub fn nokitty::AeadKey::state(&self) -> nokitty_core::key_lifecycle::KeyState
+pub fn nokitty::AeadKey::transition(&self, nokitty_core::key_lifecycle::KeyState) -> core::result::Result<nokitty_core::key_lifecycle::KeyState, nokitty_core::errors::Error>
+impl core::fmt::Debug for nokitty::AeadKey
+pub fn nokitty::AeadKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::AeadKey
+impl !core::marker::Freeze for nokitty::AeadKey
+impl core::marker::Move for nokitty::AeadKey
+impl core::marker::Send for nokitty::AeadKey
+impl core::marker::Sync for nokitty::AeadKey
+impl core::marker::Unpin for nokitty::AeadKey
+impl core::marker::UnsafeUnpin for nokitty::AeadKey
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::AeadKey
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::AeadKey
+pub struct nokitty::Context
+impl nokitty::Context
+pub fn nokitty::Context::aead(&self) -> nokitty::Aead<'_>
+pub fn nokitty::Context::digest(&self) -> nokitty::Digest<'_>
+pub fn nokitty::Context::kdf(&self) -> nokitty::Kdf<'_>
+pub fn nokitty::Context::kem(&self) -> nokitty::Kem<'_>
+pub fn nokitty::Context::signature(&self) -> nokitty::Signatures<'_>
+impl nokitty::Context
+pub fn nokitty::Context::builder() -> nokitty::ContextBuilder
+pub fn nokitty::Context::capabilities(&self) -> alloc::vec::Vec<(nokitty_core::ids::Algorithm, nokitty_core::ids::Operation)>
+pub fn nokitty::Context::policy(&self) -> &nokitty_core::policy::Policy
+pub fn nokitty::Context::provider_identity(&self, nokitty_core::ids::Algorithm) -> core::option::Option<nokitty::ProviderReport>
+pub fn nokitty::Context::providers(&self) -> alloc::vec::Vec<nokitty::ProviderReport>
+impl core::fmt::Debug for nokitty::Context
+pub fn nokitty::Context::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::Context
+impl core::marker::Freeze for nokitty::Context
+impl core::marker::Move for nokitty::Context
+impl core::marker::Send for nokitty::Context
+impl core::marker::Sync for nokitty::Context
+impl core::marker::Unpin for nokitty::Context
+impl core::marker::UnsafeUnpin for nokitty::Context
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::Context
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::Context
+pub struct nokitty::ContextBuilder
+impl nokitty::ContextBuilder
+pub fn nokitty::ContextBuilder::build(self) -> core::result::Result<nokitty::Context, nokitty_core::errors::Error>
+pub fn nokitty::ContextBuilder::policy(self, impl core::convert::Into<nokitty_core::policy::Policy>) -> Self
+pub fn nokitty::ContextBuilder::provider(self, alloc::rcs::arc::Arc<dyn nokitty_core::provider::Provider>) -> Self
+impl core::default::Default for nokitty::ContextBuilder
+pub fn nokitty::ContextBuilder::default() -> Self
+impl core::fmt::Debug for nokitty::ContextBuilder
+pub fn nokitty::ContextBuilder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::ContextBuilder
+impl core::marker::Freeze for nokitty::ContextBuilder
+impl core::marker::Move for nokitty::ContextBuilder
+impl core::marker::Send for nokitty::ContextBuilder
+impl core::marker::Sync for nokitty::ContextBuilder
+impl core::marker::Unpin for nokitty::ContextBuilder
+impl core::marker::UnsafeUnpin for nokitty::ContextBuilder
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::ContextBuilder
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::ContextBuilder
+pub struct nokitty::DecapsulationKey
+impl nokitty::DecapsulationKey
+pub fn nokitty::DecapsulationKey::algorithm(&self) -> nokitty_core::ids::Algorithm
+pub fn nokitty::DecapsulationKey::state(&self) -> nokitty_core::key_lifecycle::KeyState
+pub fn nokitty::DecapsulationKey::transition(&self, nokitty_core::key_lifecycle::KeyState) -> core::result::Result<nokitty_core::key_lifecycle::KeyState, nokitty_core::errors::Error>
+impl core::fmt::Debug for nokitty::DecapsulationKey
+pub fn nokitty::DecapsulationKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::DecapsulationKey
+impl !core::marker::Freeze for nokitty::DecapsulationKey
+impl core::marker::Move for nokitty::DecapsulationKey
+impl core::marker::Send for nokitty::DecapsulationKey
+impl core::marker::Sync for nokitty::DecapsulationKey
+impl core::marker::Unpin for nokitty::DecapsulationKey
+impl core::marker::UnsafeUnpin for nokitty::DecapsulationKey
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::DecapsulationKey
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::DecapsulationKey
+pub struct nokitty::Digest<'a>(_)
+impl nokitty::Digest<'_>
+pub fn nokitty::Digest<'_>::hash(&self, nokitty_core::ids::Algorithm, &[u8]) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty::Digest<'_>::hasher(&self, nokitty_core::ids::Algorithm) -> core::result::Result<nokitty::Hasher, nokitty_core::errors::Error>
+pub fn nokitty::Digest<'_>::output_len(nokitty_core::ids::Algorithm) -> core::option::Option<usize>
+impl<'a> core::fmt::Debug for nokitty::Digest<'a>
+pub fn nokitty::Digest<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Forget for nokitty::Digest<'a>
+impl<'a> core::marker::Freeze for nokitty::Digest<'a>
+impl<'a> core::marker::Move for nokitty::Digest<'a>
+impl<'a> core::marker::Send for nokitty::Digest<'a>
+impl<'a> core::marker::Sync for nokitty::Digest<'a>
+impl<'a> core::marker::Unpin for nokitty::Digest<'a>
+impl<'a> core::marker::UnsafeUnpin for nokitty::Digest<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for nokitty::Digest<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for nokitty::Digest<'a>
+pub struct nokitty::EncapsulationKey
+impl nokitty::EncapsulationKey
+pub fn nokitty::EncapsulationKey::algorithm(&self) -> nokitty_core::ids::Algorithm
+pub fn nokitty::EncapsulationKey::state(&self) -> nokitty_core::key_lifecycle::KeyState
+pub fn nokitty::EncapsulationKey::transition(&self, nokitty_core::key_lifecycle::KeyState) -> core::result::Result<nokitty_core::key_lifecycle::KeyState, nokitty_core::errors::Error>
+impl core::fmt::Debug for nokitty::EncapsulationKey
+pub fn nokitty::EncapsulationKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::EncapsulationKey
+impl !core::marker::Freeze for nokitty::EncapsulationKey
+impl core::marker::Move for nokitty::EncapsulationKey
+impl core::marker::Send for nokitty::EncapsulationKey
+impl core::marker::Sync for nokitty::EncapsulationKey
+impl core::marker::Unpin for nokitty::EncapsulationKey
+impl core::marker::UnsafeUnpin for nokitty::EncapsulationKey
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::EncapsulationKey
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::EncapsulationKey
+pub struct nokitty::Hasher
+impl nokitty::Hasher
+pub fn nokitty::Hasher::finish(self) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty::Hasher::finish_xof(self, usize) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty::Hasher::update(&mut self, &[u8]) -> core::result::Result<(), nokitty_core::errors::Error>
+impl core::fmt::Debug for nokitty::Hasher
+pub fn nokitty::Hasher::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::Hasher
+impl core::marker::Freeze for nokitty::Hasher
+impl core::marker::Move for nokitty::Hasher
+impl core::marker::Send for nokitty::Hasher
+impl !core::marker::Sync for nokitty::Hasher
+impl core::marker::Unpin for nokitty::Hasher
+impl core::marker::UnsafeUnpin for nokitty::Hasher
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::Hasher
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::Hasher
+pub struct nokitty::Kdf<'a>(_)
+impl nokitty::Kdf<'_>
+pub fn nokitty::Kdf<'_>::derive(&self, nokitty_core::ids::Algorithm, &nokitty_core::provider::SharedSecret, core::option::Option<&[u8]>, &nokitty_core::kdf_info::InfoFields<'_>) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub fn nokitty::Kdf<'_>::derive_aead_key(&self, nokitty_core::ids::Algorithm, nokitty::KemSharedSecret, core::option::Option<&[u8]>, &nokitty_core::kdf_info::InfoFields<'_>) -> core::result::Result<nokitty::AeadKey, nokitty_core::errors::Error>
+impl<'a> core::fmt::Debug for nokitty::Kdf<'a>
+pub fn nokitty::Kdf<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Forget for nokitty::Kdf<'a>
+impl<'a> core::marker::Freeze for nokitty::Kdf<'a>
+impl<'a> core::marker::Move for nokitty::Kdf<'a>
+impl<'a> core::marker::Send for nokitty::Kdf<'a>
+impl<'a> core::marker::Sync for nokitty::Kdf<'a>
+impl<'a> core::marker::Unpin for nokitty::Kdf<'a>
+impl<'a> core::marker::UnsafeUnpin for nokitty::Kdf<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for nokitty::Kdf<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for nokitty::Kdf<'a>
+pub struct nokitty::Kem<'a>(_)
+impl nokitty::Kem<'_>
+pub fn nokitty::Kem<'_>::decapsulate(&self, &nokitty::DecapsulationKey, &[u8]) -> core::result::Result<nokitty::KemSharedSecret, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::encapsulate(&self, &nokitty::EncapsulationKey) -> core::result::Result<(alloc::vec::Vec<u8>, nokitty::KemSharedSecret), nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::encapsulation_key(&self, &nokitty::DecapsulationKey) -> core::result::Result<nokitty::EncapsulationKey, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::export_encapsulation_key(&self, &nokitty::EncapsulationKey) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::export_encapsulation_key_pem(&self, &nokitty::EncapsulationKey) -> core::result::Result<alloc::string::String, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::export_private_key_pem(&self, &nokitty::DecapsulationKey) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::export_private_key_pkcs8_seed(&self, &nokitty::DecapsulationKey) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::generate(&self, nokitty_core::ids::Algorithm) -> core::result::Result<nokitty::KemKeyPair, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::import_decapsulation_key(&self, &[u8]) -> core::result::Result<nokitty::DecapsulationKey, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::import_decapsulation_key_pem(&self, &[u8]) -> core::result::Result<nokitty::DecapsulationKey, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::import_encapsulation_key(&self, &[u8]) -> core::result::Result<nokitty::EncapsulationKey, nokitty_core::errors::Error>
+pub fn nokitty::Kem<'_>::import_encapsulation_key_pem(&self, &[u8]) -> core::result::Result<nokitty::EncapsulationKey, nokitty_core::errors::Error>
+impl<'a> core::fmt::Debug for nokitty::Kem<'a>
+pub fn nokitty::Kem<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Forget for nokitty::Kem<'a>
+impl<'a> core::marker::Freeze for nokitty::Kem<'a>
+impl<'a> core::marker::Move for nokitty::Kem<'a>
+impl<'a> core::marker::Send for nokitty::Kem<'a>
+impl<'a> core::marker::Sync for nokitty::Kem<'a>
+impl<'a> core::marker::Unpin for nokitty::Kem<'a>
+impl<'a> core::marker::UnsafeUnpin for nokitty::Kem<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for nokitty::Kem<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for nokitty::Kem<'a>
+pub struct nokitty::KemKeyPair
+pub nokitty::KemKeyPair::decapsulation: nokitty::DecapsulationKey
+pub nokitty::KemKeyPair::encapsulation: nokitty::EncapsulationKey
+impl core::fmt::Debug for nokitty::KemKeyPair
+pub fn nokitty::KemKeyPair::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::KemKeyPair
+impl !core::marker::Freeze for nokitty::KemKeyPair
+impl core::marker::Move for nokitty::KemKeyPair
+impl core::marker::Send for nokitty::KemKeyPair
+impl core::marker::Sync for nokitty::KemKeyPair
+impl core::marker::Unpin for nokitty::KemKeyPair
+impl core::marker::UnsafeUnpin for nokitty::KemKeyPair
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::KemKeyPair
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::KemKeyPair
+pub struct nokitty::KemSharedSecret
+impl nokitty::KemSharedSecret
+pub fn nokitty::KemSharedSecret::as_ikm(&self) -> &nokitty_core::provider::SharedSecret
+pub fn nokitty::KemSharedSecret::expose_secret(&self) -> &[u8; 32]
+pub fn nokitty::KemSharedSecret::is_from_encapsulation(&self) -> bool
+impl core::fmt::Debug for nokitty::KemSharedSecret
+pub fn nokitty::KemSharedSecret::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::KemSharedSecret
+impl core::marker::Freeze for nokitty::KemSharedSecret
+impl core::marker::Move for nokitty::KemSharedSecret
+impl core::marker::Send for nokitty::KemSharedSecret
+impl core::marker::Sync for nokitty::KemSharedSecret
+impl core::marker::Unpin for nokitty::KemSharedSecret
+impl core::marker::UnsafeUnpin for nokitty::KemSharedSecret
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty::KemSharedSecret
+impl core::panic::unwind_safe::UnwindSafe for nokitty::KemSharedSecret
+pub struct nokitty::ProviderReport
+pub nokitty::ProviderReport::bound_by_policy: bool
+pub nokitty::ProviderReport::build_info: alloc::string::String
+pub nokitty::ProviderReport::capabilities: alloc::vec::Vec<(nokitty_core::ids::Algorithm, nokitty_core::ids::Operation)>
+pub nokitty::ProviderReport::class: nokitty_core::policy::ProviderClass
+pub nokitty::ProviderReport::id: &'static str
+pub nokitty::ProviderReport::implementation: &'static str
+pub nokitty::ProviderReport::version: (u32, u32, u32)
+impl core::clone::Clone for nokitty::ProviderReport
+pub fn nokitty::ProviderReport::clone(&self) -> Self
+impl core::fmt::Debug for nokitty::ProviderReport
+pub fn nokitty::ProviderReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::ProviderReport
+impl core::marker::Freeze for nokitty::ProviderReport
+impl core::marker::Move for nokitty::ProviderReport
+impl core::marker::Send for nokitty::ProviderReport
+impl core::marker::Sync for nokitty::ProviderReport
+impl core::marker::Unpin for nokitty::ProviderReport
+impl core::marker::UnsafeUnpin for nokitty::ProviderReport
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty::ProviderReport
+impl core::panic::unwind_safe::UnwindSafe for nokitty::ProviderReport
+pub struct nokitty::SignatureKeyPair
+pub nokitty::SignatureKeyPair::signing: nokitty::SigningKey
+pub nokitty::SignatureKeyPair::verifying: nokitty::VerifyingKey
+impl core::fmt::Debug for nokitty::SignatureKeyPair
+pub fn nokitty::SignatureKeyPair::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::SignatureKeyPair
+impl !core::marker::Freeze for nokitty::SignatureKeyPair
+impl core::marker::Move for nokitty::SignatureKeyPair
+impl core::marker::Send for nokitty::SignatureKeyPair
+impl core::marker::Sync for nokitty::SignatureKeyPair
+impl core::marker::Unpin for nokitty::SignatureKeyPair
+impl core::marker::UnsafeUnpin for nokitty::SignatureKeyPair
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::SignatureKeyPair
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::SignatureKeyPair
+pub struct nokitty::Signatures<'a>(_)
+impl nokitty::Signatures<'_>
+pub fn nokitty::Signatures<'_>::export_private_key_pem(&self, &nokitty::SigningKey) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::export_private_key_pkcs8_seed(&self, &nokitty::SigningKey) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::export_verifying_key(&self, &nokitty::VerifyingKey) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::export_verifying_key_pem(&self, &nokitty::VerifyingKey) -> core::result::Result<alloc::string::String, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::generate(&self, nokitty_core::ids::Algorithm) -> core::result::Result<nokitty::SignatureKeyPair, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::import_signing_key(&self, &[u8]) -> core::result::Result<nokitty::SigningKey, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::import_signing_key_pem(&self, &[u8]) -> core::result::Result<nokitty::SigningKey, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::import_verifying_key(&self, &[u8]) -> core::result::Result<nokitty::VerifyingKey, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::import_verifying_key_pem(&self, &[u8]) -> core::result::Result<nokitty::VerifyingKey, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::sign(&self, &nokitty::SigningKey, &[u8], &nokitty_core::provider::SignatureContext) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::verify(&self, nokitty_core::ids::Algorithm, &nokitty::VerifyingKey, &[u8], &nokitty_core::provider::SignatureContext, &[u8]) -> core::result::Result<(), nokitty_core::errors::Error>
+pub fn nokitty::Signatures<'_>::verifying_key(&self, &nokitty::SigningKey) -> core::result::Result<nokitty::VerifyingKey, nokitty_core::errors::Error>
+impl<'a> core::fmt::Debug for nokitty::Signatures<'a>
+pub fn nokitty::Signatures<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Forget for nokitty::Signatures<'a>
+impl<'a> core::marker::Freeze for nokitty::Signatures<'a>
+impl<'a> core::marker::Move for nokitty::Signatures<'a>
+impl<'a> core::marker::Send for nokitty::Signatures<'a>
+impl<'a> core::marker::Sync for nokitty::Signatures<'a>
+impl<'a> core::marker::Unpin for nokitty::Signatures<'a>
+impl<'a> core::marker::UnsafeUnpin for nokitty::Signatures<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for nokitty::Signatures<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for nokitty::Signatures<'a>
+pub struct nokitty::SigningKey
+impl nokitty::SigningKey
+pub fn nokitty::SigningKey::algorithm(&self) -> nokitty_core::ids::Algorithm
+pub fn nokitty::SigningKey::state(&self) -> nokitty_core::key_lifecycle::KeyState
+pub fn nokitty::SigningKey::transition(&self, nokitty_core::key_lifecycle::KeyState) -> core::result::Result<nokitty_core::key_lifecycle::KeyState, nokitty_core::errors::Error>
+impl core::fmt::Debug for nokitty::SigningKey
+pub fn nokitty::SigningKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::SigningKey
+impl !core::marker::Freeze for nokitty::SigningKey
+impl core::marker::Move for nokitty::SigningKey
+impl core::marker::Send for nokitty::SigningKey
+impl core::marker::Sync for nokitty::SigningKey
+impl core::marker::Unpin for nokitty::SigningKey
+impl core::marker::UnsafeUnpin for nokitty::SigningKey
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::SigningKey
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::SigningKey
+pub struct nokitty::VerifyingKey
+impl nokitty::VerifyingKey
+pub fn nokitty::VerifyingKey::algorithm(&self) -> nokitty_core::ids::Algorithm
+pub fn nokitty::VerifyingKey::state(&self) -> nokitty_core::key_lifecycle::KeyState
+pub fn nokitty::VerifyingKey::transition(&self, nokitty_core::key_lifecycle::KeyState) -> core::result::Result<nokitty_core::key_lifecycle::KeyState, nokitty_core::errors::Error>
+impl core::fmt::Debug for nokitty::VerifyingKey
+pub fn nokitty::VerifyingKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty::VerifyingKey
+impl !core::marker::Freeze for nokitty::VerifyingKey
+impl core::marker::Move for nokitty::VerifyingKey
+impl core::marker::Send for nokitty::VerifyingKey
+impl core::marker::Sync for nokitty::VerifyingKey
+impl core::marker::Unpin for nokitty::VerifyingKey
+impl core::marker::UnsafeUnpin for nokitty::VerifyingKey
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty::VerifyingKey
+impl !core::panic::unwind_safe::UnwindSafe for nokitty::VerifyingKey
+pub const nokitty::MAX_SIGNATURE_MESSAGE: usize
+pub const nokitty::MAX_XOF_OUTPUT: usize
+pub fn nokitty::openssl_provider() -> core::result::Result<alloc::rcs::arc::Arc<dyn nokitty_core::provider::Provider>, nokitty_core::errors::Error>

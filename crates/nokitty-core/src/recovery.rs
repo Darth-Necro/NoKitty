@@ -143,15 +143,21 @@ impl Config {
 }
 
 /// Recovery phases (`RECOVERY_ENGINE.md` §4).
-#[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Phase {
+    /// A compromise has been reported (by a trusted actor, an intelligence record, or an operator).
     Detected,
+    /// The affected keys are Compromised and producing operations have stopped. Needs no quorum.
     Contained,
+    /// A threshold of recovery authorities has approved a specific replacement.
     Authorized,
+    /// The replacement key has been generated and bound.
     ReplacementEstablished,
+    /// The replacement has been tested and its binding confirmed by the authorities.
     Verified,
+    /// Terminal: recovery is complete.
     Restored,
+    /// Terminal: no quorum can be formed; the system stays contained.
     Unrecoverable,
 }
 

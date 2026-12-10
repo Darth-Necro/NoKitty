@@ -1,0 +1,62 @@
+# ClusterFuzzLite scheduled fuzzing: batch fuzzing of every target in fuzz/ (10800 s in total, about
+# 30 min per target), then a coverage build that ClusterFuzzLite uses to select affected targets in
+# pull-request runs. The corpus and coverage are persisted as workflow artifacts (ClusterFuzzLite's
+# default filestore when no storage repository is configured), so each run starts from the last
+# run's corpus. See fuzz/README.md.
+name: ClusterFuzzLite batch fuzzing
+
+on:
+  schedule:
+    - cron: "41 5 * * 2"
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  group: cflite-batch
+  cancel-in-progress: false
+
+jobs:
+  batch:
+    name: ClusterFuzzLite (batch, address)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Build fuzzers
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: rust
+          sanitizer: address
+          upload-build: true
+
+      - name: Run fuzzers
+        id: run
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          fuzz-seconds: 10800
+          mode: batch
+          sanitizer: address
+
+  coverage:
+    name: ClusterFuzzLite (coverage)
+    needs: batch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Build fuzzers (coverage)
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: rust
+          sanitizer: coverage
+
+      - name: Run fuzzers (coverage)
+        id: run
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          fuzz-seconds: 600
+          mode: coverage
+          sanitizer: coverage

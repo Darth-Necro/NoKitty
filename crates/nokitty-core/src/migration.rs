@@ -85,34 +85,53 @@ pub fn check_not_weaker(from: &Suite, to: &Suite) -> Result<(), DowngradeError> 
 }
 
 /// Migration kinds are distinct operations with distinct preconditions.
-#[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    /// Replace the provider behind an algorithm (for example OpenSSL 3.5 to 4.1).
     ProviderReplacement,
+    /// Replace one algorithm with another (for example ML-DSA to SLH-DSA).
     AlgorithmReplacement,
+    /// Replace a key with a new key of the same algorithm.
     KeyRotation,
+    /// Re-encrypt protected data under a new key or algorithm. Not listed in
+    /// `MIGRATION_ENGINE.md` §2.
     ReEncryption,
+    /// Re-sign artifacts under a new key or algorithm. Not listed in `MIGRATION_ENGINE.md` §2.
     ReSigning,
+    /// Replace a trust anchor. Not listed in `MIGRATION_ENGINE.md` §2.
     TrustAnchorReplacement,
+    /// Move a protocol or construction to a new version. Not listed in `MIGRATION_ENGINE.md` §2.
     ProtocolMigration,
 }
 
 /// Lifecycle phases (`MIGRATION_ENGINE.md` §3).
-#[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Phase {
+    /// The migration has been proposed.
     Proposed,
+    /// The affected items have been inventoried.
     ImpactAssessed,
+    /// The target is eligible, not compromised, and not weaker (or flagged for an exception).
     ReplacementValidated,
+    /// A bound, non-replayable authorization has been accepted.
     Authorized,
+    /// New keys have been generated and activated.
     KeysEstablished,
+    /// The transition is prepared; no item has been executed yet.
     TransitionPrepared,
+    /// Per-item operations are running; each is idempotent.
     Executing,
+    /// Every item has been re-validated under the target suite.
     Verified,
+    /// The old keys have been moved to Retired. Rollback is no longer possible.
     PreviousRetired,
+    /// Terminal: the migration is complete.
     Completed,
+    /// Side exit: a step failed; resumable from the phase recorded at failure.
     Failed,
+    /// Terminal side exit: abandoned before any item was executed.
     Aborted,
+    /// Terminal side exit: returned to an uncompromised, eligible source before retirement.
     RolledBack,
 }
 

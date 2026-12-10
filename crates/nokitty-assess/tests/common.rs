@@ -1,7 +1,10 @@
 //! Synthetic DER builders for tests. They assemble *structure only* with dummy signature bytes; no key
 //! material of any kind is involved.
 #![allow(dead_code)]
+// `missing_docs` (workspace lint, for public API) does not apply to this test-only helper module,
+// which Cargo also builds as its own test target.
 #![allow(
+    missing_docs,
     unreachable_pub,
     missing_debug_implementations,
     clippy::print_stderr,

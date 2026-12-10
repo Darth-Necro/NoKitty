@@ -984,4 +984,122 @@ mod tests {
         assert_eq!(doc.mode, Mode::Operational);
         assert!(Policy::new(doc).is_ok());
     }
+
+    // ------------------------------------------------------------------ mutation-testing kills
+    // Gate G2 (registry classification) in both `evaluate` and `rules_permit`, on documents built
+    // without validation so that a rule for each classification exists and only G2 can deny.
+
+    fn unchecked(mode: Mode, class: ProviderClass, rules: Vec<(Algorithm, Operation)>) -> Policy {
+        let mut doc = default_operational().document().clone();
+        doc.mode = mode;
+        doc.min_category = 1;
+        doc.providers[0].class = class;
+        doc.rules = rules
+            .into_iter()
+            .map(|(algorithm, op)| Rule {
+                effect: Effect::Allow,
+                algorithm,
+                operations: vec![op],
+            })
+            .collect();
+        Policy {
+            doc,
+            defaults: PolicyDefaults::default(),
+        }
+    }
+
+    fn eval(p: &Policy, class: ProviderClass, a: Algorithm, op: Operation) -> Decision {
+        let mut desc = full_capability_openssl();
+        desc.class = class;
+        let key = needs_key(op).then_some(KeyContext {
+            algorithm: a,
+            state: KeyState::Active,
+            origin: KeyOrigin::Generated,
+        });
+        p.evaluate(&Request {
+            algorithm: a,
+            operation: op,
+            provider: &desc,
+            key,
+            now: None,
+        })
+    }
+
+    #[test]
+    fn classification_gate_denies_disabled_research_and_legacy_producing_even_with_a_rule() {
+        let op = ProviderClass::Operational;
+        let p = unchecked(
+            Mode::Operational,
+            op,
+            vec![
+                (Algorithm::SlhDsaSha2_128s, Operation::Verify),
+                (Algorithm::X25519MlKem768, Operation::Encapsulate),
+                (Algorithm::Ed25519, Operation::Sign),
+                (Algorithm::Ed25519, Operation::Verify),
+            ],
+        );
+        assert_eq!(
+            eval(&p, op, Algorithm::SlhDsaSha2_128s, Operation::Verify),
+            Decision::Deny(DenyReason::AlgorithmNotExecutable(Classification::Disabled))
+        );
+        assert!(!p.rules_permit(Algorithm::SlhDsaSha2_128s, Operation::Verify));
+        assert_eq!(
+            eval(&p, op, Algorithm::X25519MlKem768, Operation::Encapsulate),
+            Decision::Deny(DenyReason::ResearchOnlyAlgorithm)
+        );
+        assert!(!p.rules_permit(Algorithm::X25519MlKem768, Operation::Encapsulate));
+        assert_eq!(
+            eval(&p, op, Algorithm::Ed25519, Operation::Sign),
+            Decision::Deny(DenyReason::LegacyAlgorithmProducing)
+        );
+        assert!(!p.rules_permit(Algorithm::Ed25519, Operation::Sign));
+        // Consuming with a legacy algorithm passes G2.
+        assert!(p.rules_permit(Algorithm::Ed25519, Operation::Verify));
+        assert!(matches!(
+            eval(&p, op, Algorithm::Ed25519, Operation::Verify),
+            Decision::Allow(_)
+        ));
+    }
+
+    #[test]
+    fn research_mode_admits_research_only_algorithms() {
+        let r = ProviderClass::Research;
+        let p = unchecked(
+            Mode::Research,
+            r,
+            vec![(Algorithm::X25519MlKem768, Operation::Encapsulate)],
+        );
+        assert!(p.rules_permit(Algorithm::X25519MlKem768, Operation::Encapsulate));
+        assert!(matches!(
+            eval(&p, r, Algorithm::X25519MlKem768, Operation::Encapsulate),
+            Decision::Allow(_)
+        ));
+    }
+
+    #[test]
+    fn grants_carry_the_issuing_policy_identity() {
+        let p = default_operational();
+        let Decision::Allow(g) = eval(
+            &p,
+            ProviderClass::Operational,
+            Algorithm::Sha256,
+            Operation::Digest,
+        ) else {
+            panic!("SHA-256 digest is allowed by the default policy");
+        };
+        assert_eq!(g.policy_id(), "nokitty-default");
+        assert_eq!(g.policy_version(), p.document().version);
+        let mut doc = p.document().clone();
+        doc.version = 7;
+        let p7 = Policy::new(doc).unwrap();
+        let Decision::Allow(g7) = eval(
+            &p7,
+            ProviderClass::Operational,
+            Algorithm::Sha256,
+            Operation::Digest,
+        ) else {
+            panic!("allowed");
+        };
+        assert_eq!(g7.policy_version(), 7);
+    }
 }
