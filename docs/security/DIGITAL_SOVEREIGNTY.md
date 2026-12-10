@@ -44,7 +44,7 @@ Two layers, each with controls that prove the detectors can fail.
 
 ```text
 static layer  (cargo test; no native OpenSSL needed except for the binary inspections)
-    Cargo.lock universe == reviewed set (14 packages)       sovereignty.rs  section 4
+    Cargo.lock universe == reviewed set (31 packages)       sovereignty.rs  section 4
     no network / telemetry / AI-service crate in ANY lock   sovereignty.rs  walks the whole repository
     product sources: no network, resolver or spawn API      sovereignty.rs  every workspace member
     assessment crate: no write-capable fs / process API     sovereignty.rs
@@ -75,8 +75,19 @@ Section 8 lists which injected violation each layer catches and which it does no
 
 ## 4. The dependency universe
 
-`Cargo.lock` resolves exactly 14 packages. `the_resolved_dependency_universe_is_exactly_the_reviewed_set`
+`Cargo.lock` resolves exactly 31 packages. `the_resolved_dependency_universe_is_exactly_the_reviewed_set`
 fails when that set changes, so that every addition must be reviewed against this table before the test is updated. No review of the current set by anyone other than the author of this table is recorded.
+
+The first 14 rows are the set the test was written for. The last 17 rows were added on 2026-12-10, after pull request 16
+(which contains pull request 19) merged into `main` and this branch was synchronised with it: two first-party
+verification crates (`verification/nokitty-amath`, `verification/nokitty-properties`) and the 15 registry packages of the
+dependency closure of `proptest`, which only `nokitty-properties` (a test-only crate) declares, as a dev-dependency. "Test
+closure only" in the Class column means that the package is on no normal or build edge of any workspace member:
+`cargo tree --locked --workspace --edges normal,build` lists none of the 15, and `cargo tree --locked -p nokitty-cli
+--edges normal,build` shows only packages of the original 14. Those packages are compiled by `cargo test` and
+`cargo check --all-targets`, not by a build of the product. The numbers in the Review column of the 17 rows are the output
+of `tools/review_lock_additions.py` (described below), which was read by the author of this table and by nobody else; the
+output and the two `cargo tree` commands are recorded in `docs/development/evidence/post-merge-sync-20261210.txt`.
 
 | Package | Version | Role | Class | Review |
 |---|---|---|---|---|
@@ -94,6 +105,23 @@ fails when that set changes, so that every addition must be reviewed against thi
 | find-msvc-tools | 0.1.17 | Windows toolchain discovery (via cc) | third-party, build-time only | 0 network hits; 3 `Command::new` calls (MSVC tool discovery); compiled on Linux but used by `cc` for MSVC targets (not exercised here) |
 | pkg-config | 0.3.34 | build script helper | third-party, build-time only | 0 network hits; launches `pkg-config` (2 `Command::new`) |
 | vcpkg | 0.2.15 | build script helper | third-party, build-time only | 0 hits |
+| nokitty-amath | 0.1.0 | exact-arithmetic and explicit-state verification models (`verification/nokitty-amath`) | first-party, verification only; no product crate depends on it | Sources scanned by `sovereignty.rs` (a workspace member); its one dependency is `nokitty-core` |
+| nokitty-properties | 0.1.0 | property-based tests of `nokitty-core` (`verification/nokitty-properties`) | first-party, test only | same; its one normal dependency is `nokitty-core`; `proptest` is a dev-dependency |
+| proptest | 1.12.0 | property-based test runner (pinned `=1.12.0`, default features off, feature `std`) | third-party, **dev-dependency only** (of `nokitty-properties`) | 3 network-API lines, all `use std::net::*` imports in `src/arbitrary/_std/net.rs` (the `Arbitrary` implementations for `std::net` types); 0 process lines; 9 file-API lines, of which the review lists six: a `DirBuilder` import and uses of `OpenOptions`, `File` and `remove_file` in `src/test_runner/`. The repository contains no `proptest-regressions` file |
+| autocfg | 1.5.1 | compiler feature probe (build dependency of `num-traits`) | third-party, test closure only; build-time | 0 network-API lines; 7 process lines (`Command::new` on `rustc` to read its version); 3 file-API lines (one `remove_file`; two in its own tests) |
+| bitflags | 2.13.2 | bit-flag types (via `proptest`) | third-party, test closure only | 0 hits |
+| cfg-if | 1.0.5 | `cfg` macro helper | third-party, test closure only | 0 hits |
+| chacha20 | 0.10.2 | ChaCha stream-cipher random-number generator (a dependency of `proptest`) | third-party, test closure only | 0 hits; 1 target-gated dependency table (`x86`, `x86_64`, for `cpufeatures`). Not a NoKitty cryptographic component: no workspace crate depends on it |
+| core_detect | 1.0.0 | CPU feature detection (a dependency of `proptest`) | third-party, test closure only | 0 hits |
+| cpufeatures | 0.3.1 | CPU feature detection (via `chacha20`) | third-party, test closure only | 0 hits; 4 target-gated dependency tables (`aarch64` on Android, Linux and Apple; `loongarch64` on Linux); depends on `libc` (already in this table) |
+| getrandom | 0.4.3 | operating-system random bytes (via `rand`) | third-party, test closure only; has a build script | 0 network-API lines, 0 process lines; 2 file-API lines, the paths `/dev/urandom` and `/dev/random` of its file backend; 11 target-gated dependency tables |
+| num-traits | 0.2.19 | numeric traits (via `proptest`) | third-party, test closure only; has a build script (uses `autocfg`) | 0 hits |
+| r-efi | 6.0.0 | UEFI protocol definitions, reached through `getrandom` for `target_os = "uefi"` only | third-party, test closure only; not in `cargo tree` on the Linux x86-64 host | 0 hits; licence expression `MIT OR Apache-2.0 OR LGPL-2.1-or-later` |
+| rand | 0.10.4 | random-number generation (via `proptest`) | third-party, test closure only | 0 hits |
+| rand_core | 0.10.1 | random-number generator traits | third-party, test closure only | 0 hits |
+| rand_xorshift | 0.5.0 | xorshift random-number generator (via `proptest`) | third-party, test closure only | 0 hits |
+| regex-syntax | 0.8.12 | regular-expression parser (a dependency of `proptest`; the manifest of `nokitty-properties` records that regex support is not used) | third-party, test closure only | 0 hits |
+| unarray | 0.1.4 | array construction helper (via `proptest`) | third-party, test closure only | 0 hits |
 
 The same test file also checks every other lock file in the repository. The check walks the tree from the
 repository root and reads each `Cargo.lock` it finds (five today: the product lock, the research provider,

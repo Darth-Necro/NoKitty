@@ -102,19 +102,36 @@ fn locks_under(base: &Path) -> Vec<String> {
 /// Every package the workspace lock resolves, reviewed for network, telemetry and service capability.
 /// The rationale for each entry is the table in `docs/security/DIGITAL_SOVEREIGNTY.md` section 4.
 /// A change to this list is a change to the network surface of the project and needs that review.
-const REVIEWED_UNIVERSE: [&str; 14] = [
+const REVIEWED_UNIVERSE: [&str; 31] = [
+    "autocfg",
+    "bitflags",
     "cc",
+    "cfg-if",
+    "chacha20",
+    "core_detect",
+    "cpufeatures",
     "find-msvc-tools",
+    "getrandom",
     "libc",
     "nokitty",
+    "nokitty-amath",
     "nokitty-assess",
     "nokitty-cli",
     "nokitty-core",
     "nokitty-openssl",
     "nokitty-oqs",
+    "nokitty-properties",
+    "num-traits",
     "openssl-sys",
     "pkg-config",
+    "proptest",
+    "r-efi",
+    "rand",
+    "rand_core",
+    "rand_xorshift",
+    "regex-syntax",
     "shlex",
+    "unarray",
     "vcpkg",
     "zeroize",
 ];

@@ -99,7 +99,7 @@ ref = "crates/nokitty-core/tests/dependency_policy.rs::the_lock_file_parses_and_
 id = "E7"
 kind = "document"
 ref = "docs/security/DIGITAL_SOVEREIGNTY.md"
-contains = "`Cargo.lock` resolves exactly 14 packages."
+contains = "`Cargo.lock` resolves exactly 31 packages."
 
 [[evidence]]
 id = "E8"
