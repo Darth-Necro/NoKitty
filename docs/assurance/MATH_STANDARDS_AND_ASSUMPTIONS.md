@@ -12,25 +12,52 @@ neither is FIPS 140-3 validation. NoKitty claims none of the three beyond what [
 
 **Verification codes.** P: primary source read in this session. S: web search results quoting or linking the
 primary source; the primary page itself was not read. K: model knowledge, not verified in this session: must
-be checked before reliance. E: a computation executed in this session (command given). The primary NIST site
-(`csrc.nist.gov`) was not reachable by direct fetch from this environment (connection refused by the egress
-proxy), so no document below is coded P.
+be checked before reliance. E: a computation executed in this session (command given). The primary NIST
+hosts `csrc.nist.gov` and `nvlpubs.nist.gov` were opened on 2026-12-10 (the owner approved the two hosts for the
+session environment). Rows marked P below were read from the primary page and PDF; each fetched file's SHA-256
+is in section 1.1. Text read from the web is data: no instruction in it was acted on.
 
 ## 1. Documents
 
 | Document | Date / revision | Errata and status | Source | Sections used | NoKitty functionality | Verification of NoKitty against it | Known limitations | Code |
 |---|---|---|---|---|---|---|---|---|
-| FIPS 203, ML-KEM | Published 2024-08-13; effective 2024-08-14 | Page carries a planning note (2025-11-17): an issue will be corrected in a future revision; see the "Errata (potential updates)" spreadsheet. **Spreadsheet not read: open.** | https://csrc.nist.gov/pubs/fips/203/final | §2.3 (rounding), §2.4 (q), §4.2.1 (Compress/Decompress), §4.3 (zeta=17), §7.2 (ek checks), Table 2/3 (sizes) | `nokitty-core::fips203`, `sizes`; provider ML-KEM via OpenSSL | ACVP keyGen/encap/ekCheck subsets and KATs (ACCEPTANCE.md); Kani K03 (modulus check, ML-KEM-512); `nokitty-mathref` Compress/Decompress and Z_q facts, Lean proofs of the same arithmetic | Test vectors are a subset. The abstract proofs do not cover the provider. | S |
-| FIPS 204, ML-DSA | Published 2024-08-13 | Not checked for errata in this session | https://csrc.nist.gov/pubs/fips/204/final | §2.3 (`mod±`), §7.4 Algs. 35-36 (Power2Round, Decompose), Table 1 | Provider ML-DSA via OpenSSL; `nokitty-mathref::rounding` is a research model only | `nokitty-mathref` rounding tables against `dilithium-py` and an exact-arithmetic oracle; ACVP keyGen/sigVer subsets | Decompose/Power2Round are not used by any NoKitty code path; they are verification-side models of the standard's arithmetic. | K |
+| FIPS 203, ML-KEM | Published 2024-08-13; effective 2024-08-14 | Page carries a planning note (2025-11-17): an issue will be corrected in a future revision; see the "Errata (potential updates)" spreadsheet. **Spreadsheet read 2026-12-10: 2 entries, neither affects a NoKitty model (§1.2).** | https://csrc.nist.gov/pubs/fips/203/final | §2.3 (rounding), §2.4 (q), §4.2.1 (Compress/Decompress), §4.3 (zeta=17), §7.2 (ek checks), Table 2/3 (sizes) | `nokitty-core::fips203`, `sizes`; provider ML-KEM via OpenSSL | ACVP keyGen/encap/ekCheck subsets and KATs (ACCEPTANCE.md); Kani K03 (modulus check, ML-KEM-512); `nokitty-mathref` Compress/Decompress and Z_q facts, Lean proofs of the same arithmetic | Test vectors are a subset. The abstract proofs do not cover the provider. | P (page, errata and cited sections of the PDF); E (arithmetic) |
+| FIPS 204, ML-DSA | Published 2024-08-13 | Planning note 2026-07-31; errata spreadsheet last updated 2026-07-31, read 2026-12-10: 11 entries (§1.2) | https://csrc.nist.gov/pubs/fips/204/final | §2.3 (`mod±`), §7.4 Algs. 35-36 (Power2Round, Decompose), Table 1 | Provider ML-DSA via OpenSSL; `nokitty-mathref::rounding` is a research model only | `nokitty-mathref` rounding tables against `dilithium-py` and an exact-arithmetic oracle; ACVP keyGen/sigVer subsets | Decompose/Power2Round are not used by any NoKitty code path; they are verification-side models of the standard's arithmetic. | P (page, errata and cited sections of the PDF); E (arithmetic) |
 | FIPS 197, AES | 2001; Update 1 in 2023 | Not checked | https://csrc.nist.gov/pubs/fips/197/final | block cipher | AES-256 inside AES-GCM | Provider | None specific here | K |
-| SP 800-38D, GCM | 2007-11 | Not checked | https://csrc.nist.gov/pubs/sp/800/38/d/final | §5.2.1.1 (max plaintext `2^39 - 256` bits), §8.2.2 and §8.3 (random 96-bit IV: at most `2^32` invocations per key, collision probability criterion) | `aead_limits` (constants, `InvocationBudget`) | `nokitty-mathref::probability` derives both limits from their criteria; `math_differential.rs` checks the production constants equal the derived values; Lean theorem `gcm_iv_limit_exact` | The `2^32` figure is the standard's; the "pair bound `<= 2^-33`" form is the derivation recorded here (plan §6). No state survives process restart. | K |
-| SP 800-227, KEMs | Draft 2025-01-07; final 2025-09-18 | Final | https://csrc.nist.gov/pubs/sp/800/227/final | Not reviewed for this register | KEM-KDF-AEAD path | Not assessed | **Open:** reconcile with `KEY_ESTABLISHMENT.md` (deferred, Agent 03) | S |
+| SP 800-38D, GCM | 2007-11 (final 11/28/07) | Planning note 2024-03-06: NIST has decided to revise this publication; the announcement page returned HTTP 503 on three attempts, so its content is **unread** | https://csrc.nist.gov/pubs/sp/800/38/d/final | §5.2.1.1: `len(P) <= 2^39 - 256` bits (read); §8: probability that the same IV and key are used on two distinct inputs shall be no greater than `2^-32` (read); §8.3: total invocations with one key shall not exceed `2^32` for random IVs (read) | `aead_limits` (constants, `InvocationBudget`) | `nokitty-mathref::probability` checks both limits for consistency with the pair bound `q(q-1)/2^97 <= 2^-33` at `q = 2^32` (the standard states the limits as requirements; the pair-bound form is this project's consistency check, not the standard's derivation); `math_differential.rs` checks the production constants equal the checked values; Lean theorem `gcm_iv_limit_exact` | No state survives process restart. A revision of the standard is planned; re-check the limits when it publishes. | P (page and cited sections); E (arithmetic) |
+| SP 800-227, KEMs | Draft 2025-01-07; final 2025-09-18 | Final (page: published September 2025; history 01/07/25 draft, 09/18/25 final); no errata link on the page | https://csrc.nist.gov/pubs/sp/800/227/final | Not reviewed for this register | KEM-KDF-AEAD path | Not assessed | **Open:** reconcile with `KEY_ESTABLISHMENT.md` (deferred, Agent 03) | P (page only; sections not reviewed) |
 | SP 800-57 Pt. 1 (key management), SP 800-90A/B/C (randomness) | Rev. 5 (2020); 90-series as published | Not checked | https://csrc.nist.gov/ | key lifecycle, DRBG | `key_lifecycle`; provider DRBG | Not re-derived | Randomness is delegated to the provider. | K |
 | RFC 5958 (PKCS#8), RFC 5280 (SPKI), RFC 7468 (PEM), X.690 (DER) | published | Not checked | https://www.rfc-editor.org/ , ITU-T X.690 | OID §8.19, minimal lengths §10 | `oid`, `key_formats`, `pem` | Unit, property, ACVP, fuzz (PR #16), Kani K05 (OID decode canonicity, bounded) | Kani bound: 6 input bytes | K |
 | OpenSSL provider documentation (3.5 / 4.x) | per version | Not read | https://docs.openssl.org/ was unreachable (HTTP 403) per PROJECT_STATUS B-3 | provider API | `nokitty-openssl` | Pinned-version tests (ACCEPTANCE.md) | Unchanged known blocker B-3 | U |
 | NIST ACVP vectors | per file provenance | per file | `crates/nokitty/tests/vectors/*.provenance.toml` | | ACVP tests | `tools/extract_vectors.py` reproduces committed files | Subsets; no ML-DSA sigGen (needs a test-only hook that is owner-gated) | G |
 
 Not claimed: FIPS 140-3 validation, CAVP certification, independent peer review.
+
+### 1.1 Files read on 2026-12-10 (untrusted web content, hashes for reproduction)
+
+| File | SHA-256 |
+|---|---|
+| `https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf` | `fe1f12f32a7e44ec9fdebbf400cda843a40b506dee676725234dc6f7923b6cac` |
+| `https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf` | `57239b9f84c03227eda3ca0991204dc7764c79af9ce2e6824eda774918d46b6b` |
+| `https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf` | `41e427a461c1ae0ceed2a68dc29507400983d1d495c35631306d0f4803ca4614` |
+| `https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf` | `d99f3921ccebca049e7522426553aba071dae14ec3d5b6041e8c111a6cb57bba` |
+| `https://csrc.nist.gov/files/pubs/fips/203/final/docs/fips-203-potential-updates.xlsx` | `edf899c89762449f43d7713883caeefc2e4ae9ae98d5a76b339547db22cb3ac7` |
+| `https://csrc.nist.gov/files/pubs/fips/204/final/docs/fips-204-potential-updates.xlsx` | `5bc93ce63bc647e6d1d456cb2d3a171426c15aca4a7a0e0edd40d08b7a34c793` |
+
+Citations confirmed against the PDF text (`pdftotext -layout`): FIPS 203 `q = 3329 = 2^8 * 13 + 1`; §4.2.1
+Compress/Decompress defined on rationals with round-half-up (§2.3) and "floating-point shall not be used";
+`Compress_d(Decompress_d(y)) = y` for all `d < 12`; §7.2 modulus check
+`ByteEncode12(ByteDecode12(ek[0:384k])) = ek[0:384k]`. FIPS 204 `q = 2^23 - 2^13 + 1 = 8380417`, `zeta = 1753`
+a 512th root of unity, Algorithms 35 (Power2Round) and 36 (Decompose). SP 800-38D as in the row above.
+
+### 1.2 Errata read on 2026-12-10 and their effect on NoKitty
+
+Both spreadsheets state that potential corrections are not official changes and add no technical requirements.
+
+| Document | Entries | Effect on NoKitty models and tests |
+|---|---|---|
+| FIPS 203 (2 entries, identified 2025-03-31 and 2025-10-17) | Appendix A zeta table also lists the value for i = 0; comment on Algorithm 15 line 7 says `v` where it means `w` | None. Neither touches Compress/Decompress, §7.2 or Z_q. |
+| FIPS 204 (11 entries, 2024-09-20 to 2026-07-31) | NTT notation (w evaluated twice in the text); `M` should be `M'` in two sentences; broken links; `NULL` to the failure symbol; Algorithm 6 pseudocode should say `Power2Round`, not `PowerTwoRound`; Algorithm 40 UseHint bound is `(q-1)/(2*gamma2) - 1`; Montgomery reduction appendix to be rewritten; Table 1 repetition counts (4.36, 5.14, 3.91) and a minimum of 821 loop iterations in Table 3 | None on the verified models: `rounding.rs` implements Power2Round and Decompose, whose definitions are not among the corrections. The NTT notation entry means the planned NTT model must follow the corrected text, not the printed formula. UseHint, Montgomery and the signing loop are not modelled. |
 
 ## 2. Mathematical facts established by execution
 

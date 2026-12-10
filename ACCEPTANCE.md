@@ -471,7 +471,7 @@ anything outside the listed bounds. Bounded model checking is not an unrestricte
 |---|---|---|
 | NK-MATH-001 | `VERIFIED_LOCAL` | Baseline: `bash scripts/verify.sh` at `4307cba` exit 0 (cargo-deny not installed locally; CI ran it). Overlap with PR #16 reconciled in the plan, §1; trial merge clean. |
 | NK-MATH-002 | `IMPLEMENTED` | The plan document exists. It is `PROPOSED`, authored by the implementing lane, with no independent review. |
-| NK-MATH-003 | `IN_PROGRESS` | `MATH_STANDARDS_AND_ASSUMPTIONS.md` exists. Primary NIST pages were not retrievable from this environment, so most rows are coded K or S, not E. FIPS 203 errata and SP 800-227 not reconciled (owner action O-M4). |
+| NK-MATH-003 | `IN_PROGRESS` | `MATH_STANDARDS_AND_ASSUMPTIONS.md` exists. Updated 2026-12-10 after the owner allowed `csrc.nist.gov` and `nvlpubs.nist.gov`: FIPS 203, FIPS 204, SP 800-227 and SP 800-38D pages and PDFs were read, cited sections confirmed, both FIPS errata spreadsheets read (file hashes in the register). Still unread or unchecked: SP 800-38D revision announcement (HTTP 503), SP 800-227 sections, FIPS 197, SP 800-57/90, RFCs, OpenSSL documentation, ASN.1 specifications. |
 | NK-MATH-004 | `VERIFIED_CI` | Z_q, Compress/Decompress, Power2Round/Decompose and exact bound models. The model and its oracle share an author; independence is by language, method and two third-party libraries. |
 | NK-MATH-005 | `VERIFIED_CI` | Field laws, inverses, root orders (q=3329 has no 512th root; q=8380417 has zeta=1753), parameter-confusion negative tests. No NTT (needs Agent 03 scope). |
 | NK-MATH-006 | `IN_PROGRESS` | No new specification documents; properties are attached to the existing `specifications/*` and cited in harness headers. PEM, SPKI, PKCS#8 specifications are not covered by any harness. |
@@ -483,7 +483,7 @@ anything outside the listed bounds. Bounded model checking is not an unrestricte
 | NK-MATH-012 | `IMPLEMENTED` | Methodology document only. Any dudect or timing implementation stays `BLOCKED_EXTERNAL` (Agent 03 contract, owner). |
 | NK-MATH-013 | `IN_PROGRESS` | `PQ_RESEARCH_REGISTER.md` exists; rows coded K are not re-verified against primary sources. |
 | NK-MATH-014 | `IN_PROGRESS` | Covered: §7.2 encapsulation-key modulus check (differential and Kani for ML-KEM-512 only), OID decode totality to 6 bytes, wrong-length rejection. Not covered: ML-KEM-768 and 1024 by Kani (the differential test covers all three), OID canonicality, PEM, SPKI, PKCS#8. |
-| NK-MATH-015 | `NOT_STARTED` | No ACVP change was made; the existing ACVP subset and the owner-approved `kat-internal` path are untouched. Errata spreadsheet unread. |
+| NK-MATH-015 | `NOT_STARTED` | No ACVP change was made; the existing ACVP subset and the owner-approved `kat-internal` path are untouched. Errata read 2026-12-10: none of the 13 entries changes a vector or a requirement NoKitty implements; the vectors were not re-run. |
 | NK-MATH-016 | `VERIFIED_CI` | `check-math-isolation.sh` (workspace members, lockfile, manifests, non-test sources, CLI dependency graph), negative-tested. |
 | NK-MATH-017 | `VERIFIED_LOCAL` | One entry point, `scripts/math-verify.sh`; evidence and hashes in `target/math-evidence/`. Reproduction by someone other than the author has not occurred. |
 | NK-MATH-018 | `VERIFIED_CI` | `.github/workflows/math-assurance.yml` (models, Kani, Lean), actions pinned by SHA, `contents: read`, 14-day retention, free runners. Owner approval of the workflow is still open (O-M2). |

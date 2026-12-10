@@ -157,7 +157,7 @@ no greater than `2^-32`) is what binds.
 | NTT reference model | Agent 03 scope and contract (Part 9) | ML-KEM uses an incomplete NTT over 128 quadratic factors (F4); ML-DSA uses a complete 256-point transform with zeta=1753. They must not share code or parameters. |
 | Runtime enforcement changes (budgets, size limits, persistence) | Agent 03 contract, owner approval, ADR | §6.3 |
 | Reconcile with SP 800-227 (final 2025-09-18) | Agent 03 | |
-| Read FIPS 203 errata spreadsheet (planning note 2025-11-17) and re-run vectors | Owner network access or a successful fetch; Agent 03 | NK-MATH-015 |
+| Re-run ACVP vectors against the corrected FIPS 203/204 editions when published | NIST publication; Agent 03 | NK-MATH-015. Errata read 2026-12-10: no effect on NoKitty (register §1.2) |
 | ML-KEM `delta` recomputation (noise-convolution) | Agent 03 | PQ register R6 |
 | Boole's inequality / birthday bound formalization in Lean | Needs a measure or finite-probability library (Mathlib: large dependency) | Not worth the footprint for a textbook inequality; revisit with Agent 03 |
 | Dudect / timing statistics | Existing prohibition; owner hardware | Methodology document |
@@ -204,7 +204,7 @@ security verification." It adds no licence restriction; Apache-2.0 is unchanged.
 | O-M1 | Review and merge draft PR #16 first, or tell this lane to rebase onto it | Overlap; §1 |
 | O-M2 | Approve the zero-cost CI job set in `math-assurance.yml` (new workflow; pinned actions, `contents: read`) | `AGENT_COORDINATION.md`: CI changes need Agent 01 review and owner approval for triggers |
 | O-M3 | Decide whether Agent 03 should author the runtime-limit ADR (§6.3) | No runtime change without it |
-| O-M4 | Open the FIPS 203 errata spreadsheet from `csrc.nist.gov` or allow the host | Unreadable from this environment |
+| O-M4 | Done 2026-12-10: `csrc.nist.gov` and `nvlpubs.nist.gov` were added to the session environment's allowed hosts (owner-approved) | Errata and standards PDFs now read |
 | O-M5 | Assign independent review of this scope to Agent 03 | NK-MATH-020 |
 | O-M6 | Repository description and topics (existing B-6) | Owner-controlled settings |
 | O-M7 | No expenditure was incurred or is anticipated | Free runners and open-source tools only |
