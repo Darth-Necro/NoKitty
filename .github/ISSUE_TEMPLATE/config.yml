@@ -1,0 +1,7 @@
+# Blank issues stay enabled. The contact link sends vulnerability reports to the security policy
+# on `main` instead of the public issue form.
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Darth-Necro/NoKitty/blob/main/SECURITY.md
+    about: Do not open a public issue for a suspected vulnerability. Follow the security policy.

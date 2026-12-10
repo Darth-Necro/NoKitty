@@ -1,15 +1,51 @@
+# Dependency update policy: docs/maintenance/CI_AND_DEPENDENCIES.md.
+#
+# Cost bound: one grouped pull request per ecosystem, at most once a month, and no second pull
+# request while one is open. Each grouped pull request runs the full pipeline once (CI with the
+# native provider jobs, Supply chain with cargo-deny, and Assurance because Cargo.lock, crates/ or a
+# workflow file changes).
+#
+# No `target-branch` is set on purpose. Dependabot reads this file from the repository's default
+# branch only and opens pull requests against that branch. `main` is the canonical branch; until the
+# owner makes it the default branch (PROJECT_STATUS.md, B-1) the copy of this file on `main` has no
+# effect. Setting `target-branch` would not change that, and an entry with `target-branch` is not
+# applied to Dependabot security updates.
+#
+# No `labels` key is set: the labels named here before (`rust`, `ci`, `dependencies`) do not exist in
+# the repository, so no label was applied (pull request #1). Without the key Dependabot uses its own
+# default labels. The commit-message prefix names the affected component in the pull request title.
+#
+# Not covered here (manual, see the document above): OpenSSL and liboqs pins, the Rust toolchain and
+# nightly pins, the `cargo install` tool versions in the workflows, and the ClusterFuzzLite base
+# image digest.
 version: 2
 updates:
   - package-ecosystem: "cargo"
-    directory: "/"
+    # The workspace, and the standalone crates that have their own Cargo.lock and external
+    # dependencies. reference-models/nokitty-refmodel has no dependencies.
+    directories:
+      - "/"
+      - "/crates/nokitty-oqs"
+      - "/fuzz"
+      - "/research/provider-probes"
+      - "/verification/nokitty-bench"
+      - "/verification/nokitty-kani"
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    labels: ["dependencies", "rust"]
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: "deps(cargo)"
+    groups:
+      cargo:
+        patterns: ["*"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    labels: ["dependencies", "ci"]
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: "deps(actions)"
+    groups:
+      actions:
+        patterns: ["*"]

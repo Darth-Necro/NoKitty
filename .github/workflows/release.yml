@@ -87,6 +87,20 @@ jobs:
           name="nokitty-${GITHUB_REF_NAME//\//-}-${{ matrix.target }}"
           mkdir -p dist "pkg/$name"
           cp "target/${{ matrix.target }}/release/nokitty" LICENSE README.md SECURITY.md "pkg/$name/"
+          # Build-environment record (SUPPLY_CHAIN.md section 4, docs/maintenance/PROVENANCE.md). The
+          # binary links libcrypto dynamically: the archive does not contain OpenSSL, and the version
+          # below is the one compiled against, not the one that will be loaded at run time.
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "target: ${{ matrix.target }}"
+            echo "rustc: $(rustc -V)"
+            echo "cargo-lock-sha256: $(sha256sum Cargo.lock | cut -d' ' -f1)"
+            echo "openssl-built-against: $OPENSSL_VERSION"
+            echo "openssl-tarball-sha256: $OPENSSL_SHA256"
+            echo "openssl-configure: --libdir=lib shared"
+            echo "openssl-linkage: dynamic, not bundled"
+            echo "binary-sha256: $(sha256sum "target/${{ matrix.target }}/release/nokitty" | cut -d' ' -f1)"
+          } > "pkg/$name/BUILD-INFO.txt"
           tar --sort=name --owner=0 --group=0 --numeric-owner \
             --mtime="@$(git log -1 --format=%ct)" -C pkg -czf "dist/$name.tar.gz" "$name"
           (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")

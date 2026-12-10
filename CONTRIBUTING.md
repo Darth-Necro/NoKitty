@@ -23,18 +23,44 @@ before merge.
 
 ## Workflow
 
-1. Fork or branch from the default branch. Use a descriptive branch name.
+1. Work from `main`. It is the canonical branch, but it is not yet the GitHub default branch
+   (`PROJECT_STATUS.md`, blocker B-1), so a plain `git clone` checks out an older session branch.
+   Switch first:
+
+   ```bash
+   git clone https://github.com/Darth-Necro/NoKitty.git
+   cd NoKitty
+   git switch main
+   git switch -c my-change
+   ```
+
 2. Make one logical change per pull request.
-3. Run the local verification script before pushing:
+3. Run the local verification script before pushing. It needs only the pinned Rust toolchain, which
+   `rustup` installs from `rust-toolchain.toml` on first use (see
+   [docs/development/GETTING_STARTED.md](docs/development/GETTING_STARTED.md)):
 
    ```bash
    bash scripts/verify.sh
    ```
 
-4. Open a pull request using the template in `.github/pull_request_template.md`. Fill in every
-   section; write "Not applicable" where a section does not apply.
+   It runs the same format, compile, Clippy, test, rustdoc, documentation and dependency-policy
+   steps as the `Verify` and `Dependency policy` CI jobs. It prints a note for anything it skipped:
+   `cargo deny` when `cargo-deny` is not installed, and the tests marked `#[ignore]`, which need
+   OpenSSL 3.5.x or 4.0/4.1. Timings and what CI runs beyond it are in
+   [docs/maintenance/CI_AND_DEPENDENCIES.md](docs/maintenance/CI_AND_DEPENDENCIES.md).
+4. Open a pull request **with base branch `main`**. GitHub preselects the default branch; change it.
+   Use the template in `.github/pull_request_template.md`. Fill in every section; write
+   "Not applicable" where a section does not apply.
 5. Security-sensitive changes require review by the project owner and, once one exists, by an
    assigned security reviewer. Do not claim a review that did not occur.
+
+## Where to start
+
+- What is tested on which platform: [docs/maintenance/SUPPORT_MATRIX.md](docs/maintenance/SUPPORT_MATRIX.md).
+- What the project is working towards and what is blocked:
+  [docs/maintenance/NEXT_MILESTONE.md](docs/maintenance/NEXT_MILESTONE.md).
+- Dependency updates, including the native OpenSSL and liboqs pins, follow
+  [docs/maintenance/CI_AND_DEPENDENCIES.md](docs/maintenance/CI_AND_DEPENDENCIES.md).
 
 ## Commit and code standards
 
