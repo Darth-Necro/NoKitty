@@ -2,7 +2,7 @@
 name: Feature proposal
 about: Propose a capability or change. Cryptographic features require architectural review first.
 title: "[proposal] "
-labels: ["proposal"]
+labels: ["enhancement"]
 ---
 
 > **Do not post the following:** private keys, credentials, authentication tokens, confidential

@@ -1,3 +1,5 @@
+<!-- Base branch must be `main`. It is not the GitHub default branch yet, so check the base selector. -->
+
 ## Requirement identifier
 
 <!-- Example: NK-FND-004. "None" only for maintenance with no requirement impact; explain. -->
