@@ -18,7 +18,7 @@ imply that any external maintainer, reviewer, or security auditor has been appoi
 | Foundational engineering, tooling, CI, documentation | Assigned foundation engineer (Agent 01 at M0); owner review required |
 | Functional implementation under an approved contract | Assigned implementation engineer (Agent 02 at M0); architecture reviewer review required |
 
-Agent roles are defined in [AGENTS.md](AGENTS.md) and `docs/governance/AGENT_COORDINATION.md`.
+Agent roles are defined in [AGENTS.md](AGENTS.md) and `docs/process/AGENT_COORDINATION.md`.
 Automated agents are subject to the same review rules as human contributors.
 
 ## Technical decision-making

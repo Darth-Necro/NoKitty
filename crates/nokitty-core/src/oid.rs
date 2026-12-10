@@ -6,8 +6,10 @@ use crate::ids::Algorithm;
 
 /// Maximum accepted OID content length (bytes). All registered OIDs are <= 11.
 pub const MAX_OID_CONTENT: usize = 32;
-/// Maximum arc value accepted (fits in u64 with headroom).
+/// Maximum octets per subidentifier, in both directions (9 x 7 = 63 bits).
 const MAX_ARC_BYTES: usize = 9;
+/// Largest subidentifier that fits in [`MAX_ARC_BYTES`] octets.
+const MAX_ARC_VALUE: u64 = (1 << (7 * MAX_ARC_BYTES)) - 1;
 
 /// OID decode failure.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,11 +35,24 @@ pub enum OidError {
 /// # Errors
 ///
 /// `Empty` for fewer than two arcs or an invalid first/second arc (X.690 §8.19.4);
-/// `TooLong` if the content would exceed [`MAX_OID_CONTENT`].
+/// `ArcTooLarge` if any subidentifier would need more than `MAX_ARC_BYTES` octets, so that
+/// [`decode`] accepts everything this function produces; `TooLong` if the content would exceed
+/// [`MAX_OID_CONTENT`].
 pub fn encode(arcs: &[u64]) -> Result<Vec<u8>, OidError> {
     let valid_head = arcs.len() >= 2 && arcs[0] <= 2 && (arcs[0] == 2 || arcs[1] < 40);
     if !valid_head {
         return Err(OidError::Empty);
+    }
+    // X.690 §8.19.4: the first subidentifier is arcs[0] * 40 + arcs[1]; for arc 2 the second arc
+    // is unbounded, so the sum is checked rather than allowed to wrap.
+    let first = (arcs[0] * 40)
+        .checked_add(arcs[1])
+        .ok_or(OidError::ArcTooLarge)?;
+    if std::iter::once(first)
+        .chain(arcs[2..].iter().copied())
+        .any(|v| v > MAX_ARC_VALUE)
+    {
+        return Err(OidError::ArcTooLarge);
     }
     let mut body = Vec::new();
     let mut push = |mut v: u64| {
@@ -56,7 +71,7 @@ pub fn encode(arcs: &[u64]) -> Result<Vec<u8>, OidError> {
             body.push(if i + j + 1 < n { b | 0x80 } else { *b });
         }
     };
-    push(arcs[0] * 40 + arcs[1]);
+    push(first);
     for &a in &arcs[2..] {
         push(a);
     }
@@ -143,6 +158,19 @@ pub fn algorithm_from_der(der: &[u8]) -> Result<Algorithm, OidError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Regression: `encode` produced 10-octet subidentifiers that `decode` rejects, and overflowed
+    /// on `2 * 40 + arcs[1]` (found by `tests/properties.rs::oid_encode_decode_round_trip`).
+    #[test]
+    fn encode_rejects_what_decode_would_reject() {
+        assert_eq!(encode(&[2, 0, 1 << 63]), Err(OidError::ArcTooLarge));
+        assert_eq!(encode(&[2, u64::MAX]), Err(OidError::ArcTooLarge));
+        assert_eq!(encode(&[2, u64::MAX - 79]), Err(OidError::ArcTooLarge));
+        let max = encode(&[2, 0, MAX_ARC_VALUE]).unwrap();
+        assert_eq!(decode(&max).unwrap(), vec![2, 0, MAX_ARC_VALUE]);
+        let max_first = encode(&[2, MAX_ARC_VALUE - 80]).unwrap();
+        assert_eq!(decode(&max_first).unwrap(), vec![2, MAX_ARC_VALUE - 80]);
+    }
 
     #[test]
     fn matches_externally_published_encodings() {

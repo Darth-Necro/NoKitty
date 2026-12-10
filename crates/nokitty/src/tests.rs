@@ -52,9 +52,13 @@ struct MockProvider {
     caps: Vec<(Algorithm, Operation)>,
     calls: AtomicUsize,
     fail: bool,
+    /// The kind a failing mock reports (`fail = true`).
+    fail_kind: ErrorKind,
     verify_result: Result<(), ErrorKind>,
     open_result: Result<(), ErrorKind>,
     short_output: bool,
+    /// Returned key handles disagree with the request: 1 provider, 2 algorithm, 3 kind.
+    skew: u8,
 }
 
 impl MockProvider {
@@ -79,9 +83,11 @@ impl MockProvider {
             caps,
             calls: AtomicUsize::new(0),
             fail: false,
+            fail_kind: ErrorKind::InternalProviderFailure,
             verify_result: Ok(()),
             open_result: Ok(()),
             short_output: false,
+            skew: 0,
         }
     }
     fn calls(&self) -> usize {
@@ -89,9 +95,21 @@ impl MockProvider {
     }
     fn key(&self, alg: Algorithm, kind: KeyKind) -> Box<dyn KeyHandle> {
         Box::new(MockKey {
-            alg,
-            provider: self.ident.id,
-            kind,
+            alg: if self.skew == 2 {
+                Algorithm::MlKem1024
+            } else {
+                alg
+            },
+            provider: if self.skew == 1 {
+                ProviderId("other")
+            } else {
+                self.ident.id
+            },
+            kind: match (self.skew, kind) {
+                (3, KeyKind::Public) => KeyKind::Private,
+                (3, _) => KeyKind::Public,
+                _ => kind,
+            },
         })
     }
     fn hit(&self) {
@@ -99,10 +117,7 @@ impl MockProvider {
     }
     fn failure(&self) -> Result<(), Error> {
         if self.fail {
-            Err(Error::new(
-                ErrorKind::InternalProviderFailure,
-                "mock failure",
-            ))
+            Err(Error::new(self.fail_kind, "mock failure"))
         } else {
             Ok(())
         }
@@ -1338,3 +1353,6 @@ fn provider_identity_names_only_the_bound_provider_and_only_for_tested_algorithm
         ErrorKind::PolicyDenied
     );
 }
+
+mod error_contract;
+mod mutation_kills;

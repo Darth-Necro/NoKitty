@@ -1,6 +1,6 @@
 # Acceptance and Evidence Ledger
 
-Last updated 2026-12-04 (M0). Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
+Last updated 2026-12-09. Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
 
 ## Status vocabulary
 
@@ -57,7 +57,7 @@ selected by `rust-toolchain.toml` (confirmed by `rustup show active-toolchain`).
 | NK-FND-009 | Setup documentation sufficient for a new contributor | Clean-clone build and test (section "Clean clone test") | `docs/development/GETTING_STARTED.md` | VERIFIED_LOCAL | Agent 01 |
 | NK-FND-010 | Apache-2.0 `LICENSE` unmodified; `NOTICE` limited; licensing analysis | SHA-256 of `LICENSE` recorded; review | `LICENSE`, `NOTICE`, `docs/legal/LICENSING.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-011 | Attribution framework exists with rules | Review | `THIRD_PARTY_LICENSES.md` | IMPLEMENTED | Agent 01 |
-| NK-FND-012 | Authority matrix, rules, handoffs | Review | `AGENTS.md`, `docs/governance/AGENT_COORDINATION.md` | IMPLEMENTED | Agent 01 |
+| NK-FND-012 | Authority matrix, rules, handoffs | Review | `AGENTS.md`, `docs/process/AGENT_COORDINATION.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-013 | Policy, limitations, and disclosure route; open item recorded | Review; B-2 recorded | `SECURITY.md`, `docs/security/SECURITY_LIMITATIONS.md` | IMPLEMENTED | Agent 01 |
 | NK-FND-014 | Maturity declared consistently | Integration test asserts maturity text | `crates/nokitty-cli/tests/cli.rs` | VERIFIED_CI | Agent 01 |
 | NK-FND-015 | PR template and contribution rules | Review; PR creation pending (see NK-FND-020) | `.github/pull_request_template.md`, `CONTRIBUTING.md` | IMPLEMENTED | Agent 01 |
@@ -200,14 +200,14 @@ some evidence exists and a gap is listed; none of these rows is `VERIFIED_LOCAL`
 | S3 | IN_PROGRESS | `nokitty-core` provider contract is `contract.rs` plus zeroizing `Secret`; compile-fail doctests for `Grant` (2) and `Secret` (3) pass | `Sealed` and `AeadKey` compile-fail tests not written; doctests not checked for failing for the intended reason |
 | S4 | IN_PROGRESS | Version gate rejects system OpenSSL 3.0.13; provider tests pass on 4.1.1 and 3.5.10 (`scripts/provider-verify.sh`, exit 0 in the FFI review run) | Level 3 KATs for every S6 to S8 algorithm not evidenced |
 | S5 | IN_PROGRESS | `nokitty providers` implemented; `nk_inv_002_*` ported (facade: 2 tests, core: exhaustive capability test) all pass | CLI output not captured as a record |
-| S6 | IN_PROGRESS | ML-KEM-768/1024 round trips and SPKI/PKCS#8 interop with `openssl` CLI (4 ignored interop tests pass on 4.1.1) | ACVP keyGen/encapDecap not run; implicit-rejection test not evidenced; ML-KEM-512 restricted path only mock-tested. Implicit rejection and length checks: `cargo test -p nokitty --test openssl_e2e -- --ignored` 7 passed on OpenSSL 4.1.1 and 3.5.10 |
-| S7 | IN_PROGRESS | ML-DSA-65/87 sign/verify with context and import/export interop with `openssl` CLI on 4.1.1 | ACVP keyGen/sigGen/sigVer not run; deterministic KAT build not evidenced |
-| S8 | IN_PROGRESS | AEAD budget, imported-key seal gate and open-failure uniformity tested against a mock provider only | SHA-256 and SHA3-256 `abc` vectors, AES-GCM tamper suite and HKDF purpose binding pass in the `openssl_e2e` run (7 passed on 4.1.1 and 3.5.10); full ACVP or SP 800-38D vector sets and RFC 5869 Appendix A not run |
+| S6 | IN_PROGRESS | ACVP ML-KEM keyGen 75/75 AFT cases (`acvp_mlkem_keygen_through_pkcs8_import_and_spki_export`), encapsulation 75/75 AFT cases with fixed m (`acvp_mlkem_encapsulation_with_fixed_m_through_the_provider`, kat-internal), encapsulationKeyCheck 30 cases, implicit rejection from seeds (`independent_mlkem_kat_decapsulation_and_implicit_rejection_from_seeds`); all pass on OpenSSL 3.5.10 (B9) | ACVP decapsulation with an expanded dk: blocked on an Agent 03 contract for a kat-internal expanded-key import (the product key format is seed-only). ML-KEM-512 restricted path only mock-tested |
+| S7 | IN_PROGRESS | ACVP ML-DSA keyGen 75/75 AFT cases, sigVer (pure, external interface) 45 cases, post-quantum-cryptography/KAT seed import and signature checks; all pass on OpenSSL 3.5.10 (B9) | ACVP sigGen with an expanded sk: blocked on an Agent 03 contract for a kat-internal expanded-key import. Deterministic sigGen is covered only by `mldsa_kat_signatures_through_the_provider` (kat-internal) |
+| S8 | IN_PROGRESS | SHA-2/SHA-3 known answers one-shot and streaming (7); RFC 5869 Appendix A.1-A.3 and Wycheproof HKDF-SHA-384/512 at the provider contract (5); McGrew-Viega AES-256-GCM 13-16 open and tamper (4); Wycheproof AES-256-GCM open, 39 valid and 27 invalid cases (66); all pass on OpenSSL 3.5.10 (B9) | AES-GCM encryption with a fixed IV: blocked on an Agent 03 contract (`Aead::seal` draws its nonce internally). ACVP-Server c719d09b ACVP-AES-GCM-1.0 holds AES-128 cases only, so AES-256 coverage comes from Wycheproof. RFC 5869 was read from the copy in OpenSSL `evpkdf_hkdf.txt` (www.rfc-editor.org refused by this environment's proxy) and cross-checked against Wycheproof field by field |
 | S9 | IN_PROGRESS | 15 core invariants and 22 facade enforcement tests ported and passing | Migration and recovery tests remain in the reference model by design; port status for those is not decided here (Agent 03) |
 | S10 | IN_PROGRESS | `bash scripts/check-no-research.sh` exit 0: no `oqs` crate in default `nokitty-cli` graph (H-5), no liboqs strings in release binary (H-6) | `research-oqs` wired to `nokitty-oqs` on main (`7757168`). Release CLI assertions (no `research-oqs`, no `nokitty-oqs`, no liboqs link) in `nokitty-cli/tests/release_features.rs`, run in CI and in the mandatory-test gate. `check-no-research.sh` re-run on the merged tree (`54bf40b`, default target dir): exit 0, `ok: no research strings in target/release/nokitty` |
 | S11 | IN_PROGRESS | `Secret<T>` zeroize test, redaction tests, compile-fail doctests pass | "No serde or logging dependency in core crates" not checked by a command |
 | S12 | IN_PROGRESS | Negative tests: wrong length, wrong context, mode-0644 key refused, SPKI/PKCS#8 truncation and trailing bytes, cross-type import, strict-PEM rejections (`openssl_e2e`, 7 passed on 4.1.1 and 3.5.10) | Level-5 suite in `VERIFICATION_STRATEGY.md` section 3 not complete; malformed-DER facade tests not written |
-| S13 | NOT_STARTED | None | No vector provenance manifest |
+| S13 | IN_PROGRESS | All 10 vector files in `crates/nokitty/tests/vectors/` have a `.provenance.toml` naming source URL, source SHA-256, licence and transformation. `bash scripts/check-vector-provenance.sh` exit 0 (2026-12-06): every `derived_sha256` equals the SHA-256 of its vector file | `reviewed_by` is "Agent 03 (pending independent review)" in every manifest; source SHA-256 values not re-fetched from upstream |
 | S14 | IN_PROGRESS | (a) `cargo test -p nokitty-cli --test interop -- --ignored` 4 passed on OpenSSL 4.1.1 | (a) not run on 3.5.10; (b) OpenSSL to liboqs cross-test not run |
 | S15 | NOT_STARTED | Agent 01 owns `SECURITY_LIMITATIONS.md` | Not reviewed here |
 | S16 | IN_PROGRESS | `scripts/ci-build-openssl.sh` verifies the tarball SHA-256 (pinned, and equal to the upstream-published value) and the OpenPGP signature for 4.1.1 and 3.5.10 (`VERIFY_ONLY=1`, exit 0); wrong key pin and mismatched signature exit 1 | Key fingerprint pin not cross-checked against openssl.org; the full pinned build path first runs in CI on PR #12 |
@@ -407,6 +407,166 @@ Further owner decisions, 2026-12-04:
 - Default branch: the owner will set it to `main`. The API still reported `claude/dreamy-cerf-22mhbs` at
   recording time.
 
+## Assurance verification record (2026-12-06)
+
+Environment: Linux x86-64; `rustc 1.97.0` (pinned) and `rustc 1.102.0-nightly (522d96a57 2026-12-05)`
+for fuzzing, Miri and ASan; OpenSSL 3.5.10 built by `scripts/ci-build-openssl.sh` (SHA-256 and
+OpenPGP verified). Every result below was produced locally on the working tree of this change. CI
+results are not claimed until a run on the pushed commit exists.
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| A1 | `bash scripts/verify.sh` | 0 | fmt, check, clippy `-D warnings`, doc, check-docs and vector provenance pass; 183 passed, 61 ignored (the OpenSSL-runtime tests) |
+| A2 | `cargo deny --locked check advisories bans licenses sources` (cargo-deny 0.22.3) | 0 | `advisories ok, bans ok, licenses ok, sources ok`, including the new dev-dependency `proptest =1.12.0` |
+| A3 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 230 tests passed, 0 ignored` |
+| A4 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | AddressSanitizer, leak detection on: nokitty-core, nokitty-openssl, nokitty and nokitty-cli pass with `--include-ignored`; no ASan or LSan report |
+| A5 | `cargo test -p nokitty-properties --locked` | 0 | 14 properties pass. The policy property was measured non-vacuous: per 512 cases, 512 valid policies, 66 Allow and 92 explicit-Deny decisions |
+| A6 | `cargo +nightly fuzz run <target> -- -max_total_time=60`, each target | 0 | oid 14,055,366 runs; pem 5,731,521; spki 7,134,229; pkcs8 14,805,001; ek_check 7,771,515; diff_refmodel 9,505,745. No crash after the oracle correction recorded in `fuzz/README.md` |
+| A7 | `bash scripts/check-no-research.sh` | 0 | `ok: no research strings in target/release/nokitty` |
+| A9 | `MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-disable-isolation" cargo +nightly miri test -p nokitty-core --locked` | 0 | 107 passed, 0 failed, no undefined behavior reported: unit 65, dependency_policy 4, invariants 15, refmodel_port 9, secret_zeroize 2, doctests 12 |
+| A8 | `bash scripts/check-vector-provenance.sh` | 0 | 10 vector files match their provenance manifests; a tampered file and a missing manifest each exit 1 |
+
+Defect found and fixed: `oid::encode` accepted subidentifiers that `oid::decode` rejects, and
+computed the first subidentifier without overflow checking (property test, A5). Regression test:
+`oid::tests::encode_rejects_what_decode_would_reject`. Details are in `fuzz/README.md`, section
+"Findings".
+
+Not done here: macOS and the new `Assurance` workflow have never run in CI. The `native-macos`
+job is non-blocking until it does.
+
+## Thread-safety verification record (2026-12-09, NK-PROV-014)
+
+Environment: Linux x86-64; `rustc 1.97.0`; `rustc 1.102.0-nightly (61893d563 2026-12-04)`
+(`nightly-2026-12-05`, LLVM 23.1.7) for the sanitizers; OpenSSL 3.5.10 built by
+`scripts/ci-build-openssl.sh` (SHA-256 and OpenPGP verified), once plain and once with
+`CC=clang` (Ubuntu clang 18.1.3) and `CONFIGURE_EXTRA="-fsanitize=thread -g -O1"`. Local results on the
+working tree of this change; CI results are not claimed until a run on the pushed commit exists.
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| B1 | `bash scripts/verify.sh` | 0 | 184 passed, 64 ignored (the OpenSSL-runtime tests); fmt, clippy `-D warnings`, doc, check-docs, provenance pass |
+| B2 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 234 tests passed, 0 ignored`, including the three new mandatory concurrency tests |
+| B3 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | nokitty-core, nokitty-openssl, nokitty, nokitty-cli pass under ASan with leak detection. Before the T-3 fix, `worker_threads_may_exit_after_the_context_is_dropped` aborted: `SUMMARY: AddressSanitizer: 23565 byte(s) leaked in 101 allocation(s)` |
+| B4 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10 TSan> bash scripts/ci-tsan.sh` | 0 | 89 passed, 0 ignored (nokitty-openssl 20, nokitty 69), std rebuilt with `-Zbuild-std`, libcrypto instrumented. `Matched 1 suppressions: 1 race:init_thread_deregister` (S-2, T-5). Earlier runs on the same tree before the fixes reported races in `ossl_prov_bio_from_dispatch` (T-4) and `CRYPTO_malloc` `allow_customize` (gone after the T-4 fix) |
+
+Findings (details in `docs/security/UNSAFE_INVENTORY.md`):
+
+- T-3 (defect, fixed): per-provider `OSSL_LIB_CTX` freed while worker threads lived, leaking their
+  DRBGs. Regression test `worker_threads_may_exit_after_the_context_is_dropped` (mandatory).
+- T-4 (defect, fixed): concurrent `default` provider loads race on libcrypto globals. Loads are now
+  serialized. Regression: the parallel `ffi::tests` under `scripts/ci-tsan.sh`.
+- T-5 (OpenSSL 3.5.10 defect in `crypto/initthread.c`): not reachable through the provider after T-3;
+  suppressed by function name for the two unit tests that free contexts.
+- T-1, T-2: two `unsafe impl` rest on general guidance in openssl-threads(7), recorded.
+
+Not verified: OpenSSL 4.0/4.1 under TSan, any platform other than Linux x86-64, `nokitty-oqs`.
+
+## API stability gate record (2026-12-09)
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| B5 | `cargo check --workspace --all-targets --locked` with `missing_docs = "warn"` in `[workspace.lints.rust]`, counting `missing documentation` | 0 | 0 warnings. Before the docs were written: 2 (two `export_*_pem` functions), plus 5 enums that carried `#[allow(missing_docs)]` (`ErrorKind`, `Algorithm`, `migration::Kind`, `migration::Phase`, `recovery::Phase`), all now documented and the allows removed. The 35 identifiers written into `Algorithm` docs were checked against `canonical_id()`: 0 mismatches |
+| B6 | `bash scripts/check-public-api.sh` (cargo-public-api 0.53.0, `nightly-2026-12-05`) | 0 | `nokitty-core matches api/nokitty-core.txt (1731 lines)`, `nokitty matches api/nokitty.txt (369 lines)` |
+| B7 | Same, after appending `pub fn api_gate_probe() {}` to `nokitty-core/src/lib.rs` (reverted afterwards) | 1 | `+pub fn nokitty_core::api_gate_probe()` and `the public API of nokitty-core differs from api/nokitty-core.txt` |
+| B8 | `bash scripts/verify.sh` | 0 | 184 passed, 64 ignored |
+
+Finding (documentation, not code): `migration::Kind` has seven variants; `MIGRATION_ENGINE.md` §2 lists
+five kinds, of which two (parameter change, construction change) have no variant and four variants
+(`ReEncryption`, `ReSigning`, `TrustAnchorReplacement`, `ProtocolMigration`) have no row. The variant
+docs say so. Reconciling them is a specification decision for Agent 03.
+
+## ACVP and known-answer coverage record (2026-12-09, S6-S8)
+
+New vector files, generated by `python3 -I tools/extract_vectors.py <upstream> <out>` from inputs whose
+SHA-256 the extractor checks before use:
+
+| File | Records | SHA-256 | Sources |
+|---|---|---|---|
+| `crates/nokitty/tests/vectors/hkdf.txt` (extended) | 5 | `f7f5347862d33d483a97e7468ba50d3a5fc0705df514709f6e009b952c61f2e0` | OpenSSL `evpkdf_hkdf.txt` @ 938b2b47 (RFC 5869 A.1-A.3); Wycheproof @ c0cfeee0 `hkdf_sha{256,384,512}_test.json` |
+| `crates/nokitty/tests/vectors/wycheproof_aes256gcm.txt` (new) | 66 | `4357d06f76f14416dc7f8ae7292eb9e3ed268f60282bc8e67d9e4ada9ab3f7fd` | Wycheproof @ c0cfeee0 `aes_gcm_test.json` (`985e5ecc...dfe7`), every case with keySize 256, ivSize 96, tagSize 128 |
+
+The extractor asserts that RFC 5869 A.2 and A.3 equal Wycheproof `hkdf_sha256` tcId 3 and tcId 2 field by
+field; a mismatch aborts generation. All other committed vector files regenerate byte-identically.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| B9 | `OPENSSL_DIR=<3.5.10> cargo test --locked -p nokitty --features openssl --test acvp -- --include-ignored` | 0 | 13 passed, 0 failed, including `hkdf_known_answers_at_the_provider_contract` (5 records) and `wycheproof_aes256gcm_open_accepts_valid_and_rejects_invalid` (39 valid, 27 invalid) |
+| B10 | Same test after changing tcId 91's expected `pt` by one bit (file restored afterwards; SHA-256 rechecked) | not captured (output piped) | `test result: FAILED. 0 passed; 1 failed`, `assertion left == right failed: tcId 91` |
+| B11 | `bash scripts/check-vector-provenance.sh` | 0 | `11 vector files match their provenance manifests` |
+| B12 | `bash scripts/verify.sh` | 0 | 184 passed, 65 ignored (the new Wycheproof test is ignored without OpenSSL at runtime) |
+
+## Differential oracle record (2026-12-09)
+
+`fuzz/fuzz_targets/diff_refmodel.rs` now also compares `oid::encode` (core-accepted domain) and
+`Policy::evaluate` of the default operational profile. Divergences D-1 to D-7 and finding RM-1 are in
+`reference-models/nokitty-refmodel/README.md`.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| B13 | `cd fuzz && cargo +nightly-2026-12-05 fuzz run -O diff_refmodel <scratch> corpus/diff_refmodel -- -max_total_time=300 -max_len=256` | 0 | `Done 1731561 runs in 301 second(s)`, `cov: 1598 ft: 2201`, no disagreement |
+| B14 | Same target, 120 s, after inserting `if req.algorithm == Algorithm::Sha3_256 { return Deny(DenyReason::TimeRequired); }` into core `Policy::evaluate` (reverted with `git checkout`; `git diff` empty afterwards) | nonzero (output piped) | `panicked at fuzz_targets/diff_refmodel.rs:178:13` |
+| B15 | `RUSTFLAGS="--cfg fuzzing" cargo clippy --locked --manifest-path fuzz/Cargo.toml --bins` | 0 | no warnings |
+| B16 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+## Error-contract completeness record (2026-12-09)
+
+`crates/nokitty/src/tests/error_contract.rs`: 24 of 27 `ErrorKind` variants are provoked through the public
+facade API (20 by the facade or `nokitty-core` from caller input, 4 passed through from a mock provider:
+`AuthenticationFailed`, `InvalidSignature`, `RandomnessFailure`, `InternalProviderFailure`). Reserved with a
+reason: `UnauthorizedMigration` and `UnauthorizedRecovery` (no public migration or recovery operation; no
+constructor outside `errors.rs`) and `Internal` (defect indicator; producers unreachable by construction).
+The variant list is checked against the `ErrorKind` declaration, and exit codes against
+`ERROR_CONTRACT.md` §2 and `GETTING_STARTED.md`.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| B17 | `cargo test --locked -p nokitty --lib error_contract` | 0 | 3 passed |
+| B18 | Same, after changing `ProviderMismatch`'s Exit cell in `ERROR_CONTRACT.md` from 9 to 8 (restored; `git diff` empty) | nonzero (output piped) | `exit_codes_match_error_contract_and_getting_started` panicked; `2 passed; 1 failed` |
+| B19 | `cargo clippy --locked -p nokitty --all-targets -- -D warnings` | 0 | no warnings |
+| B20 | `bash scripts/verify.sh` | 0 | 187 passed, 65 ignored |
+
+## Benchmark record (2026-12-09)
+
+`verification/nokitty-bench` (standalone workspace, criterion =0.8.2, own `Cargo.lock`; the root
+`Cargo.lock` is unchanged). Medians and the machine description are in
+`verification/nokitty-bench/RESULTS.md`.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| B21 | `OPENSSL_DIR=<3.5.10> LD_LIBRARY_PATH=<3.5.10>/lib cargo bench --locked` (in `verification/nokitty-bench`) | 0 | 16 benchmarks measured; medians in RESULTS.md |
+| B22 | Same, `-- --test` | 0 | every benchmark `Success` |
+| B23 | `cargo deny --manifest-path verification/nokitty-bench/Cargo.toml --locked check licenses bans sources advisories` | 0 | `advisories ok, bans ok, licenses ok, sources ok` (first run: `bans FAILED`, wildcard path dependencies; fixed by adding `version = "0.1.0"`) |
+| B24 | `cargo clippy --locked --manifest-path verification/nokitty-bench/Cargo.toml --benches -- -D warnings`; `cargo fmt --manifest-path verification/nokitty-bench/Cargo.toml --check` | 0, 0 | no warnings; formatted |
+| B25 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+## Part 1 delivery gate (2026-12-09, at 31f01b5)
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| B26 | `cargo deny --locked check advisories bans licenses sources` | 0 | `advisories ok, bans ok, licenses ok, sources ok` |
+| B27 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 238 tests passed, 0 ignored` |
+| B28 | `bash scripts/check-public-api.sh` | 0 | both snapshots match (1731 and 369 lines) |
+| B29 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | `ci-asan.sh: all packages passed under AddressSanitizer` |
+| B30 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10 TSan> bash scripts/ci-tsan.sh` | 0 | 93 passed, 0 failed, 0 ignored; `Matched 8 suppressions: 8 race:init_thread_deregister` (S-2 only; the match count varies with thread timing, B4 had 1) |
+
+## Mutation testing record (2026-12-09, Part 2 item 1)
+
+cargo-mutants 27.1.0 (`cargo install cargo-mutants --version 27.1.0 --locked`). Scope, scores and
+the equivalent-mutant reasoning (E-1 to E-5) are in `docs/development/TESTING.md` §6.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C1 | `cargo mutants -p nokitty-core -j 3 --timeout 300 --cargo-arg=--locked` (before the new tests, no `.cargo/mutants.toml`) | not captured | `810 mutants tested: 104 missed, 641 caught, 65 unviable`; score 86.0 % |
+| C2 | Same, after the new tests, no `.cargo/mutants.toml` | not captured | 22 missed, 723 caught, 65 unviable; score 97.0 %; the 22 are E-1 (8), E-2 (2), E-3 (11 on the two stubs), E-4 (1) |
+| C3 | `cargo mutants -p nokitty -f crates/nokitty/src/{context,ops,keys}.rs -j 2 --timeout 300 --cargo-arg=--locked` (before, mock-provider tests only) | not captured | 76 caught, 42 missed, 62 unviable; score 64.4 % |
+| C4 | Same with native tests (`OPENSSL_DIR=<3.5.10>`, `-- -- --include-ignored`), before | not captured | 100 caught, 18 missed, 62 unviable; score 84.7 % |
+| C5 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-mutants.sh <out>` (after; with `.cargo/mutants.toml`) | 2 | core: `789 mutants tested in 9m: 1 missed, 723 caught, 65 unviable` (the one missed is E-4, `keyfile.rs:52:33`, not excluded by design); facade: `179 mutants tested in 2m: 117 caught, 62 unviable`. Exit 2 is cargo-mutants' "missed mutants" status, caused by E-4. The session reported a kernel OOM kill during this run; both scopes still finished with complete counts. |
+| C6 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+C1 to C4 exit statuses were not captured; cargo-mutants exits 2 whenever any mutant is missed, as in
+C5. The C2 split is from that run's `mutants.out/missed.txt`: aead_limits 2, fips203 2, key_formats 1,
+keyfile 12 (11 on the E-3 stubs plus E-4), oid 2, pem 3.
+
 ## Defensive health check (NK-DEF) evidence, 2026-12-09
 
 Base revision `b0d4884` plus the uncommitted change set that this section ships with. Toolchain `rustc 1.97.0
@@ -457,7 +617,209 @@ key-file finding was first classed `confirmed-weakness` although the file conten
 | NK-DEF-024 | Evidence reproducible | D1 to D6 | IN_PROGRESS | Agent 01 area |
 | NK-DEF-025 | CI complies with zero-cost target | No workflow changed; existing `cargo test --workspace` runs the new tests | IN_PROGRESS | Agent 01 |
 | NK-DEF-026 | No unauthorized paid infrastructure | None added; D5 shows no new dependency | VERIFIED_LOCAL | Agent 01 |
-| NK-DEF-027 | Claims match evidence | Stale `SECURITY_LIMITATIONS.md` SL-1/SL-4 corrected, SL-12 added; full reconciliation of other documents not done | IN_PROGRESS | Agent 01 |
+| NK-DEF-027 | Claims match evidence | Stale `SECURITY_LIMITATIONS.md` SL-1/SL-4 corrected, SL-12 added (renumbered SL-14 when merged with the assurance branch); full reconciliation of other documents not done | IN_PROGRESS | Agent 01 |
 | NK-DEF-028 | Existing assurance not weakened | D1 passes with no test, lint or policy change | VERIFIED_LOCAL | Agent 01 |
 | NK-DEF-029 | Independent review completed | None. An agent cannot approve its own work | NOT_STARTED | Owner / Agent 03 |
 | NK-DEF-030 | Useful capability evaluable without trusting experimental crypto | `nokitty assess` runs without any provider; review pending | IN_PROGRESS | Agent 01 area |
+
+## Continuous fuzzing and fuzz coverage record (2026-12-09, Part 2 item 3)
+
+ClusterFuzzLite action `google/clusterfuzzlite/actions/{build_fuzzers,run_fuzzers}` pinned at
+`884713a6c30a92e5e8544c39945cd7cb630abcd1` (v1). Resolved with
+`git ls-remote https://github.com/google/clusterfuzzlite 'refs/tags/v1*'`: `refs/tags/v1` is an
+annotated tag object `82652fb4…`, and `refs/tags/v1^{}` is commit `884713a6…`. Checked with
+`git fetch --depth 1` of that commit, then `git cat-file -t` (`commit`) and
+`git ls-tree FETCH_HEAD actions/` (`build_fuzzers`, `run_fuzzers`). Base image
+`gcr.io/oss-fuzz-base/base-builder-rust` pinned by digest
+`sha256:7fc5f87fad79a719bbc25b759cfb0db7a36b0c0425918cd084c8c854c528e07f`, which is the registry
+digest of `latest` at resolution time.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C10 | `SRC=<tmp>/src OUT=<tmp>/out SANITIZER=address bash -eu .clusterfuzzlite/build.sh` (no Docker; `<tmp>/src/nokitty` is a link to the checkout) | 0 | `$OUT` holds the 6 target binaries and 5 `<target>_seed_corpus.zip` files (`diff_refmodel` has no seeds); `oid_seed_corpus.zip` holds 34 files before minimization |
+| C11 | `bash scripts/fuzz-coverage.sh <out> <committed seeds>` (before cmin) | 0 for the coverage runs | covered/total lines: ek_check 109/1535, oid 117/1535, pem 116/1535, pkcs8 218/1535, spki 232/1535. The first run exited 127 after all reports were written, because `column` is not installed; the script now prints `summary.tsv` with `cat` |
+| C12 | `cargo +nightly-2026-12-05 fuzz cmin <target> <copy of seeds>`, each seeded target | 0 each | oid 34 to 10, pem 9 to 6; spki 6, pkcs8 6, ek_check 3 unchanged |
+| C13 | `bash scripts/fuzz-coverage.sh <out> <minimized seeds>` | 0 | Identical per-target totals. The `TOTAL` rows of `llvm-cov report` (regions, functions, lines) match before and after for oid and pem, and so do the per-file line counts |
+| C14 | `cargo +nightly-2026-12-05 run --locked --example make_seeds` (in `fuzz/`), then `git status --short corpus` | 0 | no untracked or modified seed: the generator reproduces exactly the committed minimized set |
+| C15 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+Not verified locally: the Docker build of `.clusterfuzzlite/Dockerfile` (no Docker daemon in this
+environment), `cflite_pr.yml` and `cflite_batch.yml` themselves, and corpus persistence across runs.
+`cflite_pr.yml` runs on this pull request. `cflite_batch.yml` is triggered by schedule and
+`workflow_dispatch`, both of which need the workflow on the default branch, so it cannot run before
+merge.
+
+## Supply-chain hardening record (2026-12-09, Part 2 item 4)
+
+Action pins. Each was resolved with `git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>
+'refs/tags/<tag>^{}'`, then fetched by commit and checked with `git cat-file -t` (`commit`) and
+`git ls-tree` for the action file. Each tag was the newest on its repository on 2026-12-09.
+
+| Action | Tag | Tag object | Commit pinned |
+|---|---|---|---|
+| `ossf/scorecard-action` | v2.6.0 | `56eaeac2…` | `23f22cd43608bae7a1f1fa2603d7314dee9538a5` |
+| `github/codeql-action/upload-sarif` | v4.39.5 | `e274593e…` | `915412ff23e8b7659517e607487dbeae018f2934` |
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C20 | `bash scripts/check-reproducible.sh <work>` | 0 | both builds `1a52c2455d44851faac4fda15a6cda0954380db9769da2cf8a8ad39b7c42677a`; `check-reproducible: identical` |
+| C21 | Control: the same build with `-C debuginfo=2`, run from the checkout and from the copy, first without and then with the script's `--remap-path-prefix` flags | 0 | Without remapping, the two hashes differ (`ed188e56…`, `95ef5571…`). With remapping, they are identical (`017eff81…`). Without debuginfo, the release binary embeds no build path even when unremapped (same hash `1a52c245…`). |
+| C22 | `cargo tree --workspace --locked -d --target all` | 0 | `warning: nothing to print.` (no duplicate versions) |
+| C23 | `cargo deny --locked check advisories bans licenses sources` with `multiple-versions = "deny"` (cargo-deny 0.22.3) | 0 | `advisories ok, bans ok, licenses ok, sources ok` |
+| C24 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+Scorecard was not run locally. Running the downloaded Scorecard CLI (v5.7.0, archive SHA-256
+`3b08ec0a…` matching the release's `scorecard_checksums.txt`) was refused by this session's permission
+check. The findings come from the `Scorecard` workflow run on the pull request instead. On pull
+requests, scorecard-action runs only the file-based checks, locally (`options.go`: `Local = "."` for
+`pull_request`), and publishes nothing (`main.go`).
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C25 | CI `Scorecard` run 48253124286 on `2117fae` (pull_request), results read from the SARIF printed in the job log (`gh api .../actions/jobs/<id>/logs`; the artifact host is not reachable from this environment) | success | Two results: Security-Policy score 4 (`no linked content found`) and SAST score 0 (`no SAST tool detected`). The file-based checks Dangerous-Workflow, Token-Permissions, Binary-Artifacts, Pinned-Dependencies, Fuzzing, Dependency-Update-Tool, License, Packaging and Vulnerabilities produced no result. |
+| C26 | CI `Supply chain` run 48253123901 on `2117fae`, job `Reproducible CLI build` | success | both builds `1a52c2455d44851faac4fda15a6cda0954380db9769da2cf8a8ad39b7c42677a`, the same hash as the local build in C20. The local build was run on a different machine, at a different path, and before the `2117fae` commit; the CLI sources were unchanged in between. |
+
+Fixes from C25: `codeql.yml` (CodeQL for Rust and Actions, build-mode none; `github/codeql-action`
+`init` and `analyze` at the same commit as `upload-sarif`), and the private-reporting URL in
+`SECURITY.md`. Settings-only items are listed in `PROJECT_STATUS.md`.
+
+## Release pipeline record (2026-12-09, Part 2 item 6, dry run only)
+
+Action pins, resolved with `git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>` and
+checked with `git fetch --depth 1 <commit>` and `git cat-file -t` (`commit`; these three tags are
+lightweight, so the tag points at the commit). Each is the newest tag of its repository on 2026-12-09.
+
+| Action | Tag | Commit pinned |
+|---|---|---|
+| `sigstore/cosign-installer` | v4.1.4 | `881c63bd87e38389154debd8331404ce7ca8a3ab` (installs cosign `v3.1.6`, the newest `sigstore/cosign` tag) |
+| `actions/attest-build-provenance` | v4.2.2 | `4d101475d8b20a2381f78447822ac1eab6504dd8` |
+| `actions/download-artifact` | v8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C30 | The workflow's build step run locally (`SOURCE_DATE_EPOCH`, the same `RUSTFLAGS`, `OPENSSL_DIR=<3.5.10>`, `cargo build -p nokitty-cli --release --locked --target x86_64-unknown-linux-gnu`), then the package step twice | 0 | two tarballs, both `4e023af73e03546851dd1c81a424ee72ec8528144c45840bfa705d47e9a76c2c`; the binary reports `nokitty 0.1.0` |
+| C31 | `cargo tree -p nokitty-cli --locked -e features --target x86_64-unknown-linux-gnu \| grep -c kat-internal`, and the same for `-p nokitty -e features -e dev` | 0 | 0 matches for the release graph; 1 for the facade with dev edges, so the check detects `kat-internal` when it is present |
+| C32 | `cargo install cargo-cyclonedx --version 0.5.10 --locked`; the workflow's SBOM step | 0 | `CycloneDX nokitty-cli`, 12 components |
+
+## AArch64 and macOS record (2026-12-09, Part 2 item 5)
+
+| Row | Evidence | Result |
+|---|---|---|
+| C35 | CI run 48253460129 (commit `116b9f8`), job 148129315116 `Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)` on `ubuntu-24.04-arm` | success. `uname -m`: `aarch64`. OpenSSL 3.5.10 was configured for `linux-aarch64` after `verified: SHA-256 and OpenPGP signature (primary key B146647E45A7B33947AB226B2A2C87D161692D40)`. `check-mandatory-tests: 280 tests passed, 0 ignored`. |
+| C36 | Same run, job 148129315609 `Native provider (macOS arm64 …)` | failure, as in every earlier run of that job (148124236007, 148094507123). Cause: `the_cli_binary_does_not_link_liboqs` runs `ldd`, which macOS does not have (`run ldd: Os { code: 2, kind: NotFound }`). Fixed: the test uses `otool -L` and expects `libSystem` on macOS; on Linux it still uses `ldd` and expects `libc.so`. `cargo test -p nokitty-cli --locked --test release_features`: 3 passed. |
+
+THREAT_MODEL R-6 and SECURITY_LIMITATIONS SL-8 were updated with C35. Both still record macOS as not
+passing until the fix has a green run.
+
+The release dry run (item 6) could not be started from this session:
+`gh api -X POST repos/Darth-Necro/NoKitty/actions/workflows/release.yml/dispatches -f ref=claude/affectionate-volta-5lnhi1 -F 'inputs[dry_run]=true'`
+returned `HTTP 403 Resource not accessible by integration`. The session's token cannot dispatch
+workflows. GitHub also lists dispatchable workflows from the default branch, which is not `main` (B-1).
+Status: BLOCKED_EXTERNAL. The owner must dispatch `Release` with `dry_run` true once the workflow is on
+the default branch.
+
+## Developer documentation and examples record (2026-12-09, Part 2 item 7)
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C40 | `cargo clippy -p nokitty --examples --locked -- -D warnings` | 0 | no warnings (examples allow `clippy::print_stdout` only) |
+| C41 | `OPENSSL_DIR=<3.5.10> LD_LIBRARY_PATH=<3.5.10>/lib cargo run -q -p nokitty --locked --example <e>`, each of the four | 0 each | `ML-DSA-65 signature of 3309 bytes verified`; `tampered message: InvalidSignature (exit code 3)`; `ML-KEM-768: 1088-byte ciphertext, shared secrets match`; `short ciphertext: InvalidInputLength`; `wrong AAD: AuthenticationFailed`; `changed tag: AuthenticationFailed`; `sign: PolicyDenied, CLI exit code 5: operation denied by policy`; `ML-DSA-87 sign and verify still allowed` |
+| C42 | `cargo test -p nokitty --doc --locked` | 0 | `12 passed` (new: 9 compile-only `no_run` doctests, which need the provider, and 3 executed: `Digest::output_len`, `ContextBuilder::build`, `policy::Builtin::from_name`) plus the 11 existing compile-fail doctests |
+| C43 | `RUSTDOCFLAGS="-D warnings" cargo doc -p nokitty --no-deps --locked` | 0 | crate guide renders with no warnings |
+
+The `no_run` doctests are compiled but not executed. The behavior they show is executed by the examples
+(C41) and by the existing native tests. `scripts/ci-provider-openssl.sh` now runs the four examples, so
+every native CI job executes them.
+
+## Bounded model checking record (2026-12-09, Part 2 item 2)
+
+Tool: kani-verifier 0.68.0 (CBMC 6.11.0, bundled toolchain nightly-2026-08-21), installed with
+`cargo install --locked kani-verifier --version 0.68.0` and set up with `cargo kani setup`. The local
+machine has 4 cores and 15 GB. Harnesses: `verification/nokitty-kani/src/lib.rs`. Bounds and limits:
+`verification/nokitty-kani/README.md`. A proof covers only inputs within its stated bound.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C50 | `bash scripts/ci-kani.sh <out>`, first harness list, run locally | 1 | `oid_decode_is_total` (≤ 8 bytes) SUCCESSFUL, 270 s; `pem_decode_public_key_label_is_total` (≤ 24) SUCCESSFUL, 7 s; `check_encapsulation_key_mlkem512_is_exact` (800 bytes) SUCCESSFUL, 0 of 164 failed, 98 s; `oid_encode_decode_round_trip_two_arcs` FAILED, "CBMC appears to have run out of memory", 529 s; `pem_decode_label_a_is_total` (≤ 40), `decode_spki_is_total` (≤ 24), `decode_spki_mlkem512_length_is_total` (822), `decode_pkcs8_seed_is_total` (≤ 90): TIMEOUT at 1200 s each |
+| C51 | `cargo kani --harness proofs::oid_reencode_len3 --verbose` (re-encode, exactly 3 bytes) | 1 | "CBMC appears to have run out of memory", 699 s (symex 615 s, 44 972 VCCs). No counterexample was produced |
+| C52 | `cargo kani --harness proofs::<h> --exact`, reduced bounds, one at a time | 124, 1, 1 | `pem_decode_label_a_is_total` (≤ 20): timeout at 1800 s; `decode_spki_is_total` (≤ 12): out of memory, 477 s; `decode_pkcs8_seed_is_total` (≤ 14): out of memory, 621 s |
+| C53 | `cargo kani -Z stubbing --harness compositional::<h> --exact` | 0, 0 | `decode_spki_is_total_with_oid_stub` (≤ 12): `0 of 622 failed (20 unreachable)`, VERIFICATION SUCCESSFUL, 25 s; `decode_pkcs8_seed_is_total_with_oid_stub` (≤ 14): `0 of 825 failed (21 unreachable)`, SUCCESSFUL, 43 s |
+| C54 | `cargo kani -Z stubbing --harness proofs::oid_decode_is_total_12 --exact`; then `compositional::decode_spki_822_bytes_with_oid_stub` | 0; 124 | `0 of 385 failed (5 unreachable)`, SUCCESSFUL, 527 s; the 822-byte stubbed SPKI harness timed out at 1200 s |
+| C55 | CI `Assurance` run 48284640137 on `897e1e8`, job 148235925083 `Kani bounded proofs` (first list: three harnesses) | success | `oid_decode_is_total` 0 of 385 failed, 190 s; `pem_decode_public_key_label_is_total` 0 of 1094 failed, 5 s; `check_encapsulation_key_mlkem512_is_exact` 0 of 164 failed, 50 s; `ci-kani.sh: all harnesses verified`; job 4 min 34 s |
+| C56 | `bash scripts/ci-kani.sh <out>`, final list of five harnesses, run locally | 0 | `oid_decode_is_total_12` 596 s; `pem_decode_public_key_label_is_total` 8 s; `check_encapsulation_key_mlkem512_is_exact` 86 s; `decode_spki_is_total_with_oid_stub` 26 s; `decode_pkcs8_seed_is_total_with_oid_stub` 46 s; each SUCCESSFUL; `ci-kani.sh: all harnesses verified` |
+| C57 | `cargo test -p nokitty-properties --locked --test exhaustive_reencode` | 0 | `3 passed`, 6.0 s: all 16 843 008 OID TLVs with 1 to 3 content bytes; accepted counts 128, 32 640 and 8 339 456, equal to the X.690 §8.19 counts |
+| C58 | CI `Assurance` run 48271910425 on `2f6074f`, job `Miri (nokitty-core)` | success | 09:33:30 to 10:16:21 (42 min 51 s), against a 60-minute limit. The previous run, on `2fda26f`, hit that limit (job 148136235286) because of `pem_encode_accepts_output_of_exactly_the_limit` (Item 1); fixed in `d4f10ce` |
+
+Properties asked for and not proved by Kani: the `oid::encode`/`oid::decode` round trip, re-encode
+identity for any decoder, no-panic for `pem::decode` on inputs long enough to be accepted, and no-panic
+for `decode_spki` and `decode_pkcs8_seed` without the stub or on accepted inputs. CBMC ran out of memory
+or exceeded the time limit in each case (C50 to C54). The OID re-encode property is checked instead by
+exhaustive enumeration over a small, complete domain (C57), which is a check by execution and not by a
+model checker. The other properties are covered only by property tests and fuzzing, which sample.
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C59 | `bash scripts/verify.sh` (Kani record commit) | 0 | `verify.sh: all executed steps passed` |
+
+## Part 2 delivery gate (2026-12-09, at 3a05246)
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| C60 | `cargo deny --locked check advisories bans licenses sources` (cargo-deny 0.22.3, `multiple-versions = "deny"`) | 0 | `advisories ok, bans ok, licenses ok, sources ok` |
+| C61 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | 292 passed, 0 failed, 0 ignored; the four facade examples ran; `ci-provider-openssl.sh: all steps passed` |
+| C62 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | 257 passed, 0 failed; no AddressSanitizer or LeakSanitizer report; `ci-asan.sh: all packages passed under AddressSanitizer` |
+| C63 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<TSan-instrumented 3.5.10> bash scripts/ci-tsan.sh` | 0 | 101 passed, 0 failed; no ThreadSanitizer warning; `ci-tsan.sh: all packages passed under ThreadSanitizer` |
+| C64 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+## Advanced mathematical assurance (NK-AMATH) record (2026-12-09)
+
+Owner directive NK-AMATH. Plan, proofs and findings:
+[docs/assurance/ADVANCED_MATH_ASSURANCE.md](docs/assurance/ADVANCED_MATH_ASSURANCE.md) (cited below as
+AMA). Code: `verification/nokitty-amath`. The work was written on top of PR #16 at `09f8fa2`. PR #16's later
+heads `0fbe807` (mutation testing), `2fda26f` and `d1d453c` are merged into this branch. NK-MATH (draft PR #17, inspected at
+`4d427d3ee4b9`, last re-checked at `b1175eac3a64`) is not merged here; AMA §1.3 reconciles the two. NK-DEF
+(PR #18) reached `main` after this work began, and this branch through PR #16's merge `229815c`; AMA §1.5
+reviews it. Theorem labels C1 to C3 (AMA §5.1) are unrelated to the C-numbered evidence rows above.
+
+| ID | Requirement (short) | Status | Evidence | Owner |
+|---|---|---|---|---|
+| NK-AMATH-001 | Composition specifications | IN_PROGRESS | AMA §6.2 is a proposed register over MSM §3. It becomes normative only when Agent 03 adopts it. | Agent 03 |
+| NK-AMATH-002 | Formal lifecycle state models | VERIFIED_LOCAL | M4: `lifecycle_model` (6 tests) and the cell model in `cas_protocols` | Agent 01 lane |
+| NK-AMATH-003 | Concurrent security invariants | VERIFIED_LOCAL | M4, M6. Bounded: up to 3 threads × 2 calls, budget limits 0 to 4 (AMA §5.3). | Agent 01 lane |
+| NK-AMATH-004 | Advanced probability calculations | VERIFIED_LOCAL | M4, M5, M10, M11 | Agent 01 lane |
+| NK-AMATH-005 | Numerical precision | VERIFIED_LOCAL | M4: `extreme_inputs`, `no_catastrophic_cancellation`, enclosure over 2,272 cases | Agent 01 lane |
+| NK-AMATH-006 | Cryptographic safety budgets | VERIFIED_LOCAL | M4 (`aead_limits_budget`, 9 tests), M7, M8. Advisory only; no runtime limit changed. | Agent 01 lane |
+| NK-AMATH-007 | Dependency graph | NOT_STARTED | Required after the inventory/CBOM schema exists (Agent 03, NK-PRO-011). AMA AM-12, D-5. | Agent 03, then Agent 01 |
+| NK-AMATH-008 | Migration optimization | NOT_STARTED | Required after NK-AMATH-007 and a cost model. AMA AM-13. | Agent 03, then Agent 01 |
+| NK-AMATH-009 | Recovery reliability | VERIFIED_LOCAL | M4: `recovery_reliability` (4 tests); finding F-2 | Agent 01 lane |
+| NK-AMATH-010 | Evidence and uncertainty | IN_PROGRESS | NK-DEF's `nokitty-assess` (PR #18; in this stack since `229815c`) is the model; NK-AMATH builds no second one. M16 and M17: read-only review. It found six explicit classes, no numeric probability, and accuracy limits quantified in O-3 (AMA §1.5). Open, both with the NK-DEF lane: O-3's documentation change and a regression guard inside `nokitty-assess` (AM-14, OA-10). | NK-DEF lane |
+| NK-AMATH-011 | Information-flow and validation properties | IN_PROGRESS | M4: the authorization boundary over 1,023,120 requests (AMA §5.5). Information flow of secret-bearing types rests on the existing compile-fail doctests and is not re-verified here. | Agent 01 lane |
+| NK-AMATH-012 | Security assumptions register | IN_PROGRESS | AMA §6.1 proposes A8 to A10; §10 codes every source. Several sources are K, among them A10 (PROJECT_STATUS B-9). | Agent 03 |
+| NK-AMATH-013 | Machine-checked proofs | IN_PROGRESS | The finite lifecycle system is decided completely by enumeration (M4). Theorems C1 to C3 (AMA §5.1) have written proofs and bounded checks. Theorem prover: blocked (M15, PROJECT_STATUS B-8). | Agent 01 lane |
+| NK-AMATH-014 | Scientific reproducibility | VERIFIED_LOCAL | M1, M4, M5, M10: deterministic, pinned state-space sizes, byte-identical fixture regeneration. Not yet run in CI. | Agent 01 lane |
+| NK-AMATH-015 | Independent technical review | NOT_STARTED | Needs Agent 03 and the owner (AMA OA-2) | Agent 03, owner |
+| NK-AMATH-016 | Existing assurance integration | IN_PROGRESS | AMA §1.3 (NK-MATH) and §1.5 (NK-DEF); M10, M11, M16. PR #16's head `d1d453c` is merged in. A permanent differential test follows the PR #17 merge (OA-3). O-4 records, for the owner, that PR #16 and PR #17 both add `verification/nokitty-kani` (OA-11); this work adds no Kani code. | Agent 01 |
+| NK-AMATH-017 | Research isolation | VERIFIED_LOCAL | M3; M4 (`isolation`, 2 tests) | Agent 01 lane |
+| NK-AMATH-018 | Resource sustainability | VERIFIED_LOCAL | M1 (31 s for the full script); no third-party dependency (M3); $0 | Agent 01 lane |
+| NK-AMATH-019 | Defensive applicability | IMPLEMENTED | AMA §2 maps each implemented package to a defensive problem. Findings F-1, F-2, O-1 and O-2 (AMA §7) are its output. No executable check applies. | Agent 01 lane |
+| NK-AMATH-020 | Scientific integrity | IN_PROGRESS | Depends on NK-AMATH-015 | Agent 03, owner |
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| M1 | `bash scripts/verify.sh` on the merged tree (PR #16's `d1d453c` merged in), with cargo-deny 0.22.3 and Python 3.13.18 present | 0 | No step was skipped: `git diff --check`, fmt, check, clippy `-D warnings`, test, `cargo doc` with `-D warnings`, CLI `--help` and `--version`, check-docs, vector provenance (11 files), `collision_reference: fixture matches; theorems C1-C3 re-checked on every case`, and cargo deny (`advisories ok, bans ok, licenses ok, sources ok`). Tests: 47 `test result` lines (39 test binaries and 7 doc-test runs; the `nokitty` doc-test run reports two lines, 12 and 11), 322 passed, 0 failed, 65 ignored, this crate's 49 among them. Wall time 1m8.895s. Accounting from B20 (187 passed, the same 65 ignored): +49 from this work (M4, none ignored), +36 from `0fbe807`, +35 from PR #18 (`e4e8beb`: `nokitty-assess` unit tests 11, `assess` 17, `accuracy` 1, the CLI's `assess_cli` 6), +12 `nokitty` doctests (`e851e9e`; 11 to 23), +3 `exhaustive_reencode` (`2f6074f`). Earlier records of this row counted `test result` lines as binaries. `git diff --check d1d453c` over everything this branch adds: exit 0, no output. |
+| M2 | `cargo clippy --locked -p nokitty-amath --all-targets -- -D warnings` | 0 | no warnings |
+| M3 | `git diff --text d1d453c -- Cargo.lock` (against the current base); `cargo check --locked -p nokitty-amath` | 0 | Exactly one new `[[package]]`: `nokitty-amath` 0.1.0, dependencies `["nokitty-core"]`. No other line changed. The same held against `09f8fa2` and `2fda26f`. |
+| M4 | `cargo test --locked -p nokitty-amath` | 0 | 49 passed, 0 failed: 15 unit tests; integration tests `aead_limits_budget` 9, `cas_protocols` 5, `collision_bounds` 7, `collision_reference` 1, `isolation` 2, `lifecycle_model` 6, `recovery_reliability` 4. Pinned sizes: budget model 30 configurations, `Stats { states: 9596, transitions: 33572, terminal_states: 151, max_depth: 16 }`; cell model 2,794 configurations, `Stats { states: 175252, transitions: 356997, terminal_states: 11294, max_depth: 17 }`. |
+| M5 | `python3 verification/nokitty-amath/tools/collision_reference.py --check` (Python 3.13.18) | 0 | `collision_reference: fixture matches; theorems C1-C3 re-checked on every case` |
+| M6 | Within M4: `a_non_atomic_budget_is_caught`, `a_non_atomic_lifecycle_update_resurrects_a_retired_key` | 0 | Both seeded defects are found. Shortest counterexamples: budget history `[0, 1, 1]`; state history `[Active, Retired, Retiring]`. |
+| M7 | `cargo run --locked -q -p nokitty-amath --example aead_budget -- 4294967296 4294967296` | 1 | `Collision probability: at least 4.656e-10 and at most 4.657e-10`; `Verdict: exceeds-mandatory-limit.` (F-1) |
+| M8 | `cargo run --locked -q -p nokitty-amath --example aead_budget -- --json 1073741824` | 0 | JSON ending in `"verdict":"within-budget"}` |
+| M9 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` on the merged tree (`d1d453c` merged in) | 0 | `check-mandatory-tests: 292 tests passed, 0 ignored`. The script now also runs the four facade examples; all four exit 0. Before this merge: 280. The 12 added are `nokitty` doctests from `e851e9e` (11 to 23). Earlier: 238 before the first merge (B27); `0fbe807` added 36 and PR #18 added 6 (`assess_cli`). |
+| M10 | `cargo run --locked -q -p nokitty-amath --example nkmath_crosscheck -- <dir>`. `<dir>` holds the three fixtures from `git show 4d427d3ee4b9:reference-models/nokitty-mathref/fixtures/…` (SHA-256 `64a65075…` max_invocations, `404757d3…` collision_bounds, `3648c64d…` birthday_exact). | 0 | `max_invocations: 16 of 16 rows agree`, `collision_bounds: 9 of 9 rows agree`, `birthday_exact: 5 of 5 rows agree`. Re-run on the fixtures at `1f51a8a678e1` (PR #17's head at 07:12Z on 2026-12-09) and at `7af28fcf5dc4` (07:18Z): the same three lines, exit 0, both times. `git diff --quiet 4d427d3ee4b9 7af28fcf5dc4 -- reference-models/nokitty-mathref/fixtures` exits 0. Re-run at `b1175eac3a64` (07:43Z): the three fixtures have the same SHA-256, `git diff --quiet 4d427d3ee4b9 b1175eac3a64 -- reference-models/nokitty-mathref/fixtures` exits 0, and the cross-check prints the same three lines, exit 0. |
+| M11 | Same, after changing `96 32 6074001000` to `96 32 6074001001` in a copy | 1 | `DISAGREE max_invocations: 96 32 6074001001`; `15 of 16 rows agree` |
+| M12 | `cargo deny --locked check advisories bans licenses sources` (cargo-deny 0.22.3; advisory database at commit `94bf588e60c2`, dated 2026-12-09), as M1's last step | 0 | `advisories ok, bans ok, licenses ok, sources ok`, under the base's `multiple-versions = "deny"` (`deny.toml` line 50). Eight `license-not-encountered` warnings, the same allowances as L11. The workspace adds no third-party crate (M3). |
+| M13 | `cargo info loom`, then `tar -xzf loom-0.7.3.crate loom-0.7.3/Cargo.toml` (archive SHA-256 `f1611ddb…77db2d2`) | 0 | `[dependencies.tracing] version = "0.1.27"` and `[dependencies.tracing-subscriber] version = "0.3.8"`, neither optional. `dependency_policy.rs` denies `tracing`. This is the evidence for rejecting Loom (AMA §9). |
+| M14 | Fetching `https://doc.rust-lang.org/std/sync/atomic/index.html` and `https://eel.is/c++draft/intro.races` | failed | `getaddrinfo ENOTFOUND` for both hosts (PROJECT_STATUS B-9) |
+| M15 | Downloading the Lean 4 installer | not run | Refused by the session's permission policy; not retried (PROJECT_STATUS B-8) |
+| M16 | `git grep -n -i -E '\bf(32\|64)\b\|percent\|probab\|calibrat\|likelihood\|bayes' -- crates/nokitty-assess` on the merged tree, with the positive control `git grep -c -i confidence -- crates/nokitty-assess`; first run on `origin/main` at `83b8526978fa` | 1; control 0 | No match. The control lists 6 files, the same at `83b8526978fa` and on the merged tree: `src/cert.rs` 3, `src/finding.rs` 6, `src/lib.rs` 2, `src/perms.rs` 2, `src/report.rs` 4, `tests/assess.rs` 1. Correction: this row first listed 5 files, because the first run piped the control through `head -5` and the cut went unnoticed; the search itself was not piped. ADR-0201: `Status: Accepted (owner, 2026-12-09 …)`. PR #17's `ACCEPTANCE.md` contains `NK-MATH` 0 times at `1f51a8a678e1` (grep exit 1) and 24 times at `b1175eac3a64` (added by `dd3fef9`). |
+| M17 | Zero-event binomial limits for AMA O-3: Python `decimal` closed form `1 - 0.05^(1/n)` at 50 digits, and an independent exact `Fraction` bisection on `(1-p)^n = 1/20` (80 halvings) | 0 | n = 15: `0.181036272522` by both methods; n = 24: `0.117346156155` by both. The documented one-liner (AMA §11) prints `0.181036272522084679108990388069` and `0.117346156154948763631114537293`. |

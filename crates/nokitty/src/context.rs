@@ -60,6 +60,14 @@ impl ContextBuilder {
     /// # Errors
     /// `InvalidPolicy` when no policy was set; `ProviderInitialization` when a provider speaks another
     /// contract major version; `ProviderUnavailable` when the policy lists no loaded provider.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use nokitty::{Context, ErrorKind};
+    /// let err = Context::builder().build().unwrap_err();
+    /// assert_eq!(err.kind(), ErrorKind::InvalidPolicy);
+    /// ```
     pub fn build(self) -> Result<Context, Error> {
         let policy = self
             .policy
@@ -109,6 +117,22 @@ fn descriptor(p: &dyn Provider) -> ProviderDescriptor {
 impl Context {
     /// Start building a context.
     #[must_use]
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use nokitty::{Context, openssl_provider, policy::Builtin};
+    /// # fn main() -> Result<(), nokitty::Error> {
+    /// let ctx = Context::builder()
+    ///     .policy(Builtin::Strict)
+    ///     .provider(openssl_provider()?)
+    ///     .build()?;
+    /// for (alg, op) in ctx.capabilities() {
+    ///     println!("{} {:?}", alg.canonical_id(), op);
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn builder() -> ContextBuilder {
         ContextBuilder::default()
     }

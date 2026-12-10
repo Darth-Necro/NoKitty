@@ -72,7 +72,7 @@ call-time search and no retry. The enforcement model is `dispatch.rs`.
 1. `openssl` ≥ 0.10.79 and `openssl-sys` ≥ 0.9.118, pinned exactly (`=0.10.82` and `=0.9.118` are the
    versions Agent 02 executed). Build against OpenSSL ≥ 3.5 (`cfg(ossl350)`). Use the safe APIs that exist:
    `PKey::private_key_from_seed` (takes a `LibCtxRef` and a property query), `seed_into`,
-   `PkeyCtxRef::set_context_string`. These are verified in the 0.10.82 source (`AGENT_03_REVIEW.md` RV-1).
+   `PkeyCtxRef::set_context_string`. These are verified in the 0.10.82 source (`docs/process/AGENT_03_REVIEW.md` RV-1).
 2. Create a private `OSSL_LIB_CTX` and load the `default` provider into it. Every fetch uses the
    property query `"provider=default"`. If a rust-openssl API cannot take a library context plus a
    property query for some operation, use `openssl-sys` in `src/ffi/` for that call
@@ -215,11 +215,11 @@ Each of these requires Agent 03.
 | C-5 | Confirm OpenSSL clears ML-KEM and ML-DSA key material on free (`SECRET_HANDLING.md` §4) | Agent 02 | Non-blocking |
 | C-6 | Whether rust-openssl exposes library-context-aware constructors for every needed operation; if not, list the FFI additions for Agent 03 review | Agent 02 | Blocks the FFI review |
 | C-7 | Confirm whether `cfg(ossl350)` was active in the probe build (RV-1). The safe seed and context APIs are gated on it. | Agent 02 | Non-blocking |
-| C-8 | Agent 02 handoff §A.12 questions (a)–(g) are answered in `AGENT_03_REVIEW.md` RV-5. Raise any disagreement as a new C-item. | Agent 02 | Non-blocking |
+| C-8 | Agent 02 handoff §A.12 questions (a)–(g) are answered in `docs/process/AGENT_03_REVIEW.md` RV-5. Raise any disagreement as a new C-item. | Agent 02 | Non-blocking |
 
 ## 21. Reconciliation with Agent 02's PROMPT CODE 002 evidence
 
-Agent 02's executed evidence (PR #5) is adopted as listed in `AGENT_03_REVIEW.md` §2. Where this contract
+Agent 02's executed evidence (PR #5) is adopted as listed in `docs/process/AGENT_03_REVIEW.md` §2. Where this contract
 and Agent 02's proposal in `PROVIDER_COMPATIBILITY.md` §4 differ, this contract governs, for these
 reasons:
 
