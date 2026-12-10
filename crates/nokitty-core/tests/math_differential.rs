@@ -161,7 +161,12 @@ fn production_modulus_check_agrees_with_the_standard_for_every_value_at_boundary
         let n = 256 * k;
         for pos in [0, 1, n / 2, n / 2 + 1, n - 2, n - 1] {
             let partner = if pos % 2 == 0 { pos + 1 } else { pos - 1 };
-            for v in 0..4096_u16 {
+            // Under Miri (undefined-behaviour checking, ~100x slower) the sweep is thinned to every 1021st
+            // value plus the boundary values; the full 4096-value sweep runs in the ordinary test job.
+            let step = if cfg!(miri) { 1021 } else { 1 };
+            let values = (0..4096_u16)
+                .filter(|v| step == 1 || v % step == 0 || [3328, 3329, 4095].contains(v));
+            for v in values {
                 for &e in &edge {
                     let ek = ek_with(k, &[(pos, v), (partner, e)]);
                     // First offender in index order among the two non-zero positions.
@@ -184,7 +189,9 @@ fn production_modulus_check_agrees_with_the_standard_for_every_value_at_boundary
             }
         }
     }
-    assert!(cases > 400_000, "coverage unexpectedly small: {cases}");
+    if !cfg!(miri) {
+        assert!(cases > 400_000, "coverage unexpectedly small: {cases}");
+    }
 }
 
 #[test]
@@ -198,7 +205,9 @@ fn production_modulus_check_equals_the_standard_on_pseudo_random_keys() {
         (state >> 33) as u32
     };
     let (mut ok, mut bad) = (0, 0);
-    for round in 0..60 {
+    // Fewer rounds under Miri (see above); the round parity still mixes valid-only and arbitrary keys.
+    let rounds = if cfg!(miri) { 2 } else { 60 };
+    for round in 0..rounds {
         for alg in KEM_SETS {
             let (k, ..) = mlkem_params(alg).unwrap();
             let all_valid = round % 2 == 0;
@@ -226,7 +235,7 @@ fn production_modulus_check_equals_the_standard_on_pseudo_random_keys() {
         }
     }
     assert!(
-        ok > 50 && bad > 50,
+        ok > if cfg!(miri) { 0 } else { 50 } && bad > if cfg!(miri) { 0 } else { 50 },
         "both outcomes must be exercised: ok={ok} bad={bad}"
     );
 }

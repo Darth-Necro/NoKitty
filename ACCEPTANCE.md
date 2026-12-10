@@ -896,3 +896,16 @@ reviews it. Theorem labels C1 to C3 (AMA §5.1) are unrelated to the C-numbered 
 | M15 | Downloading the Lean 4 installer | not run | Refused by the session's permission policy; not retried (PROJECT_STATUS B-8) |
 | M16 | `git grep -n -i -E '\bf(32\|64)\b\|percent\|probab\|calibrat\|likelihood\|bayes' -- crates/nokitty-assess` on the merged tree, with the positive control `git grep -c -i confidence -- crates/nokitty-assess`; first run on `origin/main` at `83b8526978fa` | 1; control 0 | No match. The control lists 6 files, the same at `83b8526978fa` and on the merged tree: `src/cert.rs` 3, `src/finding.rs` 6, `src/lib.rs` 2, `src/perms.rs` 2, `src/report.rs` 4, `tests/assess.rs` 1. Correction: this row first listed 5 files, because the first run piped the control through `head -5` and the cut went unnoticed; the search itself was not piped. ADR-0201: `Status: Accepted (owner, 2026-12-09 …)`. PR #17's `ACCEPTANCE.md` contains `NK-MATH` 0 times at `1f51a8a678e1` (grep exit 1) and 24 times at `b1175eac3a64` (added by `dd3fef9`). |
 | M17 | Zero-event binomial limits for AMA O-3: Python `decimal` closed form `1 - 0.05^(1/n)` at 50 digits, and an independent exact `Fraction` bisection on `(1-p)^n = 1/20` (80 halvings) | 0 | n = 15: `0.181036272522` by both methods; n = 24: `0.117346156155` by both. The documented one-liner (AMA §11) prints `0.181036272522084679108990388069` and `0.117346156154948763631114537293`. |
+
+### Miri job timeout on the NK-MATH tests (2026-12-10)
+
+On merged head `0b7fcaf` the `Assurance` workflow's `Miri (nokitty-core)` job was cancelled at its 60-minute limit
+(every other job green). Cause, measured locally with `cargo +nightly-2026-08-21 miri test -p nokitty-core --locked`
+and `MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-disable-isolation"`: the NK-MATH tests added to `nokitty-core`.
+`policy_properties` did not finish in over 9 minutes (it evaluates more than 10^8 requests); the full-size
+`math_differential` boundary sweep did not finish in 4 minutes 40 seconds. Changes: `policy_properties.rs` is excluded
+under Miri (`#![cfg(not(miri))]`; `nokitty-core` is `#![forbid(unsafe_code)]`, so Miri has no undefined behaviour to
+find in it; the ordinary test job still runs the full enumeration, 6 tests passed); `math_differential.rs` keeps all 8
+tests under Miri with the value sweep thinned to every 1021st value plus 3328, 3329 and 4095, and 2 instead of 60
+random rounds (8 passed under Miri in 207.6 s). The full sweeps and their coverage assertions are unchanged outside Miri.
+The Miri result on the new head is recorded by CI, not here.

@@ -7,7 +7,11 @@
 //! built-in profiles. The request space is finite, so the check is exhaustive over it, not sampled.
 //! It does not cover policies outside the built-in profiles or provider states outside the listed
 //! descriptors; those bounds are the scope of the claim.
-
+//!
+//! Excluded under Miri: `nokitty-core` is `#![forbid(unsafe_code)]`, so Miri has no undefined behaviour to find
+//! here, and the restriction check evaluates over 10^8 requests, which Miri cannot finish in the CI budget
+//! (a run was cancelled at the 60-minute job limit). The ordinary test job runs the full enumeration.
+#![cfg(not(miri))]
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
