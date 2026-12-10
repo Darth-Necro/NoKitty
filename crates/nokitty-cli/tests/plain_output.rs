@@ -324,14 +324,16 @@ fn assess_fixture(name: &str) -> String {
         .into_owned()
 }
 
-/// File names and PEM labels that try to move the cursor, retitle the window, forge a line or reorder text, plus
-/// one harmless non-ASCII name that must pass through unchanged.
+/// File names and PEM labels that try to move the cursor, retitle the window, forge a line, reorder text or hide a
+/// character, plus one harmless non-ASCII name that must pass through unchanged.
 ///
-/// Zero-width characters (U+200B to U+200D, U+2060, U+FEFF) are deliberately not in this list. The report writer in
-/// `nokitty-assess` is the one that PR #20 proposes, adopted here byte for byte so that the two changes cannot
-/// conflict, and it does not escape them. This suite therefore does not claim that it does. The stricter variant
-/// that also escapes them is commit abda17d (see `docs/roadmap/NK-LONG_TRACEABILITY.md` section 2.2).
-const HOSTILE_NAMES: [&str; 10] = [
+/// The report writer in `nokitty-assess` is the one of PR #20 at its head `dbe793f`, adopted here byte for byte so
+/// that the two changes cannot conflict. It writes the zero-width characters (U+200B to U+200D, U+2060, U+FEFF) as
+/// escapes, so the name that holds them is in this list. The writer of PR #20's earlier head `336b7e8` did not, and
+/// this suite fails against it for that name (`docs/development/evidence/sync-main-and-report-writer-20261210.txt`).
+/// This suite does not assert that a backslash is doubled or that the text mapping is injective; PR #20's unit
+/// tests in `report.rs` do, and `docs/security/DIGITAL_SOVEREIGNTY.md` section 3 states the limit.
+const HOSTILE_NAMES: [&str; 11] = [
     "\u{1b}[2J\u{1b}[31mred",
     "line1\nline2",
     "bell\u{7}",
@@ -341,6 +343,7 @@ const HOSTILE_NAMES: [&str; 10] = [
     "rlo\u{202e}gnp.exe",
     "isolate\u{2066}x\u{2069}",
     "separator\u{2028}line",
+    "zero\u{200b}\u{200c}\u{200d}\u{2060}width\u{feff}",
     "caf\u{e9}",
 ];
 

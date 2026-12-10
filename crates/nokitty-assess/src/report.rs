@@ -77,9 +77,11 @@ impl Report {
     /// Plain-text rendering. Severity is spelled out in words; nothing depends on colour.
     ///
     /// Strings that come from the inspected input (file names, PEM labels) are chosen by whoever supplied the
-    /// file. Control characters in them are written as `\u{..}` escapes, so that a name or label cannot start a
-    /// terminal control sequence (erase or move the cursor, change the title) or begin a line of its own and
-    /// forge a finding. The JSON rendering escapes them as well.
+    /// file. Control characters, bidirectional formatting characters and the invisible format characters in them
+    /// are written as `\u{..}` escapes, so that a name or label cannot start a terminal control sequence (erase or
+    /// move the cursor, change the title), begin a line of its own and forge a finding, or look like another
+    /// name. A backslash is written as two, so the text can be decoded back to the exact name. The JSON
+    /// rendering escapes the same characters.
     #[must_use]
     pub fn to_text(&self) -> String {
         let mut o = String::new();
@@ -191,31 +193,46 @@ impl Report {
 
 /// Characters that must not reach a terminal or a log line as themselves: the control characters (newline, which
 /// would let a file name forge a line of the report; escape, which starts terminal control sequences; DEL and the
-/// C1 range), the line and paragraph separators, and the bidirectional formatting characters, which make text
-/// display in a different order than it is stored.
+/// C1 range), the line and paragraph separators, the bidirectional formatting characters, which make text
+/// display in a different order than it is stored, and six invisible format characters, which have no visible
+/// form, so that two names that differ only in them would print alike: the soft hyphen U+00AD, the zero width
+/// space, non-joiner and joiner U+200B to U+200D, the word joiner U+2060 and the zero width no-break space
+/// U+FEFF. These six are the list that the owner approved (decision D-8 of
+/// `docs/development/MATURITY_FRAMEWORK.md`); other format characters of Unicode category Cf are not covered, and
+/// a legitimate zero width non-joiner or joiner (Persian, Indic scripts, emoji sequences) is shown as an escape.
 fn is_unsafe_char(c: char) -> bool {
     c.is_control()
         || matches!(
             c,
-            '\u{061C}'
-                | '\u{200E}'
-                | '\u{200F}'
+            '\u{00AD}'
+                | '\u{061C}'
+                | '\u{200B}'..='\u{200F}'
                 | '\u{2028}'
                 | '\u{2029}'
                 | '\u{202A}'..='\u{202E}'
+                | '\u{2060}'
                 | '\u{2066}'..='\u{2069}'
+                | '\u{FEFF}'
         )
 }
 
-/// `s` with every unsafe character written as its `\u{..}` escape. All other characters, backslash included, are
-/// unchanged, so a report about ordinary names is byte-for-byte what it was.
+/// `s` with every unsafe character written as its `\u{..}` escape and every backslash written as two. All other
+/// characters are unchanged, so a report about names without a backslash or an unsafe character is byte-for-byte
+/// what it was.
+///
+/// The mapping can be undone, so two different names never print alike: in the output a backslash occurs only as
+/// `\\` (a backslash of the input) or as the start of `\u{hex}` (an unsafe character), and every other character
+/// stands for itself. A name that contains the text `\u{1b}` therefore prints as `\\u{1b}`, and a name that
+/// contains the escape character prints as `\u{1b}`.
 fn plain(s: &str) -> Cow<'_, str> {
-    if !s.chars().any(is_unsafe_char) {
+    if !s.chars().any(|c| c == '\\' || is_unsafe_char(c)) {
         return Cow::Borrowed(s);
     }
     let mut o = String::with_capacity(s.len() + 8);
     for c in s.chars() {
-        if is_unsafe_char(c) {
+        if c == '\\' {
+            o.push_str("\\\\");
+        } else if is_unsafe_char(c) {
             o.extend(c.escape_unicode());
         } else {
             o.push(c);
@@ -224,8 +241,9 @@ fn plain(s: &str) -> Cow<'_, str> {
     Cow::Owned(o)
 }
 
-/// JSON string literal with RFC 8259 escaping, plus `\uXXXX` for every unsafe character (DEL, the C1 range and
-/// the bidirectional formatting characters are valid in JSON but not safe to print).
+/// JSON string literal with RFC 8259 escaping, plus `\uXXXX` for every unsafe character (DEL, the C1 range, the
+/// bidirectional formatting characters and the invisible format characters are valid in JSON but not safe to
+/// print).
 fn js(s: &str) -> String {
     let mut o = String::with_capacity(s.len() + 2);
     o.push('"');
@@ -268,11 +286,121 @@ mod tests {
 
     #[test]
     fn text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone() {
-        assert_eq!(plain("a/b c\\d é 日本"), "a/b c\\d é 日本");
+        assert_eq!(plain("a/b c d é 日本"), "a/b c d é 日本");
         assert!(matches!(plain("clean"), Cow::Borrowed(_)));
         assert_eq!(
             plain("x\u{1b}[2K\ny\u{7f}\u{9b}\u{202e}\u{2028}"),
             "x\\u{1b}[2K\\u{a}y\\u{7f}\\u{9b}\\u{202e}\\u{2028}"
         );
+    }
+
+    #[test]
+    fn text_writes_a_backslash_as_two_so_that_an_escape_cannot_be_forged() {
+        assert_eq!(plain("a\\b"), "a\\\\b");
+        assert!(matches!(plain("a/b"), Cow::Borrowed(_)));
+        // A name that holds the text of an escape does not print like the name that holds the character.
+        assert_eq!(plain("x\\u{1b}y"), "x\\\\u{1b}y");
+        assert_eq!(plain("x\u{1b}y"), "x\\u{1b}y");
+        assert_ne!(plain("x\\u{1b}y"), plain("x\u{1b}y"));
+    }
+
+    #[test]
+    fn text_and_json_write_the_invisible_format_characters_as_escapes() {
+        // The six characters of decision D-8, written out here and not derived from the code under test.
+        for (c, text, json) in [
+            ('\u{00ad}', "\\u{ad}", "\\u00ad"),
+            ('\u{200b}', "\\u{200b}", "\\u200b"),
+            ('\u{200c}', "\\u{200c}", "\\u200c"),
+            ('\u{200d}', "\\u{200d}", "\\u200d"),
+            ('\u{2060}', "\\u{2060}", "\\u2060"),
+            ('\u{feff}', "\\u{feff}", "\\ufeff"),
+        ] {
+            let name = format!("a{c}b");
+            assert_eq!(
+                plain(&name),
+                format!("a{text}b"),
+                "text, U+{:04X}",
+                c as u32
+            );
+            assert_eq!(
+                js(&name),
+                format!("\"a{json}b\""),
+                "json, U+{:04X}",
+                c as u32
+            );
+        }
+        // Names that differ only in an invisible character print differently.
+        assert_ne!(plain("admin"), plain("adm\u{200b}in"));
+        // The characters next to the six are not touched: U+00AC and U+00AE, U+2010, U+2061 and U+FEFE.
+        assert!(matches!(
+            plain("\u{ac}\u{ae}\u{2010}\u{2061}\u{fefe}"),
+            Cow::Borrowed(_)
+        ));
+    }
+
+    /// Inverse of `plain`: `\\` is a backslash, `\u{hex}` is the character with that code point.
+    fn unplain(s: &str) -> Option<String> {
+        let mut o = String::new();
+        let mut it = s.chars();
+        while let Some(c) = it.next() {
+            if c != '\\' {
+                o.push(c);
+                continue;
+            }
+            match it.next()? {
+                '\\' => o.push('\\'),
+                'u' => {
+                    if it.next()? != '{' {
+                        return None;
+                    }
+                    let mut hex = String::new();
+                    loop {
+                        let h = it.next()?;
+                        if h == '}' {
+                            break;
+                        }
+                        hex.push(h);
+                    }
+                    o.push(char::from_u32(u32::from_str_radix(&hex, 16).ok()?)?);
+                }
+                _ => return None,
+            }
+        }
+        Some(o)
+    }
+
+    #[test]
+    fn text_escaping_can_be_undone_so_two_names_never_print_alike() {
+        // Every string of up to four characters over an alphabet that holds the backslash, the characters of an
+        // escape (`u`, `{`, `}`, hex digits), plain characters and one character of each unsafe class.
+        let alphabet = [
+            '\\', 'u', '{', '}', '1', 'b', 'a', '\u{1b}', '\u{85}', '\u{202e}', '\u{200b}',
+            '\u{feff}', 'é',
+        ];
+        let mut strings = vec![String::new()];
+        let mut layer = vec![String::new()];
+        for _ in 0..4 {
+            let mut next = Vec::with_capacity(layer.len() * alphabet.len());
+            for s in &layer {
+                for &c in &alphabet {
+                    let mut t = s.clone();
+                    t.push(c);
+                    next.push(t);
+                }
+            }
+            strings.extend(next.iter().cloned());
+            layer = next;
+        }
+        assert_eq!(strings.len(), 1 + 13 + 169 + 2197 + 28561);
+        let mut seen = std::collections::HashSet::new();
+        for s in &strings {
+            let printed = plain(s).into_owned();
+            assert_eq!(
+                unplain(&printed).as_deref(),
+                Some(s.as_str()),
+                "{s:?} printed as {printed:?}"
+            );
+            assert!(seen.insert(printed), "two inputs print alike: {s:?}");
+        }
     }
 }
