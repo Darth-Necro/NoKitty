@@ -71,7 +71,7 @@ AArch64 and Windows, and a prefix supplied by a distribution package.
 | Platform | Status |
 |---|---|
 | Linux x86_64 (Ubuntu 24.04 is the CI runner) | Supported; verified by CI |
-| macOS (arm64) | Built and tested in a non-blocking CI job against Homebrew OpenSSL. Not a support claim until that job is blocking. |
+| macOS (arm64) | Built and tested in a non-blocking CI job against OpenSSL 3.5.10 built from the pinned source tarball (not Homebrew's `openssl@3`). Not a support claim until that job is blocking. |
 | Windows | Not verified. Not in the CI matrix. |
 | Android, iOS | Not supported. Rust cross-compilation capability is not a support claim. |
 
