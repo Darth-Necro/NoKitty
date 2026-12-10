@@ -1,0 +1,69 @@
+# Coverage-guided fuzzing of nokitty-core's decoders (VERIFICATION_STRATEGY.md Level 6).
+# A separate workspace with its own Cargo.lock, so libfuzzer-sys never enters the product graph.
+# Requires a nightly toolchain and cargo-fuzz:
+#   cargo +nightly fuzz run <target> -- -max_total_time=60
+[package]
+name = "nokitty-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+nokitty-core = { path = "../crates/nokitty-core" }
+# Differential oracle: the executable reference model nokitty-core was ported from.
+nokitty-refmodel = { path = "../reference-models/nokitty-refmodel" }
+
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+# Arithmetic overflow is a finding, not wraparound.
+overflow-checks = true
+
+[[bin]]
+name = "oid"
+path = "fuzz_targets/oid.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pem"
+path = "fuzz_targets/pem.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "spki"
+path = "fuzz_targets/spki.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pkcs8"
+path = "fuzz_targets/pkcs8.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ek_check"
+path = "fuzz_targets/ek_check.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "diff_refmodel"
+path = "fuzz_targets/diff_refmodel.rs"
+test = false
+doc = false
+bench = false

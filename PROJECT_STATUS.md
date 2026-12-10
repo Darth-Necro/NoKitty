@@ -1,107 +1,70 @@
 # Project Status
 
-Engineering coordination ledger. Not a promotional document. Last reconciled 2026-12-04 (PROMPT CODE 004).
+Current state of `main` as of 2026-12-06. Per-requirement evidence is in [ACCEPTANCE.md](ACCEPTANCE.md).
+The PR-by-PR reconciliation history through 2026-12-05 is archived in
+[docs/process/STATUS_LEDGER_2026-12-05.md](docs/process/STATUS_LEDGER_2026-12-05.md).
 
-## Current milestone
+## Release state
 
-**M0 — Foundation.** Implemented and CI-verified. Owner closeout actions pending (section "Owner actions").
-Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md).
+| Item | State |
+|---|---|
+| Maturity | M-0, Experimental development ([SECURITY_CLAIMS.md](docs/security/SECURITY_CLAIMS.md)) |
+| Target | v0.1, scope frozen in [specifications/RELEASE_V0_1.md](specifications/RELEASE_V0_1.md) (criteria S1 to S17) |
+| v0.1 criteria met | None. Each criterion's status is in [ACCEPTANCE.md](ACCEPTANCE.md), section "v0.1 acceptance reconciliation". |
+| Published releases | None |
+| Architecture decisions | ADR-0001 to ADR-0006 and ADR-0101 to ADR-0111 accepted by the owner, 2026-12-04 ([index](docs/decisions/README.md)) |
 
-## Repository state (verified via GitHub API, 2026-12-04)
+## What is on `main`
 
-| Item | Current state | Verified by |
-|---|---|---|
-| Repository | `Darth-Necro/NoKitty`, public | `GET repos/Darth-Necro/NoKitty` |
-| Default branch | `claude/dreamy-cerf-22mhbs` (session branch). **Not yet `main`.** Owner action B-1. The agent attempt on 2026-12-05 was refused: "Repository settings writes are not permitted through this proxy." (HTTP 403). | `default_branch` field |
-| `main` | `5f4788d` (merge of PR #14). Deleted after PR #13 merged (absent from `git ls-remote` at 2026-12-05 14:50Z). Recreated by Agent 03 at owner request on 2026-12-05, by pushing the default-branch head `5f4788d`; at that point `main` and `claude/dreamy-cerf-22mhbs` are the same commit. | `git ls-remote --heads` |
-| Foundation PR #2 head (merged) | `47b9b81` (owner acceptance of ADRs and base confirmation); merged into `main` as `829f36d` | `GET pulls/2`, `git ls-remote` |
-| PR #2 (foundation) | **Merged** into `main` at 2026-12-04 13:35:24Z (merge commit `829f36d`) by account `Darth-Necro`. Not merged by this agent. Marked ready for review at 13:35:04Z by the same account. | PR #2 API (`merged: true`) |
-| CI on `47b9b81` | CI and Supply chain, push and pull_request: all success | Actions runs 47345070392, 47345070041, 47345080666, 47345080795 |
-| PR #4 (status and community docs) | **Merged** into `main` at 2026-12-04 14:51:55Z (merge commit `f5778a6`) by account `Darth-Necro`. Head at merge: `fc3816a`. CI on `f5778a6`: all success. | `GET pulls/4`; check runs |
-| PR #1 (Dependabot) | `actions/upload-artifact` 6.0.0 → 7.0.2. Base `main`. Open, not a draft. CI success on head `2773bb3`. Owner decision. | `GET pulls/1`; check runs |
-| PR #3 (Dependabot) | `actions/checkout` 6.0.3 → 7.0.1. **Merged** into `main` at 2026-12-04 14:52:43Z by account `Darth-Necro`. | `GET pulls/3`; check runs |
-| PR #6 (Agent 03, cryptographic architecture) | **Merged** into `main` at 2026-12-05 14:27:30Z (merge commit `6ac197c`) by account `Darth-Necro`. CI on `6ac197c`: all seven jobs success. | `GET pulls/6`; check runs |
-| PR #7 (Agent 02, provider crates) | **Merged** into `main` at 2026-12-04 21:14:52Z (merge commit `119f0c2`) by account `Darth-Necro`. | `GET pulls/7` |
-| PR #8 (status ledger) | **Merged** into `main` at 2026-12-05 14:49:36Z (merge commit `06ee1cc`). Its conflict resolution kept the old `ACCEPTANCE.md` and `PROJECT_STATUS.md` text, which removed later records; restored by the PR that carries this row. | `GET pulls/8` |
-| PR #12 (OpenSSL tarball pin) | **Merged** into `main` at 2026-12-05 14:45:28Z (merge commit `c46eff4`). | `GET pulls/12` |
-| PR #14 (evidence restoration) | **Merged** into `claude/dreamy-cerf-22mhbs` at 2026-12-05 14:53:14Z (merge commit `5f4788d`). Head `221650f`: all required checks succeeded; the non-blocking research job finished after the merge. | `GET pulls/14`; check runs |
-| PR #13 (`main` into the default branch) | **Merged** at 2026-12-05 14:49:50Z (merge commit `12684f1`). | `GET pulls/13` |
-| PR #9 (public-facing docs) | **Merged** into `main` at 2026-12-04 21:13:43Z (merge commit `d7a7be7`) by account `Darth-Necro`. | `GET pulls/9` |
-| Private vulnerability reporting | **Disabled** (`enabled: false`) | `GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` |
-| Repository description and topics | Not set. Owner-specified values were not applied; the proxy refused the settings write. | `GET repos/Darth-Necro/NoKitty` |
-
-## Active agents and assignments
-
-Assignment is distinct from verified implementation.
-
-| Agent | Assignment | Status | Verified implementation |
-|---|---|---|---|
-| Agent 01 (Haiku) | M0 foundation (PROMPT CODE 001, 004, 005-A) | IMPLEMENTED; merged into `main`; CI-verified on `main` at `24ca7ae` | `main` at `24ca7ae` |
-| Agent 02 (Sonnet) | PROMPT CODE 002: provider engineering | IN_PROGRESS. PR #7 merged into `main` (`119f0c2`). | On `main` |
-| Agent 03 (Opus) | PROMPT CODE 003: cryptographic architecture | IN_PROGRESS. PR #6 merged into `main` (`6ac197c`); ADR-0101 to ADR-0111 accepted by the owner on 2026-12-04 (`docs/decisions/README.md`). | On `main` |
-| Owner | Release authority, default branch, repository settings | ACTIVE | — |
-
-## Completed requirements
-
-Per-requirement status: [ACCEPTANCE.md](ACCEPTANCE.md). Foundation requirements NK-FND-001 through NK-FND-023 are
-implemented. Those at `VERIFIED_CI` have a green run on `8beab83` or on `47b9b81`.
-
-## Pending requirements
-
-- NK-FND-013 (security disclosure) remains `IMPLEMENTED`: the policy is complete, but the reporting channel is disabled.
-- NK-FND-020 is `VERIFIED_CI`. Integration into the permanent default branch is a separate owner action.
+- `nokitty-core`, `nokitty`, `nokitty-openssl` and `nokitty-cli` are implemented and experimental
+  ([SUBSYSTEMS.md](docs/architecture/SUBSYSTEMS.md)).
+- CI covers format, lint, docs, the unit and integration tests, and the native OpenSSL 4.1.1 and
+  3.5.10 jobs that run all provider-dependent tests. It also covers dependency policy, SBOM
+  generation, and a non-blocking liboqs research job.
 
 ## Known blockers
 
-| ID | Blocker | Type | Required action | Owner |
-|---|---|---|---|---|
-| B-1 | Default branch is still the session branch. `main` (`5f4788d`) is identical to it but is not the default. | Owner action | Change default branch to `main` (see "Owner actions") | Project owner |
-| B-2 | Private vulnerability reporting is disabled. | Owner action | Enable it (see "Owner actions") | Project owner |
-| B-3 | OpenSSL release-support policy unverifiable: `openssl-library.org` and `docs.openssl.org` refused by the egress proxy (HTTP 403). | External (environment) | Owner decides on a network allowlist change | Project owner |
-| B-4 | Trademark and export-control review not performed. | Legal | Counsel review | Project owner |
-| B-5 | Windows and macOS are not in the CI matrix. | Scope (optional) | Owner decision | Project owner |
-| B-6 | Repository description and topics not applied; the proxy refused the settings write. | Owner action | Apply values (see "Owner actions") | Project owner |
-| B-7 | Upstream release notes for `actions/checkout` v7.0.1 and `actions/upload-artifact` v7.0.2 unreachable (HTTP 403). Compatibility is established by CI results only. | External (environment) | Owner review of release notes, or accept CI evidence | Project owner |
+| ID | Blocker | Type | Action |
+|---|---|---|---|
+| B-1 | The GitHub default branch is `claude/dreamy-cerf-22mhbs`, not `main`. | Owner action | Settings → General → Default branch → `main`. API (admin): `gh api -X PATCH repos/Darth-Necro/NoKitty -f default_branch=main` |
+| B-2 | Private vulnerability reporting is disabled. | Owner action | Settings → Code security → Private vulnerability reporting → Enable. API (admin): `gh api -X PUT repos/Darth-Necro/NoKitty/private-vulnerability-reporting` |
+| B-3 | The OpenSSL release-support policy pages could not be reached from the agent environment. | Environment | Verify from a machine with unrestricted access |
+| B-4 | No trademark or export-control review has been done. | Legal | Counsel review |
+| B-5 | CI runs on Linux x86-64 only. A macOS job runs as non-blocking (see `.github/workflows/ci.yml`). Windows is not covered. | Scope | Promote macOS to blocking once it is consistently green |
+| B-6 | The repository description and topics are not set. | Owner action | Values are in the archived ledger, section "Owner actions" |
+| B-7 | `main` has no branch protection that this agent can see. | Owner action | Require the `Verify` and native-provider checks on `main` |
+| B-8 | The Lean 4 toolchain could not be installed in the NK-AMATH session: its download was refused by the session's permission policy. C1 to C3 (`docs/assurance/ADVANCED_MATH_ASSURANCE.md` §5.1) have written proofs and bounded checks only. | Environment | Run NK-MATH's Lean project locally, or allow the download, then formalize C1's integer form (OA-4) |
+| B-9 | `doc.rust-lang.org` and `eel.is` did not resolve from the agent environment, so the memory-model citations behind A10 remain K (model knowledge). | Environment | Verify `ADVANCED_MATH_ASSURANCE.md` §10 from an unrestricted machine (OA-5) |
 
-Resolved since the last reconciliation: B-1 of the earlier ledger (`main` created as a base commit, PR #2 opened against it).
-Owner acceptance of ADR-0001 to ADR-0006 and confirmation of `main` as the base were recorded in commit `47b9b81`.
+## OpenSSF Scorecard items that need owner settings
 
-## Open architectural decisions (awaiting Agent 03 or the owner)
+`scorecard.yml` ran on pull request #16 (run 48253124286, commit `2117fae`). On pull requests,
+scorecard-action runs only the checks that read files. It reported two findings:
 
-1. OpenSSL integration mechanism (binding choice, or an owned FFI layer).
-2. Runtime role of liboqs (research-only, or runtime-capable), given the upstream production statement.
-3. Provider trait or interface contract, including error and secret-handling rules.
-4. Key, envelope, and signature formats.
-5. Minimum algorithm set and deprecation policy.
-6. Cryptographic threat model and security invariants.
-7. Whether `unsafe` is permitted in any cryptographic crate.
+- Security-Policy, score 4: the policy has no working contact link.
+- SAST, score 0: no SAST tool detected.
 
-## Owner actions
+SAST is addressed in code by `codeql.yml`; Scorecard counts it only once CodeQL has run on merged pull
+requests. The URL for private reporting was added to `SECURITY.md`; it works only after B-2. The checks
+below need the repository-wide run (push to the default branch or the schedule) and an owner action.
+Their scores are not measured yet.
 
-These cannot be done from this agent session. Exact steps:
+| Scorecard check | What it needs | Owner action |
+|---|---|---|
+| Security-Policy (contact, disclosure timeline) | A working private channel and stated response times | B-2; designate a security contact; decide whether to publish response times (`SECURITY.md` currently makes no commitment) |
+| Branch-Protection | Protection rules on the default branch | B-7 |
+| Code-Review | Approved reviews on merged changes | Require pull-request reviews on `main` |
+| Signed-Releases | Signed release artifacts | Authorize a release (`GOVERNANCE.md`); `release.yml` signs with Sigstore |
+| CII-Best-Practices | An OpenSSF Best Practices badge | Register the project at bestpractices.dev |
+| All repository-wide checks, and publishing | scorecard-action refuses non-pull-request runs on any branch other than the default branch | B-1: with the default branch at `claude/dreamy-cerf-22mhbs`, the `push: main` and scheduled runs fail with "Only the default branch is supported" |
 
-**B-1 — default branch.** Settings → Branches → Default branch → select `main` → Update → confirm. Pull requests #1 and #3 were retargeted to `main` on 2026-12-04. Nothing further is required for them under B-1.
-Equivalent API (requires admin): `gh api -X PATCH repos/Darth-Necro/NoKitty -f default_branch=main`
+## Ownership
 
-**B-2 — private vulnerability reporting.** Settings → Code security → Private vulnerability reporting → Enable.
-Equivalent API (requires admin): `gh api -X PUT repos/Darth-Necro/NoKitty/private-vulnerability-reporting`
+| Role | Scope |
+|---|---|
+| Owner | Release authority, repository settings, ADR acceptance |
+| Agent 03 | Cryptographic architecture: algorithms, parameters, formats, contracts |
+| Agent 02 | Provider engineering |
+| Agent 01 | Foundation, CI, documentation |
 
-**B-6 — description and topics.** Settings → General → Description, and the "Topics" field on the main page. Values:
-- Description: `Open-source post-quantum cryptography and cryptographic resilience engineering in Rust. Experimental development.`
-- Topics: `cryptography`, `post-quantum-cryptography`, `crypto-agility`, `cryptographic-research`, `rust`, `openssl`, `liboqs`, `cybersecurity`, `open-source`
-
-**PR #2.** Merged by the owner's account at 13:35:24Z. Nothing further required for it.
-
-**ADRs.** Accepted by the owner on 2026-12-04 (commit `47b9b81`).
-
-## Current release maturity
-
-**Experimental development.** Version 0.1.0. No published release exists.
-
-## Next integration dependencies
-
-1. Owner default-branch change to `main` (B-1).
-2. Owner decision on PR #1 (Dependabot, upload-artifact 7.0.2). Not auto-merged.
-3. PR #6 (Agent 03) and PR #7 (Agent 02): merged into `main` by the owner (see the table above).
-4. Agent 03 decision on the liboqs runtime role (blocks any liboqs integration).
-5. Agent 03 branch `claude/zealous-ramanujan-g2gesj`: integrated through PR #6.
+The coordination protocol is in [docs/process/AGENT_COORDINATION.md](docs/process/AGENT_COORDINATION.md).

@@ -1,0 +1,27 @@
+[package]
+name = "nokitty-bench"
+description = "Benchmarks of the nokitty facade against direct provider-contract calls (not a workspace member; criterion stays out of the product Cargo.lock)"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+nokitty = { version = "0.1.0", path = "../../crates/nokitty" }
+nokitty-core = { version = "0.1.0", path = "../../crates/nokitty-core" }
+
+[dev-dependencies]
+# Pinned. Default features off: no rayon, no plotters; cargo_bench_support is required by `cargo bench`.
+criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }
+
+[[bench]]
+name = "facade_vs_provider"
+harness = false
+
+# Standalone workspace, like fuzz/: its Cargo.lock is separate from the product lockfile.
+[workspace]
+members = ["."]
+
+[profile.bench]
+debug = 1

@@ -1,0 +1,1731 @@
+pub mod nokitty_core
+pub mod nokitty_core::aead_limits
+pub enum nokitty_core::aead_limits::LimitError
+pub nokitty_core::aead_limits::LimitError::AadTooLarge
+pub nokitty_core::aead_limits::LimitError::KeyExhausted
+pub nokitty_core::aead_limits::LimitError::PlaintextTooLarge
+impl core::clone::Clone for nokitty_core::aead_limits::LimitError
+pub fn nokitty_core::aead_limits::LimitError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::aead_limits::LimitError
+impl core::cmp::PartialEq for nokitty_core::aead_limits::LimitError
+pub fn nokitty_core::aead_limits::LimitError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::aead_limits::LimitError
+pub fn nokitty_core::aead_limits::LimitError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::aead_limits::LimitError
+impl core::marker::StructuralPartialEq for nokitty_core::aead_limits::LimitError
+impl core::marker::Forget for nokitty_core::aead_limits::LimitError
+impl core::marker::Freeze for nokitty_core::aead_limits::LimitError
+impl core::marker::Move for nokitty_core::aead_limits::LimitError
+impl core::marker::Send for nokitty_core::aead_limits::LimitError
+impl core::marker::Sync for nokitty_core::aead_limits::LimitError
+impl core::marker::Unpin for nokitty_core::aead_limits::LimitError
+impl core::marker::UnsafeUnpin for nokitty_core::aead_limits::LimitError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::aead_limits::LimitError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::aead_limits::LimitError
+pub struct nokitty_core::aead_limits::InvocationBudget
+impl nokitty_core::aead_limits::InvocationBudget
+pub fn nokitty_core::aead_limits::InvocationBudget::new() -> Self
+pub fn nokitty_core::aead_limits::InvocationBudget::reserve(&self) -> core::result::Result<u64, nokitty_core::aead_limits::LimitError>
+pub fn nokitty_core::aead_limits::InvocationBudget::with_limit(u64) -> Self
+impl nokitty_core::aead_limits::InvocationBudget
+pub fn nokitty_core::aead_limits::InvocationBudget::used(&self) -> u64
+impl core::default::Default for nokitty_core::aead_limits::InvocationBudget
+pub fn nokitty_core::aead_limits::InvocationBudget::default() -> Self
+impl core::fmt::Debug for nokitty_core::aead_limits::InvocationBudget
+pub fn nokitty_core::aead_limits::InvocationBudget::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty_core::aead_limits::InvocationBudget
+impl !core::marker::Freeze for nokitty_core::aead_limits::InvocationBudget
+impl core::marker::Move for nokitty_core::aead_limits::InvocationBudget
+impl core::marker::Send for nokitty_core::aead_limits::InvocationBudget
+impl core::marker::Sync for nokitty_core::aead_limits::InvocationBudget
+impl core::marker::Unpin for nokitty_core::aead_limits::InvocationBudget
+impl core::marker::UnsafeUnpin for nokitty_core::aead_limits::InvocationBudget
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::aead_limits::InvocationBudget
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::aead_limits::InvocationBudget
+pub const nokitty_core::aead_limits::NOKITTY_AAD_MAX: u64
+pub const nokitty_core::aead_limits::NOKITTY_ONE_SHOT_MAX: u64
+pub const nokitty_core::aead_limits::SP800_38D_MAX_PLAINTEXT: u64
+pub const nokitty_core::aead_limits::SP800_38D_RANDOM_IV_LIMIT: u64
+pub fn nokitty_core::aead_limits::check_sizes(u64, u64) -> core::result::Result<(), nokitty_core::aead_limits::LimitError>
+pub mod nokitty_core::errors
+#[non_exhaustive] pub enum nokitty_core::errors::ErrorKind
+pub nokitty_core::errors::ErrorKind::AuthenticationFailed
+pub nokitty_core::errors::ErrorKind::Internal
+pub nokitty_core::errors::ErrorKind::InternalProviderFailure
+pub nokitty_core::errors::ErrorKind::InvalidInputLength
+pub nokitty_core::errors::ErrorKind::InvalidKey
+pub nokitty_core::errors::ErrorKind::InvalidPolicy
+pub nokitty_core::errors::ErrorKind::InvalidSignature
+pub nokitty_core::errors::ErrorKind::KeyInvocationLimitReached
+pub nokitty_core::errors::ErrorKind::KeyStateViolation
+pub nokitty_core::errors::ErrorKind::KeyUsageViolation
+pub nokitty_core::errors::ErrorKind::MalformedEncoding
+pub nokitty_core::errors::ErrorKind::PolicyDenied
+pub nokitty_core::errors::ErrorKind::PolicyExpired
+pub nokitty_core::errors::ErrorKind::ProviderInitialization
+pub nokitty_core::errors::ErrorKind::ProviderMismatch
+pub nokitty_core::errors::ErrorKind::ProviderNotAuthorized
+pub nokitty_core::errors::ErrorKind::ProviderUnavailable
+pub nokitty_core::errors::ErrorKind::ProviderVersionRejected
+pub nokitty_core::errors::ErrorKind::RandomnessFailure
+pub nokitty_core::errors::ErrorKind::ResourceLimitExceeded
+pub nokitty_core::errors::ErrorKind::UnauthorizedAlgorithm
+pub nokitty_core::errors::ErrorKind::UnauthorizedMigration
+pub nokitty_core::errors::ErrorKind::UnauthorizedRecovery
+pub nokitty_core::errors::ErrorKind::UnknownAlgorithmIdentifier
+pub nokitty_core::errors::ErrorKind::UnsupportedAlgorithm
+pub nokitty_core::errors::ErrorKind::UnsupportedFormatVersion
+pub nokitty_core::errors::ErrorKind::UnsupportedOperation
+impl nokitty_core::errors::ErrorKind
+pub const fn nokitty_core::errors::ErrorKind::description(self) -> &'static str
+pub const fn nokitty_core::errors::ErrorKind::exit_code(self) -> u8
+impl core::clone::Clone for nokitty_core::errors::ErrorKind
+pub fn nokitty_core::errors::ErrorKind::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::errors::ErrorKind
+impl core::cmp::PartialEq for nokitty_core::errors::ErrorKind
+pub fn nokitty_core::errors::ErrorKind::eq(&self, &Self) -> bool
+impl core::convert::From<nokitty_core::key_formats::FormatError> for nokitty_core::errors::ErrorKind
+pub fn nokitty_core::errors::ErrorKind::from(nokitty_core::key_formats::FormatError) -> nokitty_core::errors::ErrorKind
+impl core::convert::From<nokitty_core::policy::DenyReason> for nokitty_core::errors::ErrorKind
+pub fn nokitty_core::errors::ErrorKind::from(nokitty_core::policy::DenyReason) -> nokitty_core::errors::ErrorKind
+impl core::fmt::Debug for nokitty_core::errors::ErrorKind
+pub fn nokitty_core::errors::ErrorKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::errors::ErrorKind
+pub fn nokitty_core::errors::ErrorKind::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::errors::ErrorKind
+impl core::marker::StructuralPartialEq for nokitty_core::errors::ErrorKind
+impl core::marker::Forget for nokitty_core::errors::ErrorKind
+impl core::marker::Freeze for nokitty_core::errors::ErrorKind
+impl core::marker::Move for nokitty_core::errors::ErrorKind
+impl core::marker::Send for nokitty_core::errors::ErrorKind
+impl core::marker::Sync for nokitty_core::errors::ErrorKind
+impl core::marker::Unpin for nokitty_core::errors::ErrorKind
+impl core::marker::UnsafeUnpin for nokitty_core::errors::ErrorKind
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::errors::ErrorKind
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::errors::ErrorKind
+pub struct nokitty_core::errors::Error
+impl nokitty_core::errors::Error
+pub const fn nokitty_core::errors::Error::kind(&self) -> nokitty_core::errors::ErrorKind
+pub const fn nokitty_core::errors::Error::new(nokitty_core::errors::ErrorKind, &'static str) -> Self
+impl core::clone::Clone for nokitty_core::errors::Error
+pub fn nokitty_core::errors::Error::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::errors::Error
+impl core::cmp::PartialEq for nokitty_core::errors::Error
+pub fn nokitty_core::errors::Error::eq(&self, &Self) -> bool
+impl core::error::Error for nokitty_core::errors::Error
+impl core::fmt::Debug for nokitty_core::errors::Error
+pub fn nokitty_core::errors::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for nokitty_core::errors::Error
+pub fn nokitty_core::errors::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::errors::Error
+impl core::marker::StructuralPartialEq for nokitty_core::errors::Error
+impl core::marker::Forget for nokitty_core::errors::Error
+impl core::marker::Freeze for nokitty_core::errors::Error
+impl core::marker::Move for nokitty_core::errors::Error
+impl core::marker::Send for nokitty_core::errors::Error
+impl core::marker::Sync for nokitty_core::errors::Error
+impl core::marker::Unpin for nokitty_core::errors::Error
+impl core::marker::UnsafeUnpin for nokitty_core::errors::Error
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::errors::Error
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::errors::Error
+pub mod nokitty_core::fips203
+pub enum nokitty_core::fips203::EkCheckError
+pub nokitty_core::fips203::EkCheckError::CoefficientOutOfRange(usize)
+pub nokitty_core::fips203::EkCheckError::NotMlKem
+pub nokitty_core::fips203::EkCheckError::WrongLength
+pub nokitty_core::fips203::EkCheckError::WrongLength::actual: usize
+pub nokitty_core::fips203::EkCheckError::WrongLength::expected: usize
+impl core::clone::Clone for nokitty_core::fips203::EkCheckError
+pub fn nokitty_core::fips203::EkCheckError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::fips203::EkCheckError
+impl core::cmp::PartialEq for nokitty_core::fips203::EkCheckError
+pub fn nokitty_core::fips203::EkCheckError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::fips203::EkCheckError
+pub fn nokitty_core::fips203::EkCheckError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::fips203::EkCheckError
+impl core::marker::StructuralPartialEq for nokitty_core::fips203::EkCheckError
+impl core::marker::Forget for nokitty_core::fips203::EkCheckError
+impl core::marker::Freeze for nokitty_core::fips203::EkCheckError
+impl core::marker::Move for nokitty_core::fips203::EkCheckError
+impl core::marker::Send for nokitty_core::fips203::EkCheckError
+impl core::marker::Sync for nokitty_core::fips203::EkCheckError
+impl core::marker::Unpin for nokitty_core::fips203::EkCheckError
+impl core::marker::UnsafeUnpin for nokitty_core::fips203::EkCheckError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::fips203::EkCheckError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::fips203::EkCheckError
+pub const nokitty_core::fips203::Q: u16
+pub fn nokitty_core::fips203::check_encapsulation_key(nokitty_core::ids::Algorithm, &[u8]) -> core::result::Result<(), nokitty_core::fips203::EkCheckError>
+pub mod nokitty_core::ids
+#[non_exhaustive] pub enum nokitty_core::ids::Algorithm
+pub nokitty_core::ids::Algorithm::Aes256Gcm
+pub nokitty_core::ids::Algorithm::Ed25519
+pub nokitty_core::ids::Algorithm::HashMlDsa44Sha512
+pub nokitty_core::ids::Algorithm::HashMlDsa65Sha512
+pub nokitty_core::ids::Algorithm::HashMlDsa87Sha512
+pub nokitty_core::ids::Algorithm::HkdfSha256
+pub nokitty_core::ids::Algorithm::HkdfSha384
+pub nokitty_core::ids::Algorithm::HkdfSha512
+pub nokitty_core::ids::Algorithm::MlDsa44
+pub nokitty_core::ids::Algorithm::MlDsa65
+pub nokitty_core::ids::Algorithm::MlDsa87
+pub nokitty_core::ids::Algorithm::MlKem1024
+pub nokitty_core::ids::Algorithm::MlKem512
+pub nokitty_core::ids::Algorithm::MlKem768
+pub nokitty_core::ids::Algorithm::Sha256
+pub nokitty_core::ids::Algorithm::Sha384
+pub nokitty_core::ids::Algorithm::Sha3_256
+pub nokitty_core::ids::Algorithm::Sha3_512
+pub nokitty_core::ids::Algorithm::Sha512
+pub nokitty_core::ids::Algorithm::Shake128
+pub nokitty_core::ids::Algorithm::Shake256
+pub nokitty_core::ids::Algorithm::SlhDsaSha2_128f
+pub nokitty_core::ids::Algorithm::SlhDsaSha2_128s
+pub nokitty_core::ids::Algorithm::SlhDsaSha2_192f
+pub nokitty_core::ids::Algorithm::SlhDsaSha2_192s
+pub nokitty_core::ids::Algorithm::SlhDsaSha2_256f
+pub nokitty_core::ids::Algorithm::SlhDsaSha2_256s
+pub nokitty_core::ids::Algorithm::SlhDsaShake128f
+pub nokitty_core::ids::Algorithm::SlhDsaShake128s
+pub nokitty_core::ids::Algorithm::SlhDsaShake192f
+pub nokitty_core::ids::Algorithm::SlhDsaShake192s
+pub nokitty_core::ids::Algorithm::SlhDsaShake256f
+pub nokitty_core::ids::Algorithm::SlhDsaShake256s
+pub nokitty_core::ids::Algorithm::X25519
+pub nokitty_core::ids::Algorithm::X25519MlKem768
+impl nokitty_core::ids::Algorithm
+pub const nokitty_core::ids::Algorithm::ALL: [nokitty_core::ids::Algorithm; 35]
+pub const fn nokitty_core::ids::Algorithm::canonical_id(self) -> &'static str
+pub const fn nokitty_core::ids::Algorithm::family(self) -> nokitty_core::ids::Family
+pub fn nokitty_core::ids::Algorithm::from_canonical_id(&str) -> core::option::Option<nokitty_core::ids::Algorithm>
+pub const fn nokitty_core::ids::Algorithm::oid(self) -> core::option::Option<&'static [u64]>
+pub const fn nokitty_core::ids::Algorithm::quantum_vulnerable(self) -> bool
+pub const fn nokitty_core::ids::Algorithm::security_category(self) -> core::option::Option<u8>
+impl core::clone::Clone for nokitty_core::ids::Algorithm
+pub fn nokitty_core::ids::Algorithm::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::ids::Algorithm
+impl core::cmp::Ord for nokitty_core::ids::Algorithm
+pub fn nokitty_core::ids::Algorithm::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for nokitty_core::ids::Algorithm
+pub fn nokitty_core::ids::Algorithm::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for nokitty_core::ids::Algorithm
+pub fn nokitty_core::ids::Algorithm::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for nokitty_core::ids::Algorithm
+pub fn nokitty_core::ids::Algorithm::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::ids::Algorithm
+pub fn nokitty_core::ids::Algorithm::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::ids::Algorithm
+impl core::marker::StructuralPartialEq for nokitty_core::ids::Algorithm
+impl core::marker::Forget for nokitty_core::ids::Algorithm
+impl core::marker::Freeze for nokitty_core::ids::Algorithm
+impl core::marker::Move for nokitty_core::ids::Algorithm
+impl core::marker::Send for nokitty_core::ids::Algorithm
+impl core::marker::Sync for nokitty_core::ids::Algorithm
+impl core::marker::Unpin for nokitty_core::ids::Algorithm
+impl core::marker::UnsafeUnpin for nokitty_core::ids::Algorithm
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::ids::Algorithm
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::ids::Algorithm
+pub enum nokitty_core::ids::Direction
+pub nokitty_core::ids::Direction::Consuming
+pub nokitty_core::ids::Direction::KeyManagement
+pub nokitty_core::ids::Direction::Producing
+impl core::clone::Clone for nokitty_core::ids::Direction
+pub fn nokitty_core::ids::Direction::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::ids::Direction
+impl core::cmp::PartialEq for nokitty_core::ids::Direction
+pub fn nokitty_core::ids::Direction::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::ids::Direction
+pub fn nokitty_core::ids::Direction::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::ids::Direction
+impl core::marker::StructuralPartialEq for nokitty_core::ids::Direction
+impl core::marker::Forget for nokitty_core::ids::Direction
+impl core::marker::Freeze for nokitty_core::ids::Direction
+impl core::marker::Move for nokitty_core::ids::Direction
+impl core::marker::Send for nokitty_core::ids::Direction
+impl core::marker::Sync for nokitty_core::ids::Direction
+impl core::marker::Unpin for nokitty_core::ids::Direction
+impl core::marker::UnsafeUnpin for nokitty_core::ids::Direction
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::ids::Direction
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::ids::Direction
+pub enum nokitty_core::ids::Family
+pub nokitty_core::ids::Family::Aead
+pub nokitty_core::ids::Family::Hash
+pub nokitty_core::ids::Family::HybridKem
+pub nokitty_core::ids::Family::Kdf
+pub nokitty_core::ids::Family::Kem
+pub nokitty_core::ids::Family::KeyAgreement
+pub nokitty_core::ids::Family::Signature
+pub nokitty_core::ids::Family::Xof
+impl core::clone::Clone for nokitty_core::ids::Family
+pub fn nokitty_core::ids::Family::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::ids::Family
+impl core::cmp::Ord for nokitty_core::ids::Family
+pub fn nokitty_core::ids::Family::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for nokitty_core::ids::Family
+pub fn nokitty_core::ids::Family::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for nokitty_core::ids::Family
+pub fn nokitty_core::ids::Family::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for nokitty_core::ids::Family
+pub fn nokitty_core::ids::Family::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::ids::Family
+pub fn nokitty_core::ids::Family::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::ids::Family
+impl core::marker::StructuralPartialEq for nokitty_core::ids::Family
+impl core::marker::Forget for nokitty_core::ids::Family
+impl core::marker::Freeze for nokitty_core::ids::Family
+impl core::marker::Move for nokitty_core::ids::Family
+impl core::marker::Send for nokitty_core::ids::Family
+impl core::marker::Sync for nokitty_core::ids::Family
+impl core::marker::Unpin for nokitty_core::ids::Family
+impl core::marker::UnsafeUnpin for nokitty_core::ids::Family
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::ids::Family
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::ids::Family
+#[non_exhaustive] pub enum nokitty_core::ids::Operation
+pub nokitty_core::ids::Operation::Agree
+pub nokitty_core::ids::Operation::Decapsulate
+pub nokitty_core::ids::Operation::Derive
+pub nokitty_core::ids::Operation::Digest
+pub nokitty_core::ids::Operation::Encapsulate
+pub nokitty_core::ids::Operation::ExportPrivateKey
+pub nokitty_core::ids::Operation::ExportPublicKey
+pub nokitty_core::ids::Operation::GenerateKey
+pub nokitty_core::ids::Operation::ImportPrivateKey
+pub nokitty_core::ids::Operation::ImportPublicKey
+pub nokitty_core::ids::Operation::Open
+pub nokitty_core::ids::Operation::Seal
+pub nokitty_core::ids::Operation::Sign
+pub nokitty_core::ids::Operation::Verify
+impl nokitty_core::ids::Operation
+pub const nokitty_core::ids::Operation::ALL: [nokitty_core::ids::Operation; 14]
+pub const fn nokitty_core::ids::Operation::applies_to(self, nokitty_core::ids::Family) -> bool
+pub const fn nokitty_core::ids::Operation::direction(self) -> nokitty_core::ids::Direction
+impl core::clone::Clone for nokitty_core::ids::Operation
+pub fn nokitty_core::ids::Operation::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::ids::Operation
+impl core::cmp::Ord for nokitty_core::ids::Operation
+pub fn nokitty_core::ids::Operation::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for nokitty_core::ids::Operation
+pub fn nokitty_core::ids::Operation::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for nokitty_core::ids::Operation
+pub fn nokitty_core::ids::Operation::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for nokitty_core::ids::Operation
+pub fn nokitty_core::ids::Operation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::ids::Operation
+pub fn nokitty_core::ids::Operation::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::ids::Operation
+impl core::marker::StructuralPartialEq for nokitty_core::ids::Operation
+impl core::marker::Forget for nokitty_core::ids::Operation
+impl core::marker::Freeze for nokitty_core::ids::Operation
+impl core::marker::Move for nokitty_core::ids::Operation
+impl core::marker::Send for nokitty_core::ids::Operation
+impl core::marker::Sync for nokitty_core::ids::Operation
+impl core::marker::Unpin for nokitty_core::ids::Operation
+impl core::marker::UnsafeUnpin for nokitty_core::ids::Operation
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::ids::Operation
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::ids::Operation
+pub mod nokitty_core::kdf_info
+pub enum nokitty_core::kdf_info::InfoError
+pub nokitty_core::kdf_info::InfoError::BadPurpose
+pub nokitty_core::kdf_info::InfoError::ContextTooLong
+pub nokitty_core::kdf_info::InfoError::NoAlgorithms
+pub nokitty_core::kdf_info::InfoError::TooLong
+pub nokitty_core::kdf_info::InfoError::ZeroOutput
+impl core::clone::Clone for nokitty_core::kdf_info::InfoError
+pub fn nokitty_core::kdf_info::InfoError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::kdf_info::InfoError
+impl core::cmp::PartialEq for nokitty_core::kdf_info::InfoError
+pub fn nokitty_core::kdf_info::InfoError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::kdf_info::InfoError
+pub fn nokitty_core::kdf_info::InfoError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::kdf_info::InfoError
+impl core::marker::StructuralPartialEq for nokitty_core::kdf_info::InfoError
+impl core::marker::Forget for nokitty_core::kdf_info::InfoError
+impl core::marker::Freeze for nokitty_core::kdf_info::InfoError
+impl core::marker::Move for nokitty_core::kdf_info::InfoError
+impl core::marker::Send for nokitty_core::kdf_info::InfoError
+impl core::marker::Sync for nokitty_core::kdf_info::InfoError
+impl core::marker::Unpin for nokitty_core::kdf_info::InfoError
+impl core::marker::UnsafeUnpin for nokitty_core::kdf_info::InfoError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::kdf_info::InfoError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::kdf_info::InfoError
+pub struct nokitty_core::kdf_info::InfoFields<'a>
+pub nokitty_core::kdf_info::InfoFields::algorithms: &'a [nokitty_core::ids::Algorithm]
+pub nokitty_core::kdf_info::InfoFields::context: &'a [u8]
+pub nokitty_core::kdf_info::InfoFields::output_len: u16
+pub nokitty_core::kdf_info::InfoFields::protocol_version: u16
+pub nokitty_core::kdf_info::InfoFields::purpose: &'a str
+impl<'a> core::clone::Clone for nokitty_core::kdf_info::InfoFields<'a>
+pub fn nokitty_core::kdf_info::InfoFields<'a>::clone(&self) -> Self
+impl<'a> core::cmp::Eq for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::cmp::PartialEq for nokitty_core::kdf_info::InfoFields<'a>
+pub fn nokitty_core::kdf_info::InfoFields<'a>::eq(&self, &Self) -> bool
+impl<'a> core::fmt::Debug for nokitty_core::kdf_info::InfoFields<'a>
+pub fn nokitty_core::kdf_info::InfoFields<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::StructuralPartialEq for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::marker::Forget for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::marker::Freeze for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::marker::Move for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::marker::Send for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::marker::Sync for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::marker::Unpin for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::marker::UnsafeUnpin for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for nokitty_core::kdf_info::InfoFields<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for nokitty_core::kdf_info::InfoFields<'a>
+pub const nokitty_core::kdf_info::ENCODING_VERSION: u8
+pub const nokitty_core::kdf_info::LABEL: &[u8]
+pub const nokitty_core::kdf_info::MAX_CONTEXT: usize
+pub const nokitty_core::kdf_info::MAX_INFO: usize
+pub const nokitty_core::kdf_info::MAX_PURPOSE: usize
+pub fn nokitty_core::kdf_info::encode(&nokitty_core::kdf_info::InfoFields<'_>) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::kdf_info::InfoError>
+pub mod nokitty_core::key_formats
+pub enum nokitty_core::key_formats::FormatError
+pub nokitty_core::key_formats::FormatError::AlgorithmNotAllowed
+pub nokitty_core::key_formats::FormatError::AttributesRejected
+pub nokitty_core::key_formats::FormatError::BadLength
+pub nokitty_core::key_formats::FormatError::BadTag
+pub nokitty_core::key_formats::FormatError::BitStringUnusedBits
+pub nokitty_core::key_formats::FormatError::BothFormRejected
+pub nokitty_core::key_formats::FormatError::EncapsulationKeyCheck
+pub nokitty_core::key_formats::FormatError::ExpandedKeyRejected
+pub nokitty_core::key_formats::FormatError::MalformedOid
+pub nokitty_core::key_formats::FormatError::ParametersPresent
+pub nokitty_core::key_formats::FormatError::PublicKeyInV1
+pub nokitty_core::key_formats::FormatError::TooLarge
+pub nokitty_core::key_formats::FormatError::TrailingData
+pub nokitty_core::key_formats::FormatError::Truncated
+pub nokitty_core::key_formats::FormatError::UnknownOid
+pub nokitty_core::key_formats::FormatError::UnsupportedVersion
+pub nokitty_core::key_formats::FormatError::WrongKeyLength
+impl core::clone::Clone for nokitty_core::key_formats::FormatError
+pub fn nokitty_core::key_formats::FormatError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::key_formats::FormatError
+impl core::cmp::PartialEq for nokitty_core::key_formats::FormatError
+pub fn nokitty_core::key_formats::FormatError::eq(&self, &Self) -> bool
+impl core::convert::From<nokitty_core::key_formats::FormatError> for nokitty_core::errors::ErrorKind
+pub fn nokitty_core::errors::ErrorKind::from(nokitty_core::key_formats::FormatError) -> nokitty_core::errors::ErrorKind
+impl core::fmt::Debug for nokitty_core::key_formats::FormatError
+pub fn nokitty_core::key_formats::FormatError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::key_formats::FormatError
+impl core::marker::StructuralPartialEq for nokitty_core::key_formats::FormatError
+impl core::marker::Forget for nokitty_core::key_formats::FormatError
+impl core::marker::Freeze for nokitty_core::key_formats::FormatError
+impl core::marker::Move for nokitty_core::key_formats::FormatError
+impl core::marker::Send for nokitty_core::key_formats::FormatError
+impl core::marker::Sync for nokitty_core::key_formats::FormatError
+impl core::marker::Unpin for nokitty_core::key_formats::FormatError
+impl core::marker::UnsafeUnpin for nokitty_core::key_formats::FormatError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::key_formats::FormatError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::key_formats::FormatError
+pub struct nokitty_core::key_formats::SeedPrivateKey
+pub nokitty_core::key_formats::SeedPrivateKey::algorithm: nokitty_core::ids::Algorithm
+pub nokitty_core::key_formats::SeedPrivateKey::embedded_public_key: core::option::Option<alloc::vec::Vec<u8>>
+pub nokitty_core::key_formats::SeedPrivateKey::seed: nokitty_core::provider::SecretVec
+pub nokitty_core::key_formats::SeedPrivateKey::version: u8
+impl core::fmt::Debug for nokitty_core::key_formats::SeedPrivateKey
+pub fn nokitty_core::key_formats::SeedPrivateKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty_core::key_formats::SeedPrivateKey
+impl core::marker::Freeze for nokitty_core::key_formats::SeedPrivateKey
+impl core::marker::Move for nokitty_core::key_formats::SeedPrivateKey
+impl core::marker::Send for nokitty_core::key_formats::SeedPrivateKey
+impl core::marker::Sync for nokitty_core::key_formats::SeedPrivateKey
+impl core::marker::Unpin for nokitty_core::key_formats::SeedPrivateKey
+impl core::marker::UnsafeUnpin for nokitty_core::key_formats::SeedPrivateKey
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::key_formats::SeedPrivateKey
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::key_formats::SeedPrivateKey
+pub struct nokitty_core::key_formats::SubjectPublicKey
+pub nokitty_core::key_formats::SubjectPublicKey::algorithm: nokitty_core::ids::Algorithm
+pub nokitty_core::key_formats::SubjectPublicKey::key: alloc::vec::Vec<u8>
+impl core::clone::Clone for nokitty_core::key_formats::SubjectPublicKey
+pub fn nokitty_core::key_formats::SubjectPublicKey::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::key_formats::SubjectPublicKey
+impl core::cmp::PartialEq for nokitty_core::key_formats::SubjectPublicKey
+pub fn nokitty_core::key_formats::SubjectPublicKey::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::key_formats::SubjectPublicKey
+pub fn nokitty_core::key_formats::SubjectPublicKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::key_formats::SubjectPublicKey
+impl core::marker::Forget for nokitty_core::key_formats::SubjectPublicKey
+impl core::marker::Freeze for nokitty_core::key_formats::SubjectPublicKey
+impl core::marker::Move for nokitty_core::key_formats::SubjectPublicKey
+impl core::marker::Send for nokitty_core::key_formats::SubjectPublicKey
+impl core::marker::Sync for nokitty_core::key_formats::SubjectPublicKey
+impl core::marker::Unpin for nokitty_core::key_formats::SubjectPublicKey
+impl core::marker::UnsafeUnpin for nokitty_core::key_formats::SubjectPublicKey
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::key_formats::SubjectPublicKey
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::key_formats::SubjectPublicKey
+pub const nokitty_core::key_formats::MAX_DER: usize
+pub fn nokitty_core::key_formats::decode_pkcs8_seed(&[u8]) -> core::result::Result<nokitty_core::key_formats::SeedPrivateKey, nokitty_core::key_formats::FormatError>
+pub fn nokitty_core::key_formats::decode_spki(&[u8]) -> core::result::Result<nokitty_core::key_formats::SubjectPublicKey, nokitty_core::key_formats::FormatError>
+pub fn nokitty_core::key_formats::encode_pkcs8_seed(nokitty_core::ids::Algorithm, &[u8]) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::key_formats::FormatError>
+pub fn nokitty_core::key_formats::encode_spki(nokitty_core::ids::Algorithm, &[u8]) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::key_formats::FormatError>
+pub mod nokitty_core::key_lifecycle
+pub enum nokitty_core::key_lifecycle::Actor
+pub nokitty_core::key_lifecycle::Actor::Owner
+pub nokitty_core::key_lifecycle::Actor::RecoveryAuthority
+pub nokitty_core::key_lifecycle::Actor::TrustAuthority
+pub nokitty_core::key_lifecycle::Actor::Untrusted
+impl core::clone::Clone for nokitty_core::key_lifecycle::Actor
+pub fn nokitty_core::key_lifecycle::Actor::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::key_lifecycle::Actor
+impl core::cmp::PartialEq for nokitty_core::key_lifecycle::Actor
+pub fn nokitty_core::key_lifecycle::Actor::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::key_lifecycle::Actor
+pub fn nokitty_core::key_lifecycle::Actor::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::key_lifecycle::Actor
+impl core::marker::StructuralPartialEq for nokitty_core::key_lifecycle::Actor
+impl core::marker::Forget for nokitty_core::key_lifecycle::Actor
+impl core::marker::Freeze for nokitty_core::key_lifecycle::Actor
+impl core::marker::Move for nokitty_core::key_lifecycle::Actor
+impl core::marker::Send for nokitty_core::key_lifecycle::Actor
+impl core::marker::Sync for nokitty_core::key_lifecycle::Actor
+impl core::marker::Unpin for nokitty_core::key_lifecycle::Actor
+impl core::marker::UnsafeUnpin for nokitty_core::key_lifecycle::Actor
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::key_lifecycle::Actor
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::key_lifecycle::Actor
+pub enum nokitty_core::key_lifecycle::KeyState
+pub nokitty_core::key_lifecycle::KeyState::Active
+pub nokitty_core::key_lifecycle::KeyState::Compromised
+pub nokitty_core::key_lifecycle::KeyState::Destroyed
+pub nokitty_core::key_lifecycle::KeyState::Generated
+pub nokitty_core::key_lifecycle::KeyState::Retired
+pub nokitty_core::key_lifecycle::KeyState::Retiring
+pub nokitty_core::key_lifecycle::KeyState::Revoked
+impl nokitty_core::key_lifecycle::KeyState
+pub const nokitty_core::key_lifecycle::KeyState::ALL: [nokitty_core::key_lifecycle::KeyState; 7]
+pub const fn nokitty_core::key_lifecycle::KeyState::permits(self, nokitty_core::ids::Operation) -> bool
+impl core::clone::Clone for nokitty_core::key_lifecycle::KeyState
+pub fn nokitty_core::key_lifecycle::KeyState::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::key_lifecycle::KeyState
+impl core::cmp::Ord for nokitty_core::key_lifecycle::KeyState
+pub fn nokitty_core::key_lifecycle::KeyState::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for nokitty_core::key_lifecycle::KeyState
+pub fn nokitty_core::key_lifecycle::KeyState::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for nokitty_core::key_lifecycle::KeyState
+pub fn nokitty_core::key_lifecycle::KeyState::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for nokitty_core::key_lifecycle::KeyState
+pub fn nokitty_core::key_lifecycle::KeyState::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::key_lifecycle::KeyState
+pub fn nokitty_core::key_lifecycle::KeyState::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::key_lifecycle::KeyState
+impl core::marker::StructuralPartialEq for nokitty_core::key_lifecycle::KeyState
+impl core::marker::Forget for nokitty_core::key_lifecycle::KeyState
+impl core::marker::Freeze for nokitty_core::key_lifecycle::KeyState
+impl core::marker::Move for nokitty_core::key_lifecycle::KeyState
+impl core::marker::Send for nokitty_core::key_lifecycle::KeyState
+impl core::marker::Sync for nokitty_core::key_lifecycle::KeyState
+impl core::marker::Unpin for nokitty_core::key_lifecycle::KeyState
+impl core::marker::UnsafeUnpin for nokitty_core::key_lifecycle::KeyState
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::key_lifecycle::KeyState
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::key_lifecycle::KeyState
+pub enum nokitty_core::key_lifecycle::LifecycleError
+pub nokitty_core::key_lifecycle::LifecycleError::ProhibitedTransition
+pub nokitty_core::key_lifecycle::LifecycleError::ProhibitedTransition::from: nokitty_core::key_lifecycle::KeyState
+pub nokitty_core::key_lifecycle::LifecycleError::ProhibitedTransition::to: nokitty_core::key_lifecycle::KeyState
+pub nokitty_core::key_lifecycle::LifecycleError::UnauthorizedActor
+pub nokitty_core::key_lifecycle::LifecycleError::UnauthorizedActor::actor: nokitty_core::key_lifecycle::Actor
+pub nokitty_core::key_lifecycle::LifecycleError::UnauthorizedActor::from: nokitty_core::key_lifecycle::KeyState
+pub nokitty_core::key_lifecycle::LifecycleError::UnauthorizedActor::to: nokitty_core::key_lifecycle::KeyState
+impl core::clone::Clone for nokitty_core::key_lifecycle::LifecycleError
+pub fn nokitty_core::key_lifecycle::LifecycleError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::key_lifecycle::LifecycleError
+impl core::cmp::PartialEq for nokitty_core::key_lifecycle::LifecycleError
+pub fn nokitty_core::key_lifecycle::LifecycleError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::key_lifecycle::LifecycleError
+pub fn nokitty_core::key_lifecycle::LifecycleError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::key_lifecycle::LifecycleError
+impl core::marker::StructuralPartialEq for nokitty_core::key_lifecycle::LifecycleError
+impl core::marker::Forget for nokitty_core::key_lifecycle::LifecycleError
+impl core::marker::Freeze for nokitty_core::key_lifecycle::LifecycleError
+impl core::marker::Move for nokitty_core::key_lifecycle::LifecycleError
+impl core::marker::Send for nokitty_core::key_lifecycle::LifecycleError
+impl core::marker::Sync for nokitty_core::key_lifecycle::LifecycleError
+impl core::marker::Unpin for nokitty_core::key_lifecycle::LifecycleError
+impl core::marker::UnsafeUnpin for nokitty_core::key_lifecycle::LifecycleError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::key_lifecycle::LifecycleError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::key_lifecycle::LifecycleError
+pub const fn nokitty_core::key_lifecycle::is_edge(nokitty_core::key_lifecycle::KeyState, nokitty_core::key_lifecycle::KeyState) -> bool
+pub fn nokitty_core::key_lifecycle::transition(nokitty_core::key_lifecycle::KeyState, nokitty_core::key_lifecycle::KeyState, nokitty_core::key_lifecycle::Actor) -> core::result::Result<nokitty_core::key_lifecycle::KeyState, nokitty_core::key_lifecycle::LifecycleError>
+pub mod nokitty_core::keyfile
+pub fn nokitty_core::keyfile::create_private_key_file(&std::path::Path, &[u8]) -> core::result::Result<(), nokitty_core::errors::Error>
+pub fn nokitty_core::keyfile::read_private_key_file(&std::path::Path, usize) -> core::result::Result<nokitty_core::provider::Secret<alloc::vec::Vec<u8>>, nokitty_core::errors::Error>
+pub mod nokitty_core::migration
+pub enum nokitty_core::migration::DowngradeError
+pub nokitty_core::migration::DowngradeError::CategoryDecrease(nokitty_core::ids::Algorithm)
+pub nokitty_core::migration::DowngradeError::ClassificationDecrease(nokitty_core::ids::Algorithm)
+pub nokitty_core::migration::DowngradeError::IneligibleTarget(nokitty_core::ids::Algorithm)
+pub nokitty_core::migration::DowngradeError::SlotDropped(nokitty_core::ids::Family)
+pub nokitty_core::migration::DowngradeError::WrongFamily(nokitty_core::ids::Algorithm)
+impl core::clone::Clone for nokitty_core::migration::DowngradeError
+pub fn nokitty_core::migration::DowngradeError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::migration::DowngradeError
+impl core::cmp::PartialEq for nokitty_core::migration::DowngradeError
+pub fn nokitty_core::migration::DowngradeError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::migration::DowngradeError
+pub fn nokitty_core::migration::DowngradeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::migration::DowngradeError
+impl core::marker::StructuralPartialEq for nokitty_core::migration::DowngradeError
+impl core::marker::Forget for nokitty_core::migration::DowngradeError
+impl core::marker::Freeze for nokitty_core::migration::DowngradeError
+impl core::marker::Move for nokitty_core::migration::DowngradeError
+impl core::marker::Send for nokitty_core::migration::DowngradeError
+impl core::marker::Sync for nokitty_core::migration::DowngradeError
+impl core::marker::Unpin for nokitty_core::migration::DowngradeError
+impl core::marker::UnsafeUnpin for nokitty_core::migration::DowngradeError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::migration::DowngradeError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::migration::DowngradeError
+pub enum nokitty_core::migration::Kind
+pub nokitty_core::migration::Kind::AlgorithmReplacement
+pub nokitty_core::migration::Kind::KeyRotation
+pub nokitty_core::migration::Kind::ProtocolMigration
+pub nokitty_core::migration::Kind::ProviderReplacement
+pub nokitty_core::migration::Kind::ReEncryption
+pub nokitty_core::migration::Kind::ReSigning
+pub nokitty_core::migration::Kind::TrustAnchorReplacement
+impl core::clone::Clone for nokitty_core::migration::Kind
+pub fn nokitty_core::migration::Kind::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::migration::Kind
+impl core::cmp::PartialEq for nokitty_core::migration::Kind
+pub fn nokitty_core::migration::Kind::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::migration::Kind
+pub fn nokitty_core::migration::Kind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::migration::Kind
+impl core::marker::StructuralPartialEq for nokitty_core::migration::Kind
+impl core::marker::Forget for nokitty_core::migration::Kind
+impl core::marker::Freeze for nokitty_core::migration::Kind
+impl core::marker::Move for nokitty_core::migration::Kind
+impl core::marker::Send for nokitty_core::migration::Kind
+impl core::marker::Sync for nokitty_core::migration::Kind
+impl core::marker::Unpin for nokitty_core::migration::Kind
+impl core::marker::UnsafeUnpin for nokitty_core::migration::Kind
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::migration::Kind
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::migration::Kind
+pub enum nokitty_core::migration::MigrationError
+pub nokitty_core::migration::MigrationError::AuthorizationMismatch
+pub nokitty_core::migration::MigrationError::CompromisedTarget
+pub nokitty_core::migration::MigrationError::Downgrade(nokitty_core::migration::DowngradeError)
+pub nokitty_core::migration::MigrationError::Incomplete
+pub nokitty_core::migration::MigrationError::NoSuchItem
+pub nokitty_core::migration::MigrationError::Replay
+pub nokitty_core::migration::MigrationError::RollbackForbidden
+pub nokitty_core::migration::MigrationError::UnknownAuthority
+pub nokitty_core::migration::MigrationError::WrongPhase(nokitty_core::migration::Phase)
+impl core::clone::Clone for nokitty_core::migration::MigrationError
+pub fn nokitty_core::migration::MigrationError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::migration::MigrationError
+impl core::cmp::PartialEq for nokitty_core::migration::MigrationError
+pub fn nokitty_core::migration::MigrationError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::migration::MigrationError
+pub fn nokitty_core::migration::MigrationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::migration::MigrationError
+impl core::marker::StructuralPartialEq for nokitty_core::migration::MigrationError
+impl core::marker::Forget for nokitty_core::migration::MigrationError
+impl core::marker::Freeze for nokitty_core::migration::MigrationError
+impl core::marker::Move for nokitty_core::migration::MigrationError
+impl core::marker::Send for nokitty_core::migration::MigrationError
+impl core::marker::Sync for nokitty_core::migration::MigrationError
+impl core::marker::Unpin for nokitty_core::migration::MigrationError
+impl core::marker::UnsafeUnpin for nokitty_core::migration::MigrationError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::migration::MigrationError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::migration::MigrationError
+pub enum nokitty_core::migration::Phase
+pub nokitty_core::migration::Phase::Aborted
+pub nokitty_core::migration::Phase::Authorized
+pub nokitty_core::migration::Phase::Completed
+pub nokitty_core::migration::Phase::Executing
+pub nokitty_core::migration::Phase::Failed
+pub nokitty_core::migration::Phase::ImpactAssessed
+pub nokitty_core::migration::Phase::KeysEstablished
+pub nokitty_core::migration::Phase::PreviousRetired
+pub nokitty_core::migration::Phase::Proposed
+pub nokitty_core::migration::Phase::ReplacementValidated
+pub nokitty_core::migration::Phase::RolledBack
+pub nokitty_core::migration::Phase::TransitionPrepared
+pub nokitty_core::migration::Phase::Verified
+impl core::clone::Clone for nokitty_core::migration::Phase
+pub fn nokitty_core::migration::Phase::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::migration::Phase
+impl core::cmp::Ord for nokitty_core::migration::Phase
+pub fn nokitty_core::migration::Phase::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for nokitty_core::migration::Phase
+pub fn nokitty_core::migration::Phase::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for nokitty_core::migration::Phase
+pub fn nokitty_core::migration::Phase::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for nokitty_core::migration::Phase
+pub fn nokitty_core::migration::Phase::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::migration::Phase
+impl core::marker::StructuralPartialEq for nokitty_core::migration::Phase
+impl core::marker::Forget for nokitty_core::migration::Phase
+impl core::marker::Freeze for nokitty_core::migration::Phase
+impl core::marker::Move for nokitty_core::migration::Phase
+impl core::marker::Send for nokitty_core::migration::Phase
+impl core::marker::Sync for nokitty_core::migration::Phase
+impl core::marker::Unpin for nokitty_core::migration::Phase
+impl core::marker::UnsafeUnpin for nokitty_core::migration::Phase
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::migration::Phase
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::migration::Phase
+pub struct nokitty_core::migration::Authorization
+pub nokitty_core::migration::Authorization::authority: u32
+pub nokitty_core::migration::Authorization::downgrade_exception: bool
+pub nokitty_core::migration::Authorization::from: nokitty_core::migration::Suite
+pub nokitty_core::migration::Authorization::migration_id: u64
+pub nokitty_core::migration::Authorization::sequence: u64
+pub nokitty_core::migration::Authorization::to: nokitty_core::migration::Suite
+impl core::clone::Clone for nokitty_core::migration::Authorization
+pub fn nokitty_core::migration::Authorization::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::migration::Authorization
+impl core::cmp::PartialEq for nokitty_core::migration::Authorization
+pub fn nokitty_core::migration::Authorization::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::migration::Authorization
+pub fn nokitty_core::migration::Authorization::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::migration::Authorization
+impl core::marker::StructuralPartialEq for nokitty_core::migration::Authorization
+impl core::marker::Forget for nokitty_core::migration::Authorization
+impl core::marker::Freeze for nokitty_core::migration::Authorization
+impl core::marker::Move for nokitty_core::migration::Authorization
+impl core::marker::Send for nokitty_core::migration::Authorization
+impl core::marker::Sync for nokitty_core::migration::Authorization
+impl core::marker::Unpin for nokitty_core::migration::Authorization
+impl core::marker::UnsafeUnpin for nokitty_core::migration::Authorization
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::migration::Authorization
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::migration::Authorization
+pub struct nokitty_core::migration::Ledger
+pub nokitty_core::migration::Ledger::authorities: alloc::vec::Vec<u32>
+pub nokitty_core::migration::Ledger::compromised: alloc::vec::Vec<nokitty_core::ids::Algorithm>
+pub nokitty_core::migration::Ledger::last_sequence: u64
+impl core::clone::Clone for nokitty_core::migration::Ledger
+pub fn nokitty_core::migration::Ledger::clone(&self) -> Self
+impl core::default::Default for nokitty_core::migration::Ledger
+pub fn nokitty_core::migration::Ledger::default() -> Self
+impl core::fmt::Debug for nokitty_core::migration::Ledger
+pub fn nokitty_core::migration::Ledger::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty_core::migration::Ledger
+impl core::marker::Freeze for nokitty_core::migration::Ledger
+impl core::marker::Move for nokitty_core::migration::Ledger
+impl core::marker::Send for nokitty_core::migration::Ledger
+impl core::marker::Sync for nokitty_core::migration::Ledger
+impl core::marker::Unpin for nokitty_core::migration::Ledger
+impl core::marker::UnsafeUnpin for nokitty_core::migration::Ledger
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::migration::Ledger
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::migration::Ledger
+pub struct nokitty_core::migration::Migration
+pub nokitty_core::migration::Migration::from: nokitty_core::migration::Suite
+pub nokitty_core::migration::Migration::id: u64
+pub nokitty_core::migration::Migration::kind: nokitty_core::migration::Kind
+pub nokitty_core::migration::Migration::to: nokitty_core::migration::Suite
+impl nokitty_core::migration::Migration
+pub fn nokitty_core::migration::Migration::abort(&mut self) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::assess(&mut self) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::authorize(&mut self, &mut nokitty_core::migration::Ledger, &nokitty_core::migration::Authorization) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::complete(&mut self) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::establish_keys(&mut self) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::execute_item(&mut self, usize) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::fail(&mut self) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::phase(&self) -> nokitty_core::migration::Phase
+pub fn nokitty_core::migration::Migration::prepare(&mut self) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::propose(u64, nokitty_core::migration::Kind, nokitty_core::migration::Suite, nokitty_core::migration::Suite, usize) -> Self
+pub fn nokitty_core::migration::Migration::resume(&mut self) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::retire_previous(&mut self) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::rollback(&mut self, &nokitty_core::migration::Ledger) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::validate(&mut self, &nokitty_core::migration::Ledger) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+pub fn nokitty_core::migration::Migration::verify(&mut self) -> core::result::Result<(), nokitty_core::migration::MigrationError>
+impl core::clone::Clone for nokitty_core::migration::Migration
+pub fn nokitty_core::migration::Migration::clone(&self) -> Self
+impl core::fmt::Debug for nokitty_core::migration::Migration
+pub fn nokitty_core::migration::Migration::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty_core::migration::Migration
+impl core::marker::Freeze for nokitty_core::migration::Migration
+impl core::marker::Move for nokitty_core::migration::Migration
+impl core::marker::Send for nokitty_core::migration::Migration
+impl core::marker::Sync for nokitty_core::migration::Migration
+impl core::marker::Unpin for nokitty_core::migration::Migration
+impl core::marker::UnsafeUnpin for nokitty_core::migration::Migration
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::migration::Migration
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::migration::Migration
+pub struct nokitty_core::migration::Suite
+pub nokitty_core::migration::Suite::aead: core::option::Option<nokitty_core::ids::Algorithm>
+pub nokitty_core::migration::Suite::kem: core::option::Option<nokitty_core::ids::Algorithm>
+pub nokitty_core::migration::Suite::signature: core::option::Option<nokitty_core::ids::Algorithm>
+impl nokitty_core::migration::Suite
+pub fn nokitty_core::migration::Suite::algorithms(&self) -> impl core::iter::traits::iterator::Iterator<Item = nokitty_core::ids::Algorithm> + '_
+impl core::clone::Clone for nokitty_core::migration::Suite
+pub fn nokitty_core::migration::Suite::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::migration::Suite
+impl core::cmp::PartialEq for nokitty_core::migration::Suite
+pub fn nokitty_core::migration::Suite::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::migration::Suite
+pub fn nokitty_core::migration::Suite::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::migration::Suite
+impl core::marker::StructuralPartialEq for nokitty_core::migration::Suite
+impl core::marker::Forget for nokitty_core::migration::Suite
+impl core::marker::Freeze for nokitty_core::migration::Suite
+impl core::marker::Move for nokitty_core::migration::Suite
+impl core::marker::Send for nokitty_core::migration::Suite
+impl core::marker::Sync for nokitty_core::migration::Suite
+impl core::marker::Unpin for nokitty_core::migration::Suite
+impl core::marker::UnsafeUnpin for nokitty_core::migration::Suite
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::migration::Suite
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::migration::Suite
+pub fn nokitty_core::migration::check_not_weaker(&nokitty_core::migration::Suite, &nokitty_core::migration::Suite) -> core::result::Result<(), nokitty_core::migration::DowngradeError>
+pub mod nokitty_core::oid
+pub enum nokitty_core::oid::OidError
+pub nokitty_core::oid::OidError::ArcTooLarge
+pub nokitty_core::oid::OidError::BadLength
+pub nokitty_core::oid::OidError::Empty
+pub nokitty_core::oid::OidError::NonMinimalOrTruncated
+pub nokitty_core::oid::OidError::TooLong
+pub nokitty_core::oid::OidError::Unknown
+pub nokitty_core::oid::OidError::WrongTag
+impl core::clone::Clone for nokitty_core::oid::OidError
+pub fn nokitty_core::oid::OidError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::oid::OidError
+impl core::cmp::PartialEq for nokitty_core::oid::OidError
+pub fn nokitty_core::oid::OidError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::oid::OidError
+pub fn nokitty_core::oid::OidError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::oid::OidError
+impl core::marker::StructuralPartialEq for nokitty_core::oid::OidError
+impl core::marker::Forget for nokitty_core::oid::OidError
+impl core::marker::Freeze for nokitty_core::oid::OidError
+impl core::marker::Move for nokitty_core::oid::OidError
+impl core::marker::Send for nokitty_core::oid::OidError
+impl core::marker::Sync for nokitty_core::oid::OidError
+impl core::marker::Unpin for nokitty_core::oid::OidError
+impl core::marker::UnsafeUnpin for nokitty_core::oid::OidError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::oid::OidError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::oid::OidError
+pub const nokitty_core::oid::MAX_OID_CONTENT: usize
+pub fn nokitty_core::oid::algorithm_from_der(&[u8]) -> core::result::Result<nokitty_core::ids::Algorithm, nokitty_core::oid::OidError>
+pub fn nokitty_core::oid::decode(&[u8]) -> core::result::Result<alloc::vec::Vec<u64>, nokitty_core::oid::OidError>
+pub fn nokitty_core::oid::encode(&[u64]) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::oid::OidError>
+pub mod nokitty_core::pem
+pub const nokitty_core::pem::LABEL_PRIVATE_KEY: &str
+pub const nokitty_core::pem::LABEL_PUBLIC_KEY: &str
+pub const nokitty_core::pem::MAX_PEM_BYTES: usize
+pub fn nokitty_core::pem::decode(&str, &[u8]) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub fn nokitty_core::pem::encode(&str, &[u8]) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub mod nokitty_core::policy
+pub enum nokitty_core::policy::Decision
+pub nokitty_core::policy::Decision::Allow(nokitty_core::policy::Grant)
+pub nokitty_core::policy::Decision::Deny(nokitty_core::policy::DenyReason)
+impl core::cmp::Eq for nokitty_core::policy::Decision
+impl core::cmp::PartialEq for nokitty_core::policy::Decision
+pub fn nokitty_core::policy::Decision::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::Decision
+pub fn nokitty_core::policy::Decision::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::policy::Decision
+impl core::marker::Forget for nokitty_core::policy::Decision
+impl core::marker::Freeze for nokitty_core::policy::Decision
+impl core::marker::Move for nokitty_core::policy::Decision
+impl core::marker::Send for nokitty_core::policy::Decision
+impl core::marker::Sync for nokitty_core::policy::Decision
+impl core::marker::Unpin for nokitty_core::policy::Decision
+impl core::marker::UnsafeUnpin for nokitty_core::policy::Decision
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::Decision
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::Decision
+pub enum nokitty_core::policy::DenyReason
+pub nokitty_core::policy::DenyReason::AlgorithmNotExecutable(nokitty_core::registry::Classification)
+pub nokitty_core::policy::DenyReason::BelowMinimumCategory
+pub nokitty_core::policy::DenyReason::ExplicitDeny
+pub nokitty_core::policy::DenyReason::ImportedSymmetricKeySealForbidden
+pub nokitty_core::policy::DenyReason::KeyAlgorithmMismatch
+pub nokitty_core::policy::DenyReason::KeyPresenceMismatch
+pub nokitty_core::policy::DenyReason::KeyStateForbids(nokitty_core::key_lifecycle::KeyState)
+pub nokitty_core::policy::DenyReason::LegacyAlgorithmProducing
+pub nokitty_core::policy::DenyReason::NoApplicableRule
+pub nokitty_core::policy::DenyReason::OperationNotApplicable
+pub nokitty_core::policy::DenyReason::PolicyExpired
+pub nokitty_core::policy::DenyReason::ProviderClassMismatch
+pub nokitty_core::policy::DenyReason::ProviderLacksCapability
+pub nokitty_core::policy::DenyReason::ProviderNotAuthorized
+pub nokitty_core::policy::DenyReason::ProviderVersionRejected
+pub nokitty_core::policy::DenyReason::ResearchOnlyAlgorithm
+pub nokitty_core::policy::DenyReason::TimeRequired
+impl core::clone::Clone for nokitty_core::policy::DenyReason
+pub fn nokitty_core::policy::DenyReason::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::DenyReason
+impl core::cmp::PartialEq for nokitty_core::policy::DenyReason
+pub fn nokitty_core::policy::DenyReason::eq(&self, &Self) -> bool
+impl core::convert::From<nokitty_core::policy::DenyReason> for nokitty_core::errors::ErrorKind
+pub fn nokitty_core::errors::ErrorKind::from(nokitty_core::policy::DenyReason) -> nokitty_core::errors::ErrorKind
+impl core::fmt::Debug for nokitty_core::policy::DenyReason
+pub fn nokitty_core::policy::DenyReason::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::policy::DenyReason
+impl core::marker::StructuralPartialEq for nokitty_core::policy::DenyReason
+impl core::marker::Forget for nokitty_core::policy::DenyReason
+impl core::marker::Freeze for nokitty_core::policy::DenyReason
+impl core::marker::Move for nokitty_core::policy::DenyReason
+impl core::marker::Send for nokitty_core::policy::DenyReason
+impl core::marker::Sync for nokitty_core::policy::DenyReason
+impl core::marker::Unpin for nokitty_core::policy::DenyReason
+impl core::marker::UnsafeUnpin for nokitty_core::policy::DenyReason
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::DenyReason
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::DenyReason
+pub enum nokitty_core::policy::Effect
+pub nokitty_core::policy::Effect::Allow
+pub nokitty_core::policy::Effect::Deny
+impl core::clone::Clone for nokitty_core::policy::Effect
+pub fn nokitty_core::policy::Effect::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::Effect
+impl core::cmp::PartialEq for nokitty_core::policy::Effect
+pub fn nokitty_core::policy::Effect::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::Effect
+pub fn nokitty_core::policy::Effect::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::policy::Effect
+pub fn nokitty_core::policy::Effect::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::policy::Effect
+impl core::marker::StructuralPartialEq for nokitty_core::policy::Effect
+impl core::marker::Forget for nokitty_core::policy::Effect
+impl core::marker::Freeze for nokitty_core::policy::Effect
+impl core::marker::Move for nokitty_core::policy::Effect
+impl core::marker::Send for nokitty_core::policy::Effect
+impl core::marker::Sync for nokitty_core::policy::Effect
+impl core::marker::Unpin for nokitty_core::policy::Effect
+impl core::marker::UnsafeUnpin for nokitty_core::policy::Effect
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::Effect
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::Effect
+pub enum nokitty_core::policy::InstallError
+pub nokitty_core::policy::InstallError::LineageMismatch
+pub nokitty_core::policy::InstallError::ModeChange
+pub nokitty_core::policy::InstallError::NonMonotonicVersion
+pub nokitty_core::policy::InstallError::NonMonotonicVersion::active: u64
+pub nokitty_core::policy::InstallError::NonMonotonicVersion::offered: u64
+impl core::clone::Clone for nokitty_core::policy::InstallError
+pub fn nokitty_core::policy::InstallError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::InstallError
+impl core::cmp::PartialEq for nokitty_core::policy::InstallError
+pub fn nokitty_core::policy::InstallError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::InstallError
+pub fn nokitty_core::policy::InstallError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::policy::InstallError
+impl core::marker::Forget for nokitty_core::policy::InstallError
+impl core::marker::Freeze for nokitty_core::policy::InstallError
+impl core::marker::Move for nokitty_core::policy::InstallError
+impl core::marker::Send for nokitty_core::policy::InstallError
+impl core::marker::Sync for nokitty_core::policy::InstallError
+impl core::marker::Unpin for nokitty_core::policy::InstallError
+impl core::marker::UnsafeUnpin for nokitty_core::policy::InstallError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::InstallError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::InstallError
+pub enum nokitty_core::policy::KeyOrigin
+pub nokitty_core::policy::KeyOrigin::Generated
+pub nokitty_core::policy::KeyOrigin::Imported
+impl core::clone::Clone for nokitty_core::policy::KeyOrigin
+pub fn nokitty_core::policy::KeyOrigin::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::KeyOrigin
+impl core::cmp::PartialEq for nokitty_core::policy::KeyOrigin
+pub fn nokitty_core::policy::KeyOrigin::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::KeyOrigin
+pub fn nokitty_core::policy::KeyOrigin::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::policy::KeyOrigin
+impl core::marker::StructuralPartialEq for nokitty_core::policy::KeyOrigin
+impl core::marker::Forget for nokitty_core::policy::KeyOrigin
+impl core::marker::Freeze for nokitty_core::policy::KeyOrigin
+impl core::marker::Move for nokitty_core::policy::KeyOrigin
+impl core::marker::Send for nokitty_core::policy::KeyOrigin
+impl core::marker::Sync for nokitty_core::policy::KeyOrigin
+impl core::marker::Unpin for nokitty_core::policy::KeyOrigin
+impl core::marker::UnsafeUnpin for nokitty_core::policy::KeyOrigin
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::KeyOrigin
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::KeyOrigin
+pub enum nokitty_core::policy::Mode
+pub nokitty_core::policy::Mode::Operational
+pub nokitty_core::policy::Mode::Research
+impl core::clone::Clone for nokitty_core::policy::Mode
+pub fn nokitty_core::policy::Mode::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::Mode
+impl core::cmp::PartialEq for nokitty_core::policy::Mode
+pub fn nokitty_core::policy::Mode::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::Mode
+pub fn nokitty_core::policy::Mode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::policy::Mode
+pub fn nokitty_core::policy::Mode::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::policy::Mode
+impl core::marker::StructuralPartialEq for nokitty_core::policy::Mode
+impl core::marker::Forget for nokitty_core::policy::Mode
+impl core::marker::Freeze for nokitty_core::policy::Mode
+impl core::marker::Move for nokitty_core::policy::Mode
+impl core::marker::Send for nokitty_core::policy::Mode
+impl core::marker::Sync for nokitty_core::policy::Mode
+impl core::marker::Unpin for nokitty_core::policy::Mode
+impl core::marker::UnsafeUnpin for nokitty_core::policy::Mode
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::Mode
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::Mode
+pub enum nokitty_core::policy::PolicyError
+pub nokitty_core::policy::PolicyError::AllowsNonExecutable(nokitty_core::ids::Algorithm)
+pub nokitty_core::policy::PolicyError::ConflictingRules(nokitty_core::ids::Algorithm, nokitty_core::ids::Operation)
+pub nokitty_core::policy::PolicyError::DuplicateProvider(nokitty_core::policy::ProviderId)
+pub nokitty_core::policy::PolicyError::DuplicateRule(nokitty_core::ids::Algorithm, nokitty_core::ids::Operation)
+pub nokitty_core::policy::PolicyError::EmptyId
+pub nokitty_core::policy::PolicyError::EmptyRule(nokitty_core::ids::Algorithm)
+pub nokitty_core::policy::PolicyError::InapplicableOperation(nokitty_core::ids::Algorithm, nokitty_core::ids::Operation)
+pub nokitty_core::policy::PolicyError::InvalidDefault(nokitty_core::ids::Algorithm)
+pub nokitty_core::policy::PolicyError::MinCategoryOutOfRange
+pub nokitty_core::policy::PolicyError::NoAcceptedVersions(nokitty_core::policy::ProviderId)
+pub nokitty_core::policy::PolicyError::NoProviders
+pub nokitty_core::policy::PolicyError::ProducingOperationForLegacy(nokitty_core::ids::Algorithm, nokitty_core::ids::Operation)
+pub nokitty_core::policy::PolicyError::ProviderClassModeMismatch(nokitty_core::policy::ProviderId)
+pub nokitty_core::policy::PolicyError::ResearchAlgorithmInOperationalPolicy(nokitty_core::ids::Algorithm)
+impl core::clone::Clone for nokitty_core::policy::PolicyError
+pub fn nokitty_core::policy::PolicyError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::PolicyError
+impl core::cmp::PartialEq for nokitty_core::policy::PolicyError
+pub fn nokitty_core::policy::PolicyError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::PolicyError
+pub fn nokitty_core::policy::PolicyError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::policy::PolicyError
+impl core::marker::Forget for nokitty_core::policy::PolicyError
+impl core::marker::Freeze for nokitty_core::policy::PolicyError
+impl core::marker::Move for nokitty_core::policy::PolicyError
+impl core::marker::Send for nokitty_core::policy::PolicyError
+impl core::marker::Sync for nokitty_core::policy::PolicyError
+impl core::marker::Unpin for nokitty_core::policy::PolicyError
+impl core::marker::UnsafeUnpin for nokitty_core::policy::PolicyError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::PolicyError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::PolicyError
+pub enum nokitty_core::policy::ProviderClass
+pub nokitty_core::policy::ProviderClass::Operational
+pub nokitty_core::policy::ProviderClass::Research
+impl core::clone::Clone for nokitty_core::policy::ProviderClass
+pub fn nokitty_core::policy::ProviderClass::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::ProviderClass
+impl core::cmp::PartialEq for nokitty_core::policy::ProviderClass
+pub fn nokitty_core::policy::ProviderClass::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::ProviderClass
+pub fn nokitty_core::policy::ProviderClass::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::policy::ProviderClass
+pub fn nokitty_core::policy::ProviderClass::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::policy::ProviderClass
+impl core::marker::StructuralPartialEq for nokitty_core::policy::ProviderClass
+impl core::marker::Forget for nokitty_core::policy::ProviderClass
+impl core::marker::Freeze for nokitty_core::policy::ProviderClass
+impl core::marker::Move for nokitty_core::policy::ProviderClass
+impl core::marker::Send for nokitty_core::policy::ProviderClass
+impl core::marker::Sync for nokitty_core::policy::ProviderClass
+impl core::marker::Unpin for nokitty_core::policy::ProviderClass
+impl core::marker::UnsafeUnpin for nokitty_core::policy::ProviderClass
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::ProviderClass
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::ProviderClass
+pub struct nokitty_core::policy::Grant
+impl nokitty_core::policy::Grant
+pub fn nokitty_core::policy::Grant::algorithm(&self) -> nokitty_core::ids::Algorithm
+pub fn nokitty_core::policy::Grant::covers(&self, nokitty_core::policy::ProviderId, nokitty_core::ids::Algorithm, nokitty_core::ids::Operation) -> bool
+pub fn nokitty_core::policy::Grant::operation(&self) -> nokitty_core::ids::Operation
+pub fn nokitty_core::policy::Grant::policy_id(&self) -> &str
+pub fn nokitty_core::policy::Grant::policy_version(&self) -> u64
+pub fn nokitty_core::policy::Grant::provider(&self) -> nokitty_core::policy::ProviderId
+impl core::cmp::Eq for nokitty_core::policy::Grant
+impl core::cmp::PartialEq for nokitty_core::policy::Grant
+pub fn nokitty_core::policy::Grant::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::Grant
+pub fn nokitty_core::policy::Grant::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::policy::Grant
+impl core::marker::Forget for nokitty_core::policy::Grant
+impl core::marker::Freeze for nokitty_core::policy::Grant
+impl core::marker::Move for nokitty_core::policy::Grant
+impl core::marker::Send for nokitty_core::policy::Grant
+impl core::marker::Sync for nokitty_core::policy::Grant
+impl core::marker::Unpin for nokitty_core::policy::Grant
+impl core::marker::UnsafeUnpin for nokitty_core::policy::Grant
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::Grant
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::Grant
+pub struct nokitty_core::policy::KeyContext
+pub nokitty_core::policy::KeyContext::algorithm: nokitty_core::ids::Algorithm
+pub nokitty_core::policy::KeyContext::origin: nokitty_core::policy::KeyOrigin
+pub nokitty_core::policy::KeyContext::state: nokitty_core::key_lifecycle::KeyState
+impl core::clone::Clone for nokitty_core::policy::KeyContext
+pub fn nokitty_core::policy::KeyContext::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::KeyContext
+impl core::cmp::PartialEq for nokitty_core::policy::KeyContext
+pub fn nokitty_core::policy::KeyContext::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::KeyContext
+pub fn nokitty_core::policy::KeyContext::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::policy::KeyContext
+impl core::marker::StructuralPartialEq for nokitty_core::policy::KeyContext
+impl core::marker::Forget for nokitty_core::policy::KeyContext
+impl core::marker::Freeze for nokitty_core::policy::KeyContext
+impl core::marker::Move for nokitty_core::policy::KeyContext
+impl core::marker::Send for nokitty_core::policy::KeyContext
+impl core::marker::Sync for nokitty_core::policy::KeyContext
+impl core::marker::Unpin for nokitty_core::policy::KeyContext
+impl core::marker::UnsafeUnpin for nokitty_core::policy::KeyContext
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::KeyContext
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::KeyContext
+pub struct nokitty_core::policy::Policy
+impl nokitty_core::policy::Policy
+pub fn nokitty_core::policy::Policy::default_kem(&self) -> core::option::Option<nokitty_core::ids::Algorithm>
+pub fn nokitty_core::policy::Policy::default_signature(&self) -> core::option::Option<nokitty_core::ids::Algorithm>
+pub fn nokitty_core::policy::Policy::document(&self) -> &nokitty_core::policy::PolicyDocument
+pub fn nokitty_core::policy::Policy::evaluate(&self, &nokitty_core::policy::Request<'_>) -> nokitty_core::policy::Decision
+pub fn nokitty_core::policy::Policy::new(nokitty_core::policy::PolicyDocument) -> core::result::Result<nokitty_core::policy::Policy, nokitty_core::policy::PolicyError>
+pub fn nokitty_core::policy::Policy::with_defaults(self, nokitty_core::policy::PolicyDefaults) -> core::result::Result<nokitty_core::policy::Policy, nokitty_core::policy::PolicyError>
+impl core::clone::Clone for nokitty_core::policy::Policy
+pub fn nokitty_core::policy::Policy::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::Policy
+impl core::cmp::PartialEq for nokitty_core::policy::Policy
+pub fn nokitty_core::policy::Policy::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::Policy
+pub fn nokitty_core::policy::Policy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::policy::Policy
+impl core::marker::Forget for nokitty_core::policy::Policy
+impl core::marker::Freeze for nokitty_core::policy::Policy
+impl core::marker::Move for nokitty_core::policy::Policy
+impl core::marker::Send for nokitty_core::policy::Policy
+impl core::marker::Sync for nokitty_core::policy::Policy
+impl core::marker::Unpin for nokitty_core::policy::Policy
+impl core::marker::UnsafeUnpin for nokitty_core::policy::Policy
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::Policy
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::Policy
+pub struct nokitty_core::policy::PolicyDefaults
+pub nokitty_core::policy::PolicyDefaults::kem: core::option::Option<nokitty_core::ids::Algorithm>
+pub nokitty_core::policy::PolicyDefaults::signature: core::option::Option<nokitty_core::ids::Algorithm>
+impl core::clone::Clone for nokitty_core::policy::PolicyDefaults
+pub fn nokitty_core::policy::PolicyDefaults::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::PolicyDefaults
+impl core::cmp::PartialEq for nokitty_core::policy::PolicyDefaults
+pub fn nokitty_core::policy::PolicyDefaults::eq(&self, &Self) -> bool
+impl core::default::Default for nokitty_core::policy::PolicyDefaults
+pub fn nokitty_core::policy::PolicyDefaults::default() -> Self
+impl core::fmt::Debug for nokitty_core::policy::PolicyDefaults
+pub fn nokitty_core::policy::PolicyDefaults::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::policy::PolicyDefaults
+impl core::marker::StructuralPartialEq for nokitty_core::policy::PolicyDefaults
+impl core::marker::Forget for nokitty_core::policy::PolicyDefaults
+impl core::marker::Freeze for nokitty_core::policy::PolicyDefaults
+impl core::marker::Move for nokitty_core::policy::PolicyDefaults
+impl core::marker::Send for nokitty_core::policy::PolicyDefaults
+impl core::marker::Sync for nokitty_core::policy::PolicyDefaults
+impl core::marker::Unpin for nokitty_core::policy::PolicyDefaults
+impl core::marker::UnsafeUnpin for nokitty_core::policy::PolicyDefaults
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::PolicyDefaults
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::PolicyDefaults
+pub struct nokitty_core::policy::PolicyDocument
+pub nokitty_core::policy::PolicyDocument::allow_seal_with_imported_symmetric_key: bool
+pub nokitty_core::policy::PolicyDocument::id: alloc::string::String
+pub nokitty_core::policy::PolicyDocument::min_category: u8
+pub nokitty_core::policy::PolicyDocument::mode: nokitty_core::policy::Mode
+pub nokitty_core::policy::PolicyDocument::not_after: core::option::Option<u64>
+pub nokitty_core::policy::PolicyDocument::providers: alloc::vec::Vec<nokitty_core::policy::ProviderRequirement>
+pub nokitty_core::policy::PolicyDocument::rules: alloc::vec::Vec<nokitty_core::policy::Rule>
+pub nokitty_core::policy::PolicyDocument::version: u64
+impl core::clone::Clone for nokitty_core::policy::PolicyDocument
+pub fn nokitty_core::policy::PolicyDocument::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::PolicyDocument
+impl core::cmp::PartialEq for nokitty_core::policy::PolicyDocument
+pub fn nokitty_core::policy::PolicyDocument::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::PolicyDocument
+pub fn nokitty_core::policy::PolicyDocument::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::policy::PolicyDocument
+impl core::marker::Forget for nokitty_core::policy::PolicyDocument
+impl core::marker::Freeze for nokitty_core::policy::PolicyDocument
+impl core::marker::Move for nokitty_core::policy::PolicyDocument
+impl core::marker::Send for nokitty_core::policy::PolicyDocument
+impl core::marker::Sync for nokitty_core::policy::PolicyDocument
+impl core::marker::Unpin for nokitty_core::policy::PolicyDocument
+impl core::marker::UnsafeUnpin for nokitty_core::policy::PolicyDocument
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::PolicyDocument
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::PolicyDocument
+pub struct nokitty_core::policy::PolicyStore
+impl nokitty_core::policy::PolicyStore
+pub fn nokitty_core::policy::PolicyStore::active(&self) -> &nokitty_core::policy::Policy
+pub fn nokitty_core::policy::PolicyStore::install(&mut self, nokitty_core::policy::Policy) -> core::result::Result<(), nokitty_core::policy::InstallError>
+pub fn nokitty_core::policy::PolicyStore::new(nokitty_core::policy::Policy) -> Self
+impl core::fmt::Debug for nokitty_core::policy::PolicyStore
+pub fn nokitty_core::policy::PolicyStore::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty_core::policy::PolicyStore
+impl core::marker::Freeze for nokitty_core::policy::PolicyStore
+impl core::marker::Move for nokitty_core::policy::PolicyStore
+impl core::marker::Send for nokitty_core::policy::PolicyStore
+impl core::marker::Sync for nokitty_core::policy::PolicyStore
+impl core::marker::Unpin for nokitty_core::policy::PolicyStore
+impl core::marker::UnsafeUnpin for nokitty_core::policy::PolicyStore
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::PolicyStore
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::PolicyStore
+pub struct nokitty_core::policy::ProviderDescriptor
+pub nokitty_core::policy::ProviderDescriptor::capabilities: alloc::vec::Vec<(nokitty_core::ids::Algorithm, nokitty_core::ids::Operation)>
+pub nokitty_core::policy::ProviderDescriptor::class: nokitty_core::policy::ProviderClass
+pub nokitty_core::policy::ProviderDescriptor::id: nokitty_core::policy::ProviderId
+pub nokitty_core::policy::ProviderDescriptor::version: nokitty_core::policy::Version
+impl nokitty_core::policy::ProviderDescriptor
+pub fn nokitty_core::policy::ProviderDescriptor::supports(&self, nokitty_core::ids::Algorithm, nokitty_core::ids::Operation) -> bool
+impl core::clone::Clone for nokitty_core::policy::ProviderDescriptor
+pub fn nokitty_core::policy::ProviderDescriptor::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::ProviderDescriptor
+impl core::cmp::PartialEq for nokitty_core::policy::ProviderDescriptor
+pub fn nokitty_core::policy::ProviderDescriptor::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::ProviderDescriptor
+pub fn nokitty_core::policy::ProviderDescriptor::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::policy::ProviderDescriptor
+impl core::marker::Forget for nokitty_core::policy::ProviderDescriptor
+impl core::marker::Freeze for nokitty_core::policy::ProviderDescriptor
+impl core::marker::Move for nokitty_core::policy::ProviderDescriptor
+impl core::marker::Send for nokitty_core::policy::ProviderDescriptor
+impl core::marker::Sync for nokitty_core::policy::ProviderDescriptor
+impl core::marker::Unpin for nokitty_core::policy::ProviderDescriptor
+impl core::marker::UnsafeUnpin for nokitty_core::policy::ProviderDescriptor
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::ProviderDescriptor
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::ProviderDescriptor
+pub struct nokitty_core::policy::ProviderId(pub &'static str)
+impl core::clone::Clone for nokitty_core::policy::ProviderId
+pub fn nokitty_core::policy::ProviderId::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::ProviderId
+impl core::cmp::Ord for nokitty_core::policy::ProviderId
+pub fn nokitty_core::policy::ProviderId::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for nokitty_core::policy::ProviderId
+pub fn nokitty_core::policy::ProviderId::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for nokitty_core::policy::ProviderId
+pub fn nokitty_core::policy::ProviderId::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for nokitty_core::policy::ProviderId
+pub fn nokitty_core::policy::ProviderId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::policy::ProviderId
+pub fn nokitty_core::policy::ProviderId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::policy::ProviderId
+impl core::marker::StructuralPartialEq for nokitty_core::policy::ProviderId
+impl core::marker::Forget for nokitty_core::policy::ProviderId
+impl core::marker::Freeze for nokitty_core::policy::ProviderId
+impl core::marker::Move for nokitty_core::policy::ProviderId
+impl core::marker::Send for nokitty_core::policy::ProviderId
+impl core::marker::Sync for nokitty_core::policy::ProviderId
+impl core::marker::Unpin for nokitty_core::policy::ProviderId
+impl core::marker::UnsafeUnpin for nokitty_core::policy::ProviderId
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::ProviderId
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::ProviderId
+pub struct nokitty_core::policy::ProviderRequirement
+pub nokitty_core::policy::ProviderRequirement::accepted: &'static [nokitty_core::policy::VersionRange]
+pub nokitty_core::policy::ProviderRequirement::class: nokitty_core::policy::ProviderClass
+pub nokitty_core::policy::ProviderRequirement::id: nokitty_core::policy::ProviderId
+impl core::clone::Clone for nokitty_core::policy::ProviderRequirement
+pub fn nokitty_core::policy::ProviderRequirement::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::ProviderRequirement
+impl core::cmp::PartialEq for nokitty_core::policy::ProviderRequirement
+pub fn nokitty_core::policy::ProviderRequirement::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::ProviderRequirement
+pub fn nokitty_core::policy::ProviderRequirement::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::policy::ProviderRequirement
+impl core::marker::StructuralPartialEq for nokitty_core::policy::ProviderRequirement
+impl core::marker::Forget for nokitty_core::policy::ProviderRequirement
+impl core::marker::Freeze for nokitty_core::policy::ProviderRequirement
+impl core::marker::Move for nokitty_core::policy::ProviderRequirement
+impl core::marker::Send for nokitty_core::policy::ProviderRequirement
+impl core::marker::Sync for nokitty_core::policy::ProviderRequirement
+impl core::marker::Unpin for nokitty_core::policy::ProviderRequirement
+impl core::marker::UnsafeUnpin for nokitty_core::policy::ProviderRequirement
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::ProviderRequirement
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::ProviderRequirement
+pub struct nokitty_core::policy::Request<'a>
+pub nokitty_core::policy::Request::algorithm: nokitty_core::ids::Algorithm
+pub nokitty_core::policy::Request::key: core::option::Option<nokitty_core::policy::KeyContext>
+pub nokitty_core::policy::Request::now: core::option::Option<u64>
+pub nokitty_core::policy::Request::operation: nokitty_core::ids::Operation
+pub nokitty_core::policy::Request::provider: &'a nokitty_core::policy::ProviderDescriptor
+impl<'a> core::clone::Clone for nokitty_core::policy::Request<'a>
+pub fn nokitty_core::policy::Request<'a>::clone(&self) -> Self
+impl<'a> core::cmp::Eq for nokitty_core::policy::Request<'a>
+impl<'a> core::cmp::PartialEq for nokitty_core::policy::Request<'a>
+pub fn nokitty_core::policy::Request<'a>::eq(&self, &Self) -> bool
+impl<'a> core::fmt::Debug for nokitty_core::policy::Request<'a>
+pub fn nokitty_core::policy::Request<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::StructuralPartialEq for nokitty_core::policy::Request<'a>
+impl<'a> core::marker::Forget for nokitty_core::policy::Request<'a>
+impl<'a> core::marker::Freeze for nokitty_core::policy::Request<'a>
+impl<'a> core::marker::Move for nokitty_core::policy::Request<'a>
+impl<'a> core::marker::Send for nokitty_core::policy::Request<'a>
+impl<'a> core::marker::Sync for nokitty_core::policy::Request<'a>
+impl<'a> core::marker::Unpin for nokitty_core::policy::Request<'a>
+impl<'a> core::marker::UnsafeUnpin for nokitty_core::policy::Request<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::Request<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::Request<'a>
+pub struct nokitty_core::policy::Rule
+pub nokitty_core::policy::Rule::algorithm: nokitty_core::ids::Algorithm
+pub nokitty_core::policy::Rule::effect: nokitty_core::policy::Effect
+pub nokitty_core::policy::Rule::operations: alloc::vec::Vec<nokitty_core::ids::Operation>
+impl core::clone::Clone for nokitty_core::policy::Rule
+pub fn nokitty_core::policy::Rule::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::Rule
+impl core::cmp::PartialEq for nokitty_core::policy::Rule
+pub fn nokitty_core::policy::Rule::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::Rule
+pub fn nokitty_core::policy::Rule::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::policy::Rule
+impl core::marker::Forget for nokitty_core::policy::Rule
+impl core::marker::Freeze for nokitty_core::policy::Rule
+impl core::marker::Move for nokitty_core::policy::Rule
+impl core::marker::Send for nokitty_core::policy::Rule
+impl core::marker::Sync for nokitty_core::policy::Rule
+impl core::marker::Unpin for nokitty_core::policy::Rule
+impl core::marker::UnsafeUnpin for nokitty_core::policy::Rule
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::Rule
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::Rule
+pub struct nokitty_core::policy::Version(pub u32, pub u32, pub u32)
+impl core::clone::Clone for nokitty_core::policy::Version
+pub fn nokitty_core::policy::Version::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::Version
+impl core::cmp::Ord for nokitty_core::policy::Version
+pub fn nokitty_core::policy::Version::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for nokitty_core::policy::Version
+pub fn nokitty_core::policy::Version::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for nokitty_core::policy::Version
+pub fn nokitty_core::policy::Version::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for nokitty_core::policy::Version
+pub fn nokitty_core::policy::Version::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::policy::Version
+pub fn nokitty_core::policy::Version::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::policy::Version
+impl core::marker::StructuralPartialEq for nokitty_core::policy::Version
+impl core::marker::Forget for nokitty_core::policy::Version
+impl core::marker::Freeze for nokitty_core::policy::Version
+impl core::marker::Move for nokitty_core::policy::Version
+impl core::marker::Send for nokitty_core::policy::Version
+impl core::marker::Sync for nokitty_core::policy::Version
+impl core::marker::Unpin for nokitty_core::policy::Version
+impl core::marker::UnsafeUnpin for nokitty_core::policy::Version
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::Version
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::Version
+pub struct nokitty_core::policy::VersionRange
+pub nokitty_core::policy::VersionRange::max_exclusive: nokitty_core::policy::Version
+pub nokitty_core::policy::VersionRange::min: nokitty_core::policy::Version
+impl nokitty_core::policy::VersionRange
+pub fn nokitty_core::policy::VersionRange::contains(&self, nokitty_core::policy::Version) -> bool
+impl core::clone::Clone for nokitty_core::policy::VersionRange
+pub fn nokitty_core::policy::VersionRange::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::policy::VersionRange
+impl core::cmp::PartialEq for nokitty_core::policy::VersionRange
+pub fn nokitty_core::policy::VersionRange::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::policy::VersionRange
+pub fn nokitty_core::policy::VersionRange::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::policy::VersionRange
+impl core::marker::StructuralPartialEq for nokitty_core::policy::VersionRange
+impl core::marker::Forget for nokitty_core::policy::VersionRange
+impl core::marker::Freeze for nokitty_core::policy::VersionRange
+impl core::marker::Move for nokitty_core::policy::VersionRange
+impl core::marker::Send for nokitty_core::policy::VersionRange
+impl core::marker::Sync for nokitty_core::policy::VersionRange
+impl core::marker::Unpin for nokitty_core::policy::VersionRange
+impl core::marker::UnsafeUnpin for nokitty_core::policy::VersionRange
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::policy::VersionRange
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::policy::VersionRange
+pub const nokitty_core::policy::LIBOQS: nokitty_core::policy::ProviderId
+pub const nokitty_core::policy::OPENSSL: nokitty_core::policy::ProviderId
+pub const nokitty_core::policy::OPENSSL_ACCEPTED: &[nokitty_core::policy::VersionRange]
+pub const nokitty_core::policy::STRICT_ALGORITHMS: [nokitty_core::ids::Algorithm; 8]
+pub fn nokitty_core::policy::default_operational() -> nokitty_core::policy::Policy
+pub fn nokitty_core::policy::strict_operational() -> nokitty_core::policy::Policy
+pub mod nokitty_core::provider
+pub enum nokitty_core::provider::KeyKind
+pub nokitty_core::provider::KeyKind::Private
+pub nokitty_core::provider::KeyKind::Public
+pub nokitty_core::provider::KeyKind::Symmetric
+impl core::clone::Clone for nokitty_core::provider::KeyKind
+pub fn nokitty_core::provider::KeyKind::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::provider::KeyKind
+impl core::cmp::PartialEq for nokitty_core::provider::KeyKind
+pub fn nokitty_core::provider::KeyKind::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::provider::KeyKind
+pub fn nokitty_core::provider::KeyKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::provider::KeyKind
+impl core::marker::StructuralPartialEq for nokitty_core::provider::KeyKind
+impl core::marker::Forget for nokitty_core::provider::KeyKind
+impl core::marker::Freeze for nokitty_core::provider::KeyKind
+impl core::marker::Move for nokitty_core::provider::KeyKind
+impl core::marker::Send for nokitty_core::provider::KeyKind
+impl core::marker::Sync for nokitty_core::provider::KeyKind
+impl core::marker::Unpin for nokitty_core::provider::KeyKind
+impl core::marker::UnsafeUnpin for nokitty_core::provider::KeyKind
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::provider::KeyKind
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::provider::KeyKind
+pub struct nokitty_core::provider::ContractVersion
+pub nokitty_core::provider::ContractVersion::major: u16
+pub nokitty_core::provider::ContractVersion::minor: u16
+impl core::clone::Clone for nokitty_core::provider::ContractVersion
+pub fn nokitty_core::provider::ContractVersion::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::provider::ContractVersion
+impl core::cmp::PartialEq for nokitty_core::provider::ContractVersion
+pub fn nokitty_core::provider::ContractVersion::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::provider::ContractVersion
+pub fn nokitty_core::provider::ContractVersion::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::provider::ContractVersion
+impl core::marker::StructuralPartialEq for nokitty_core::provider::ContractVersion
+impl core::marker::Forget for nokitty_core::provider::ContractVersion
+impl core::marker::Freeze for nokitty_core::provider::ContractVersion
+impl core::marker::Move for nokitty_core::provider::ContractVersion
+impl core::marker::Send for nokitty_core::provider::ContractVersion
+impl core::marker::Sync for nokitty_core::provider::ContractVersion
+impl core::marker::Unpin for nokitty_core::provider::ContractVersion
+impl core::marker::UnsafeUnpin for nokitty_core::provider::ContractVersion
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::provider::ContractVersion
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::provider::ContractVersion
+pub struct nokitty_core::provider::KeyPair
+pub nokitty_core::provider::KeyPair::private: alloc::boxed::Box<dyn nokitty_core::provider::KeyHandle>
+pub nokitty_core::provider::KeyPair::public: alloc::boxed::Box<dyn nokitty_core::provider::KeyHandle>
+impl core::fmt::Debug for nokitty_core::provider::KeyPair
+pub fn nokitty_core::provider::KeyPair::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty_core::provider::KeyPair
+impl core::marker::Freeze for nokitty_core::provider::KeyPair
+impl core::marker::Move for nokitty_core::provider::KeyPair
+impl core::marker::Send for nokitty_core::provider::KeyPair
+impl core::marker::Sync for nokitty_core::provider::KeyPair
+impl core::marker::Unpin for nokitty_core::provider::KeyPair
+impl core::marker::UnsafeUnpin for nokitty_core::provider::KeyPair
+impl !core::panic::unwind_safe::RefUnwindSafe for nokitty_core::provider::KeyPair
+impl !core::panic::unwind_safe::UnwindSafe for nokitty_core::provider::KeyPair
+pub struct nokitty_core::provider::ProviderIdentity
+pub nokitty_core::provider::ProviderIdentity::build_info: alloc::string::String
+pub nokitty_core::provider::ProviderIdentity::class: nokitty_core::policy::ProviderClass
+pub nokitty_core::provider::ProviderIdentity::contract_version: nokitty_core::provider::ContractVersion
+pub nokitty_core::provider::ProviderIdentity::id: nokitty_core::policy::ProviderId
+pub nokitty_core::provider::ProviderIdentity::implementation: &'static str
+pub nokitty_core::provider::ProviderIdentity::implementation_version: nokitty_core::policy::Version
+impl core::clone::Clone for nokitty_core::provider::ProviderIdentity
+pub fn nokitty_core::provider::ProviderIdentity::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::provider::ProviderIdentity
+impl core::cmp::PartialEq for nokitty_core::provider::ProviderIdentity
+pub fn nokitty_core::provider::ProviderIdentity::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::provider::ProviderIdentity
+pub fn nokitty_core::provider::ProviderIdentity::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::provider::ProviderIdentity
+impl core::marker::Forget for nokitty_core::provider::ProviderIdentity
+impl core::marker::Freeze for nokitty_core::provider::ProviderIdentity
+impl core::marker::Move for nokitty_core::provider::ProviderIdentity
+impl core::marker::Send for nokitty_core::provider::ProviderIdentity
+impl core::marker::Sync for nokitty_core::provider::ProviderIdentity
+impl core::marker::Unpin for nokitty_core::provider::ProviderIdentity
+impl core::marker::UnsafeUnpin for nokitty_core::provider::ProviderIdentity
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::provider::ProviderIdentity
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::provider::ProviderIdentity
+pub struct nokitty_core::provider::Sealed
+pub nokitty_core::provider::Sealed::ciphertext: alloc::vec::Vec<u8>
+pub nokitty_core::provider::Sealed::nonce: [u8; 12]
+pub nokitty_core::provider::Sealed::tag: [u8; 16]
+impl core::clone::Clone for nokitty_core::provider::Sealed
+pub fn nokitty_core::provider::Sealed::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::provider::Sealed
+impl core::cmp::PartialEq for nokitty_core::provider::Sealed
+pub fn nokitty_core::provider::Sealed::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::provider::Sealed
+pub fn nokitty_core::provider::Sealed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::provider::Sealed
+impl core::marker::Forget for nokitty_core::provider::Sealed
+impl core::marker::Freeze for nokitty_core::provider::Sealed
+impl core::marker::Move for nokitty_core::provider::Sealed
+impl core::marker::Send for nokitty_core::provider::Sealed
+impl core::marker::Sync for nokitty_core::provider::Sealed
+impl core::marker::Unpin for nokitty_core::provider::Sealed
+impl core::marker::UnsafeUnpin for nokitty_core::provider::Sealed
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::provider::Sealed
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::provider::Sealed
+pub struct nokitty_core::provider::Secret<T: zeroize::Zeroize>
+impl<T: zeroize::Zeroize> nokitty_core::provider::Secret<T>
+pub fn nokitty_core::provider::Secret<T>::expose_secret(&self) -> &T
+pub fn nokitty_core::provider::Secret<T>::new(T) -> Self
+impl<T: zeroize::Zeroize> core::fmt::Debug for nokitty_core::provider::Secret<T>
+pub fn nokitty_core::provider::Secret<T>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<T: zeroize::Zeroize> core::ops::drop::Drop for nokitty_core::provider::Secret<T>
+pub fn nokitty_core::provider::Secret<T>::drop(&mut self)
+impl<T> core::marker::Forget for nokitty_core::provider::Secret<T>
+impl<T> core::marker::Freeze for nokitty_core::provider::Secret<T> where T: core::marker::Freeze
+impl<T> core::marker::Move for nokitty_core::provider::Secret<T>
+impl<T> core::marker::Send for nokitty_core::provider::Secret<T> where T: core::marker::Send
+impl<T> core::marker::Sync for nokitty_core::provider::Secret<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for nokitty_core::provider::Secret<T> where T: core::marker::Unpin
+impl<T> core::marker::UnsafeUnpin for nokitty_core::provider::Secret<T> where T: core::marker::UnsafeUnpin
+impl<T> core::panic::unwind_safe::RefUnwindSafe for nokitty_core::provider::Secret<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for nokitty_core::provider::Secret<T> where T: core::panic::unwind_safe::UnwindSafe
+pub struct nokitty_core::provider::SignatureContext(_)
+impl nokitty_core::provider::SignatureContext
+pub const nokitty_core::provider::SignatureContext::MAX_LEN: usize
+pub fn nokitty_core::provider::SignatureContext::as_bytes(&self) -> &[u8]
+pub fn nokitty_core::provider::SignatureContext::empty_for_interoperability() -> Self
+pub fn nokitty_core::provider::SignatureContext::new(&[u8]) -> core::result::Result<Self, nokitty_core::errors::Error>
+impl core::clone::Clone for nokitty_core::provider::SignatureContext
+pub fn nokitty_core::provider::SignatureContext::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::provider::SignatureContext
+impl core::cmp::PartialEq for nokitty_core::provider::SignatureContext
+pub fn nokitty_core::provider::SignatureContext::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::provider::SignatureContext
+pub fn nokitty_core::provider::SignatureContext::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::provider::SignatureContext
+impl core::marker::Forget for nokitty_core::provider::SignatureContext
+impl core::marker::Freeze for nokitty_core::provider::SignatureContext
+impl core::marker::Move for nokitty_core::provider::SignatureContext
+impl core::marker::Send for nokitty_core::provider::SignatureContext
+impl core::marker::Sync for nokitty_core::provider::SignatureContext
+impl core::marker::Unpin for nokitty_core::provider::SignatureContext
+impl core::marker::UnsafeUnpin for nokitty_core::provider::SignatureContext
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::provider::SignatureContext
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::provider::SignatureContext
+pub const nokitty_core::provider::CONTRACT_VERSION: nokitty_core::provider::ContractVersion
+pub trait nokitty_core::provider::AeadOps: core::marker::Send + core::marker::Sync
+pub fn nokitty_core::provider::AeadOps::generate_key(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm) -> core::result::Result<alloc::boxed::Box<dyn nokitty_core::provider::KeyHandle>, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::AeadOps::import_key(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm, &nokitty_core::provider::Aes256Key) -> core::result::Result<alloc::boxed::Box<dyn nokitty_core::provider::KeyHandle>, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::AeadOps::open(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle, &[u8; 12], &[u8], &[u8], &[u8; 16]) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::AeadOps::seal(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle, &[u8], &[u8]) -> core::result::Result<nokitty_core::provider::Sealed, nokitty_core::errors::Error>
+pub trait nokitty_core::provider::DigestOps: core::marker::Send + core::marker::Sync
+pub fn nokitty_core::provider::DigestOps::hasher(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm) -> core::result::Result<alloc::boxed::Box<dyn nokitty_core::provider::Hasher>, nokitty_core::errors::Error>
+pub trait nokitty_core::provider::Hasher: core::marker::Send
+pub fn nokitty_core::provider::Hasher::finish(alloc::boxed::Box<Self>, usize) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::Hasher::update(&mut self, &[u8]) -> core::result::Result<(), nokitty_core::errors::Error>
+pub trait nokitty_core::provider::KdfOps: core::marker::Send + core::marker::Sync
+pub fn nokitty_core::provider::KdfOps::hkdf(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm, &[u8], &[u8], &[u8], usize) -> core::result::Result<nokitty_core::provider::SecretVec, nokitty_core::errors::Error>
+pub trait nokitty_core::provider::KemOps: core::marker::Send + core::marker::Sync
+pub fn nokitty_core::provider::KemOps::decapsulate(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle, &[u8]) -> core::result::Result<nokitty_core::provider::SharedSecret, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::KemOps::encapsulate(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle) -> core::result::Result<(alloc::vec::Vec<u8>, nokitty_core::provider::SharedSecret), nokitty_core::errors::Error>
+pub fn nokitty_core::provider::KemOps::export_decapsulation_key_seed(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle) -> core::result::Result<nokitty_core::provider::MlKemSeed, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::KemOps::export_encapsulation_key(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::KemOps::generate(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm) -> core::result::Result<nokitty_core::provider::KeyPair, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::KemOps::import_decapsulation_key_seed(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm, &nokitty_core::provider::MlKemSeed) -> core::result::Result<alloc::boxed::Box<dyn nokitty_core::provider::KeyHandle>, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::KemOps::import_encapsulation_key(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm, &[u8]) -> core::result::Result<alloc::boxed::Box<dyn nokitty_core::provider::KeyHandle>, nokitty_core::errors::Error>
+pub trait nokitty_core::provider::KeyHandle: core::marker::Send + core::marker::Sync + 'static
+pub fn nokitty_core::provider::KeyHandle::algorithm(&self) -> nokitty_core::ids::Algorithm
+pub fn nokitty_core::provider::KeyHandle::as_any(&self) -> &dyn core::any::Any
+pub fn nokitty_core::provider::KeyHandle::kind(&self) -> nokitty_core::provider::KeyKind
+pub fn nokitty_core::provider::KeyHandle::provider(&self) -> nokitty_core::policy::ProviderId
+pub trait nokitty_core::provider::Provider: core::marker::Send + core::marker::Sync + 'static
+pub fn nokitty_core::provider::Provider::aead(&self) -> core::option::Option<&dyn nokitty_core::provider::AeadOps>
+pub fn nokitty_core::provider::Provider::capabilities(&self) -> &[(nokitty_core::ids::Algorithm, nokitty_core::ids::Operation)]
+pub fn nokitty_core::provider::Provider::digest(&self) -> core::option::Option<&dyn nokitty_core::provider::DigestOps>
+pub fn nokitty_core::provider::Provider::identity(&self) -> &nokitty_core::provider::ProviderIdentity
+pub fn nokitty_core::provider::Provider::kdf(&self) -> core::option::Option<&dyn nokitty_core::provider::KdfOps>
+pub fn nokitty_core::provider::Provider::kem(&self) -> core::option::Option<&dyn nokitty_core::provider::KemOps>
+pub fn nokitty_core::provider::Provider::signature(&self) -> core::option::Option<&dyn nokitty_core::provider::SignatureOps>
+pub trait nokitty_core::provider::SignatureOps: core::marker::Send + core::marker::Sync
+pub fn nokitty_core::provider::SignatureOps::export_signing_key_seed(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle) -> core::result::Result<nokitty_core::provider::MlDsaSeed, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::SignatureOps::export_verification_key(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::SignatureOps::generate(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm) -> core::result::Result<nokitty_core::provider::KeyPair, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::SignatureOps::import_signing_key_seed(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm, &nokitty_core::provider::MlDsaSeed) -> core::result::Result<alloc::boxed::Box<dyn nokitty_core::provider::KeyHandle>, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::SignatureOps::import_verification_key(&self, &nokitty_core::policy::Grant, nokitty_core::ids::Algorithm, &[u8]) -> core::result::Result<alloc::boxed::Box<dyn nokitty_core::provider::KeyHandle>, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::SignatureOps::sign(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle, &[u8], &nokitty_core::provider::SignatureContext) -> core::result::Result<alloc::vec::Vec<u8>, nokitty_core::errors::Error>
+pub fn nokitty_core::provider::SignatureOps::verify(&self, &nokitty_core::policy::Grant, &dyn nokitty_core::provider::KeyHandle, &[u8], &nokitty_core::provider::SignatureContext, &[u8]) -> core::result::Result<(), nokitty_core::errors::Error>
+pub fn nokitty_core::provider::check_grant(&nokitty_core::policy::Grant, nokitty_core::policy::ProviderId, nokitty_core::ids::Algorithm, nokitty_core::ids::Operation) -> core::result::Result<(), nokitty_core::errors::Error>
+pub type nokitty_core::provider::Aes256Key = nokitty_core::provider::Secret<[u8; 32]>
+pub type nokitty_core::provider::MlDsaSeed = nokitty_core::provider::Secret<[u8; 32]>
+pub type nokitty_core::provider::MlKemSeed = nokitty_core::provider::Secret<[u8; 64]>
+pub type nokitty_core::provider::SecretVec = nokitty_core::provider::Secret<alloc::vec::Vec<u8>>
+pub type nokitty_core::provider::SharedSecret = nokitty_core::provider::Secret<[u8; 32]>
+pub mod nokitty_core::recovery
+pub enum nokitty_core::recovery::Phase
+pub nokitty_core::recovery::Phase::Authorized
+pub nokitty_core::recovery::Phase::Contained
+pub nokitty_core::recovery::Phase::Detected
+pub nokitty_core::recovery::Phase::ReplacementEstablished
+pub nokitty_core::recovery::Phase::Restored
+pub nokitty_core::recovery::Phase::Unrecoverable
+pub nokitty_core::recovery::Phase::Verified
+impl core::clone::Clone for nokitty_core::recovery::Phase
+pub fn nokitty_core::recovery::Phase::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::recovery::Phase
+impl core::cmp::PartialEq for nokitty_core::recovery::Phase
+pub fn nokitty_core::recovery::Phase::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::recovery::Phase
+pub fn nokitty_core::recovery::Phase::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::recovery::Phase
+impl core::marker::StructuralPartialEq for nokitty_core::recovery::Phase
+impl core::marker::Forget for nokitty_core::recovery::Phase
+impl core::marker::Freeze for nokitty_core::recovery::Phase
+impl core::marker::Move for nokitty_core::recovery::Phase
+impl core::marker::Send for nokitty_core::recovery::Phase
+impl core::marker::Sync for nokitty_core::recovery::Phase
+impl core::marker::Unpin for nokitty_core::recovery::Phase
+impl core::marker::UnsafeUnpin for nokitty_core::recovery::Phase
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::recovery::Phase
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::recovery::Phase
+pub enum nokitty_core::recovery::RecoveryError
+pub nokitty_core::recovery::RecoveryError::CompromisedReplacement
+pub nokitty_core::recovery::RecoveryError::DuplicateAuthority
+pub nokitty_core::recovery::RecoveryError::InsufficientApprovals
+pub nokitty_core::recovery::RecoveryError::InsufficientApprovals::threshold: usize
+pub nokitty_core::recovery::RecoveryError::InsufficientApprovals::valid: usize
+pub nokitty_core::recovery::RecoveryError::ReplacementIsRecoveryKey
+pub nokitty_core::recovery::RecoveryError::ThresholdTooLow
+pub nokitty_core::recovery::RecoveryError::ThresholdUnreachable
+pub nokitty_core::recovery::RecoveryError::Unrecoverable
+impl core::clone::Clone for nokitty_core::recovery::RecoveryError
+pub fn nokitty_core::recovery::RecoveryError::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::recovery::RecoveryError
+impl core::cmp::PartialEq for nokitty_core::recovery::RecoveryError
+pub fn nokitty_core::recovery::RecoveryError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::recovery::RecoveryError
+pub fn nokitty_core::recovery::RecoveryError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::recovery::RecoveryError
+impl core::marker::StructuralPartialEq for nokitty_core::recovery::RecoveryError
+impl core::marker::Forget for nokitty_core::recovery::RecoveryError
+impl core::marker::Freeze for nokitty_core::recovery::RecoveryError
+impl core::marker::Move for nokitty_core::recovery::RecoveryError
+impl core::marker::Send for nokitty_core::recovery::RecoveryError
+impl core::marker::Sync for nokitty_core::recovery::RecoveryError
+impl core::marker::Unpin for nokitty_core::recovery::RecoveryError
+impl core::marker::UnsafeUnpin for nokitty_core::recovery::RecoveryError
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::recovery::RecoveryError
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::recovery::RecoveryError
+pub struct nokitty_core::recovery::Approval
+pub nokitty_core::recovery::Approval::authority: u32
+pub nokitty_core::recovery::Approval::request_id: u64
+impl core::clone::Clone for nokitty_core::recovery::Approval
+pub fn nokitty_core::recovery::Approval::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::recovery::Approval
+impl core::cmp::PartialEq for nokitty_core::recovery::Approval
+pub fn nokitty_core::recovery::Approval::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::recovery::Approval
+pub fn nokitty_core::recovery::Approval::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::recovery::Approval
+impl core::marker::StructuralPartialEq for nokitty_core::recovery::Approval
+impl core::marker::Forget for nokitty_core::recovery::Approval
+impl core::marker::Freeze for nokitty_core::recovery::Approval
+impl core::marker::Move for nokitty_core::recovery::Approval
+impl core::marker::Send for nokitty_core::recovery::Approval
+impl core::marker::Sync for nokitty_core::recovery::Approval
+impl core::marker::Unpin for nokitty_core::recovery::Approval
+impl core::marker::UnsafeUnpin for nokitty_core::recovery::Approval
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::recovery::Approval
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::recovery::Approval
+pub struct nokitty_core::recovery::Authority
+pub nokitty_core::recovery::Authority::id: u32
+pub nokitty_core::recovery::Authority::key: nokitty_core::recovery::KeyId
+pub nokitty_core::recovery::Authority::registered_by: core::option::Option<nokitty_core::recovery::KeyId>
+impl core::clone::Clone for nokitty_core::recovery::Authority
+pub fn nokitty_core::recovery::Authority::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::recovery::Authority
+impl core::cmp::PartialEq for nokitty_core::recovery::Authority
+pub fn nokitty_core::recovery::Authority::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::recovery::Authority
+pub fn nokitty_core::recovery::Authority::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::recovery::Authority
+impl core::marker::StructuralPartialEq for nokitty_core::recovery::Authority
+impl core::marker::Forget for nokitty_core::recovery::Authority
+impl core::marker::Freeze for nokitty_core::recovery::Authority
+impl core::marker::Move for nokitty_core::recovery::Authority
+impl core::marker::Send for nokitty_core::recovery::Authority
+impl core::marker::Sync for nokitty_core::recovery::Authority
+impl core::marker::Unpin for nokitty_core::recovery::Authority
+impl core::marker::UnsafeUnpin for nokitty_core::recovery::Authority
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::recovery::Authority
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::recovery::Authority
+pub struct nokitty_core::recovery::Config
+impl nokitty_core::recovery::Config
+pub fn nokitty_core::recovery::Config::authorize(&self, &nokitty_core::recovery::Request, &[nokitty_core::recovery::Approval]) -> core::result::Result<(), nokitty_core::recovery::RecoveryError>
+pub fn nokitty_core::recovery::Config::new(alloc::vec::Vec<nokitty_core::recovery::Authority>, usize) -> core::result::Result<Self, nokitty_core::recovery::RecoveryError>
+impl core::clone::Clone for nokitty_core::recovery::Config
+pub fn nokitty_core::recovery::Config::clone(&self) -> Self
+impl core::fmt::Debug for nokitty_core::recovery::Config
+pub fn nokitty_core::recovery::Config::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for nokitty_core::recovery::Config
+impl core::marker::Freeze for nokitty_core::recovery::Config
+impl core::marker::Move for nokitty_core::recovery::Config
+impl core::marker::Send for nokitty_core::recovery::Config
+impl core::marker::Sync for nokitty_core::recovery::Config
+impl core::marker::Unpin for nokitty_core::recovery::Config
+impl core::marker::UnsafeUnpin for nokitty_core::recovery::Config
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::recovery::Config
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::recovery::Config
+pub struct nokitty_core::recovery::Request
+pub nokitty_core::recovery::Request::compromised: alloc::vec::Vec<nokitty_core::recovery::KeyId>
+pub nokitty_core::recovery::Request::id: u64
+pub nokitty_core::recovery::Request::new_anchor: nokitty_core::recovery::KeyId
+impl core::clone::Clone for nokitty_core::recovery::Request
+pub fn nokitty_core::recovery::Request::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::recovery::Request
+impl core::cmp::PartialEq for nokitty_core::recovery::Request
+pub fn nokitty_core::recovery::Request::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::recovery::Request
+pub fn nokitty_core::recovery::Request::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for nokitty_core::recovery::Request
+impl core::marker::Forget for nokitty_core::recovery::Request
+impl core::marker::Freeze for nokitty_core::recovery::Request
+impl core::marker::Move for nokitty_core::recovery::Request
+impl core::marker::Send for nokitty_core::recovery::Request
+impl core::marker::Sync for nokitty_core::recovery::Request
+impl core::marker::Unpin for nokitty_core::recovery::Request
+impl core::marker::UnsafeUnpin for nokitty_core::recovery::Request
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::recovery::Request
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::recovery::Request
+pub const fn nokitty_core::recovery::is_edge(nokitty_core::recovery::Phase, nokitty_core::recovery::Phase) -> bool
+pub type nokitty_core::recovery::KeyId = u64
+pub mod nokitty_core::registry
+pub enum nokitty_core::registry::Basis
+pub nokitty_core::registry::Basis::NoFinalSpecification
+pub nokitty_core::registry::Basis::ReleaseScope
+pub nokitty_core::registry::Basis::Security
+impl core::clone::Clone for nokitty_core::registry::Basis
+pub fn nokitty_core::registry::Basis::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::registry::Basis
+impl core::cmp::PartialEq for nokitty_core::registry::Basis
+pub fn nokitty_core::registry::Basis::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::registry::Basis
+pub fn nokitty_core::registry::Basis::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::registry::Basis
+impl core::marker::StructuralPartialEq for nokitty_core::registry::Basis
+impl core::marker::Forget for nokitty_core::registry::Basis
+impl core::marker::Freeze for nokitty_core::registry::Basis
+impl core::marker::Move for nokitty_core::registry::Basis
+impl core::marker::Send for nokitty_core::registry::Basis
+impl core::marker::Sync for nokitty_core::registry::Basis
+impl core::marker::Unpin for nokitty_core::registry::Basis
+impl core::marker::UnsafeUnpin for nokitty_core::registry::Basis
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::registry::Basis
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::registry::Basis
+pub enum nokitty_core::registry::Classification
+pub nokitty_core::registry::Classification::Approved
+pub nokitty_core::registry::Classification::ApprovedRestricted
+pub nokitty_core::registry::Classification::Deprecated
+pub nokitty_core::registry::Classification::Disabled
+pub nokitty_core::registry::Classification::LegacyReadOnly
+pub nokitty_core::registry::Classification::ResearchOnly
+pub nokitty_core::registry::Classification::Unknown
+impl nokitty_core::registry::Classification
+pub const fn nokitty_core::registry::Classification::rank(self) -> core::option::Option<u8>
+impl core::clone::Clone for nokitty_core::registry::Classification
+pub fn nokitty_core::registry::Classification::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::registry::Classification
+impl core::cmp::Ord for nokitty_core::registry::Classification
+pub fn nokitty_core::registry::Classification::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for nokitty_core::registry::Classification
+pub fn nokitty_core::registry::Classification::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for nokitty_core::registry::Classification
+pub fn nokitty_core::registry::Classification::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for nokitty_core::registry::Classification
+pub fn nokitty_core::registry::Classification::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for nokitty_core::registry::Classification
+pub fn nokitty_core::registry::Classification::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for nokitty_core::registry::Classification
+impl core::marker::StructuralPartialEq for nokitty_core::registry::Classification
+impl core::marker::Forget for nokitty_core::registry::Classification
+impl core::marker::Freeze for nokitty_core::registry::Classification
+impl core::marker::Move for nokitty_core::registry::Classification
+impl core::marker::Send for nokitty_core::registry::Classification
+impl core::marker::Sync for nokitty_core::registry::Classification
+impl core::marker::Unpin for nokitty_core::registry::Classification
+impl core::marker::UnsafeUnpin for nokitty_core::registry::Classification
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::registry::Classification
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::registry::Classification
+pub struct nokitty_core::registry::Entry
+pub nokitty_core::registry::Entry::algorithm: nokitty_core::ids::Algorithm
+pub nokitty_core::registry::Entry::basis: nokitty_core::registry::Basis
+pub nokitty_core::registry::Entry::classification: nokitty_core::registry::Classification
+pub nokitty_core::registry::Entry::in_default_policy: bool
+impl core::clone::Clone for nokitty_core::registry::Entry
+pub fn nokitty_core::registry::Entry::clone(&self) -> Self
+impl core::cmp::Eq for nokitty_core::registry::Entry
+impl core::cmp::PartialEq for nokitty_core::registry::Entry
+pub fn nokitty_core::registry::Entry::eq(&self, &Self) -> bool
+impl core::fmt::Debug for nokitty_core::registry::Entry
+pub fn nokitty_core::registry::Entry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for nokitty_core::registry::Entry
+impl core::marker::StructuralPartialEq for nokitty_core::registry::Entry
+impl core::marker::Forget for nokitty_core::registry::Entry
+impl core::marker::Freeze for nokitty_core::registry::Entry
+impl core::marker::Move for nokitty_core::registry::Entry
+impl core::marker::Send for nokitty_core::registry::Entry
+impl core::marker::Sync for nokitty_core::registry::Entry
+impl core::marker::Unpin for nokitty_core::registry::Entry
+impl core::marker::UnsafeUnpin for nokitty_core::registry::Entry
+impl core::panic::unwind_safe::RefUnwindSafe for nokitty_core::registry::Entry
+impl core::panic::unwind_safe::UnwindSafe for nokitty_core::registry::Entry
+pub const nokitty_core::registry::REGISTRY_VERSION: &str
+pub const nokitty_core::registry::V0_1: [nokitty_core::registry::Entry; 35]
+pub fn nokitty_core::registry::classification(nokitty_core::ids::Algorithm) -> nokitty_core::registry::Classification
+pub fn nokitty_core::registry::entry(nokitty_core::ids::Algorithm) -> core::option::Option<nokitty_core::registry::Entry>
+pub mod nokitty_core::sizes
+pub const nokitty_core::sizes::MAX_ASYMMETRIC_OBJECT: usize
+pub const fn nokitty_core::sizes::mldsa_params(nokitty_core::ids::Algorithm) -> core::option::Option<(usize, usize, usize, usize, usize, usize)>
+pub const fn nokitty_core::sizes::mldsa_sizes(nokitty_core::ids::Algorithm) -> core::option::Option<(usize, usize, usize)>
+pub const fn nokitty_core::sizes::mlkem_params(nokitty_core::ids::Algorithm) -> core::option::Option<(usize, usize, usize, usize, usize)>
+pub const fn nokitty_core::sizes::mlkem_sizes(nokitty_core::ids::Algorithm) -> core::option::Option<(usize, usize, usize, usize)>
+pub const fn nokitty_core::sizes::signature_len(nokitty_core::ids::Algorithm) -> core::option::Option<usize>
+pub const fn nokitty_core::sizes::slhdsa_params(nokitty_core::ids::Algorithm) -> core::option::Option<(usize, usize, usize, usize, usize)>
+pub const fn nokitty_core::sizes::slhdsa_sizes(nokitty_core::ids::Algorithm) -> core::option::Option<(usize, usize, usize)>

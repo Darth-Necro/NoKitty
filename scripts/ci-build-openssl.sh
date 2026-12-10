@@ -8,17 +8,20 @@
 # reachable from the build environment), so the signature proves the tarball matches that key, not that
 # the key is OpenSSL's. Set VERIFY_ONLY=1 to stop after verification.
 # Usage: scripts/ci-build-openssl.sh <version> <tarball-sha256> <install-prefix>
+# Optional: CONFIGURE_EXTRA="<extra ./Configure arguments>" (default empty; used by scripts/ci-tsan.sh to
+# build a ThreadSanitizer-instrumented libcrypto, e.g. CONFIGURE_EXTRA="-fsanitize=thread -g").
 OPENSSL_RELEASE_KEY_PRIMARY_FPR="B146647E45A7B33947AB226B2A2C87D161692D40"
 OPENSSL_RELEASE_SIGNING_SUBKEY="C46ED3F2CBEFDA1FDAADA44264ED7B1DCCE71CB2"
 set -euo pipefail
 ver="${1:?version, e.g. 4.1.1}"; want="${2:?tarball sha256}"; prefix="${3:?install prefix}"
-jobs="${JOBS:-$(nproc)}"
+jobs="${JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu)}"
+sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 base="https://github.com/openssl/openssl/releases/download/openssl-$ver"
 curl -fsSL --retry 3 -o "$work/openssl.tar.gz" "$base/openssl-$ver.tar.gz"
 curl -fsSL --retry 3 -o "$work/openssl.sha256" "$base/openssl-$ver.tar.gz.sha256"
-got="$(sha256sum "$work/openssl.tar.gz" | cut -d' ' -f1)"
+got="$(sha256 "$work/openssl.tar.gz")"
 if [ "$got" != "$want" ]; then
   echo "SHA-256 mismatch for openssl-$ver.tar.gz: expected $want, got $got" >&2
   exit 1
@@ -48,7 +51,9 @@ echo "verified: SHA-256 and OpenPGP signature (primary key $primary)"
 [ -z "${VERIFY_ONLY:-}" ] || exit 0
 tar -xzf "$work/openssl.tar.gz" -C "$work"
 cd "$work/openssl-$ver"
-./Configure --prefix="$prefix" --libdir=lib shared
+# shellcheck disable=SC2086  # CONFIGURE_EXTRA is a deliberate word-split list of Configure arguments.
+./Configure --prefix="$prefix" --libdir=lib shared ${CONFIGURE_EXTRA:-}
 make -j"$jobs"
 make install_sw install_ssldirs
-LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$prefix/bin/openssl" version
+LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  DYLD_LIBRARY_PATH="$prefix/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" "$prefix/bin/openssl" version

@@ -1,11 +1,15 @@
 # Foundational verification workflow for NoKitty.
 # Scope: formatting, compilation, static analysis, tests, documentation, CLI smoke tests.
-# Linux only at this milestone; see docs/decisions/ADR-0003-github-actions-baseline.md.
+# Linux is blocking; macOS runs non-blocking (see native-macos). Adversarial testing (fuzzing, Miri,
+# sanitizers, coverage) is in assurance.yml.
 name: CI
 
 on:
+  # Branch pushes are covered by the pull_request event; also triggering on push to agent branches ran
+  # every job twice per push to an open pull request. Run a branch without a pull request through
+  # workflow_dispatch.
   push:
-    branches: ["main", "claude/**", "haiku/**"]
+    branches: ["main"]
   pull_request:
   workflow_dispatch:
 
@@ -80,12 +84,22 @@ jobs:
       - name: Check documentation links and required files
         run: bash scripts/check-docs.sh
 
+      - name: Check test-vector provenance (RELEASE_V0_1 S13)
+        run: bash scripts/check-vector-provenance.sh
+
+      - name: Independent collision reference reproduces its fixture (NK-AMATH-014)
+        run: python3 verification/nokitty-amath/tools/collision_reference.py --check
+
+      - name: No research code in the default graph or release binary (H-5, H-6, S10)
+        run: bash scripts/check-no-research.sh
+
   # ---------------------------------------------------------------------------------------------
   # Native provider jobs (added for NK-VERIFY native test execution; owner-authorized extension).
   # The runner's system OpenSSL (3.0.13) is rejected by the provider's runtime version gate
-  # (accepted: [3.5.0,3.6.0) and [4.0.0,4.2.0)), so OpenSSL is built from source at a pinned tag whose
-  # commit SHA is verified after clone (scripts/ci-build-openssl.sh). The install prefix is cached by
-  # version + commit SHA + runner image. Only git clone of pinned upstream repositories over HTTPS.
+  # (accepted: [3.5.0,3.6.0) and [4.0.0,4.2.0)), so OpenSSL is built from the official release
+  # tarball (scripts/ci-build-openssl.sh), which checks the pinned SHA-256 below and the OpenPGP
+  # signature against a pinned release-key fingerprint. The install prefix is cached by version +
+  # tarball SHA-256 + runner image.
   # ---------------------------------------------------------------------------------------------
   native-providers:
     name: Native providers (OpenSSL ${{ matrix.openssl.version }})
@@ -96,7 +110,8 @@ jobs:
       matrix:
         openssl:
           # sha is the SHA-256 of the official release tarball openssl-<version>.tar.gz (computed
-          # 2026-12-04 and equal to the upstream-published .sha256). The .asc signature is not verified.
+          # 2026-12-04 and equal to the upstream-published .sha256). The .asc signature is verified by
+          # scripts/ci-build-openssl.sh against its pinned key fingerprint.
           - version: "4.1.1"
             sha: cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62
           - version: "3.5.10"
@@ -145,6 +160,103 @@ jobs:
 
       - name: Clean installation verification (installed binary, real workflows, exit codes)
         run: bash scripts/verify-install.sh
+
+  # macOS (THREAT_MODEL R-6, blocker B-5). Non-blocking until it has been green on several runs; then
+  # remove continue-on-error. OpenSSL is built from the same pinned, signature-verified tarball as on
+  # Linux, so the result does not depend on the Homebrew openssl@3 version.
+  native-macos:
+    name: Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)
+    runs-on: macos-15
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        run: |
+          rustup show active-toolchain
+          rustup component list --installed
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Ensure GnuPG is available
+        run: command -v gpg || brew install gnupg
+
+      - name: Identify runner image
+        id: image
+        run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore OpenSSL install prefix
+        id: ossl-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nokitty-prefix/openssl-3.5.10
+          key: openssl-3.5.10-809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03-${{ steps.image.outputs.id }}
+
+      - name: Build OpenSSL 3.5.10 (pinned release tarball, SHA-256 and signature verified)
+        if: steps.ossl-cache.outputs.cache-hit != 'true'
+        run: >-
+          bash scripts/ci-build-openssl.sh
+          3.5.10 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+          "$HOME/nokitty-prefix/openssl-3.5.10"
+
+      - name: Provider tests (nokitty-core, nokitty-openssl, facade and CLI, incl. ignored)
+        run: OPENSSL_DIR="$HOME/nokitty-prefix/openssl-3.5.10" bash scripts/ci-provider-openssl.sh
+
+  # Linux AArch64 (THREAT_MODEL R-6, SECURITY_LIMITATIONS SL-8). Non-blocking until it has been green
+  # on several runs. Same pinned, SHA-256- and signature-verified OpenSSL 3.5.10 build and the same
+  # provider script as the x86-64 job. The cache key includes the runner architecture.
+  native-linux-arm64:
+    name: Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)
+    runs-on: ubuntu-24.04-arm
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        run: |
+          rustup show active-toolchain
+          rustup component list --installed
+          uname -m
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Identify runner image
+        id: image
+        run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}-${RUNNER_ARCH}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore OpenSSL install prefix
+        id: ossl-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nokitty-prefix/openssl-3.5.10
+          key: openssl-3.5.10-809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03-${{ steps.image.outputs.id }}
+
+      - name: Build OpenSSL 3.5.10 (pinned release tarball, SHA-256 and signature verified)
+        if: steps.ossl-cache.outputs.cache-hit != 'true'
+        run: >-
+          bash scripts/ci-build-openssl.sh
+          3.5.10 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+          "$HOME/nokitty-prefix/openssl-3.5.10"
+
+      - name: Select OpenSSL
+        run: |
+          prefix="$HOME/nokitty-prefix/openssl-3.5.10"
+          LD_LIBRARY_PATH="$prefix/lib" "$prefix/bin/openssl" version -a | head -3
+          echo "OPENSSL_DIR=$prefix" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$prefix/lib" >> "$GITHUB_ENV"
+
+      - name: Provider tests (nokitty-core, nokitty-openssl, facade and CLI, incl. ignored)
+        run: bash scripts/ci-provider-openssl.sh
 
   # Non-blocking research job (OPUS_TO_HAIKU_CONTRACT H-4). liboqs is built dynamic with
   # OQS_USE_OPENSSL=OFF and never linked statically together with libcrypto.a.

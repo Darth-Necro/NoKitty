@@ -41,36 +41,64 @@ use std::fmt;
 ///     }
 /// }
 /// ```
-#[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ErrorKind {
+    /// No authorized provider is loaded. Exit code 9.
     ProviderUnavailable,
+    /// The provider failed to initialize, or the contract version mismatched. Exit code 9.
     ProviderInitialization,
+    /// The provider's runtime version is outside the accepted ranges. Exit code 9.
     ProviderVersionRejected,
+    /// The provider id or class is not authorized by the policy. Exit code 5.
     ProviderNotAuthorized,
+    /// A key handle belongs to another provider. Exit code 9.
     ProviderMismatch,
+    /// The algorithm is authorized, but the bound provider lacks the capability. Exit code 6.
     UnsupportedAlgorithm,
+    /// The registry classification forbids the algorithm (disabled, unknown, research, or legacy
+    /// used for producing). Exit code 5.
     UnauthorizedAlgorithm,
+    /// The operation does not apply to the algorithm family, or a seed was not retained. Exit code 6.
     UnsupportedOperation,
+    /// Key encoding or validation failed (length, FIPS 203 §7.2/§7.3 checks, DER structure). Exit
+    /// code 7.
     InvalidKey,
+    /// The key is bound to another algorithm, or the protocol expected another algorithm. Exit code 5.
     KeyUsageViolation,
+    /// The key's lifecycle state forbids the operation. Exit code 5.
     KeyStateViolation,
+    /// The AES-GCM per-key invocation budget is exhausted; retry with a new key. Exit code 5.
     KeyInvocationLimitReached,
+    /// A length is outside the exact or permitted bounds. Exit code 7.
     InvalidInputLength,
+    /// A DER, PEM or structure parse failed. Exit code 7.
     MalformedEncoding,
+    /// An OID or identifier string is unknown. Exit code 6.
     UnknownAlgorithmIdentifier,
+    /// The format is recognized but its version is not. Exit code 6.
     UnsupportedFormatVersion,
+    /// The AEAD tag did not match. No plaintext is released. Exit code 4.
     AuthenticationFailed,
+    /// The signature did not verify, or verification could not complete. Exit code 3.
     InvalidSignature,
+    /// The DRBG or entropy source failed; the operation should be terminated. Exit code 9.
     RandomnessFailure,
+    /// A size or allocation limit was exceeded. Exit code 8.
     ResourceLimitExceeded,
+    /// An unclassified provider failure. Exit code 9.
     InternalProviderFailure,
+    /// The policy failed validation. Exit code 10.
     InvalidPolicy,
+    /// Policy evaluation denied the request. Exit code 5.
     PolicyDenied,
+    /// The request falls outside the policy validity window. Exit code 5.
     PolicyExpired,
+    /// Migration authorization failed. Exit code 5.
     UnauthorizedMigration,
+    /// Recovery authorization failed. Exit code 5.
     UnauthorizedRecovery,
+    /// A defect in this library. Exit code 70.
     Internal,
 }
 

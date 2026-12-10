@@ -1,0 +1,22 @@
+[package]
+name = "nokitty-properties"
+description = "Property-based tests for nokitty-core (test-only crate; keeps proptest out of the core crate's dependency closure)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+nokitty-core = { version = "0.1.0", path = "../../crates/nokitty-core" }
+
+[dev-dependencies]
+# VERIFICATION_STRATEGY.md Level 6, OPUS_TO_HAIKU_CONTRACT.md H-8. Pinned; default features off
+# (no fork, timeout or regex support is used).
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true

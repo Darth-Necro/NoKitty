@@ -22,7 +22,10 @@ required=(
   docs/decisions/ADR-0004-dependency-security-tooling.md
   docs/decisions/ADR-0005-proposed-licensing.md
   docs/decisions/ADR-0006-experimental-classification.md
-  docs/governance/AGENT_COORDINATION.md
+  docs/process/AGENT_COORDINATION.md docs/process/README.md
+  docs/security/SECURITY_CLAIMS.md docs/security/UNSAFE_INVENTORY.md docs/security/FFI_REVIEW.md
+  THREAT_MODEL.md specifications/RELEASE_V0_1.md
+  scripts/check-vector-provenance.sh
   docs/development/ASSESSMENT.md docs/development/DEFENSIVE_PLAN.md
   docs/security/ASSESSMENT_PRIVACY.md docs/decisions/ADR-0201-assessment-crate.md
   docs/legal/LICENSING.md

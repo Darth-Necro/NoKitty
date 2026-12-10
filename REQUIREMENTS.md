@@ -40,6 +40,36 @@ These are recorded so that the M0 requirements above have an explicit testable b
 | NK-FND-022 | Documentation link and required-file check (`scripts/check-docs.sh`) runs in CI. |
 | NK-FND-023 | Architecture decision records exist for each M0 engineering decision. |
 
+## NK-AMATH — Advanced applied mathematics (owner directive, 2026-12-09)
+
+Issued by the owner. These requirements extend NK-MATH (draft PR #17) and the v0.1 assurance work. They
+do not replace them. The plan, the classifications and the evidence are in
+[docs/assurance/ADVANCED_MATH_ASSURANCE.md](docs/assurance/ADVANCED_MATH_ASSURANCE.md). Mathematical
+specifications in it become binding only after Agent 03 review.
+
+| ID | Requirement |
+|---|---|
+| NK-AMATH-001 | Cryptographic security definitions, composition assumptions and implementation obligations are explicitly established. |
+| NK-AMATH-002 | Selected key-lifecycle and policy state transitions are represented by executable formal models. |
+| NK-AMATH-003 | Applicable concurrency-related security properties are verified within stated bounds. |
+| NK-AMATH-004 | Relevant exact or rigorously bounded probability calculations are implemented and independently verified. |
+| NK-AMATH-005 | Numerical stability, approximation error and extreme-input behavior are verified. |
+| NK-AMATH-006 | A justified mathematical safety-budget assessment capability exists within authorized scope. |
+| NK-AMATH-007 | An executable graph model supports defensive dependency analysis within approved scope. |
+| NK-AMATH-008 | A verified synthetic or authorized optimization model produces explainable migration plans under explicit constraints. |
+| NK-AMATH-009 | Recovery models account for independence assumptions, shared dependencies and defined failure conditions. |
+| NK-AMATH-010 | Assessment uncertainty is represented accurately and without unsupported probabilities. |
+| NK-AMATH-011 | Selected implementation-level information-flow and validation properties are verified within a defined scope. |
+| NK-AMATH-012 | Classical, quantum, mathematical, implementation and environmental assumptions are documented against authoritative sources. |
+| NK-AMATH-013 | Selected properties are proven with appropriate verification tools, without unfinished or fabricated proof artifacts. |
+| NK-AMATH-014 | Models, proofs, calculations and experimental results can be independently reproduced. |
+| NK-AMATH-015 | Specifications, implementation, evidence and limitations receive the required independent review. |
+| NK-AMATH-016 | The work integrates with NK-MATH, NK-DEF, v0.1 assurance and existing infrastructure without duplication. |
+| NK-AMATH-017 | Experimental mathematical dependencies stay isolated from operational cryptography unless explicitly authorized. |
+| NK-AMATH-018 | The architecture respects the zero-cost target and bounded resource requirements. |
+| NK-AMATH-019 | Every implemented mathematical subsystem addresses a documented defensive problem with a measurable benefit. |
+| NK-AMATH-020 | Every mathematical and security claim matches its evidence, assumptions, verification scope and limitations. |
+
 ## Proposed (not approved, not implemented)
 
 These are proposed engineering areas from the project roadmap. They are not requirements for M0 and

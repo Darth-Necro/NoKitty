@@ -1,16 +1,99 @@
 //! `nokitty`: the public facade (`specifications/PUBLIC_API.md`).
 //!
-//! Every operation follows the enforcement path of `PUBLIC_API.md` §3, in this order: the algorithm comes from
-//! the typed key or an explicit argument (never from data), exact lengths are checked, the policy is evaluated
-//! to a [`Grant`](nokitty_core::policy::Grant), AEAD seal reserves one unit of the key's invocation budget, one
-//! call is made to the single provider bound by the policy, and the error is normalized conservatively
-//! (`ERROR_CONTRACT.md` §4). There is no provider search at call time, no retry and no fallback
-//! (`nk_inv_003`).
-//!
-//! The facade contains no cryptography. Provider crates are not re-exported.
-//!
 //! Experimental development software: no production-readiness, FIPS or independent-review claim is made
-//! (`docs/security/SECURITY_CLAIMS.md`).
+//! (`docs/security/SECURITY_CLAIMS.md`). The facade contains no cryptography; every primitive runs in a
+//! provider (OpenSSL 3.5 or later by default). Provider crates are not re-exported.
+//!
+//! # Guide
+//!
+//! ## The `Context`
+//!
+//! A [`Context`] holds one validated [`Policy`] and the providers you loaded. Both are fixed when
+//! [`ContextBuilder::build`] succeeds. The provider that executes operations is the first provider in
+//! the policy's provider list that you loaded (the *bound* provider). Nothing is chosen per call: there
+//! is no provider search, no retry and no fallback (`nk_inv_003`).
+//!
+//! ```no_run
+//! use nokitty::{Algorithm, Context, SignatureContext, openssl_provider, policy::Builtin};
+//! # fn main() -> Result<(), nokitty::Error> {
+//! let ctx = Context::builder()
+//!     .policy(Builtin::Default) // or Builtin::Strict, or a custom Policy
+//!     .provider(openssl_provider()?)
+//!     .build()?;
+//!
+//! let sig = ctx.signature();
+//! let pair = sig.generate(Algorithm::MlDsa65)?;
+//! let context = SignatureContext::new(b"my-protocol v1")?;
+//! let s = sig.sign(&pair.signing, b"message", &context)?;
+//! sig.verify(Algorithm::MlDsa65, &pair.verifying, b"message", &context, &s)?;
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! Operations are grouped by family: [`Context::signature`], [`Context::kem`], [`Context::aead`],
+//! [`Context::kdf`] and [`Context::digest`]. A `Context` is `Send + Sync` and can be shared across
+//! threads behind an `Arc`.
+//!
+//! ## The policy grant model
+//!
+//! Every operation follows the enforcement path of `PUBLIC_API.md` §3, in this order:
+//!
+//! 1. The algorithm comes from the typed key or an explicit argument, never from the data.
+//! 2. Exact lengths are checked.
+//! 3. The policy evaluates the request (algorithm, operation, bound provider, key state and origin,
+//!    time) to a [`Grant`](nokitty_core::policy::Grant) or a denial. A rule names one algorithm and its
+//!    operations; anything no rule allows is denied, and `Deny` overrides `Allow`.
+//! 4. AEAD seal reserves one unit of the key's invocation budget.
+//! 5. Exactly one call is made to the bound provider, with the grant. The provider checks the grant
+//!    again (`nokitty_core::provider::check_grant`).
+//! 6. Any error is normalized conservatively (`ERROR_CONTRACT.md` §4).
+//!
+//! A denied operation returns [`ErrorKind::PolicyDenied`] (or [`ErrorKind::PolicyExpired`] after the
+//! policy's `not_after`), and the provider is never reached. A provider's capability is not
+//! authorization: [`Context::capabilities`] lists what the provider passed self-tests for, not what the
+//! policy allows. The built-in profiles are [`policy::Builtin::Default`] and
+//! [`policy::Builtin::Strict`]. A custom policy is a [`policy::PolicyDocument`] validated by
+//! [`Policy::new`]; `examples/custom_policy_deny.rs` removes one operation and shows the resulting
+//! error.
+//!
+//! ## Error handling
+//!
+//! Every fallible call returns [`Error`]. Match on [`Error::kind`], an [`ErrorKind`]: it is stable and
+//! `#[non_exhaustive]`, so include a wildcard arm. The message carries no secret data. Each kind has a
+//! stable CLI exit code ([`ErrorKind::exit_code`]) and a description (`ERROR_CONTRACT.md`). Some rules
+//! that matter in practice:
+//!
+//! - Verification never reports success on a provider failure: every failure is
+//!   [`ErrorKind::InvalidSignature`] (NK-INV-006).
+//! - AEAD open returns [`ErrorKind::AuthenticationFailed`] and no plaintext when the tag, nonce, AAD or
+//!   ciphertext was changed.
+//! - Lengths are checked before the provider is called ([`ErrorKind::InvalidInputLength`],
+//!   [`ErrorKind::ResourceLimitExceeded`]).
+//!
+//! ```no_run
+//! use nokitty::{Context, ErrorKind, openssl_provider, policy::Builtin};
+//! # fn main() -> Result<(), nokitty::Error> {
+//! # let ctx = Context::builder().policy(Builtin::Default).provider(openssl_provider()?).build()?;
+//! let aead = ctx.aead();
+//! let key = aead.generate_key()?;
+//! let mut sealed = aead.seal(&key, b"header", b"plaintext")?;
+//! sealed.tag[0] ^= 1;
+//! match aead.open(&key, &sealed, b"header") {
+//!     Ok(_) => unreachable!("a changed tag never authenticates"),
+//!     Err(e) if e.kind() == ErrorKind::AuthenticationFailed => { /* reject the message */ }
+//!     Err(e) => return Err(e),
+//! }
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! ## Examples
+//!
+//! `crates/nokitty/examples/` contains complete programs. The native CI jobs run them through
+//! `scripts/ci-provider-openssl.sh`:
+//! `mldsa_sign_verify` (generate, save and load an ML-DSA key, sign, verify), `mlkem_roundtrip`,
+//! `aes_gcm_seal_open` and `custom_policy_deny`. Run one with
+//! `cargo run -p nokitty --example mlkem_roundtrip` (OpenSSL 3.5 or later must be found at runtime).
 #![forbid(unsafe_code)]
 #![allow(clippy::missing_errors_doc, clippy::must_use_candidate)]
 
@@ -64,6 +147,16 @@ pub mod policy {
 
         /// Parse a profile name (`default` or `strict`), exactly.
         #[must_use]
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use nokitty::policy::Builtin;
+        /// assert_eq!(Builtin::from_name("strict"), Some(Builtin::Strict));
+        /// assert_eq!(Builtin::from_name("Strict"), None);
+        /// let p = Builtin::Default.policy();
+        /// assert_eq!(p.document().id, "nokitty-default");
+        /// ```
         pub fn from_name(s: &str) -> Option<Builtin> {
             match s {
                 "default" => Some(Builtin::Default),
@@ -85,6 +178,20 @@ pub mod formats {
 }
 
 /// Bind the OpenSSL operational provider (feature `openssl`, on by default).
+///
+/// # Errors
+///
+/// Among others: `ProviderVersionRejected` when the OpenSSL found at runtime is outside the accepted
+/// versions, and `ProviderInitialization` when its library context cannot be created or no capability
+/// passes the provider's self-tests.
+///
+/// # Examples
+///
+/// ```no_run
+/// let provider = nokitty::openssl_provider()?;
+/// println!("{}", provider.identity().implementation);
+/// # Ok::<(), nokitty::Error>(())
+/// ```
 #[cfg(feature = "openssl")]
 pub fn openssl_provider() -> Result<std::sync::Arc<dyn Provider>, Error> {
     let p: std::sync::Arc<dyn Provider> = nokitty_openssl::OpenSslProvider::initialize()?;

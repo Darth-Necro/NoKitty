@@ -18,4 +18,16 @@ if [ "$missing" -ne 0 ]; then
   echo "FAIL: $missing mandatory test(s) did not run and pass" >&2
   exit 1
 fi
-echo "check-mandatory-tests: all mandatory tests ran and passed"
+# The native job runs with --include-ignored, so nothing may be reported as ignored, and something
+# must have run. This replaces a hand-maintained per-crate test count (formerly crypto-provider.yml).
+if grep -Eq '^test result: .* [1-9][0-9]* ignored' "$log"; then
+  grep -E '^test result: .* [1-9][0-9]* ignored' "$log" >&2
+  echo "FAIL: tests reported as ignored in a run that includes ignored tests" >&2
+  exit 1
+fi
+passed="$(sed -nE 's/^test result: ok\. ([0-9]+) passed.*/\1/p' "$log" | awk '{s += $1} END {print s + 0}')"
+if [ "$passed" -eq 0 ]; then
+  echo "FAIL: no test passed" >&2
+  exit 1
+fi
+echo "check-mandatory-tests: $passed tests passed, 0 ignored"

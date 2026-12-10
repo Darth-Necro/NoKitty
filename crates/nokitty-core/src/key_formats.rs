@@ -865,4 +865,86 @@ mod tests {
             }
         }
     }
+
+    // ------------------------------------------------------------------ mutation-testing kills
+    // Boundaries of the DER length forms (X.690 §8.1.3.5, §10.1) and of the input-size gate.
+
+    #[test]
+    fn reader_accepts_minimal_long_form_lengths_and_rejects_non_minimal_ones() {
+        let mut der = vec![TAG_OCTET_STRING, 0x81, 0x80];
+        der.extend([0u8; 0x80]);
+        assert_eq!(
+            Reader::new(&der).expect(TAG_OCTET_STRING).unwrap().len(),
+            0x80
+        );
+        assert_eq!(
+            Reader::new(&[TAG_OCTET_STRING, 0x81, 0x7f]).expect(TAG_OCTET_STRING),
+            Err(FormatError::BadLength)
+        );
+        let mut der = vec![TAG_OCTET_STRING, 0x82, 0x01, 0x00];
+        der.extend([0u8; 0x100]);
+        assert_eq!(
+            Reader::new(&der).expect(TAG_OCTET_STRING).unwrap().len(),
+            0x100
+        );
+        let mut der = vec![TAG_OCTET_STRING, 0x82, 0x01, 0x23];
+        der.extend([0u8; 0x123]);
+        assert_eq!(
+            Reader::new(&der).expect(TAG_OCTET_STRING).unwrap().len(),
+            0x123
+        );
+        let mut der = vec![TAG_OCTET_STRING, 0x82, 0x00, 0x80];
+        der.extend([0u8; 0x80]);
+        assert_eq!(
+            Reader::new(&der).expect(TAG_OCTET_STRING),
+            Err(FormatError::BadLength)
+        );
+        let mut der = vec![TAG_OCTET_STRING, 0x82, 0x00, 0xff];
+        der.extend([0u8; 0xff]);
+        assert_eq!(
+            Reader::new(&der).expect(TAG_OCTET_STRING),
+            Err(FormatError::BadLength)
+        );
+    }
+
+    #[test]
+    fn push_tlv_uses_the_shortest_length_form() {
+        for (n, head) in [
+            (0x7f_usize, vec![0x04, 0x7f]),
+            (0x80, vec![0x04, 0x81, 0x80]),
+            (0xff, vec![0x04, 0x81, 0xff]),
+            (0x100, vec![0x04, 0x82, 0x01, 0x00]),
+        ] {
+            let mut out = Vec::new();
+            push_tlv(&mut out, 0x04, &vec![0u8; n]).unwrap();
+            assert_eq!(&out[..head.len()], head.as_slice(), "content length {n}");
+            assert_eq!(out.len(), head.len() + n);
+        }
+    }
+
+    #[test]
+    fn the_size_gate_rejects_only_inputs_above_max_der() {
+        let at_limit = vec![0u8; MAX_DER];
+        assert_ne!(decode_spki(&at_limit).unwrap_err(), FormatError::TooLarge);
+        let above = vec![0u8; MAX_DER + 1];
+        assert_eq!(decode_spki(&above).unwrap_err(), FormatError::TooLarge);
+    }
+
+    #[test]
+    fn pkcs8_version_integer_is_checked_for_minimal_encoding_before_its_value() {
+        let version = |v: &[u8]| {
+            let mut int = vec![TAG_INTEGER, u8::try_from(v.len()).unwrap()];
+            int.extend_from_slice(v);
+            let mut der = vec![TAG_SEQUENCE, u8::try_from(int.len()).unwrap()];
+            der.extend(int);
+            decode_pkcs8_seed(&der).unwrap_err()
+        };
+        // Non-minimal (first nine bits equal): BadLength.
+        assert_eq!(version(&[0x00, 0x01]), FormatError::BadLength);
+        assert_eq!(version(&[0xff, 0x80]), FormatError::BadLength);
+        // Minimal but neither 0 nor 1: UnsupportedVersion.
+        assert_eq!(version(&[0x00, 0x80]), FormatError::UnsupportedVersion);
+        assert_eq!(version(&[0xff, 0x7f]), FormatError::UnsupportedVersion);
+        assert_eq!(version(&[0x02]), FormatError::UnsupportedVersion);
+    }
 }

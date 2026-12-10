@@ -1,0 +1,24 @@
+# ThreadSanitizer suppressions for scripts/ci-tsan.sh.
+#
+# Policy: one entry per finding, each with the report it suppresses, why it is not a defect in NoKitty
+# or its use of OpenSSL, and the evidence. Entries name a single global variable or function; no
+# blanket entries (no `race:libcrypto`, no `race:*`). An entry without a justification fails review.
+
+# (S-1, a race on `allow_customize` in crypto/mem.c CRYPTO_malloc, was reported only while two
+# library contexts could be created concurrently. It no longer occurs since provider loads are
+# serialized (ffi::PROVIDER_LOAD, the fix for T-4) and was removed; the number is not reused.)
+
+# S-2. Report: "data race ... Read ... init_thread_deregister crypto/initthread.c:466 (mutexes: write M0)
+#      / Previous write ... ossl_init_thread_start crypto/initthread.c:436", the reader reached from
+#      OSSL_LIB_CTX_free -> ossl_provider_store_free -> ossl_provider_free.
+#      Source (OpenSSL 3.5.10, crypto/initthread.c, SHA-256 28c8bbdbb59feb72fd7d4736d77f7f5490dc4990daa32b6135c0456eacbe7ba2):
+#      ossl_init_thread_start links a handler into the calling thread's list (`hand->next = *hands;
+#      *hands = hand;`) without taking the global tevent lock, while init_thread_deregister, run when a
+#      provider is freed, walks and edits every thread's list under that lock. This is a defect in
+#      libcrypto (UNSAFE_INVENTORY.md T-5), reachable only when a provider is freed while another
+#      thread starts using libcrypto. NoKitty's provider never frees its library context
+#      (ffi::LibCtx::shared, the fix for T-3); only the unit tests that deliberately create and drop
+#      contexts (ffi::tests::lib_ctx_create_drop_cycles, key_outlives_every_other_context_handle) reach
+#      it, in parallel with other tests. Matched by the deregistering function only, so a race in any
+#      other path, including ossl_init_thread_start against anything else, is still reported.
+race:init_thread_deregister
