@@ -5,6 +5,12 @@
 //! Directions covered for each algorithm: `openssl pkey -pubout` reproduces our SPKI; `openssl` verifies our
 //! signatures and decapsulates our ciphertexts; we verify `openssl` signatures, import `openssl` seed-only
 //! PKCS#8 keys and decapsulate `openssl` ciphertexts. A wrong signature context fails on both sides.
+//!
+//! `openssl_keys_outside_the_seed_only_policy` adds the `openssl` key holder's side: we encapsulate to a public
+//! key that `openssl` generated and `openssl` decapsulates with its own private key, and private keys that
+//! `openssl` writes in the `expandedKey` or `both` form (the latter is what `openssl genpkey` writes when no
+//! output format is requested) are refused with exit status 7 and leave no output file
+//! (`specifications/KEY_FORMATS.md` section 1 and section 4: seed form only).
 
 #![allow(clippy::too_many_lines)]
 
@@ -415,4 +421,144 @@ fn ml_kem_768_interop() -> TestResult {
 #[ignore = "requires OpenSSL >= 3.5 and its command-line tool (OPENSSL_DIR)"]
 fn ml_kem_1024_interop() -> TestResult {
     kem_interop("ml-kem-1024", "ML-KEM-1024")
+}
+
+/// Writes an `openssl`-generated private key in `format` (an `output_formats` value of the provider) and makes
+/// it owner-only, so that a refusal by `nokitty` is about the encoding and not about the file permissions.
+fn openssl_key(ossl: &str, param: &str, format: &str, path: &str) -> TestResult {
+    ok(
+        &ssl(&[
+            "genpkey",
+            "-algorithm",
+            ossl,
+            "-provparam",
+            &format!("{param}.output_formats={format}"),
+            "-out",
+            path,
+        ])?,
+        "genpkey",
+    )?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
+    }
+    Ok(())
+}
+
+/// The private-key forms that `openssl` can write and `NoKitty` must refuse: `priv-only` is the RFC 9881 /
+/// RFC 9935 `expandedKey` choice and `seed-priv` is `both`.
+const REFUSED_FORMS: [&str; 2] = ["priv-only", "seed-priv"];
+
+#[test]
+#[ignore = "requires OpenSSL >= 3.5 and its command-line tool (OPENSSL_DIR)"]
+fn openssl_keys_outside_the_seed_only_policy() -> TestResult {
+    let d = tmp("key-forms")?;
+    let msg = p(&d, "m");
+    std::fs::write(&msg, b"interoperability message")?;
+
+    for (alg, ossl) in [("ml-kem-768", "ML-KEM-768"), ("ml-kem-1024", "ML-KEM-1024")] {
+        for form in REFUSED_FORMS {
+            let tag = format!("{alg}-{form}");
+            let (key, publ) = (p(&d, &format!("{tag}.key")), p(&d, &format!("{tag}.pub")));
+            let (ct, ours, theirs, refused) = (
+                p(&d, &format!("{tag}.ct")),
+                p(&d, &format!("{tag}.s1")),
+                p(&d, &format!("{tag}.s2")),
+                p(&d, &format!("{tag}.s3")),
+            );
+            openssl_key(ossl, "ml-kem", form, &key)?;
+            ok(
+                &ssl(&["pkey", "-in", &key, "-pubout", "-out", &publ])?,
+                "pubout",
+            )?;
+            // The public key is an ordinary SPKI whatever the private form: we encapsulate to it, and the
+            // holder of the openssl private key derives the same secret.
+            ok(
+                &nokitty(&[
+                    "kem",
+                    "encapsulate",
+                    "--pub",
+                    &publ,
+                    "--out-ct",
+                    &ct,
+                    "--out-secret",
+                    &ours,
+                ])?,
+                "encapsulate to an openssl public key",
+            )?;
+            ok(
+                &ssl(&[
+                    "pkeyutl", "-decap", "-inkey", &key, "-in", &ct, "-secret", &theirs,
+                ])?,
+                "openssl decap of our ciphertext",
+            )?;
+            assert_eq!(
+                std::fs::read(&ours)?,
+                std::fs::read(&theirs)?,
+                "shared secrets differ ({tag})"
+            );
+            // The private key itself is refused, and nothing is written.
+            let o = nokitty(&[
+                "kem",
+                "decapsulate",
+                "--key",
+                &key,
+                "--in-ct",
+                &ct,
+                "--out-secret",
+                &refused,
+            ])?;
+            assert_eq!(code(&o), 7, "{tag}: {}", String::from_utf8_lossy(&o.stderr));
+            assert!(o.stdout.is_empty(), "{tag}");
+            assert!(!Path::new(&refused).exists(), "{tag}: a secret was written");
+        }
+    }
+
+    for (alg, ossl) in [("ml-dsa-65", "ML-DSA-65"), ("ml-dsa-87", "ML-DSA-87")] {
+        for form in REFUSED_FORMS {
+            let tag = format!("{alg}-{form}");
+            let (key, sig) = (p(&d, &format!("{tag}.key")), p(&d, &format!("{tag}.sig")));
+            openssl_key(ossl, "ml-dsa", form, &key)?;
+            let o = nokitty(&[
+                "sign",
+                "create",
+                "--key",
+                &key,
+                "--context",
+                "interop.v1",
+                "--in",
+                &msg,
+                "--out",
+                &sig,
+            ])?;
+            assert_eq!(code(&o), 7, "{tag}: {}", String::from_utf8_lossy(&o.stderr));
+            assert!(o.stdout.is_empty(), "{tag}");
+            assert!(!Path::new(&sig).exists(), "{tag}: a signature was written");
+        }
+        // Control: the same command with the seed-only form of the same algorithm succeeds, so the refusals
+        // above are about the private-key form.
+        let (key, sig) = (
+            p(&d, &format!("{alg}-seed.key")),
+            p(&d, &format!("{alg}-seed.sig")),
+        );
+        openssl_key(ossl, "ml-dsa", "seed-only", &key)?;
+        ok(
+            &nokitty(&[
+                "sign",
+                "create",
+                "--key",
+                &key,
+                "--context",
+                "interop.v1",
+                "--in",
+                &msg,
+                "--out",
+                &sig,
+            ])?,
+            "sign with a seed-only openssl key",
+        )?;
+    }
+    std::fs::remove_dir_all(&d)?;
+    Ok(())
 }
