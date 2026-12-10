@@ -24,7 +24,7 @@ Actual present limitations are recorded in
 | Version | Supported |
 |---|---|
 | Unreleased `main` and development branches | Not supported for production use. Security fixes are applied on a best-effort basis. |
-| 0.1.0 | Not a production release. Supported only as an experimental reference build. |
+| 0.1.0 | Not released. `0.1.0` is the workspace version that `nokitty --version` prints for any build of the source; no tag, release or published artifact exists. |
 
 No version of NoKitty is currently a supported production version. This table will be updated
 when a release is authorized under [GOVERNANCE.md](GOVERNANCE.md).
@@ -33,15 +33,19 @@ when a release is authorized under [GOVERNANCE.md](GOVERNANCE.md).
 
 **Do not open a public issue, pull request, or discussion for a suspected vulnerability.**
 
-Use a private channel:
+**No private reporting route is confirmed to work yet.** Both candidates are pending an owner action
+(`PROJECT_STATUS.md`, blocker B-2):
 
 - GitHub private vulnerability reporting for `Darth-Necro/NoKitty`, at
-  <https://github.com/Darth-Necro/NoKitty/security/advisories/new>. **Verified disabled on 2026-12-04**
-  (`GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` returned `enabled: false`). Enabling it is an
-  owner action; see `PROJECT_STATUS.md`, "Owner actions".
-- If private reporting is not enabled, contact the project owner, Grey Hat Cartel LLC, through
-  the channel the owner designates. **No dedicated security contact address has been configured.**
-  This is an open item that must be resolved before any public security-sensitive release.
+  <https://github.com/Darth-Necro/NoKitty/security/advisories/new>. **Disabled when last checked, on
+  2026-12-10** (`GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` returned `enabled: false`; the
+  same result as on 2026-12-04). Until the owner enables it, that link does not accept a report.
+- A security contact designated by the project owner, Grey Hat Cartel LLC. **None has been designated; this
+  repository contains no security contact address.**
+
+Until one of the two exists, the project has no working private route, and how to reach the owner in the
+meantime is an owner decision that has not been made. This gap must be closed before any release or public
+preview announcement.
 
 Include: affected version or commit, component, reproduction steps, observed and expected
 results, and your assessment of impact. Do not include real private keys, credentials, or

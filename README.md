@@ -6,6 +6,7 @@ and key usage are allowed. Every primitive is delegated to an external provider.
 algorithm or the provider is a policy and configuration change, not a rewrite.
 
 > **Status: experimental (maturity M-0).** No independent review, not audited, not FIPS validated.
+> No release has been published and no version has production support.
 > Do not use it to protect sensitive data. Present limitations are listed in
 > [SECURITY_LIMITATIONS.md](docs/security/SECURITY_LIMITATIONS.md).
 
@@ -19,7 +20,7 @@ algorithm or the provider is a policy and configuration change, not a rewrite.
 | Policy engine: algorithm, provider and usage grants; the named `default` and `strict` profiles; AEAD invocation budgets | `nokitty-core`, `nokitty` | Invariant tests, and compile-fail doctests for capability types |
 | Strict codecs: DER, SPKI, seed-only PKCS#8, PEM, OID | `nokitty-core` | Negative suite, property tests, fuzz targets (`fuzz/`) |
 | CLI: `providers`, `policy show`, `registry`, `hash`, `sign keygen\|create\|verify`, `kem keygen\|encapsulate\|decapsulate` | `nokitty-cli` | Exit-status matrix and `openssl` CLI interop tests |
-| `nokitty assess cert\|pubkey\|keyfile`: local, read-only health check of files you name (expiry, deprecated algorithms, RSA/EC sizes, key-file permissions, post-quantum classification). It verifies no signatures and builds no chains. | `nokitty-assess` ([ADR-0201](docs/decisions/ADR-0201-assessment-crate.md), accepted) | Local verification; experimental, unreviewed ([docs](docs/development/ASSESSMENT.md)) |
+| `nokitty assess cert\|pubkey\|keyfile`: local, read-only health check of files you name (expiry, deprecated algorithms, RSA/EC sizes, key-file permissions, post-quantum classification). It verifies no signatures and builds no chains. | `nokitty-assess` ([ADR-0201](docs/decisions/ADR-0201-assessment-crate.md), accepted) | Unit, behavioural and CLI exit-status tests in the `Verify` CI job; experimental, unreviewed. Syntax, exit statuses and worked examples: [ASSESSMENT.md](docs/development/ASSESSMENT.md) §10 |
 
 The provider is OpenSSL, which must be 3.5.x or 4.0/4.1 at runtime. Any other version is refused. A
 liboqs provider exists for research only (`crates/nokitty-oqs`, the non-default `research-oqs`
@@ -57,11 +58,13 @@ Design rationale: [ADR-0101 to ADR-0111](docs/decisions/README.md). Threat model
 
 ## Build and run
 
-Requires `rustup`; the toolchain is pinned in `rust-toolchain.toml` (1.97.0). There is no
+Requires `rustup` (the toolchain is pinned in `rust-toolchain.toml`, 1.97.0), a C compiler,
+`pkg-config` and OpenSSL development headers. Without `OPENSSL_DIR`, the build uses the system
+OpenSSL; 3.0.x is enough to build, to run the checks below and to run `nokitty assess`. There is no
 telemetry, no account and no network service.
 
 ```bash
-git clone https://github.com/Darth-Necro/NoKitty.git && cd NoKitty
+git clone --branch main https://github.com/Darth-Necro/NoKitty.git && cd NoKitty
 cargo build --workspace --locked
 bash scripts/verify.sh
 ```
@@ -77,7 +80,8 @@ cargo run --locked -p nokitty-cli -- providers
 bash scripts/verify-install.sh                          # install, then real sign, verify and KEM workflows
 ```
 
-Full setup: [GETTING_STARTED.md](docs/development/GETTING_STARTED.md). Test strategy:
+Full setup, with a quickstart that was run end to end from a fresh clone:
+[GETTING_STARTED.md](docs/development/GETTING_STARTED.md). Test strategy:
 [TESTING.md](docs/development/TESTING.md).
 
 Using the library: the crate-level guide in [`crates/nokitty/src/lib.rs`](crates/nokitty/src/lib.rs)
@@ -102,7 +106,9 @@ cargo run --locked -p nokitty --example mldsa_sign_verify   # also mlkem_roundtr
 
 ## Reporting a vulnerability
 
-Report privately, following [SECURITY.md](SECURITY.md). Do not open a public issue.
+Do not open a public issue. [SECURITY.md](SECURITY.md) describes the private routes; as of 2026-12-10
+neither is confirmed to work (GitHub private vulnerability reporting is disabled and no security contact
+is designated), and enabling one is an open owner action (`PROJECT_STATUS.md`, B-2).
 
 ## License
 
