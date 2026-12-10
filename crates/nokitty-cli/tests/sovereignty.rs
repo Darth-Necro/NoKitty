@@ -1295,6 +1295,15 @@ fn run_tool(tool: &str, args: &[&str]) -> String {
     String::from_utf8(out.stdout).unwrap()
 }
 
+/// Non-vacuity of the import-table check: the table counts as parsed only if it names the provider API and
+/// the C runtime. The runtime is witnessed by its start-up symbol, which every dynamically linked glibc
+/// executable imports. `malloc` is not used for this: in a binary built with a sanitizer, the runtime that is
+/// linked into the executable defines it, so it is not an import there (the sanitizer job of CI failed on
+/// that assumption on 2026-12-10).
+fn import_table_is_parsed(imports: &BTreeSet<String>) -> bool {
+    imports.contains("EVP_DigestInit_ex") && imports.contains("__libc_start_main")
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn the_cli_binary_imports_no_socket_or_resolver_entry_points() {
@@ -1305,12 +1314,7 @@ fn the_cli_binary_imports_no_socket_or_resolver_entry_points() {
         .filter_map(|l| l.split_whitespace().last())
         .map(|s| s.split('@').next().unwrap().to_owned())
         .collect();
-    // Non-vacuity: the import table was parsed and contains both the provider API and the C runtime.
-    assert!(
-        imports.contains("EVP_DigestInit_ex"),
-        "parser sees: {imports:?}"
-    );
-    assert!(imports.contains("malloc"), "parser sees: {imports:?}");
+    assert!(import_table_is_parsed(&imports), "parser sees: {imports:?}");
     let bad: Vec<_> = imports.iter().filter(|s| network_import(s)).collect();
     assert!(
         bad.is_empty(),
@@ -1370,6 +1374,30 @@ fn the_binary_predicates_detect_what_they_are_meant_to_detect() {
     ] {
         assert!(!network_import(s), "{s} must not be flagged");
     }
+    // The non-vacuity predicate of the import-table check accepts the shape of a sanitizer build (malloc is
+    // defined by the runtime inside the executable, not imported) and rejects a table that lacks either witness.
+    let table =
+        |names: &[&str]| -> BTreeSet<String> { names.iter().map(|s| (*s).to_owned()).collect() };
+    assert!(import_table_is_parsed(&table(&[
+        "EVP_DigestInit_ex",
+        "__libc_start_main",
+        "abort",
+        "getenv",
+    ])));
+    assert!(import_table_is_parsed(&table(&[
+        "EVP_DigestInit_ex",
+        "__libc_start_main",
+        "malloc",
+    ])));
+    assert!(!import_table_is_parsed(&table(&[
+        "__libc_start_main",
+        "malloc"
+    ])));
+    assert!(!import_table_is_parsed(&table(&[
+        "EVP_DigestInit_ex",
+        "malloc"
+    ])));
+    assert!(!import_table_is_parsed(&BTreeSet::new()));
     for l in [
         "libcrypto.so.3",
         "libcrypto.so.4",
