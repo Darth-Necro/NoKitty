@@ -1,0 +1,947 @@
+# NoKitty evidence record: main (pull request 17 merged) merged into the longevity branch, and the report writer of pull request 20 adopted
+#
+# Purpose    Records, for pull request 21: (1) the merge of `main` at 43acbeb (the merge of pull request 17, 2026-12-10 23:17:43Z)
+#            into this branch; (2) the replacement of crates/nokitty-assess/src/report.rs by the file of pull request 20's
+#            head dbe793f and the extension of the hostile-name list of plain_output.rs, with a negative control; (3) the
+#            local battery on the resulting code; (4) the textual conflicts and the merged-tree trials against the open
+#            heads of 2026-12-10 23:44Z. Cited by NK-LONG-010, -011, -014, -016, -022, -027 and -028 and by the annex
+#            docs/roadmap/NK-LONG_TRACEABILITY.md sections 2, 2.1, 2.2 and 10.
+# Produced   By an AI-assisted engineering session on 2026-12-10. No human watched or reviewed the runs. Trailing blanks and
+#            terminal colour sequences were removed from the pasted output; nothing else was edited.
+# Revision   Code under test: c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99 (the commit after the merge
+#            commit 8674146787537bb38a801e81c70f6d2e59604ddb31e1f41980192d7b9a78c747). The documentation and ledger edits and
+#            this record are in later commits; they change no file under crates/, scripts/, tools/, research/, fuzz/,
+#            verification/, reference-models/, .github/ and no Cargo manifest or lock file. Check it with
+#            git diff --stat c2feef5d0dd8 <the last commit of the branch> -- crates scripts tools research fuzz verification reference-models .github Cargo.toml Cargo.lock
+# Window     2026-12-10T23:34Z to 2026-12-10T23:59Z (UTC); this file was assembled at 2026-12-10T23:52:56Z.
+# Host       One machine. Not an independent reproduction. Linux x86-64, rustc 1.97.0 (stable), OpenSSL 3.5.10 (see section 5).
+# Reproduce  Sections 2, 3 and 6 are git commands on a clone of the branch. Section 4 is appendix C. Section 5 is the commands
+#            it lists, run from the root of a clone at c2feef5 with OPENSSL_DIR set to an OpenSSL 3.5.x prefix. Section 7 is
+#            appendix A (the trial runner), run with the heads named there. Section 8 is the change-set checker whose
+#            text is embedded in docs/development/evidence/longevity-change-set-checks-20261210.txt (sha256 c537bfdff9322e2796501b7cb53e95e68ea5db42448107af265bfc7e7af0d5e7).
+# Limits     The result of CI for the pushed revision is not in this record (recording it would need another commit); it is in
+#            the description of pull request 21. No merged tree was run in CI. A textually clean merge is not a compatible
+#            merge, and a mechanically resolved conflict (git merge-file --union) is not a correct resolution. The statements
+#            of other pull requests quoted here (the owner's decision D-8, the order of merging) are claims in unmerged
+#            documents and commit messages, not checked. The heads of pull requests 20, 22 and 23 move: the results hold
+#            for the ids named. Mutation and scanner results are as in the earlier records: three documented gaps (M3, M4, M11).
+
+====================================================================================================
+1. Sources: the heads, the pull request facts, the events
+commands: git rev-parse; gh api (read only)
+====================================================================================================
+-- command: date -u +%FT%TZ
+2026-12-10T23:52:56Z
+exit status: 0
+
+-- command: git rev-parse origin/claude/laughing-bell-f547fs origin/main origin/claude/lucid-cray-kcdz6x origin/claude/happy-wright-x0lj5a origin/claude/happy-wright-x0lj5a-maintenance 8674146 c2feef5 6385a2f
+   (previous pushed head of this branch, main, heads of #20, #22, #23, the merge commit of this branch, the code commit, the head of #17 that main merged)
+c0744c779f4d8c22bd4d772b93ad2220469cb40da0ec9c5252795022e632aead
+43acbeb7bfa2126bcea83ccdc8efa358611d44759c5fd142298d42b6a848f619
+a7f0f16cf6200837712af649e5b2c211b4470fde1efc2680e4cb3e1747838f29
+d912bc5d16682c6afdddfd70f1828cf196fc9bd32b1a6512a990b781efac7f09
+56c8f3fa839c4b793fbaab5241fae1d6710b47f2823615c8fc0b3df753899cf4
+8674146787537bb38a801e81c70f6d2e59604ddb31e1f41980192d7b9a78c747
+c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99
+6385a2f62d1e7c71250405254c6d17a0262977e5ef55f1bff8a2b9fb21afb31d
+exit status: 0
+
+-- command: gh api repos/Darth-Necro/NoKitty/pulls/17 --jq '{merged, merged_at, merged_by: .merged_by.login, merge_commit_sha, head: .head.sha, base: .base.ref, commits, changed_files, additions, deletions}'
+{"additions":28514,"base":"main","changed_files":68,"commits":18,"deletions":0,"head":"6385a2f62d1e7c71250405254c6d17a0262977e5ef55f1bff8a2b9fb21afb31d","merge_commit_sha":"43acbeb7bfa2126bcea83ccdc8efa358611d44759c5fd142298d42b6a848f619","merged":true,"merged_at":"2026-12-10T23:17:43Z","merged_by":"Darth-Necro"}
+exit status: 0
+
+-- command: git log -1 --format='%H%n%P' origin/main
+   (the merge commit of pull request 17 on main and its parents)
+43acbeb7bfa2126bcea83ccdc8efa358611d44759c5fd142298d42b6a848f619
+1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247 6385a2f62d1e7c71250405254c6d17a0262977e5ef55f1bff8a2b9fb21afb31d
+exit status: 0
+
+-- command: git merge-base --is-ancestor 6385a2f origin/main; echo "6385a2f ancestor of main: $?"
+   (0 means yes)
+6385a2f ancestor of main: 0
+exit status: 0
+
+-- command: gh api 'repos/Darth-Necro/NoKitty/issues/17/events?per_page=100' --jq '.[] | select(.event=="ready_for_review" or .event=="convert_to_draft" or .event=="merged" or .event=="closed" or .event=="reopened" or .event=="head_ref_deleted") | [.created_at, .event, (.actor.login // "-")] | @tsv'
+   (events of #17)
+2026-12-10T23:17:37Z	ready_for_review	Darth-Necro
+2026-12-10T23:17:43Z	merged	Darth-Necro
+2026-12-10T23:17:43Z	closed	Darth-Necro
+2026-12-10T23:17:46Z	head_ref_deleted	Darth-Necro
+exit status: 0
+
+-- command: gh api 'repos/Darth-Necro/NoKitty/issues/20/events?per_page=100' --jq '.[] | select(.event=="ready_for_review" or .event=="convert_to_draft" or .event=="merged" or .event=="closed" or .event=="reopened" or .event=="head_ref_deleted") | [.created_at, .event, (.actor.login // "-")] | @tsv'
+   (events of #20)
+2026-12-10T23:19:11Z	ready_for_review	Darth-Necro
+exit status: 0
+
+-- command: gh api 'repos/Darth-Necro/NoKitty/issues/21/events?per_page=100' --jq '.[] | select(.event=="ready_for_review" or .event=="convert_to_draft" or .event=="merged" or .event=="closed" or .event=="reopened" or .event=="head_ref_deleted") | [.created_at, .event, (.actor.login // "-")] | @tsv'
+   (events of #21)
+2026-12-10T23:31:07Z	ready_for_review	Darth-Necro
+exit status: 0
+
+-- command: gh api 'repos/Darth-Necro/NoKitty/issues/22/events?per_page=100' --jq '.[] | select(.event=="ready_for_review" or .event=="convert_to_draft" or .event=="merged" or .event=="closed" or .event=="reopened" or .event=="head_ref_deleted") | [.created_at, .event, (.actor.login // "-")] | @tsv'
+   (events of #22)
+2026-12-10T21:03:00Z	ready_for_review	Darth-Necro
+exit status: 0
+
+-- command: gh api 'repos/Darth-Necro/NoKitty/issues/23/events?per_page=100' --jq '.[] | select(.event=="ready_for_review" or .event=="convert_to_draft" or .event=="merged" or .event=="closed" or .event=="reopened" or .event=="head_ref_deleted") | [.created_at, .event, (.actor.login // "-")] | @tsv'
+   (events of #23)
+(no output)
+exit status: 0
+
+-- command: for n in 20 21 22 23; do gh api repos/Darth-Necro/NoKitty/pulls/$n --jq '[("#"+(.number|tostring)), .head.sha[0:12], ("draft="+(.draft|tostring)), ("commits="+(.commits|tostring)), ("files="+(.changed_files|tostring)), ("+"+(.additions|tostring)+"/-"+(.deletions|tostring)), .created_at, .updated_at, ("mergeable_state="+(.mergeable_state // "-"))] | @tsv'; done
+   (pull request facts at the time of this command)
+#20	a7f0f16cf620	draft=false	commits=15	files=37	+12064/-93	2026-12-09T08:05:54Z	2026-12-10T23:39:58Z	mergeable_state=unstable
+#21	c0744c779f4d	draft=false	commits=31	files=81	+42224/-11	2026-12-09T10:13:10Z	2026-12-10T23:31:07Z	mergeable_state=dirty
+#22	d912bc5d1668	draft=false	commits=9	files=13	+834/-34	2026-12-10T20:59:11Z	2026-12-10T22:08:32Z	mergeable_state=dirty
+#23	56c8f3fa839c	draft=true	commits=3	files=14	+713/-22	2026-12-10T21:19:17Z	2026-12-10T21:19:30Z	mergeable_state=clean
+exit status: 0
+
+-- command: git log --format='%h %ad | %s' --date=format:%H:%M:%SZ 336b7e80d9c1..a7f0f16cf620 | cut -c1-200
+   (the commits of #20 after the head that this branch had adopted (336b7e8))
+a7f0f16 23:37:06Z | Record the 23:17Z update in the maturity framework: lane C merged, PR #20 ready, decisions D-6 to D-9, finding F-030
+dbe793f 23:25:37Z | nokitty assess: write invisible format characters as escapes and double the backslash in the text report
+exit status: 0
+
+====================================================================================================
+2. The merge of main into this branch (commit 8674146)
+commands: git merge-tree, git log, git show, git diff
+====================================================================================================
+-- command: git merge-tree --write-tree --name-only c0744c779f4d origin/main
+   (the previous head of this branch with main: the conflicted paths follow the tree id)
+a27931e55112ffdafe86ff5eeff3e648271cb8d3d17b890fb90f916c0a38452a
+docs/decisions/README.md
+
+Auto-merging ACCEPTANCE.md
+Auto-merging docs/decisions/README.md
+CONFLICT (content): Merge conflict in docs/decisions/README.md
+exit status: 1
+
+-- command: git log -1 --format='%H%n%P%n%s' 8674146
+8674146787537bb38a801e81c70f6d2e59604ddb31e1f41980192d7b9a78c747
+c0744c779f4d8c22bd4d772b93ad2220469cb40da0ec9c5252795022e632aead 43acbeb7bfa2126bcea83ccdc8efa358611d44759c5fd142298d42b6a848f619
+Merge main (pull request 17 merged at 23:17:43Z) into the longevity branch
+exit status: 0
+
+-- command: git show 8674146:docs/decisions/README.md | sed -n 26,31p | cut -c1-160
+   (the resolution: both rows kept, in ADR-number order)
+| [ADR-0111](ADR-0111-operational-experimental-separation.md) | Separation of operational and experimental cryptography | Accepted (owner, 2026-12-04) | 2026-12
+| [ADR-0201](ADR-0201-assessment-crate.md) | `nokitty-assess` crate for the read-only health check | Accepted (owner, 2026-12-09) | 2026-12-09 |
+| [ADR-0202](ADR-0202-cross-process-aead-key-use-accounting.md) | Accounting for AEAD key use across processes and restarts | Proposed | 2026-12-10 |
+| [ADR-0301](ADR-0301-longevity-programme-governance.md) | Longevity programme governance: one traceability annex, no competing backlog | Proposed | 2026-12-09
+
+ADR-0001 to ADR-0006 approve no cryptographic protocol, algorithm, parameter, or format. ADR-0101 to
+exit status: 0
+
+-- command: git show 8674146:docs/decisions/README.md | grep -c -E '^(<<<<<<<|=======|>>>>>>>)'; true
+   (conflict markers left in the file (0 expected))
+0
+exit status: 0
+
+-- command: git diff --name-status c0744c779f4d 8674146 | awk '{print $1}' | sort | uniq -c
+   (files the merge brought in, by status)
+     65 A
+      3 M
+exit status: 0
+
+-- command: git diff --name-only c0744c779f4d 8674146 | grep -c '^'
+   (number of files the merge changed)
+68
+exit status: 0
+
+-- command: git ls-files | grep -E '(^|/)Cargo\.lock$'
+   (the Cargo.lock files tracked at HEAD (c2feef5))
+Cargo.lock
+crates/nokitty-oqs/Cargo.lock
+fuzz/Cargo.lock
+reference-models/nokitty-mathref/Cargo.lock
+reference-models/nokitty-refmodel/Cargo.lock
+research/provider-probes/Cargo.lock
+research/recovery-model/Cargo.lock
+verification/nokitty-bench/Cargo.lock
+verification/nokitty-kani-math/Cargo.lock
+verification/nokitty-kani/Cargo.lock
+exit status: 0
+
+-- command: git ls-tree -r --name-only c0744c779f4d | grep -c -E '(^|/)Cargo\.lock$'
+   (the same count at c0744c7 (before the merge))
+8
+exit status: 0
+
+-- command: git diff --stat c0744c779f4d 8674146 -- Cargo.lock Cargo.toml | tail -2; echo '(empty above: the root manifest and lock file are unchanged by the merge)'
+(empty above: the root manifest and lock file are unchanged by the merge)
+exit status: 0
+
+====================================================================================================
+3. The report writer: identity with pull request 20, and the conflict that the old copy would have had
+commands: git rev-parse, sha256sum, git diff, git merge-tree
+====================================================================================================
+-- command: for r in 336b7e80d9c1 dbe793f699a3 a7f0f16cf620 c0744c779f4d 8674146 c2feef5; do printf '%-14s blob %s  sha256 %s\n' $r $(git rev-parse $r:crates/nokitty-assess/src/report.rs | cut -c1-16) $(git show $r:crates/nokitty-assess/src/report.rs | sha256sum | cut -c1-24); done
+   (report.rs at each revision: blob id (16 hex digits) and sha256 (24 hex digits))
+336b7e80d9c1   blob d983ac64f0c8359b  sha256 2d5143a24eb1e818e35b2b25
+dbe793f699a3   blob 5cc16570dcd16e47  sha256 6805f9df5129c494f9be9b82
+a7f0f16cf620   blob 5cc16570dcd16e47  sha256 6805f9df5129c494f9be9b82
+c0744c779f4d   blob d983ac64f0c8359b  sha256 2d5143a24eb1e818e35b2b25
+8674146        blob d983ac64f0c8359b  sha256 2d5143a24eb1e818e35b2b25
+c2feef5        blob 5cc16570dcd16e47  sha256 6805f9df5129c494f9be9b82
+exit status: 0
+
+-- command: for r in 336b7e80d9c1 dbe793f699a3 a7f0f16cf620; do git diff --quiet $r c2feef5 -- crates/nokitty-assess/src/report.rs; echo "report.rs at c2feef5 vs $r: diff exit $? (0 = byte-identical)"; done
+report.rs at c2feef5 vs 336b7e80d9c1: diff exit 1 (0 = byte-identical)
+report.rs at c2feef5 vs dbe793f699a3: diff exit 0 (0 = byte-identical)
+report.rs at c2feef5 vs a7f0f16cf620: diff exit 0 (0 = byte-identical)
+exit status: 0
+
+-- command: git merge-tree --write-tree --name-only c0744c779f4d dbe793f699a3
+   (the previous head with PR #20's new head: the old copy conflicts)
+1a3b0146b86c053b1ac839f9e57d2fdb7161b8e5d89839770713f354ea341c0c
+crates/nokitty-assess/src/report.rs
+
+Auto-merging ACCEPTANCE.md
+Auto-merging crates/nokitty-assess/src/report.rs
+CONFLICT (content): Merge conflict in crates/nokitty-assess/src/report.rs
+Auto-merging scripts/mandatory-tests.txt
+exit status: 1
+
+-- command: git merge-tree --write-tree --name-only c2feef5 a7f0f16cf6200837712af649e5b2c211b4470fde1efc2680e4cb3e1747838f29
+   (the code commit with PR #20's current head: clean)
+8e3d82a6823c0bdc7483b002059a70458ebd19f120f21f46bb2c5754dc088917
+exit status: 0
+
+-- command: git diff --stat 336b7e80d9c1 dbe793f699a3 | cut -c1-160
+   (what PR #20 changed in its commit dbe793f)
+ CHANGELOG.md                           |  10 ++-
+ crates/nokitty-assess/src/report.rs    | 158 +++++++++++++++++++++++++++++----
+ crates/nokitty-assess/tests/assess.rs  | 128 ++++++++++++++++++++++++++
+ crates/nokitty-cli/tests/assess_cli.rs |  64 +++++++++++++
+ docs/development/ASSESSMENT.md         |   2 +-
+ 5 files changed, 343 insertions(+), 19 deletions(-)
+exit status: 0
+
+-- command: for r in c0744c779f4d c2feef5; do printf '%s: %s unit tests in report.rs\n' $r $(git show $r:crates/nokitty-assess/src/report.rs | grep -c '#\[test\]'); done
+c0744c779f4d: 3 unit tests in report.rs
+c2feef5: 6 unit tests in report.rs
+exit status: 0
+
+-- command: cargo test -p nokitty-assess --locked --lib -- --list 2>/dev/null | grep -E ': test$' | sed 's/: test$//' | grep report
+   (the report unit tests at c2feef5 (OPENSSL_DIR is not needed for this crate))
+report::tests::json_escapes_del_c1_and_bidirectional_controls
+report::tests::json_escaping
+report::tests::text_and_json_write_the_invisible_format_characters_as_escapes
+report::tests::text_escaping_can_be_undone_so_two_names_never_print_alike
+report::tests::text_writes_a_backslash_as_two_so_that_an_escape_cannot_be_forged
+report::tests::text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone
+exit status: 0
+
+-- command: git diff c0744c779f4d c2feef5 --stat -- crates | cut -c1-160
+   (what the code commit changed)
+ crates/nokitty-assess/src/report.rs            | 158 +++++++++-
+ crates/nokitty-cli/tests/plain_output.rs       |  17 +-
+ crates/nokitty-core/tests/math_differential.rs | 313 +++++++++++++++++++
+ crates/nokitty-core/tests/policy_properties.rs | 397 +++++++++++++++++++++++++
+ 4 files changed, 863 insertions(+), 22 deletions(-)
+exit status: 0
+
+====================================================================================================
+4. Negative control for the extended hostile-name list
+script: appendix C; output below is the file the script wrote, unedited
+====================================================================================================
+-- file: negctl-output.txt
+date (UTC): 2026-12-10T23:39:20Z
+clone HEAD: 8674146787537bb38a801e81c70f6d2e59604ddb31e1f41980192d7b9a78c747
+plain_output.rs sha256: 870b6679142a1c022c9e7b6ce5f7bafb57d185af1059e29e5f78d85d8ea8c30e
+
+=== variant A: report.rs of PR 20 head dbe793f (the writer adopted on this branch)
+report.rs sha256: 6805f9df5129c494f9be9b829a8f857372841ba5b03e53ed95379f8cffc08a09
+test an_unknown_argument_names_the_remedy ... ok
+test a_failure_prints_nothing_on_stdout_and_a_success_nothing_on_stderr ... ok
+test assess_fixture_reports_are_plain_text ... ok
+test help_and_version_are_plain_text_on_stdout_only ... ok
+test control_characters_in_arguments_cannot_reach_the_terminal ... ok
+test assess_json_escapes_control_and_display_altering_characters ... ok
+test invalid_utf8_arguments_cannot_panic_or_reach_the_terminal ... ok
+test provider_dependent_commands_are_plain_text ... ok
+test static_tables_are_plain_text_and_need_no_provider ... ok
+test the_checker_detects_what_it_is_meant_to_detect ... ok
+test usage_errors_are_plain_text_and_start_with_error ... ok
+test a_hostile_file_name_cannot_reach_the_terminal_through_assess ... ok
+test hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+exit status of the cargo test pipeline (first command): 0
+
+=== variant B: report.rs of PR 20 head 336b7e8 (the writer this branch carried until now)
+report.rs sha256: 2d5143a24eb1e818e35b2b25ea64e76ba12600bd5adcd9a03e4718a45d66ea3d
+test an_unknown_argument_names_the_remedy ... ok
+test a_failure_prints_nothing_on_stdout_and_a_success_nothing_on_stderr ... ok
+test assess_fixture_reports_are_plain_text ... ok
+test help_and_version_are_plain_text_on_stdout_only ... ok
+test control_characters_in_arguments_cannot_reach_the_terminal ... ok
+test invalid_utf8_arguments_cannot_panic_or_reach_the_terminal ... ok
+test provider_dependent_commands_are_plain_text ... ok
+test static_tables_are_plain_text_and_need_no_provider ... ok
+test the_checker_detects_what_it_is_meant_to_detect ... ok
+test usage_errors_are_plain_text_and_start_with_error ... ok
+test assess_json_escapes_control_and_display_altering_characters ... FAILED
+test a_hostile_file_name_cannot_reach_the_terminal_through_assess ... FAILED
+test hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess ... FAILED
+thread 'assess_json_escapes_control_and_display_altering_characters' (3938) panicked at crates/nokitty-cli/tests/plain_output.rs:116:9:
+assess json "zero\u{200b}\u{200c}\u{200d}\u{2060}width\u{feff}" stdout: ["display-altering U+200B at byte 160", "display-altering U+200C at byte 163", "display-altering U+200D at byte 166", "display-altering U+2060 at byte 169", "display-altering U+FEFF at byte 177", "display-altering U+200B at byte
+thread 'a_hostile_file_name_cannot_reach_the_terminal_through_assess' (3930) panicked at crates/nokitty-cli/tests/plain_output.rs:116:9:
+assess cert "zero\u{200b}\u{200c}\u{200d}\u{2060}width\u{feff}" stdout: ["display-altering U+200B at byte 196", "display-altering U+200C at byte 199", "display-altering U+200D at byte 202", "display-altering U+2060 at byte 205", "display-altering U+FEFF at byte 213", "display-altering U+200B at byte
+thread 'hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess' (3971) panicked at crates/nokitty-cli/tests/plain_output.rs:116:9:
+assess cert label "zero\u{200b}\u{200c}\u{200d}\u{2060}width\u{feff}" stdout: ["display-altering U+200B at byte 414", "display-altering U+200C at byte 417", "display-altering U+200D at byte 420", "display-altering U+2060 at byte 423", "display-altering U+FEFF at byte 431"]
+test result: FAILED. 10 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+error: test failed, to rerun pass `-p nokitty-cli --test plain_output`
+exit status of the cargo test pipeline (first command): 101
+
+date (UTC) end: 2026-12-10T23:39:24Z
+
+====================================================================================================
+5. Local battery at c2feef5
+OPENSSL_DIR=$HOME/nokitty-prefix/openssl-3.5.10; LD_LIBRARY_PATH and PATH extended; tree clean (git diff --quiet HEAD) before each run
+====================================================================================================
+-- file: env.txt (environment)
+revision: c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99
+tree clean: yes
+rustc: rustc 1.97.0 (2d8144b78 2026-07-07)
+cargo: cargo 1.97.0 (c980f4866 2026-06-30)
+openssl: OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+
+-- cargo fmt --all -- --check
+exit 0
+
+-- cargo clippy --workspace --all-targets --locked -- -D warnings (last lines)
+    Checking nokitty-core v0.1.0 (/home/user/NoKitty/crates/nokitty-core)
+    Checking nokitty-cli v0.1.0 (/home/user/NoKitty/crates/nokitty-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.61s
+exit 0
+
+-- cargo test --workspace --locked --no-fail-fast -- --include-ignored
+result lines: 51; passed 436; failed 0; ignored 0; exit 0
+Binaries and results (the 'Running' line and the 'test result' line that follows it):
+  Running unittests src/lib.rs (target/debug/deps/nokitty-c48f747004955104)  =>  test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running tests/acvp.rs (target/debug/deps/acvp-ae4068773dbd2e85)  =>  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+  Running tests/acvp_runtime.rs (target/debug/deps/acvp_runtime-c600c6e22e101558)  =>  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+  Running tests/concurrency.rs (target/debug/deps/concurrency-f139fb1fe7bcc9e3)  =>  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+  Running tests/kat_internal.rs (target/debug/deps/kat_internal-56dfd0e5383c467a)  =>  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+  Running tests/negative.rs (target/debug/deps/negative-8e8fa09dc32bd839)  =>  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+  Running tests/openssl_e2e.rs (target/debug/deps/openssl_e2e-f2aa775e18717b39)  =>  test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+  Running unittests src/lib.rs (target/debug/deps/nokitty_amath-15dc8db67faf353c)  =>  test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+  Running tests/aead_limits_budget.rs (target/debug/deps/aead_limits_budget-054b9eff118f21d7)  =>  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  Running tests/cas_protocols.rs (target/debug/deps/cas_protocols-a11d9b9cdb56cd99)  =>  test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+  Running tests/collision_bounds.rs (target/debug/deps/collision_bounds-90a77edef802e842)  =>  test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+  Running tests/collision_reference.rs (target/debug/deps/collision_reference-97b3a80f2472bd03)  =>  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+  Running tests/isolation.rs (target/debug/deps/isolation-bd23a5cc3fe00fb5)  =>  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running tests/lifecycle_model.rs (target/debug/deps/lifecycle_model-28e5e12ec4ee2cc7)  =>  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+  Running tests/recovery_reliability.rs (target/debug/deps/recovery_reliability-dfbdf1b7756809d6)  =>  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running unittests src/lib.rs (target/debug/deps/nokitty_assess-92b5aaa0f465bc2e)  =>  test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+  Running tests/accuracy.rs (target/debug/deps/accuracy-a623746c6d7259af)  =>  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running tests/assess.rs (target/debug/deps/assess-f3b8c4540a05fa23)  =>  test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+  Running tests/common.rs (target/debug/deps/common-fd29f448089eb79a)  =>  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running unittests src/lib.rs (target/debug/deps/nokitty_cli-cad0f72a01727516)  =>  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running unittests src/main.rs (target/debug/deps/nokitty-52d6a490f5b2d602)  =>  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running tests/assess_cli.rs (target/debug/deps/assess_cli-111b3e9cc06afd64)  =>  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running tests/cli.rs (target/debug/deps/cli-25ac88dc65f2b893)  =>  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  Running tests/exit_codes.rs (target/debug/deps/exit_codes-b85d27661e86a649)  =>  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+  Running tests/interop.rs (target/debug/deps/interop-d4b318e76e8c557b)  =>  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+  Running tests/plain_output.rs (target/debug/deps/plain_output-b663866d4f65e4a8)  =>  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+  Running tests/release_features.rs (target/debug/deps/release_features-80673384dccd7316)  =>  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+  Running tests/sovereignty.rs (target/debug/deps/sovereignty-814f9160baa26c76)  =>  test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+  Running unittests src/lib.rs (target/debug/deps/nokitty_core-ce2aac79b911d207)  =>  test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+  Running tests/dependency_policy.rs (target/debug/deps/dependency_policy-83a024bbc018ea72)  =>  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running tests/invariants.rs (target/debug/deps/invariants-2b4eeb5efa9e9ecf)  =>  test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running tests/math_differential.rs (target/debug/deps/math_differential-40e0acc0bf3b9093)  =>  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.85s
+  Running tests/mutation_kills.rs (target/debug/deps/mutation_kills-08fd8a3732b50752)  =>  test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  Running tests/policy_properties.rs (target/debug/deps/policy_properties-a95765d520d3c2a4)  =>  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+  Running tests/refmodel_port.rs (target/debug/deps/refmodel_port-db41cdc3ae64cbb0)  =>  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running tests/secret_zeroize.rs (target/debug/deps/secret_zeroize-621ccf463942f8ed)  =>  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running unittests src/lib.rs (target/debug/deps/nokitty_openssl-014c7d4af35a0853)  =>  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+  Running tests/der_interop.rs (target/debug/deps/der_interop-d6bcf2846d8f19ee)  =>  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+  Running tests/fork_safety.rs (target/debug/deps/fork_safety-09dc07e28431b3b1)  =>  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  Running tests/provider.rs (target/debug/deps/provider-28a8bdcc632d00a9)  =>  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+  Running unittests src/lib.rs (target/debug/deps/nokitty_properties-72b2fcb4c12eee11)  =>  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Running tests/exhaustive_reencode.rs (target/debug/deps/exhaustive_reencode-b08f9ad234a5dedb)  =>  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.88s
+  Running tests/properties.rs (target/debug/deps/properties-583664fc19a87539)  =>  test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+  Doc-tests nokitty  =>  test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Doc-tests nokitty_amath  =>  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Doc-tests nokitty_assess  =>  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Doc-tests nokitty_cli  =>  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Doc-tests nokitty_core  =>  test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+  Doc-tests nokitty_openssl  =>  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  Doc-tests nokitty_properties  =>  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+-- bash scripts/verify.sh (steps, then the last 12 lines)
+test result lines inside verify.sh: 60; passed 423; failed 0; ignored 66
+==> git diff --check
+==> cargo fmt --all -- --check
+==> cargo check --workspace --all-targets --locked
+==> cargo clippy --workspace --all-targets --locked -- -D warnings
+==> cargo test --workspace --locked
+==> cargo doc --workspace --no-deps --locked
+==> cargo run --locked -q -p nokitty-cli -- --help
+==> cargo run --locked -q -p nokitty-cli -- --version
+==> bash scripts/check-evidence.sh
+==> validator unit tests (Python 3.13.18)
+==> rule controls: removing any one validator rule must fail a unit test
+==> validator on the repository
+==> negative control: a renamed cited test must be rejected
+==> bash research/recovery-model/tools/reproduce.sh
+==> environment
+==> build (locked, offline)
+==> tests: unit, known answers, differential against the oracle, negative, command line
+==> differential run statistics (prints the models checked)
+==> lints and formatting
+==> scenario reports are byte-identical to the committed reports
+==> independent Python cross-check, including the live binary
+==> negative control: the cross-check must reject a tampered report
+==> bash scripts/verify-offline.sh
+==> Environment
+==> Phase 0: detector controls (each detector must fire on a known-positive input)
+==> Reference workflow, normal environment (baseline transcript)
+==> Phase 1: network-class system calls (strace -f -e trace=%network, every step)
+==> Phase 2: program launch and file access (strace -f -e trace=execve,%file, every step)
+==> Phase 3: offline equivalence (empty network namespace)
+==> Phase 4: hidden state (empty HOME and XDG directories, dead proxies)
+==> Phase 5: offline build (cold build from the local registry cache, empty network namespace)
+==> Summary
+==> bash scripts/check-docs.sh
+==> bash scripts/check-vector-provenance.sh
+==> python3 verification/nokitty-amath/tools/collision_reference.py --check
+==> cargo deny --locked check advisories bans licenses sources
+...
+   │
+42 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+advisories ok, bans ok, licenses ok, sources ok
+
+NOTE: tests marked #[ignore] need OpenSSL 3.5.x or 4.0/4.1 and were NOT run here.
+      Run them with: OPENSSL_DIR=<prefix> LD_LIBRARY_PATH=<prefix>/lib \
+      cargo test --workspace --locked -- --include-ignored
+
+verify.sh: all executed steps passed
+exit status: 0
+
+-- verify.sh: the validator, the recovery model and the offline phases, as printed
+==> validator on the repository
+case     claim type               status      review       evidence outstanding unresolved
+AC-001   decision-logic           SUPPORTED   outstanding        11           1          2
+AC-002   negative-behavior        SUPPORTED   outstanding         6           0          2
+AC-003   negative-behavior        SUPPORTED   outstanding        16           0          3
+AC-004   negative-behavior        SUPPORTED   outstanding        13           0          2
+AC-005   negative-behavior        SUPPORTED   outstanding         7           0          3
+AC-006   robustness               INCOMPLETE  outstanding         8           1          3
+note: AC-006: claim type 'robustness' requires counted evidence of kind fuzz; none present
+check_evidence: 6 assurance case(s) and 30 NK-LONG requirement(s) consistent
+...
+==> Summary
+  0 detector controls          PASS     all 5 detectors fire on known-positive input
+  1 network syscalls           PASS     0 network-class system calls across 26 steps; behaviour identical to the untraced run
+  2 launch and file access     PASS     1 execve per step; 0 denied paths; 0 paths outside the reviewed set
+  3 offline equivalence        PASS     26 steps identical (exit status, stdout digest, stderr digest, artifact sizes) with only 'lo' present
+  4 hidden state               PASS     0 files created outside the explicit outputs; behaviour unchanged by HOME, XDG and proxy variables
+  5 offline build              PASS     cold release build of the CLI succeeded with only 'lo' present; the built binary runs
+
+verify-offline.sh: all 6 phases passed
+...
+reproduce.sh line: reproduce.sh: all steps passed
+
+-- bash scripts/mutation-sovereignty.sh (whole output)
+-- file: mutation-sovereignty.txt
+revision: c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99
+tree clean: yes
+started: 2026-12-10T23:44:36Z
+==> Unmutated copy (control): every detector must pass
+  control: no static test fails and no runtime phase fails
+
+==> M1 net-connect: the binary opens a TCP connection to the loopback discard port
+  DETECTED  M1-net-connect         static  sovereignty: product_sources_contain_no_network_process_or_resolver_api
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M1-net-connect         static  sovereignty: the_cli_binary_imports_no_socket_or_resolver_entry_points
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M1-net-connect         runtime phase 1 (network system calls): -> FAIL: network-class system calls in: assess-cert-clean assess-cert-json assess-cert-weak assess-keyfile-060
+
+==> M2 spawn-child: the binary launches another program
+  DETECTED  M2-spawn-child         static  sovereignty: product_sources_contain_no_network_process_or_resolver_api
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M2-spawn-child         runtime phase 2 (program launch): FAIL: step assess-cert-clean made 2 execve calls (expected exactly 1: the binary itself)
+
+==> M3 read-resolver-config: the binary reads /etc/resolv.conf
+  GAP       M3-read-resolv-conf    static  sovereignty passes (documented limit of the static layer)
+  DETECTED  M3-read-resolv-conf    runtime phase 2 (denied path): FAIL: step assess-cert-clean accessed a denied path: /etc/resolv.conf
+
+==> M4 hidden-state: the binary writes an identifier file under HOME
+  GAP       M4-hidden-state        static  sovereignty passes (documented limit of the static layer)
+  DETECTED  M4-hidden-state        runtime phase 4 (hidden state): FAIL: files created under the empty HOME:
+
+==> M5 raw-syscall: the binary opens a socket through syscall(2), bypassing the import-table and token checks
+  DETECTED  M5-raw-syscall         static  sovereignty: unsafe_code_is_confined_to_the_owned_ffi_module
+            all failing tests in sovereignty: [unsafe_code_is_confined_to_the_owned_ffi_module]
+  DETECTED  M5-raw-syscall         runtime phase 1 (network system calls): -> FAIL: network-class system calls in: assess-cert-clean assess-cert-json assess-cert-weak assess-keyfile-060
+
+==> M6 ansi-output: help text starts with a colour escape
+  DETECTED  M6-ansi-output         static  plain_output: help_and_version_are_plain_text_on_stdout_only
+            all failing tests in plain_output: [help_and_version_are_plain_text_on_stdout_only]
+
+==> M7 non-ascii-output: help text contains a non-ASCII character
+  DETECTED  M7-non-ascii-output    static  plain_output: help_and_version_are_plain_text_on_stdout_only
+            all failing tests in plain_output: [help_and_version_are_plain_text_on_stdout_only]
+
+==> M8 ffi-network-symbol: the provider crate source references an OpenSSL network BIO
+  DETECTED  M8-ffi-network-symbol  static  sovereignty: the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families
+            all failing tests in sovereignty: [the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families product_sources_contain_no_network_process_or_resolver_api]
+
+==> M9 lock-network-crate: a network crate appears in the resolved dependency set
+  DETECTED  M9-lock-network-crate  static  sovereignty: the_resolved_dependency_universe_is_exactly_the_reviewed_set
+  DETECTED  M9-lock-network-crate  static  sovereignty: no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository
+
+==> M10 assess-writes: the read-only assessment crate writes a file
+  DETECTED  M10-assess-writes      static  sovereignty: the_assessment_crate_contains_no_write_capable_filesystem_or_process_api
+            all failing tests in sovereignty: [the_assessment_crate_contains_no_write_capable_filesystem_or_process_api]
+  DETECTED  M10-assess-writes      runtime phase 2 (launch and file access): FAIL: step assess-cert-clean attempted to modify the filesystem:
+
+==> M11 assess-opens-keyfile: the key-file check opens the file it must only stat
+  GAP       M11-assess-opens-keyfile static  sovereignty passes (documented limit of the static layer)
+  DETECTED  M11-assess-opens-keyfile runtime phase 2 (launch and file access): FAIL: step assess-keyfile-0600 opened the key file /tmp/tmp.IdQehDbXqU/file/work/kf/key-0600.key (it must be e
+
+==> M12 assess-net-connect: the assessment crate opens a TCP connection (a crate the first source-scan list skipped)
+  DETECTED  M12-assess-net-connect static  sovereignty: product_sources_contain_no_network_process_or_resolver_api
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M12-assess-net-connect static  sovereignty: the_cli_binary_imports_no_socket_or_resolver_entry_points
+            all failing tests in sovereignty: [the_cli_binary_imports_no_socket_or_resolver_entry_points product_sources_contain_no_network_process_or_resolver_api]
+  DETECTED  M12-assess-net-connect runtime phase 1 (network system calls): -> FAIL: network-class system calls in: assess-cert-clean assess-cert-json assess-cert-weak assess-keyfile-060
+
+==> M13 assess-unescaped-path: the text report prints file names without escaping
+  DETECTED  M13-assess-unescaped-path static  plain_output: a_hostile_file_name_cannot_reach_the_terminal_through_assess
+            all failing tests in plain_output: [a_hostile_file_name_cannot_reach_the_terminal_through_assess]
+
+==> M14 assess-unescaped-label: evidence values (PEM labels read from the input) are printed without escaping
+  DETECTED  M14-assess-unescaped-label static  plain_output: hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess
+            all failing tests in plain_output: [hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess]
+
+==> M15 assess-json-c1: the JSON report escapes only the C0 controls and the two separators (the original behaviour)
+  DETECTED  M15-assess-json-c1     static  plain_output: assess_json_escapes_control_and_display_altering_characters
+            all failing tests in plain_output: [assess_json_escapes_control_and_display_altering_characters]
+
+==> M16 lock-network-crate-in-a-research-lock: a network crate is locked in a standalone workspace that the first version of the scan did not name
+  DETECTED  M16-research-lock      static  sovereignty: no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository
+
+mutation-sovereignty.sh: every expected detection occurred
+exit status: 0
+finished: 2026-12-10T23:45:27Z
+
+-- python3 -B -I scripts/mutation-sovereignty-scanner.py (last lines)
+revision: c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99
+tree clean before: yes
+started: 2026-12-10T23:45:43Z
+baseline: the unmutated tests pass
+killed         S1  any predicate containing the word test counts as test-only
+killed         S2  all(..) needs every conjunct to be test-only
+killed         S3  any(..) needs only one test-only alternative
+killed         S4  string literals are not recognized
+killed         S5  line comments are not recognized
+killed         S6  character literals are not recognized
+killed         S7  newlines are dropped, so line numbers move
+killed         S8  any item after the attribute is treated as a module
+killed         S9  a brace on a later part of a `mod x;` line is accepted
+killed         S10 no attribute is ever test-only
+killed         S11 every cfg attribute is test-only
+killed         S12 a closing brace does not lower the depth
+killed         S13 raw strings are not recognized
+killed         S14 block comments do not nest
+killed         S15 a workspace member is left out of the scanned set
+killed         S16 a registry package is counted as built from this repository
+16 of 16 mutants killed
+exit status: 0
+finished: 2026-12-10T23:45:51Z
+tree clean after: yes
+
+-- strace of the lock-walk tests: Cargo.lock files opened
+command: (cd crates/nokitty-cli && strace -f -e trace=openat -o <file> <sovereignty test binary of c2feef5> the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository)
+/home/user/NoKitty/crates/nokitty-cli/../../Cargo.lock
+/home/user/NoKitty/crates/nokitty-cli/../../crates/nokitty-oqs/Cargo.lock
+/home/user/NoKitty/crates/nokitty-cli/../../fuzz/Cargo.lock
+/home/user/NoKitty/crates/nokitty-cli/../../reference-models/nokitty-mathref/Cargo.lock
+/home/user/NoKitty/crates/nokitty-cli/../../reference-models/nokitty-refmodel/Cargo.lock
+/home/user/NoKitty/crates/nokitty-cli/../../research/provider-probes/Cargo.lock
+/home/user/NoKitty/crates/nokitty-cli/../../research/recovery-model/Cargo.lock
+/home/user/NoKitty/crates/nokitty-cli/../../verification/nokitty-bench/Cargo.lock
+/home/user/NoKitty/crates/nokitty-cli/../../verification/nokitty-kani-math/Cargo.lock
+/home/user/NoKitty/crates/nokitty-cli/../../verification/nokitty-kani/Cargo.lock
+/tmp/nokitty-lock-walk-12522/a/Cargo.lock
+/tmp/nokitty-lock-walk-12522/b/target/Cargo.lock
+/tmp/nokitty-lock-walk-12522/c/target/Cargo.lock
+/tmp/nokitty-lock-walk-12522/d/.git/Cargo.lock
+/tmp/nokitty-lock-walk-12522/e/Cargo.lock
+distinct Cargo.lock paths opened under the repository: 10 (the paths under /tmp/nokitty-lock-walk-* are the walk's own fixture tree)
+
+====================================================================================================
+6. Textual conflicts, pairwise (git merge-tree --write-tree --name-only), at c2feef5
+script: appendix B
+====================================================================================================
+date (UTC): 2026-12-10T23:53:00Z
+git: git version 2.43.0
+head mine = c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99
+head main = 43acbeb7bfa2126bcea83ccdc8efa358611d44759c5fd142298d42b6a848f619
+head p20 = a7f0f16cf6200837712af649e5b2c211b4470fde1efc2680e4cb3e1747838f29
+head p22 = d912bc5d16682c6afdddfd70f1828cf196fc9bd32b1a6512a990b781efac7f09
+head p23 = 56c8f3fa839c4b793fbaab5241fae1d6710b47f2823615c8fc0b3df753899cf4
+
+mine       with main       exit=0 conflicted paths: none
+mine       with p20        exit=0 conflicted paths: none
+mine       with p22        exit=1 conflicted paths: ACCEPTANCE.md
+mine       with p23        exit=0 conflicted paths: none
+main       with p20        exit=0 conflicted paths: none
+main       with p22        exit=1 conflicted paths: ACCEPTANCE.md
+main       with p23        exit=0 conflicted paths: none
+p20        with p22        exit=0 conflicted paths: none
+p20        with p23        exit=0 conflicted paths: none
+p22        with p23        exit=0 conflicted paths: none
+exit status: 0
+
+====================================================================================================
+7. Merged-tree trials (scratch clone of c2feef5, merged with the heads named)
+script: appendix A; each trial ran `cargo test --workspace --locked --no-fail-fast -- --include-ignored`, then `bash scripts/verify.sh`
+====================================================================================================
+Summary produced by appendix D from the raw files:
+n20c: merge exits [0]; unresolved=no; resolved: none
+     tests exit 0: 474 passed, 0 failed, 0 ignored in 54 result lines
+     verify.sh exit 0; 'all executed steps passed' lines: 1; unconditional NOTE lines: 1
+n22c: merge exits [1]; unresolved=no; resolved: ACCEPTANCE.md (1 hunk);
+     tests exit 0: 439 passed, 0 failed, 0 ignored in 51 result lines
+     verify.sh exit 0; 'all executed steps passed' lines: 1; unconditional NOTE lines: 1
+n23c: merge exits [0]; unresolved=no; resolved: none
+     tests exit 0: 436 passed, 0 failed, 0 ignored in 51 result lines
+     verify.sh exit 0; 'all executed steps passed' lines: 1; unconditional NOTE lines: 1
+n4c: merge exits [0,1,0]; unresolved=no; resolved: ACCEPTANCE.md (1 hunk);
+     tests exit 0: 477 passed, 0 failed, 0 ignored in 54 result lines
+     verify.sh exit 0; 'all executed steps passed' lines: 1; unconditional NOTE lines: 1
+
+-- trial n20c: this branch with #20 a7f0f16: merge log (unedited)
+== this branch merged with: a7f0f16cf6200837712af649e5b2c211b4470fde1efc2680e4cb3e1747838f29 ==
+this branch:   c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99
+git:           git version 2.43.0
+rustc:         rustc 1.97.0 (2d8144b78 2026-07-07)
+cargo:         cargo 1.97.0 (c980f4866 2026-06-30)
+python3:       Python 3.13.18
+OPENSSL_DIR:   /root/nokitty-prefix/openssl-3.5.10 (OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026))
+-- merge 1: other head a7f0f16cf6200837712af649e5b2c211b4470fde1efc2680e4cb3e1747838f29   (a7f0f16cf6200837712af649e5b2c211b4470fde1efc2680e4cb3e1747838f29)
+-- git merge --no-commit --no-ff other1
+Auto-merging ACCEPTANCE.md
+Auto-merging scripts/mandatory-tests.txt
+Automatic merge went well; stopped before committing as requested
+merge exit: 0
+-- unmerged paths
+-- remaining unmerged paths
+scratch merge commit: 6b4df0689d14ad664b522cb13ecd470b87ccaeefff27d85ec00fd92081d8a539
+-- trial n20c: tests: result lines 54; passed 474; failed 0; ignored 0; started: 2026-12-10T23:44:42Z / exit status: 0 / finished: 2026-12-10T23:45:11Z
+-- trial n20c: verify.sh: last 6 lines
+      Run them with: OPENSSL_DIR=<prefix> LD_LIBRARY_PATH=<prefix>/lib \
+      cargo test --workspace --locked -- --include-ignored
+
+verify.sh: all executed steps passed
+exit status: 0
+finished: 2026-12-10T23:46:13Z
+
+-- trial n22c: this branch with #22 d912bc5: merge log (unedited)
+== this branch merged with: d912bc5d16682c6afdddfd70f1828cf196fc9bd32b1a6512a990b781efac7f09 ==
+this branch:   c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99
+git:           git version 2.43.0
+rustc:         rustc 1.97.0 (2d8144b78 2026-07-07)
+cargo:         cargo 1.97.0 (c980f4866 2026-06-30)
+python3:       Python 3.13.18
+OPENSSL_DIR:   /root/nokitty-prefix/openssl-3.5.10 (OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026))
+-- merge 1: other head d912bc5d16682c6afdddfd70f1828cf196fc9bd32b1a6512a990b781efac7f09   (d912bc5d16682c6afdddfd70f1828cf196fc9bd32b1a6512a990b781efac7f09)
+-- git merge --no-commit --no-ff other1
+Auto-merging ACCEPTANCE.md
+CONFLICT (content): Merge conflict in ACCEPTANCE.md
+Auto-merging scripts/mandatory-tests.txt
+Automatic merge failed; fix conflicts and then commit the result.
+merge exit: 1
+-- unmerged paths
+ACCEPTANCE.md
+-- resolving ACCEPTANCE.md by keeping the lines of both sides (git merge-file --union); conflicting hunks: 1
+-- remaining unmerged paths
+scratch merge commit: fbbaa23e07fdfafd065f0ce01558b62408a2e738c72c874000af721a6c0bba11
+-- trial n22c: tests: result lines 51; passed 439; failed 0; ignored 0; started: 2026-12-10T23:46:14Z / exit status: 0 / finished: 2026-12-10T23:46:39Z
+-- trial n22c: verify.sh: last 6 lines
+      Run them with: OPENSSL_DIR=<prefix> LD_LIBRARY_PATH=<prefix>/lib \
+      cargo test --workspace --locked -- --include-ignored
+
+verify.sh: all executed steps passed
+exit status: 0
+finished: 2026-12-10T23:47:37Z
+
+-- trial n23c: this branch with #23 56c8f3f: merge log (unedited)
+== this branch merged with: 56c8f3fa839c4b793fbaab5241fae1d6710b47f2823615c8fc0b3df753899cf4 ==
+this branch:   c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99
+git:           git version 2.43.0
+rustc:         rustc 1.97.0 (2d8144b78 2026-07-07)
+cargo:         cargo 1.97.0 (c980f4866 2026-06-30)
+python3:       Python 3.13.18
+OPENSSL_DIR:   /root/nokitty-prefix/openssl-3.5.10 (OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026))
+-- merge 1: other head 56c8f3fa839c4b793fbaab5241fae1d6710b47f2823615c8fc0b3df753899cf4   (56c8f3fa839c4b793fbaab5241fae1d6710b47f2823615c8fc0b3df753899cf4)
+-- git merge --no-commit --no-ff other1
+Automatic merge went well; stopped before committing as requested
+merge exit: 0
+-- unmerged paths
+-- remaining unmerged paths
+scratch merge commit: 2b61c2ba9a8416fa327afe582ec088485761042260c95d807ff6de19bf7dce71
+-- trial n23c: tests: result lines 51; passed 436; failed 0; ignored 0; started: 2026-12-10T23:47:38Z / exit status: 0 / finished: 2026-12-10T23:48:03Z
+-- trial n23c: verify.sh: last 6 lines
+      Run them with: OPENSSL_DIR=<prefix> LD_LIBRARY_PATH=<prefix>/lib \
+      cargo test --workspace --locked -- --include-ignored
+
+verify.sh: all executed steps passed
+exit status: 0
+finished: 2026-12-10T23:49:02Z
+
+-- trial n4c: this branch with #20, #22 and #23, in that order: merge log (unedited)
+== this branch merged with: a7f0f16cf6200837712af649e5b2c211b4470fde1efc2680e4cb3e1747838f29 d912bc5d16682c6afdddfd70f1828cf196fc9bd32b1a6512a990b781efac7f09 56c8f3fa839c4b793fbaab5241fae1d6710b47f2823615c8fc0b3df753899cf4 ==
+this branch:   c2feef5d0dd8e929f3ff4c3bb13e8cd3660332d7954480cd87c1eb4cd47f8a99
+git:           git version 2.43.0
+rustc:         rustc 1.97.0 (2d8144b78 2026-07-07)
+cargo:         cargo 1.97.0 (c980f4866 2026-06-30)
+python3:       Python 3.13.18
+OPENSSL_DIR:   /root/nokitty-prefix/openssl-3.5.10 (OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026))
+-- merge 1: other head a7f0f16cf6200837712af649e5b2c211b4470fde1efc2680e4cb3e1747838f29   (a7f0f16cf6200837712af649e5b2c211b4470fde1efc2680e4cb3e1747838f29)
+-- git merge --no-commit --no-ff other1
+Auto-merging ACCEPTANCE.md
+Auto-merging scripts/mandatory-tests.txt
+Automatic merge went well; stopped before committing as requested
+merge exit: 0
+-- unmerged paths
+-- remaining unmerged paths
+scratch merge commit: aa0c9f1f1d9f34d7343e5b44a87190cf21fb6e028e0797e6b4757289b02861b4
+-- merge 2: other head d912bc5d16682c6afdddfd70f1828cf196fc9bd32b1a6512a990b781efac7f09   (d912bc5d16682c6afdddfd70f1828cf196fc9bd32b1a6512a990b781efac7f09)
+-- git merge --no-commit --no-ff other2
+Auto-merging ACCEPTANCE.md
+CONFLICT (content): Merge conflict in ACCEPTANCE.md
+Auto-merging CHANGELOG.md
+Auto-merging crates/nokitty-cli/src/lib.rs
+Auto-merging docs/development/ASSESSMENT.md
+Auto-merging scripts/mandatory-tests.txt
+Automatic merge failed; fix conflicts and then commit the result.
+merge exit: 1
+-- unmerged paths
+ACCEPTANCE.md
+-- resolving ACCEPTANCE.md by keeping the lines of both sides (git merge-file --union); conflicting hunks: 1
+-- remaining unmerged paths
+scratch merge commit: 01fe66d4927ec155f331a42f03ce7f51d68abe5cb89cd064430c2207d7be13e6
+-- merge 3: other head 56c8f3fa839c4b793fbaab5241fae1d6710b47f2823615c8fc0b3df753899cf4   (56c8f3fa839c4b793fbaab5241fae1d6710b47f2823615c8fc0b3df753899cf4)
+-- git merge --no-commit --no-ff other3
+Automatic merge went well; stopped before committing as requested
+merge exit: 0
+-- unmerged paths
+-- remaining unmerged paths
+scratch merge commit: 6d5e849a452687a0cc2629bfac0ff69a4afedca874f3865dfbac09f270edb1b8
+-- trial n4c: tests: result lines 54; passed 477; failed 0; ignored 0; started: 2026-12-10T23:49:03Z / exit status: 0 / finished: 2026-12-10T23:49:30Z
+-- trial n4c: verify.sh: last 6 lines
+      Run them with: OPENSSL_DIR=<prefix> LD_LIBRARY_PATH=<prefix>/lib \
+      cargo test --workspace --locked -- --include-ignored
+
+verify.sh: all executed steps passed
+exit status: 0
+finished: 2026-12-10T23:50:28Z
+
+====================================================================================================
+9. Counts
+sources: sections 3, 5 and 7 of this record, and the two records named below
+====================================================================================================
+436 = 419 + 14 + 3, where the three terms come from three places:
+  419  the sum of the `test result` lines (`--include-ignored`) recorded at dd95532 in docs/development/evidence/post-merge-sync-20261210.txt, section 6
+       (49 result lines, 0 ignored) and, for f8f4600, in the description of pull request 21. `git diff --stat f8f4600 c0744c7` over the code paths
+       (crates scripts tools research fuzz verification reference-models .github Cargo.toml Cargo.lock rust-toolchain.toml deny.toml) is empty, so c0744c7
+       has the code of f8f4600; `git diff --stat dd95532 f8f4600 -- crates` lists one file, crates/nokitty-cli/tests/sovereignty.rs (34 insertions, 6 deletions),
+       and the two totals are equal. The sum at c0744c7 itself was not run in this session; section 3 (`git diff c0744c7 c2feef5 --stat -- crates`) lists the
+       four files that account for the difference between c0744c7 and the revision that was run.
+  14   math_differential 8 + policy_properties 6, the two test files that merging pull request 17 added to crates/nokitty-core (section 5 lists both).
+  3    the unit tests that the new report.rs adds (section 3: 3 `#[test]` attributes in report.rs at c0744c7, 6 at c2feef5; the six names are listed).
+Trial totals minus the 436 of this branch alone: n20c 474 - 436 = 38; n22c 439 - 436 = 3; n23c 436 - 436 = 0; n4c 477 - 436 = 41 = 38 + 3.
+The trial totals are sums of the `test result` lines by appendix D; the added tests were not enumerated by name.
+
+====================================================================================================
+Appendix A. The trial runner (run-mix5.sh), unedited
+====================================================================================================
+-- file: run-mix5.sh
+#!/usr/bin/env bash
+# Merge the committed head of this branch with one or several open PR heads in a scratch clone. Every conflicted file is
+# resolved by one mechanical rule: keep the lines of both sides (git merge-file --union), nothing is resolved by hand; a
+# conflict that has no common ancestor in the index (add/add, modify/delete) stops the trial. Then run the whole workspace
+# test suite and scripts/verify.sh.
+# Usage: run-mix5.sh <name> "<ref> [<ref> ...]" <revision of this branch> <mode>
+# mode plain: tests, then verify.sh.
+# mode pin: tests; then the review tool and the documented update of the dependency-universe pin; then tests and verify.sh.
+# mode pin-tests-only: as pin, without verify.sh.
+set -u
+S=/tmp/claude-0/s/652115636726/scratchpad
+SRC=/home/user/NoKitty
+NAME="${1:?name}"; REFS="${2:?refs}"; MINE="${3:?revision}"; MODE="${4:?mode}"
+OUT="$S/mix5-$NAME"
+dir="$S/mix5-$NAME-tree"
+rm -rf "$dir" "$OUT"; mkdir -p "$OUT"
+export OPENSSL_DIR="$HOME/nokitty-prefix/openssl-3.5.10"
+export LD_LIBRARY_PATH="$HOME/nokitty-prefix/openssl-3.5.10/lib"
+export PATH="$HOME/nokitty-prefix/openssl-3.5.10/bin:$PATH"
+git clone -q --no-hardlinks "$SRC" "$dir" || exit 1
+cd "$dir" || exit 1
+git config user.email scratch@example.invalid
+git config user.name scratch
+git checkout -q -b mix "$MINE" || exit 1
+{
+  echo "== this branch merged with: $REFS =="
+  echo "this branch:   $(git rev-parse HEAD)"
+  echo "git:           $(git --version)"
+  echo "rustc:         $(rustc --version)"
+  echo "cargo:         $(cargo --version)"
+  echo "python3:       $(python3 --version)"
+  echo "OPENSSL_DIR:   $OPENSSL_DIR ($("$OPENSSL_DIR/bin/openssl" version))"
+  n=0
+  for REF in $REFS; do
+    n=$((n + 1))
+    git fetch -q "$SRC" "$REF:refs/heads/other$n" || exit 1
+    echo "-- merge $n: other head $(git rev-parse "other$n")   ($REF)"
+    echo "-- git merge --no-commit --no-ff other$n"
+    git merge --no-commit --no-ff "other$n" 2>&1
+    echo "merge exit: $?"
+    echo "-- unmerged paths"
+    git diff --name-only --diff-filter=U
+    for f in $(git diff --name-only --diff-filter=U); do
+      stages=$(git ls-files -u -- "$f" | awk '{print $3}' | sort -u | tr '\n' ' ')
+      if [ "$stages" != "1 2 3 " ]; then
+        echo "-- UNRESOLVED CONFLICT in $f (index stages present: $stages); stopping"
+        echo "stopped" > "$OUT/unresolved.txt"
+        continue
+      fi
+      git show ":2:$f" > "$S/mix5-ours.tmp"; git show ":1:$f" > "$S/mix5-base.tmp"; git show ":3:$f" > "$S/mix5-theirs.tmp"
+      hunks=$(git merge-file -p "$S/mix5-ours.tmp" "$S/mix5-base.tmp" "$S/mix5-theirs.tmp" 2>/dev/null | grep -c '^<<<<<<< ')
+      echo "-- resolving $f by keeping the lines of both sides (git merge-file --union); conflicting hunks: $hunks"
+      git merge-file -p --union "$S/mix5-ours.tmp" "$S/mix5-base.tmp" "$S/mix5-theirs.tmp" > "$f"
+      git add "$f"
+    done
+    echo "-- remaining unmerged paths"
+    git diff --name-only --diff-filter=U
+    [ -f "$OUT/unresolved.txt" ] && break
+    git commit -q -m "scratch merge ($NAME $n)" && echo "scratch merge commit: $(git rev-parse HEAD)"
+  done
+} > "$OUT/merge.txt" 2>&1
+[ -f "$OUT/unresolved.txt" ] && { echo done > "$OUT/done.txt"; exit 0; }
+run_tests() { # $1 = output file
+  {
+    echo "-- command: cargo test --workspace --locked --no-fail-fast -- --include-ignored"
+    echo "started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    cargo test --workspace --locked --no-fail-fast -- --include-ignored 2>&1
+    echo "exit status: $?"
+    echo "finished: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  } > "$1" 2>&1
+}
+run_verify() { # $1 = output file
+  {
+    echo "-- command: bash scripts/verify.sh"
+    echo "started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    bash scripts/verify.sh 2>&1
+    echo "exit status: $?"
+    echo "finished: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  } > "$1" 2>&1
+}
+case "$MODE" in
+  plain)
+    run_tests "$OUT/tests.txt"
+    run_verify "$OUT/verify.txt" ;;
+  pin|pin-tests-only)
+    run_tests "$OUT/tests.txt"
+    {
+      echo "-- review of the packages the merge adds (full output in review.txt)"
+      { echo "-- command: python3 -B -I tools/review_lock_additions.py"; python3 -B -I tools/review_lock_additions.py; echo "exit status: $?"; } > "$OUT/review.txt" 2>&1
+      tail -1 "$OUT/review.txt"
+      echo "-- merge-time action: add the reviewed packages to REVIEWED_UNIVERSE"
+      python3 -B -I "$S/apply-pin-update.py" "$dir" "$OUT/review.txt"
+      echo "apply exit: $?"
+      git diff --stat
+      git -c user.email=scratch@example.invalid -c user.name=scratch commit -q -am "scratch: update the reviewed dependency universe" && echo "scratch commit: $(git rev-parse HEAD)"
+    } > "$OUT/pin-update.txt" 2>&1
+    run_tests "$OUT/tests-after-pin.txt"
+    [ "$MODE" = pin ] && run_verify "$OUT/verify-after-pin.txt" ;;
+  *) echo "unknown mode $MODE" > "$OUT/unresolved.txt" ;;
+esac
+echo done > "$OUT/done.txt"
+
+====================================================================================================
+Appendix B. The pairwise merge-tree script (matrix-pairs.sh), unedited
+====================================================================================================
+-- file: matrix-pairs.sh
+#!/usr/bin/env bash
+# Pairwise git merge-tree of the heads named on the command line: label=rev ...
+cd /home/user/NoKitty || exit 1
+args=("$@")
+n=${#args[@]}
+echo "date (UTC): $(date -u +%FT%TZ)"
+echo "git: $(git --version)"
+for ((i=0;i<n;i++)); do l=${args[$i]%%=*}; r=${args[$i]#*=}; echo "head $l = $(git rev-parse "$r")"; done
+echo
+for ((i=0;i<n;i++)); do for ((j=i+1;j<n;j++)); do
+  li=${args[$i]%%=*}; ri=${args[$i]#*=}; lj=${args[$j]%%=*}; rj=${args[$j]#*=}
+  out=$(git merge-tree --write-tree --name-only "$ri" "$rj" 2>&1); ec=$?
+  paths=$(printf '%s\n' "$out" | sed -n '2,/^$/p' | grep -v '^$' | tr '\n' ' ')
+  printf '%-10s with %-10s exit=%s conflicted paths: %s\n' "$li" "$lj" "$ec" "${paths:-none}"
+done; done
+
+====================================================================================================
+Appendix C. The negative-control script (run-negctl.sh), unedited
+====================================================================================================
+-- file: run-negctl.sh
+#!/usr/bin/env bash
+# Negative control for the extended HOSTILE_NAMES list: the same tests against two report writers of PR 20.
+set -u
+SP=/tmp/claude-0/s/652115636726/scratchpad
+D=$SP/negctl
+OUT=$SP/negctl-output.txt
+export OPENSSL_DIR="$HOME/nokitty-prefix/openssl-3.5.10" LD_LIBRARY_PATH="$HOME/nokitty-prefix/openssl-3.5.10/lib"
+export PATH="$OPENSSL_DIR/bin:$PATH" CARGO_TARGET_DIR=$SP/negctl-target
+rm -rf "$D" "$OUT" "$SP/negctl-done"
+{
+  echo "date (UTC): $(date -u +%FT%TZ)"
+  git clone -q --no-hardlinks /home/user/NoKitty "$D" && cd "$D" || exit 1
+  echo "clone HEAD: $(git rev-parse HEAD)"
+  cp /home/user/NoKitty/crates/nokitty-cli/tests/plain_output.rs crates/nokitty-cli/tests/plain_output.rs
+  echo "plain_output.rs sha256: $(sha256sum crates/nokitty-cli/tests/plain_output.rs | cut -d' ' -f1)"
+  echo
+  echo "=== variant A: report.rs of PR 20 head dbe793f (the writer adopted on this branch)"
+  git show dbe793f699a3:crates/nokitty-assess/src/report.rs > crates/nokitty-assess/src/report.rs 2>/dev/null \
+    || git -C /home/user/NoKitty show dbe793f699a3:crates/nokitty-assess/src/report.rs > crates/nokitty-assess/src/report.rs
+  echo "report.rs sha256: $(sha256sum crates/nokitty-assess/src/report.rs | cut -d' ' -f1)"
+  cargo test -p nokitty-cli --locked --test plain_output -- --include-ignored 2>&1 | grep -E '^test |test result|panicked|error(\[|:)' | cut -c1-260
+  echo "exit status of the cargo test pipeline (first command): ${PIPESTATUS[0]}"
+  echo
+  echo "=== variant B: report.rs of PR 20 head 336b7e8 (the writer this branch carried until now)"
+  git -C /home/user/NoKitty show 336b7e80d9c1:crates/nokitty-assess/src/report.rs > crates/nokitty-assess/src/report.rs
+  echo "report.rs sha256: $(sha256sum crates/nokitty-assess/src/report.rs | cut -d' ' -f1)"
+  cargo test -p nokitty-cli --locked --test plain_output -- --include-ignored 2>&1 | grep -E '^test |test result|panicked|error(\[|:)|zero' | cut -c1-300
+  echo "exit status of the cargo test pipeline (first command): ${PIPESTATUS[0]}"
+  echo
+  echo "date (UTC) end: $(date -u +%FT%TZ)"
+} > "$OUT" 2>&1
+touch "$SP/negctl-done"
+
+====================================================================================================
+Appendix D. The trial summary script (trial-summary.sh), unedited
+====================================================================================================
+-- file: trial-summary.sh
+#!/usr/bin/env bash
+# Summarise mix5 trial outputs: <name>...
+S=/tmp/claude-0/s/652115636726/scratchpad
+for n in "$@"; do
+  d=$S/mix5-$n
+  [ -f $d/done.txt ] || { echo "$n: not done"; continue; }
+  mex=$(grep -E '^merge exit:' $d/merge.txt | awk '{print $3}' | tr '\n' ',' | sed 's/,$//')
+  unres=$( [ -f $d/unresolved.txt ] && echo yes || echo no )
+  hunks=$(grep -E '^-- resolving' $d/merge.txt | sed -E 's/^-- resolving (.*) by keeping.*hunks: ([0-9]+)/\1 (\2 hunk)/' | tr '\n' ';')
+  tex=$(grep -E '^exit status:' $d/tests.txt | tail -1 | awk '{print $3}')
+  tot=$(grep -E '^test result' $d/tests.txt | awk '{p+=$4; f+=$6; i+=$8} END {printf "%d passed, %d failed, %d ignored in %d result lines", p, f, i, NR}')
+  vex=$(grep -E '^exit status:' $d/verify.txt | tail -1 | awk '{print $3}')
+  vnote=$(grep -c '^NOTE:' $d/verify.txt)
+  vok=$(grep -c 'verify.sh: all executed steps passed' $d/verify.txt)
+  echo "$n: merge exits [$mex]; unresolved=$unres; resolved: ${hunks:-none}"
+  echo "     tests exit $tex: $tot"
+  echo "     verify.sh exit $vex; 'all executed steps passed' lines: $vok; unconditional NOTE lines: $vnote"
+done

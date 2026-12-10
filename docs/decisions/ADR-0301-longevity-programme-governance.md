@@ -15,7 +15,7 @@ discipline labels (NK-SCI, NK-INTEROP, NK-PRESERVE, NK-SOV, NK-ASSURE, NK-HUMAN,
 G to a project that already has GOAL 1, the v0.1 acceptance rows S1 to S17, NK-FND, NK-PRO, NK-DEF, ADR-0001
 to ADR-0111 and ADR-0201, and four open draft pull requests when the directive arrived (16, the assurance programme; 17, NK-MATH;
 19, NK-AMATH; 20, the maturity framework and corrections). On 2026-12-10 pull request 19 was merged into the
-branch of pull request 16 and pull request 16 into `main`; 17 and 20 remain open. The directive (supplied by the owner in the session; its text is
+branch of pull request 16, pull request 16 into `main` and, at 23:17 UTC, pull request 17 into `main`; 20 remains open. The directive (supplied by the owner in the session; its text is
 not stored in the repository, so the references to its parts and counts in this change are the author's
 reading) forbids a competing backlog, a restart, silent replacement of requirements, and letting long-term
 research postpone the experimental release. It also requires every work package to be classified and every
