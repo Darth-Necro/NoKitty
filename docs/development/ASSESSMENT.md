@@ -182,7 +182,7 @@ the build links against, including one that `nokitty providers` refuses.
 ### 10.1 Syntax as implemented
 
 * `nokitty assess cert|pubkey|keyfile [OPTIONS] FILE...`. At least one `FILE` is required. Any other word
-  after `assess` (or none) is a usage error.
+  after `assess` (or none) is a usage error that names the three subcommands.
 * Options take the form `--name value`, may appear before or after the files, and may each be given once:
   `--format text|json` (default `text`), `--paths show|redact` (default `show`; `redact` replaces each path
   with `target-N`), `--now UNIX` (integer seconds; default is the system clock).
@@ -237,8 +237,10 @@ in pull request #20, which is open and not merged. `assess keyfile` is not affec
 
 ### 10.4 Worked examples with repository fixtures
 
-Run from the repository root; `nokitty` stands for `target/debug/nokitty` or an installed binary. The
-`why`, `what to do` and `limits` lines are shortened here with `...`.
+Run from the repository root; `nokitty` stands for `target/debug/nokitty` or an installed binary. Example
+(a) is the complete output. In (b) and (c) a line of `...` stands for report lines that (a) already shows.
+`assess` performs no cryptographic operation and loads no provider; the cryptographic commands of the CLI
+delegate every primitive to OpenSSL.
 
 (a) A certificate with no weakness finding (`rsa2048-sha256.cert.pem`). No repository certificate fixture
 produces an empty report, because each uses a quantum-vulnerable key and so carries the informational
@@ -260,9 +262,9 @@ Targets inspected: 1
   evidence:    signature_algorithm = sha256WithRSAEncryption
   evidence:    signature_quantum_class = quantum-vulnerable-public-key
   standard:    NIST IR 8547 (transition to post-quantum cryptography); FIPS 203, 204, 205
-  why:         ...
-  what to do:  ...
-  limits:      ...
+  why:         The certificate's public key relies on factoring or discrete logarithms, which Shor's algorithm would solve on a sufficiently large fault-tolerant quantum computer. No such computer is known to exist today, so this is not a present-day compromise. It matters in proportion to how long the protected data or signature must stay trustworthy.
+  what to do:  No change is required to this object today. Record where it is used, check whether your software and certificate authority can support the standardized post-quantum algorithms, and schedule migration according to your data's required lifetime.
+  limits:      Classification of the algorithm only. It is not a score, does not say the key is misused, and says nothing about symmetric algorithms or hashes.
 
 Summary: 1 finding(s).
 This report is automated analysis of the selected inputs only. It is not an audit or certification.
@@ -301,8 +303,13 @@ Targets inspected: 1
 [LOW] NKA-INPUT-001 (incomplete-inspection, confidence high)
   asset:       crates/nokitty-assess/tests/fixtures/ec-p256.cert.pem
   evidence:    reason = pem-label-does-not-match-requested-check
-...
+  standard:    NoKitty assessment methodology, docs/development/ASSESSMENT.md section 2
+  why:         The input could not be parsed as the expected object, so it was not assessed. The absence of other findings for it means nothing.
+  what to do:  Check that the file is a single DER or PEM certificate or public key and is not truncated or corrupted.
+  limits:      The parser is intentionally strict about structure and bounded in size; unusual but valid encodings may be reported here.
+
 Summary: 1 finding(s).
+This report is automated analysis of the selected inputs only. It is not an audit or certification.
 $ echo $?
 21
 ```

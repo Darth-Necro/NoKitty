@@ -10,6 +10,50 @@ algorithm or the provider is a policy and configuration change, not a rewrite.
 > Do not use it to protect sensitive data. Present limitations are listed in
 > [SECURITY_LIMITATIONS.md](docs/security/SECURITY_LIMITATIONS.md).
 
+## First result
+
+One command, on a certificate that ships in this repository. It needs `git`, `rustup`, a C compiler,
+`pkg-config` and OpenSSL development headers (3.0 or later; this command performs no cryptography, so
+the OpenSSL version that the cryptographic commands require does not matter here).
+
+```console
+$ git clone --branch main https://github.com/Darth-Necro/NoKitty.git && cd NoKitty
+$ cargo build --locked -p nokitty-cli
+$ ./target/debug/nokitty assess cert --now 1796860800 \
+    crates/nokitty-assess/tests/fixtures/rsa1024-sha256.cert.pem
+NoKitty cryptographic health check (read-only, local)
+Nothing was modified, transmitted or executed.
+Evaluated at: 1796860800 (Unix seconds)
+
+Targets inspected: 1
+  - crates/nokitty-assess/tests/fixtures/rsa1024-sha256.cert.pem [certificate] objects=1 inspection=complete
+
+[HIGH] NKA-KEY-001 (confirmed-weakness, confidence high)
+  asset:       crates/nokitty-assess/tests/fixtures/rsa1024-sha256.cert.pem
+  evidence:    algorithm_oid = 1.2.840.113549.1.1.1
+  evidence:    rsa_modulus_bits = 1024
+  standard:    NIST SP 800-131A Rev. 2 (RSA below 112-bit strength, i.e. under 2048 bits, is not acceptable)
+  why:         The RSA modulus is 1024 bits. Keys this small are within reach of well-resourced attackers using classical factoring.
+  what to do:  Replace the key with RSA of at least 3072 bits, or with an elliptic-curve key, and reissue certificates that depend on it.
+  limits:      Based on the algorithm and size the object declares. No signature was verified, no chain was built, and how the key is used was not observed.
+
+[INFO] NKA-PQ-001 (informational, confidence high)
+  ...
+Summary: 2 finding(s).
+This report is automated analysis of the selected inputs only. It is not an audit or certification.
+$ echo $?
+20
+```
+
+How to read it: the file was inspected completely (`inspection=complete`), and the certificate declares
+a 1024-bit RSA key, which the tool classifies as a confirmed weakness of high severity from that
+declared size alone. Exit status 20 means "at least one confirmed or potential weakness at medium
+severity or above", so a script can tell this apart from a clean inspection (0), an input that could
+not be inspected (21) and a usage error (2). The second finding is informational: RSA is a
+quantum-vulnerable algorithm. `--now` fixes the evaluation time so that the output is reproducible.
+The command read one file and decided nothing about trust: it verified no signature, built no chain
+and checked no revocation or host name. More examples: [ASSESSMENT.md](docs/development/ASSESSMENT.md) §10.
+
 ## What is implemented
 
 | Capability | Where | Evidence |
@@ -27,6 +71,18 @@ liboqs provider exists for research only (`crates/nokitty-oqs`, the non-default 
 feature), and CI checks that it is absent from the default build. If something is not in this
 table, it is not implemented. Deferred work is listed in
 [SUBSYSTEMS.md](docs/architecture/SUBSYSTEMS.md).
+
+## Status, line by line (2026-12-10)
+
+| Question | Answer |
+|---|---|
+| Which provider performs the cryptography? | OpenSSL's `libcrypto`, default provider, loaded at runtime (3.5.x, 4.0 or 4.1; anything else is refused). NoKitty implements no cryptographic primitive. `nokitty assess` performs no cryptography and uses no provider. liboqs is a research provider outside the default build. |
+| Implemented operations | The table above: ML-KEM-768/1024, ML-DSA-65/87, SHA-2, SHA-3, HKDF, AES-256-GCM through the library; `providers`, `policy show`, `registry`, `hash`, `sign`, `kem` and `assess` through the CLI. |
+| Locally tested configuration | Linux x86-64, `rustc 1.97.0`, OpenSSL 3.5.10 and 4.1.1 built by `scripts/ci-build-openssl.sh`: full provider suite, installed-binary workflows and the quickstart from a fresh clone. Commits and results: [ACCEPTANCE.md](ACCEPTANCE.md), the three records dated 2026-12-10. |
+| CI-tested configurations | For `main` at `1cc83b5`, [CI run 48642823159](https://github.com/Darth-Necro/NoKitty/actions/runs/48642823159): Linux x86-64 with OpenSSL 4.1.1 and 3.5.10 (blocking); macOS arm64 and Linux arm64 with OpenSSL 3.5.10, and liboqs 0.16.0 research (non-blocking); all succeeded. [Supply chain run 48642823168](https://github.com/Darth-Necro/NoKitty/actions/runs/48642823168) succeeded. OpenSSL 4.0.x and Windows have no job. |
+| Independent cryptographic review | None. |
+| FIPS validation | None. Not sought; a provider's certificate does not transfer to NoKitty. |
+| Production support | None. No release exists and no version is supported for production use. |
 
 ## Architecture
 

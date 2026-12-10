@@ -50,6 +50,10 @@ The PR-by-PR reconciliation history through 2026-12-05 is archived in
 ### After the default branch is switched (B-1)
 
 1. `gh api repos/Darth-Necro/NoKitty --jq .default_branch` prints `main`.
+   A fresh clone with no `--branch` lands on the `assess` implementation:
+   `git clone https://github.com/Darth-Necro/NoKitty.git && cd NoKitty && git rev-parse --abbrev-ref HEAD`
+   prints `main`, and `cargo run --locked -q -p nokitty-cli -- --help` lists `assess cert|pubkey|keyfile`.
+   Then `--branch main` and its explanation can be removed from `README.md` and `GETTING_STARTED.md`.
 2. Pull request #1 (Dependabot, `actions/upload-artifact`) targets `claude/dreamy-cerf-22mhbs`. Retarget
    it to `main` or close it; Dependabot opens new pull requests against the default branch.
 3. Open pull requests #17, #20 and #21 already target `main`; no change is needed.
