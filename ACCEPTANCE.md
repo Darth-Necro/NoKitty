@@ -1,6 +1,6 @@
 # Acceptance and Evidence Ledger
 
-Last updated 2026-12-06. Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
+Last updated 2026-12-09. Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
 
 ## Status vocabulary
 
@@ -725,3 +725,56 @@ model checker. The other properties are covered only by property tests and fuzzi
 | C62 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<3.5.10> bash scripts/ci-asan.sh` | 0 | 257 passed, 0 failed; no AddressSanitizer or LeakSanitizer report; `ci-asan.sh: all packages passed under AddressSanitizer` |
 | C63 | `NIGHTLY=nightly-2026-12-05 OPENSSL_DIR=<TSan-instrumented 3.5.10> bash scripts/ci-tsan.sh` | 0 | 101 passed, 0 failed; no ThreadSanitizer warning; `ci-tsan.sh: all packages passed under ThreadSanitizer` |
 | C64 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed` |
+
+## Advanced mathematical assurance (NK-AMATH) record (2026-12-09)
+
+Owner directive NK-AMATH. Plan, proofs and findings:
+[docs/assurance/ADVANCED_MATH_ASSURANCE.md](docs/assurance/ADVANCED_MATH_ASSURANCE.md) (cited below as
+AMA). Code: `verification/nokitty-amath`. The work was written on top of PR #16 at `09f8fa2`. PR #16's later
+heads `0fbe807` (mutation testing), `2fda26f` and `d1d453c` are merged into this branch. NK-MATH (draft PR #17, inspected at
+`4d427d3ee4b9`, last re-checked at `b1175eac3a64`) is not merged here; AMA §1.3 reconciles the two. NK-DEF
+(PR #18) reached `main` after this work began, and this branch through PR #16's merge `229815c`; AMA §1.5
+reviews it. Theorem labels C1 to C3 (AMA §5.1) are unrelated to the C-numbered evidence rows above.
+
+| ID | Requirement (short) | Status | Evidence | Owner |
+|---|---|---|---|---|
+| NK-AMATH-001 | Composition specifications | IN_PROGRESS | AMA §6.2 is a proposed register over MSM §3. It becomes normative only when Agent 03 adopts it. | Agent 03 |
+| NK-AMATH-002 | Formal lifecycle state models | VERIFIED_LOCAL | M4: `lifecycle_model` (6 tests) and the cell model in `cas_protocols` | Agent 01 lane |
+| NK-AMATH-003 | Concurrent security invariants | VERIFIED_LOCAL | M4, M6. Bounded: up to 3 threads × 2 calls, budget limits 0 to 4 (AMA §5.3). | Agent 01 lane |
+| NK-AMATH-004 | Advanced probability calculations | VERIFIED_LOCAL | M4, M5, M10, M11 | Agent 01 lane |
+| NK-AMATH-005 | Numerical precision | VERIFIED_LOCAL | M4: `extreme_inputs`, `no_catastrophic_cancellation`, enclosure over 2,272 cases | Agent 01 lane |
+| NK-AMATH-006 | Cryptographic safety budgets | VERIFIED_LOCAL | M4 (`aead_limits_budget`, 9 tests), M7, M8. Advisory only; no runtime limit changed. | Agent 01 lane |
+| NK-AMATH-007 | Dependency graph | NOT_STARTED | Required after the inventory/CBOM schema exists (Agent 03, NK-PRO-011). AMA AM-12, D-5. | Agent 03, then Agent 01 |
+| NK-AMATH-008 | Migration optimization | NOT_STARTED | Required after NK-AMATH-007 and a cost model. AMA AM-13. | Agent 03, then Agent 01 |
+| NK-AMATH-009 | Recovery reliability | VERIFIED_LOCAL | M4: `recovery_reliability` (4 tests); finding F-2 | Agent 01 lane |
+| NK-AMATH-010 | Evidence and uncertainty | IN_PROGRESS | NK-DEF's `nokitty-assess` (PR #18; in this stack since `229815c`) is the model; NK-AMATH builds no second one. M16 and M17: read-only review. It found six explicit classes, no numeric probability, and accuracy limits quantified in O-3 (AMA §1.5). Open, both with the NK-DEF lane: O-3's documentation change and a regression guard inside `nokitty-assess` (AM-14, OA-10). | NK-DEF lane |
+| NK-AMATH-011 | Information-flow and validation properties | IN_PROGRESS | M4: the authorization boundary over 1,023,120 requests (AMA §5.5). Information flow of secret-bearing types rests on the existing compile-fail doctests and is not re-verified here. | Agent 01 lane |
+| NK-AMATH-012 | Security assumptions register | IN_PROGRESS | AMA §6.1 proposes A8 to A10; §10 codes every source. Several sources are K, among them A10 (PROJECT_STATUS B-9). | Agent 03 |
+| NK-AMATH-013 | Machine-checked proofs | IN_PROGRESS | The finite lifecycle system is decided completely by enumeration (M4). Theorems C1 to C3 (AMA §5.1) have written proofs and bounded checks. Theorem prover: blocked (M15, PROJECT_STATUS B-8). | Agent 01 lane |
+| NK-AMATH-014 | Scientific reproducibility | VERIFIED_LOCAL | M1, M4, M5, M10: deterministic, pinned state-space sizes, byte-identical fixture regeneration. Not yet run in CI. | Agent 01 lane |
+| NK-AMATH-015 | Independent technical review | NOT_STARTED | Needs Agent 03 and the owner (AMA OA-2) | Agent 03, owner |
+| NK-AMATH-016 | Existing assurance integration | IN_PROGRESS | AMA §1.3 (NK-MATH) and §1.5 (NK-DEF); M10, M11, M16. PR #16's head `d1d453c` is merged in. A permanent differential test follows the PR #17 merge (OA-3). O-4 records, for the owner, that PR #16 and PR #17 both add `verification/nokitty-kani` (OA-11); this work adds no Kani code. | Agent 01 |
+| NK-AMATH-017 | Research isolation | VERIFIED_LOCAL | M3; M4 (`isolation`, 2 tests) | Agent 01 lane |
+| NK-AMATH-018 | Resource sustainability | VERIFIED_LOCAL | M1 (31 s for the full script); no third-party dependency (M3); $0 | Agent 01 lane |
+| NK-AMATH-019 | Defensive applicability | IMPLEMENTED | AMA §2 maps each implemented package to a defensive problem. Findings F-1, F-2, O-1 and O-2 (AMA §7) are its output. No executable check applies. | Agent 01 lane |
+| NK-AMATH-020 | Scientific integrity | IN_PROGRESS | Depends on NK-AMATH-015 | Agent 03, owner |
+
+| Row | Command | Exit | Result |
+|---|---|---|---|
+| M1 | `bash scripts/verify.sh` on the merged tree (PR #16's `d1d453c` merged in), with cargo-deny 0.22.3 and Python 3.13.18 present | 0 | No step was skipped: `git diff --check`, fmt, check, clippy `-D warnings`, test, `cargo doc` with `-D warnings`, CLI `--help` and `--version`, check-docs, vector provenance (11 files), `collision_reference: fixture matches; theorems C1-C3 re-checked on every case`, and cargo deny (`advisories ok, bans ok, licenses ok, sources ok`). Tests: 47 `test result` lines (39 test binaries and 7 doc-test runs; the `nokitty` doc-test run reports two lines, 12 and 11), 322 passed, 0 failed, 65 ignored, this crate's 49 among them. Wall time 1m8.895s. Accounting from B20 (187 passed, the same 65 ignored): +49 from this work (M4, none ignored), +36 from `0fbe807`, +35 from PR #18 (`e4e8beb`: `nokitty-assess` unit tests 11, `assess` 17, `accuracy` 1, the CLI's `assess_cli` 6), +12 `nokitty` doctests (`e851e9e`; 11 to 23), +3 `exhaustive_reencode` (`2f6074f`). Earlier records of this row counted `test result` lines as binaries. `git diff --check d1d453c` over everything this branch adds: exit 0, no output. |
+| M2 | `cargo clippy --locked -p nokitty-amath --all-targets -- -D warnings` | 0 | no warnings |
+| M3 | `git diff --text d1d453c -- Cargo.lock` (against the current base); `cargo check --locked -p nokitty-amath` | 0 | Exactly one new `[[package]]`: `nokitty-amath` 0.1.0, dependencies `["nokitty-core"]`. No other line changed. The same held against `09f8fa2` and `2fda26f`. |
+| M4 | `cargo test --locked -p nokitty-amath` | 0 | 49 passed, 0 failed: 15 unit tests; integration tests `aead_limits_budget` 9, `cas_protocols` 5, `collision_bounds` 7, `collision_reference` 1, `isolation` 2, `lifecycle_model` 6, `recovery_reliability` 4. Pinned sizes: budget model 30 configurations, `Stats { states: 9596, transitions: 33572, terminal_states: 151, max_depth: 16 }`; cell model 2,794 configurations, `Stats { states: 175252, transitions: 356997, terminal_states: 11294, max_depth: 17 }`. |
+| M5 | `python3 verification/nokitty-amath/tools/collision_reference.py --check` (Python 3.13.18) | 0 | `collision_reference: fixture matches; theorems C1-C3 re-checked on every case` |
+| M6 | Within M4: `a_non_atomic_budget_is_caught`, `a_non_atomic_lifecycle_update_resurrects_a_retired_key` | 0 | Both seeded defects are found. Shortest counterexamples: budget history `[0, 1, 1]`; state history `[Active, Retired, Retiring]`. |
+| M7 | `cargo run --locked -q -p nokitty-amath --example aead_budget -- 4294967296 4294967296` | 1 | `Collision probability: at least 4.656e-10 and at most 4.657e-10`; `Verdict: exceeds-mandatory-limit.` (F-1) |
+| M8 | `cargo run --locked -q -p nokitty-amath --example aead_budget -- --json 1073741824` | 0 | JSON ending in `"verdict":"within-budget"}` |
+| M9 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` on the merged tree (`d1d453c` merged in) | 0 | `check-mandatory-tests: 292 tests passed, 0 ignored`. The script now also runs the four facade examples; all four exit 0. Before this merge: 280. The 12 added are `nokitty` doctests from `e851e9e` (11 to 23). Earlier: 238 before the first merge (B27); `0fbe807` added 36 and PR #18 added 6 (`assess_cli`). |
+| M10 | `cargo run --locked -q -p nokitty-amath --example nkmath_crosscheck -- <dir>`. `<dir>` holds the three fixtures from `git show 4d427d3ee4b9:reference-models/nokitty-mathref/fixtures/…` (SHA-256 `64a65075…` max_invocations, `404757d3…` collision_bounds, `3648c64d…` birthday_exact). | 0 | `max_invocations: 16 of 16 rows agree`, `collision_bounds: 9 of 9 rows agree`, `birthday_exact: 5 of 5 rows agree`. Re-run on the fixtures at `1f51a8a678e1` (PR #17's head at 07:12Z on 2026-12-09) and at `7af28fcf5dc4` (07:18Z): the same three lines, exit 0, both times. `git diff --quiet 4d427d3ee4b9 7af28fcf5dc4 -- reference-models/nokitty-mathref/fixtures` exits 0. Re-run at `b1175eac3a64` (07:43Z): the three fixtures have the same SHA-256, `git diff --quiet 4d427d3ee4b9 b1175eac3a64 -- reference-models/nokitty-mathref/fixtures` exits 0, and the cross-check prints the same three lines, exit 0. |
+| M11 | Same, after changing `96 32 6074001000` to `96 32 6074001001` in a copy | 1 | `DISAGREE max_invocations: 96 32 6074001001`; `15 of 16 rows agree` |
+| M12 | `cargo deny --locked check advisories bans licenses sources` (cargo-deny 0.22.3; advisory database at commit `94bf588e60c2`, dated 2026-12-09), as M1's last step | 0 | `advisories ok, bans ok, licenses ok, sources ok`, under the base's `multiple-versions = "deny"` (`deny.toml` line 50). Eight `license-not-encountered` warnings, the same allowances as L11. The workspace adds no third-party crate (M3). |
+| M13 | `cargo info loom`, then `tar -xzf loom-0.7.3.crate loom-0.7.3/Cargo.toml` (archive SHA-256 `f1611ddb…77db2d2`) | 0 | `[dependencies.tracing] version = "0.1.27"` and `[dependencies.tracing-subscriber] version = "0.3.8"`, neither optional. `dependency_policy.rs` denies `tracing`. This is the evidence for rejecting Loom (AMA §9). |
+| M14 | Fetching `https://doc.rust-lang.org/std/sync/atomic/index.html` and `https://eel.is/c++draft/intro.races` | failed | `getaddrinfo ENOTFOUND` for both hosts (PROJECT_STATUS B-9) |
+| M15 | Downloading the Lean 4 installer | not run | Refused by the session's permission policy; not retried (PROJECT_STATUS B-8) |
+| M16 | `git grep -n -i -E '\bf(32\|64)\b\|percent\|probab\|calibrat\|likelihood\|bayes' -- crates/nokitty-assess` on the merged tree, with the positive control `git grep -c -i confidence -- crates/nokitty-assess`; first run on `origin/main` at `83b8526978fa` | 1; control 0 | No match. The control lists 6 files, the same at `83b8526978fa` and on the merged tree: `src/cert.rs` 3, `src/finding.rs` 6, `src/lib.rs` 2, `src/perms.rs` 2, `src/report.rs` 4, `tests/assess.rs` 1. Correction: this row first listed 5 files, because the first run piped the control through `head -5` and the cut went unnoticed; the search itself was not piped. ADR-0201: `Status: Accepted (owner, 2026-12-09 …)`. PR #17's `ACCEPTANCE.md` contains `NK-MATH` 0 times at `1f51a8a678e1` (grep exit 1) and 24 times at `b1175eac3a64` (added by `dd3fef9`). |
+| M17 | Zero-event binomial limits for AMA O-3: Python `decimal` closed form `1 - 0.05^(1/n)` at 50 digits, and an independent exact `Fraction` bisection on `(1-p)^n = 1/20` (80 halvings) | 0 | n = 15: `0.181036272522` by both methods; n = 24: `0.117346156155` by both. The documented one-liner (AMA §11) prints `0.181036272522084679108990388069` and `0.117346156154948763631114537293`. |

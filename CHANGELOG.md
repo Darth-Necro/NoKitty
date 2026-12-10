@@ -7,6 +7,19 @@ release has been published; every entry below is on `main` and unreleased.
 
 ## [Unreleased]
 
+### Added (2026-12-09, advanced mathematical assurance, NK-AMATH)
+
+- `verification/nokitty-amath` (verification only; no product crate depends on it):
+  - exact-arithmetic collision-probability enclosures with written proofs, checked against an
+    independent Python reference;
+  - an advisory AES-GCM safety-budget calculator (`examples/aead_budget.rs`) that never relaxes a
+    mandatory limit;
+  - exhaustive interleaving checks of the `InvocationBudget` and `StateCell` CAS loops;
+  - lifecycle and policy-composition models executed against the production functions;
+  - recovery cut-set analysis.
+- `docs/assurance/ADVANCED_MATH_ASSURANCE.md`: plan, proofs, assumptions, findings F-1, F-2, O-1 and O-2
+  for Agent 03 review, O-3 on the NK-DEF accuracy corpus, and O-4 on the two `nokitty-kani` crates.
+
 ### Added (2026-12-09, bounded model checking)
 
 - `verification/nokitty-kani/`: Kani harnesses (kani-verifier 0.68.0) for `oid::decode`,

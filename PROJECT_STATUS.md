@@ -33,6 +33,8 @@ The PR-by-PR reconciliation history through 2026-12-05 is archived in
 | B-5 | CI runs on Linux x86-64 only. A macOS job runs as non-blocking (see `.github/workflows/ci.yml`). Windows is not covered. | Scope | Promote macOS to blocking once it is consistently green |
 | B-6 | The repository description and topics are not set. | Owner action | Values are in the archived ledger, section "Owner actions" |
 | B-7 | `main` has no branch protection that this agent can see. | Owner action | Require the `Verify` and native-provider checks on `main` |
+| B-8 | The Lean 4 toolchain could not be installed in the NK-AMATH session: its download was refused by the session's permission policy. C1 to C3 (`docs/assurance/ADVANCED_MATH_ASSURANCE.md` §5.1) have written proofs and bounded checks only. | Environment | Run NK-MATH's Lean project locally, or allow the download, then formalize C1's integer form (OA-4) |
+| B-9 | `doc.rust-lang.org` and `eel.is` did not resolve from the agent environment, so the memory-model citations behind A10 remain K (model knowledge). | Environment | Verify `ADVANCED_MATH_ASSURANCE.md` §10 from an unrestricted machine (OA-5) |
 
 ## OpenSSF Scorecard items that need owner settings
 

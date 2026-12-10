@@ -14,6 +14,13 @@ Status: current for `main` as of 2026-12-06. The crate boundaries follow
 | `nokitty-cli` | The `nokitty` command-line interface. | Implemented, experimental |
 | `nokitty-assess` | Read-only cryptographic health check (certificates, public keys, key-file permissions, post-quantum classification). Contains no cryptographic primitive. | Implemented, experimental ([ADR-0201](../decisions/ADR-0201-assessment-crate.md), accepted) |
 
+## Verification crates (workspace members, never dependencies of a product crate)
+
+| Crate | Responsibility | Requirement | Status |
+|---|---|---|---|
+| `verification/nokitty-properties` | Property-based tests (proptest) of canonical encodings, policy and lifecycle | `TESTING.md` §1 | Implemented, test-only |
+| `verification/nokitty-amath` | Exact-arithmetic collision bounds, the advisory AES-GCM safety-budget calculator, an explicit-state checker for the two CAS loops and the lifecycle, recovery cut sets ([ADVANCED_MATH_ASSURANCE.md](../assurance/ADVANCED_MATH_ASSURANCE.md)). Depends only on `nokitty-core`; `tests/isolation.rs` enforces that no crate depends on it. | NK-AMATH-002 to -006, -009, -011, -017 | Implemented, verification only |
+
 ## Research crates (not workspace members)
 
 | Crate | Responsibility | Status |

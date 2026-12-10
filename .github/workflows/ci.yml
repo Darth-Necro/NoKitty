@@ -87,6 +87,9 @@ jobs:
       - name: Check test-vector provenance (RELEASE_V0_1 S13)
         run: bash scripts/check-vector-provenance.sh
 
+      - name: Independent collision reference reproduces its fixture (NK-AMATH-014)
+        run: python3 verification/nokitty-amath/tools/collision_reference.py --check
+
       - name: No research code in the default graph or release binary (H-5, H-6, S10)
         run: bash scripts/check-no-research.sh
 
