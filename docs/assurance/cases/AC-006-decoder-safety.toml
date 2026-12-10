@@ -19,8 +19,9 @@ part of the claim that hand-written tests can support. The part that requires fu
 """
 context = """
 The claim type robustness requires fuzzing evidence (docs/security/SECURITY_CLAIMS.md section 3). Fuzz harnesses for
-the PEM, PKCS#8, SPKI, OID and ML-KEM key-check decoders exist only on open pull request 16 and have not been run
-against this tree.
+the PEM, PKCS#8, SPKI, OID and ML-KEM key-check decoders are in the `fuzz/` crate, which pull request 16 added to
+`main` (targets pem, pkcs8, spki, oid, ek_check and diff_refmodel; they need a nightly toolchain and cargo-fuzz). They have
+not been run for this case.
 """
 status = "INCOMPLETE"
 review_status = "outstanding"
@@ -33,7 +34,7 @@ limitations = [
   "The nested and huge-length test uses one input and asserts the finding identifier only. No test measures allocation or recursion depth.",
 ]
 unresolved = [
-  "No fuzzing has been run against this tree. The harnesses on open pull request 16 are not part of it, and their results would need to be recorded before this case can be SUPPORTED.",
+  "No fuzzing has been run for this case. The harnesses are in the `fuzz/` crate of this tree (since pull request 16 merged), but the environment of this change has neither a nightly toolchain nor cargo-fuzz, and their results would need to be recorded before this case can be SUPPORTED.",
   "No sanitizer run (address, undefined behaviour) is recorded for the decoders.",
   "Independent review is outstanding (NK-LONG-029).",
 ]
@@ -97,7 +98,7 @@ ref = "crates/nokitty-assess/tests/assess.rs::file_bounds_and_symlinks"
 id = "E6"
 kind = "fuzz"
 outstanding = true
-reason = "The fuzz harnesses exist only on open pull request 16 and no fuzzing has been run against this tree."
+reason = "The fuzz harnesses are in the fuzz/ crate of this tree (since pull request 16 merged); no fuzzing has been run for this case, because the environment of this change has neither a nightly toolchain nor cargo-fuzz."
 
 [[evidence]]
 id = "E7"

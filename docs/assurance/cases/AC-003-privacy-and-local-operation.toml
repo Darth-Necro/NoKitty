@@ -14,8 +14,9 @@ workflow, the product's resolved dependencies and sources contain no network, te
 scope = """
 Runtime: one reference workflow of 26 steps covering all 11 command forms of the CLI help and the assessment
 commands (clean and weak certificate, JSON output, public key, missing file, key files of mode 0600 and 0644),
-on Linux x86-64 with OpenSSL 3.5.10 and strace 6.8. Static: every workspace crate, the five Cargo.lock files in
-the repository, and the built CLI binary's dynamic imports and linked libraries.
+on Linux x86-64 with OpenSSL 3.5.10 and strace 6.8. Static: every workspace crate, the eight Cargo.lock files in
+the repository (five when the check was written, three more since pull request 16 merged), and the built CLI binary's
+dynamic imports and linked libraries.
 """
 context = """
 Properties and their evidence are laid out in docs/security/DIGITAL_SOVEREIGNTY.md. Requirements: NK-ARCH-010
@@ -66,18 +67,19 @@ text = """
 Runtime observation. Over the 26-step workflow, strace shows no network-class or io_uring system call, one
 program launch per step, no access outside the reviewed path set, no attempted modification and no open of
 either key file in the assessment steps; the workflow behaves identically in an empty network namespace; a run
-with an empty HOME and dead proxies creates nothing; and the inputs of the assessment steps are unchanged.
+with an empty HOME and dead proxies creates nothing; and the inputs of the assessment steps are unchanged. The same
+phases passed again on the tree merged with `main` after pull request 16 (E15).
 """
-evidence = ["E7", "E8"]
+evidence = ["E7", "E8", "E15"]
 
 [[argument]]
 id = "S3"
 text = """
 The detectors can fail. The sixteen injected violations are each detected by the layer that is documented to
 detect them, and three are documented as not detectable statically and are detected at runtime. The unmutated
-copy passes everything.
+copy passes everything. The same detections occurred again on the merged tree (E16).
 """
-evidence = ["E9", "E10"]
+evidence = ["E9", "E10", "E16"]
 
 [[argument]]
 id = "S4"
@@ -161,3 +163,17 @@ ref = "crates/nokitty-assess/tests/assess.rs::reports_exclude_names_serials_and_
 id = "E14"
 kind = "document"
 ref = "docs/security/ASSESSMENT_PRIVACY.md"
+
+[[evidence]]
+id = "E15"
+kind = "record"
+ref = "docs/development/evidence/post-merge-sync-20261210.txt"
+pin = "sha256:3adf68d922f6750273c2cb3c53a6263198cc849252157b64f45f0eba6835d40b"
+contains = "verify-offline.sh: all 6 phases passed"
+
+[[evidence]]
+id = "E16"
+kind = "record"
+ref = "docs/development/evidence/post-merge-sync-20261210.txt"
+pin = "sha256:3adf68d922f6750273c2cb3c53a6263198cc849252157b64f45f0eba6835d40b"
+contains = "mutation-sovereignty.sh: every expected detection occurred"

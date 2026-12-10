@@ -124,8 +124,10 @@ output and the two `cargo tree` commands are recorded in `docs/development/evide
 | unarray | 0.1.4 | array construction helper (via `proptest`) | third-party, test closure only | 0 hits |
 
 The same test file also checks every other lock file in the repository. The check walks the tree from the
-repository root and reads each `Cargo.lock` it finds (five today: the product lock, the research provider,
-the reference model, the provider probes and the recovery model), skipping `.git` and any Cargo build
+repository root and reads each `Cargo.lock` it finds (eight at revision `dd95532`: the product lock, the research provider,
+the reference model, the provider probes and the recovery model, which were the five when the check was written, and
+`fuzz`, `verification/nokitty-bench` and `verification/nokitty-kani`, which pull request 16 added; section 7A of
+`docs/development/evidence/post-merge-sync-20261210.txt` shows the test binary opening all eight), skipping `.git` and any Cargo build
 directory (recognised by the `CACHEDIR.TAG` file, not by its name). The first version read a list of four
 names; section 8.1 records what that missed.
 

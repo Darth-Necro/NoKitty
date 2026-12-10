@@ -37,7 +37,7 @@ limitations = [
   "No claim about timing, resource exhaustion or concurrency.",
 ]
 unresolved = [
-  "Every-operation coverage: the KEM generate, AEAD, signature sign and verify, hashing and key-derivation facade methods have no denied-request call-counter test cited here. A public-API snapshot (open pull request 16) would list the operations to cover.",
+  "Every-operation coverage: the KEM generate, AEAD, signature sign and verify, hashing and key-derivation facade methods have no denied-request call-counter test cited here. The public-API snapshot gate that pull request 16 added (`scripts/check-public-api.sh`, snapshots in `api/`) would list the operations to cover; it was not run for this case (E10).",
   "Independent review of the grant-issuing module (nokitty-core policy) is outstanding (NK-LONG-029).",
 ]
 
@@ -146,4 +146,4 @@ id = "E10"
 kind = "script"
 ref = "scripts/check-public-api.sh"
 outstanding = true
-reason = "The public-API snapshot tooling exists only on open pull request 16; it is not part of this tree, so it is not counted."
+reason = "The public-API snapshot gate arrived with pull request 16 and is in this tree. It needs cargo-public-api 0.53.0 and the nightly toolchain nightly-2026-12-05 (the defaults of the script), and neither is installed in the environment of this change, so it was not run and is not counted."

@@ -13,8 +13,9 @@
 The NK-LONGEVITY directive adds thirty acceptance requirements (NK-LONG-001 to NK-LONG-030), seven
 discipline labels (NK-SCI, NK-INTEROP, NK-PRESERVE, NK-SOV, NK-ASSURE, NK-HUMAN, NK-SUSTAIN) and phases A to
 G to a project that already has GOAL 1, the v0.1 acceptance rows S1 to S17, NK-FND, NK-PRO, NK-DEF, ADR-0001
-to ADR-0111 and ADR-0201, and four open draft pull requests (16, the assurance programme; 17, NK-MATH; 19, NK-AMATH;
-20, the maturity framework and corrections). The directive (supplied by the owner in the session; its text is
+to ADR-0111 and ADR-0201, and four open draft pull requests when the directive arrived (16, the assurance programme; 17, NK-MATH;
+19, NK-AMATH; 20, the maturity framework and corrections). On 2026-12-10 pull request 19 was merged into the
+branch of pull request 16 and pull request 16 into `main`; 17 and 20 remain open. The directive (supplied by the owner in the session; its text is
 not stored in the repository, so the references to its parts and counts in this change are the author's
 reading) forbids a competing backlog, a restart, silent replacement of requirements, and letting long-term
 research postpone the experimental release. It also requires every work package to be classified and every
@@ -23,8 +24,8 @@ security-relevant claim to be traceable to evidence.
 Facts established while reading the repository: the acceptance ledger already has a status vocabulary and a
 rule that VERIFIED_LOCAL needs a recorded command and result; no workflow runs the new shell and Python checks
 (CI spend is a hard constraint), while the existing CI jobs do run the new Rust tests and the document check;
-NK-AMATH is referred to by the directive, is not defined on `main`, and is defined by open draft pull request
-19.
+NK-AMATH is referred to by the directive, was not defined on `main` when this ADR was written, and is defined by
+pull request 19, which reached `main` with pull request 16 on 2026-12-10.
 
 ## Decision
 
@@ -100,17 +101,21 @@ recorded in `docs/development/evidence/assurance-validator-run.txt`.
 
 ## Consequences
 
-* The annex needs a pointer in `ROADMAP.md` once the assurance pull request has merged.
-* NK-AMATH is defined by pull request 19, which was merged into the branch of open pull request 16 on 2026-12-10;
-  it is not on `main`. The recovery-model record stays filed under NK-LONG-016 and touches none of that pull
-  request's files; where it lives after pull request 16 merges is question Q-1 (annex section 10.1).
+* The annex needs a pointer in `ROADMAP.md`. Pull request 16, which edited that file, has merged; the owner adds
+  the pointer when this change merges (suggested line: annex section 5).
+* NK-AMATH is defined by pull request 19, which was merged into the branch of pull request 16 on 2026-12-10 and
+  reached `main` with pull request 16 the same day. The recovery-model record stays filed under NK-LONG-016 and
+  touches none of that pull request's files; where it lives now that pull request 16 has merged is question Q-1
+  (annex section 10.1).
 * Acceptance of this ADR does not accept any NK-LONG requirement as verified.
 * Affected requirement IDs: NK-LONG-001 to NK-LONG-030.
 
 ## Reconsideration conditions
 
-If the owner decides that NK-AMATH covers more or less than pull request 19 defines; if the merge of the open assurance or
-NK-MATH pull requests changes the document structure the annex relies on; if an independent reviewer requires
+If the owner decides that NK-AMATH covers more or less than pull request 19 defines; if the merge of the open NK-MATH (17) or
+maturity (20) pull requests changes the document structure the annex relies on (the merge of pull request 16 did not,
+but it required the dependency-pin update recorded in `docs/development/evidence/post-merge-sync-20261210.txt`); if an
+independent reviewer requires
 a different assurance-case representation.
 
 ## Review requirements

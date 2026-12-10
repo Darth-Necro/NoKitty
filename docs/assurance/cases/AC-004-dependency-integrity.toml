@@ -25,7 +25,7 @@ review_status = "outstanding"
 requirements = ["NK-FND-007", "NK-FND-008", "NK-ARCH-012", "NK-VERIFY-041"]
 limitations = [
   "The tests match package names. A malicious crate published under a reviewed name is not detected by them; that is the role of the lock file checksums and of cargo-deny's source policy.",
-  "No test in this case runs cargo-deny. Its verdict is cited from one recorded local run (E11); that run used the advisory database available on the host on 2026-12-09, and a later advisory can change the result. This case does not establish that the check runs in CI.",
+  "No test in this case runs cargo-deny. Its verdict is cited from two recorded local runs (E11 on a fresh clone, E13 on the tree merged with `main` after pull request 16); each used the advisory database available on the host when it ran (2026-12-09 and 2026-12-10), and a later advisory can change the result. This case does not establish that the check runs in CI.",
   "The source audit that backs the review table is textual (tools/audit_dependency_sources.py). It does not see macro-generated code or build-script output, and a declared network function is not a call.",
   "Build-time crates run arbitrary code in build scripts on the developer's machine. The offline build shows that the build succeeds without a network; it does not show that no build script attempts a connection.",
   "Only lock files named Cargo.lock are scanned.",
@@ -43,10 +43,12 @@ text = "Cargo.lock is the complete record of what a locked build compiles. A bui
 id = "S1"
 text = """
 The packages in the product lock equal the reviewed list, so an added or removed package fails a test and forces
-a review against the table; the five lock files that exist, and any added later, contain no service-capable
-package, and the directory walk that finds them is shown to find the known files and to skip build output.
+a review against the table; the eight lock files that exist (five when the check was written, three more since pull request 16 merged), and any
+added later, contain no service-capable
+package, and the directory walk that finds them is shown to find the known files and to skip build output; under strace the test
+binary opens all eight (E12).
 """
-evidence = ["E1", "E2", "E3", "E7"]
+evidence = ["E1", "E2", "E3", "E7", "E12"]
 
 [[argument]]
 id = "S2"
@@ -61,9 +63,10 @@ id = "S3"
 text = """
 Sources are restricted by configuration: unknown registries and unknown git sources are denied, the
 dependency-policy command is part of the documented local verification sequence, and one recorded run of that
-command on a fresh clone reports advisories, bans, licenses and sources ok.
+command on a fresh clone reports advisories, bans, licenses and sources ok; a second run on the tree merged with `main`
+after pull request 16 reports the same (E13).
 """
-evidence = ["E8", "E9", "E10", "E11"]
+evidence = ["E8", "E9", "E10", "E11", "E13"]
 
 [[evidence]]
 id = "E1"
@@ -124,4 +127,18 @@ id = "E11"
 kind = "record"
 ref = "docs/development/evidence/local-verification-run.txt"
 pin = "sha256:8a9fdc92974a0dfd1d9bf1024ce86de30588bd602b9d21da126c9e17e3ac0e34"
+contains = "advisories ok, bans ok, licenses ok, sources ok"
+
+[[evidence]]
+id = "E12"
+kind = "record"
+ref = "docs/development/evidence/post-merge-sync-20261210.txt"
+pin = "sha256:3adf68d922f6750273c2cb3c53a6263198cc849252157b64f45f0eba6835d40b"
+contains = "the two sets are equal: True"
+
+[[evidence]]
+id = "E13"
+kind = "record"
+ref = "docs/development/evidence/post-merge-sync-20261210.txt"
+pin = "sha256:3adf68d922f6750273c2cb3c53a6263198cc849252157b64f45f0eba6835d40b"
 contains = "advisories ok, bans ok, licenses ok, sources ok"
