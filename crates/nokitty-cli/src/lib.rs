@@ -111,6 +111,9 @@ fn dispatch(words: &[&str]) -> Option<Outcome> {
                 _ => commands::kem_decapsulate(rest),
             }));
         }
+        [group @ ("policy" | "assess" | "sign" | "kem"), rest @ ..] => {
+            return Some(subcommand_error(group, rest.first().copied()));
+        }
         _ => return None,
     };
     Some(finish(match cmd {
@@ -119,6 +122,29 @@ fn dispatch(words: &[&str]) -> Option<Outcome> {
         ["registry"] => commands::registry_table(rest),
         _ => commands::hash(rest),
     }))
+}
+
+/// Usage error (exit status 2) for a command group whose subcommand is missing or not recognized. The message
+/// names the subcommands, so the caller is not told that the command word itself is unexpected.
+fn subcommand_error(group: &str, given: Option<&str>) -> Outcome {
+    let expected = match group {
+        "policy" => "show",
+        "assess" => "cert, pubkey, keyfile",
+        "sign" => "keygen, create, verify",
+        _ => "keygen, encapsulate, decapsulate",
+    };
+    // The argument is echoed with Debug formatting so control characters cannot alter the terminal.
+    let problem = match given {
+        Some(word) => format!("unknown '{group}' subcommand {word:?}"),
+        None => format!("'{group}' needs a subcommand"),
+    };
+    Outcome {
+        stdout: String::new(),
+        stderr: format!(
+            "error: {problem}; expected one of: {expected}\n\nTry '{BINARY_NAME} --help' for usage.\n"
+        ),
+        exit_code: EXIT_USAGE,
+    }
 }
 
 fn finish(r: commands::CmdResult) -> Outcome {
@@ -182,6 +208,7 @@ pub fn help_text() -> String {
         "  kem keygen --alg ml-kem-768|ml-kem-1024 --out-key K --out-pub P"
     );
     let _ = writeln!(out, "  kem encapsulate --pub P --out-ct CT --out-secret S");
+    let _ = writeln!(out, "  kem decapsulate --key K --in-ct CT --out-secret S");
     let _ = writeln!(
         out,
         "  assess cert|pubkey|keyfile [--format text|json] [--paths show|redact] [--now UNIX] FILE..."
@@ -190,7 +217,6 @@ pub fn help_text() -> String {
         out,
         "                                    Read-only health check of the named files; changes nothing"
     );
-    let _ = writeln!(out, "  kem decapsulate --key K --in-ct CT --out-secret S");
     let _ = writeln!(out);
     let _ = writeln!(
         out,
