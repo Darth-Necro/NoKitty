@@ -586,6 +586,134 @@ fn reports_cannot_carry_terminal_control_sequences_or_forged_lines() {
     assert!(raw.is_empty(), "raw characters in the JSON report: {raw:?}");
 }
 
+/// A report of one input whose path and PEM label are chosen by the caller, as for a file that someone else
+/// supplied: the private-key block is refused, which puts the label into a finding next to the path.
+fn report_of(path: &str, label: &str) -> Report {
+    let text = format!("-----BEGIN {label}-----\nAAAA\n-----END {label}-----\n");
+    let (findings, objects, complete) =
+        inspect_bytes(Kind::Certificate, path, text.as_bytes(), NOW);
+    assert_eq!(
+        ids(&findings),
+        ["NKA-INPUT-002"],
+        "the label must reach the report, or the test that uses it shows nothing"
+    );
+    let mut r = Report {
+        evaluated_at: NOW,
+        ..Report::default()
+    };
+    r.targets.push(Target {
+        asset: path.to_owned(),
+        kind: "certificate",
+        objects_inspected: objects,
+        complete,
+    });
+    r.findings = findings;
+    r
+}
+
+#[test]
+fn invisible_characters_and_backslashes_are_written_out_in_both_report_formats() {
+    // Decision D-8 in docs/development/MATURITY_FRAMEWORK.md (lane E's question Q-8 about finding F-013).
+    // The oracle is written out here and does not call the code under test.
+    let invisible = [
+        '\u{ad}', '\u{200b}', '\u{200c}', '\u{200d}', '\u{2060}', '\u{feff}',
+    ];
+    let in_text = |s: &str| -> String {
+        let mut o = String::new();
+        for c in s.chars() {
+            if c == '\\' {
+                o.push_str("\\\\");
+            } else if invisible.contains(&c) {
+                o.push_str(&format!("\\u{{{:x}}}", u32::from(c)));
+            } else {
+                o.push(c);
+            }
+        }
+        o
+    };
+    let in_json = |s: &str| -> String {
+        let mut o = String::new();
+        for c in s.chars() {
+            if c == '\\' {
+                o.push_str("\\\\");
+            } else if invisible.contains(&c) {
+                o.push_str(&format!("\\u{:04x}", u32::from(c)));
+            } else {
+                o.push(c);
+            }
+        }
+        o
+    };
+
+    let path = "dir/pay\u{200b}pal\\u{1b}\u{feff}.pem";
+    let label = "PRIVATE KEY \u{ad}\u{200b}\u{200c}\u{200d}\u{2060}\u{feff}";
+    let r = report_of(path, label);
+
+    let text = r.to_text();
+    let raw: Vec<char> = text.chars().filter(|c| invisible.contains(c)).collect();
+    assert!(
+        raw.is_empty(),
+        "invisible characters in the text report: {raw:?}"
+    );
+    assert!(
+        text.contains(&in_text(path)),
+        "the path is written with its escapes and a doubled backslash:\n{text}"
+    );
+    assert!(
+        text.contains(&in_text(label)),
+        "the label is written with its escapes:\n{text}"
+    );
+    assert!(
+        text.contains("pay\\u{200b}pal\\\\u{1b}\\u{feff}.pem"),
+        "the expected text, spelled out once:\n{text}"
+    );
+
+    let json = r.to_json();
+    let raw: Vec<char> = json.chars().filter(|c| invisible.contains(c)).collect();
+    assert!(
+        raw.is_empty(),
+        "invisible characters in the JSON report: {raw:?}"
+    );
+    assert!(json.contains(&in_json(path)), "the path in JSON:\n{json}");
+    assert!(json.contains(&in_json(label)), "the label in JSON:\n{json}");
+    assert!(
+        json.contains("pay\\u200bpal\\\\u{1b}\\ufeff.pem"),
+        "the expected JSON text, spelled out once:\n{json}"
+    );
+}
+
+#[test]
+fn two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently() {
+    // The names a person could mistake for each other in a terminal. Each pair below looks alike without the
+    // escapes: the name with a zero width character and the name without it, and a name that holds the text of
+    // an escape and the name that holds the character itself.
+    let mut names = vec!["dir/admin.pem".to_owned()];
+    for c in [
+        '\u{ad}', '\u{200b}', '\u{200c}', '\u{200d}', '\u{2060}', '\u{feff}',
+    ] {
+        names.push(format!("dir/adm{c}in.pem"));
+    }
+    names.push("dir/a\\u{1b}b.pem".to_owned());
+    names.push("dir/a\u{1b}b.pem".to_owned());
+    names.push("dir/a\\\\u{1b}b.pem".to_owned());
+
+    let mut texts = std::collections::HashSet::new();
+    let mut jsons = std::collections::HashSet::new();
+    for name in &names {
+        let r = report_of(name, "PRIVATE KEY");
+        assert!(
+            texts.insert(r.to_text()),
+            "another name prints the same text report as {name:?}"
+        );
+        assert!(
+            jsons.insert(r.to_json()),
+            "another name prints the same JSON report as {name:?}"
+        );
+    }
+    assert_eq!(texts.len(), names.len());
+    assert_eq!(jsons.len(), names.len());
+}
+
 // --- report formats ----------------------------------------------------------------------------------------
 
 #[test]

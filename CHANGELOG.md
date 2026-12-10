@@ -84,9 +84,13 @@ release has been published; every entry below is on `main` and unreleased.
   it created if a later step fails, so no secret key is left without its public key and no partial signature or
   ciphertext is left behind. Write errors that only surface at flush are reported, and the message says whether
   the partial file could be removed.
-- `nokitty assess` text and JSON reports write control, bidirectional-formatting, DEL and C1 characters in file
-  names and PEM labels as escapes, so an input file cannot start a terminal control sequence or forge a line of
-  the report.
+- `nokitty assess` text and JSON reports write control, bidirectional-formatting, DEL and C1 characters, and the
+  invisible format characters U+00AD, U+200B to U+200D, U+2060 and U+FEFF, in file names and PEM labels as
+  escapes, so an input file cannot start a terminal control sequence, forge a line of the report or take the
+  name of another file by a character that has no visible form. The text report writes a backslash as two, so a
+  file whose name holds the text `\u{1b}` and a file whose name holds the escape character print differently and
+  the text can be decoded back to the name. Other Unicode format characters are not escaped, and a legitimate
+  zero width non-joiner or joiner is shown as an escape.
 - `nokitty`, `nokitty-cli` (library and binary) and `nokitty-assess` declare `#![forbid(unsafe_code)]`, and a
   test fails if a crate root loses it (NK-ARCH-002).
 - `scripts/check-no-research.sh` (H-5, H-6) inspects the binary that cargo built when `CARGO_TARGET_DIR` is set.
