@@ -145,7 +145,7 @@ no greater than `2^-32`) is what binds.
   a cloned process or restored snapshot duplicates its state. Making the claim true would require durable
   per-key state with: ownership (one writer per key), atomic increment before use, crash safety (write before
   nonce emission, rounding up on recovery), reset only by key replacement, protection against rollback of the
-  state store, and multi-process arbitration. That is a design decision for Agent 03 and the owner (ADR needed);
+  state store, and multi-process arbitration. That is a design decision for Agent 03 and the owner; a PROPOSED ADR with five options and a recommendation is [ADR-0202](../decisions/ADR-0202-cross-process-aead-key-use-accounting.md) (drafted 2026-12-10 at the owner's request, not accepted);
   nothing here implements it. The existing docs (`AUTHENTICATED_ENCRYPTION.md` §5) already restrict imported keys for this reason.
 - **No Monte Carlo** is used for any tail probability.
 - **Zero observed failures** is never used as evidence of zero probability.
