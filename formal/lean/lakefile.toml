@@ -1,0 +1,6 @@
+name = "nokitty_formal"
+version = "0.0.0"
+defaultTargets = ["NoKittyFormal"]
+
+[[lean_lib]]
+name = "NoKittyFormal"

@@ -19,3 +19,6 @@
 
 # Local agent scratch space (not repository content)
 .scratch/
+
+# Lean build output
+/formal/lean/.lake/

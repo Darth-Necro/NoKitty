@@ -25,6 +25,7 @@ owner approves it where `GOVERNANCE.md` requires owner approval. An agent does n
 | [ADR-0110](ADR-0110-initial-release-scope.md) | v0.1 release scope freeze | Accepted (owner, 2026-12-04) | 2026-12-04 |
 | [ADR-0111](ADR-0111-operational-experimental-separation.md) | Separation of operational and experimental cryptography | Accepted (owner, 2026-12-04) | 2026-12-04 |
 | [ADR-0201](ADR-0201-assessment-crate.md) | `nokitty-assess` crate for the read-only health check | Accepted (owner, 2026-12-09) | 2026-12-09 |
+| [ADR-0202](ADR-0202-cross-process-aead-key-use-accounting.md) | Accounting for AEAD key use across processes and restarts | Proposed | 2026-12-10 |
 
 ADR-0001 to ADR-0006 approve no cryptographic protocol, algorithm, parameter, or format. ADR-0101 to
 ADR-0111 are Agent 03's cryptographic architecture decisions. The owner accepted all eleven on 2026-12-04,
