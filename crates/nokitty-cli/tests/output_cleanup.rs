@@ -76,6 +76,11 @@ fn nokitty_limited(blocks: &str, args: &[&str]) -> Result<Output, Box<dyn Error>
     cmd.args(["-c", script, "sh", blocks, env!("CARGO_BIN_EXE_nokitty")]);
     cmd.args(args);
     point_at_openssl(&mut cmd);
+    // Under `cargo llvm-cov` the instrumented binary writes a coverage profile when it exits. It inherits the size
+    // limit, so the profile is cut at one block and is corrupt, and `llvm-profdata merge` then fails for the whole
+    // run ("no profile can be merged", finding F-028). The profile of a run that exists to fail is not wanted.
+    // Outside instrumented builds the variable has no effect.
+    cmd.env("LLVM_PROFILE_FILE", "/dev/null");
     Ok(cmd.output()?)
 }
 

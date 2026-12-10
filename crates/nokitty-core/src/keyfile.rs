@@ -258,7 +258,12 @@ mod tests {
         got
     }
 
+    // Miri cannot start a process (`posix_spawn` is an unsupported foreign function there), and a FIFO cannot be
+    // made without one: `nokitty-core` has no `unsafe` and no dependency that could call `mkfifo(3)`. The test runs in
+    // every ordinary `cargo test` run. The branch that refuses a non-regular file is the one that
+    // `non_regular_and_missing_paths_are_refused` reaches with a directory, and that test runs under Miri.
     #[test]
+    #[cfg_attr(miri, ignore = "Miri cannot spawn the `mkfifo` utility")]
     fn a_fifo_is_refused_before_it_is_opened() {
         // Mode 0600, so the only reason to refuse is the file type, not the permission check.
         let p = tmp("fifo");
@@ -290,7 +295,11 @@ mod tests {
         }
     }
 
+    // Miri implements `socket(2)` for `AF_INET` and `AF_INET6` only, so it cannot create the Unix-domain socket that
+    // this test binds. The directory case below is the same branch of `read_private_key_file`, and it is reached
+    // under Miri by `non_regular_and_missing_paths_are_refused`. The test runs in every ordinary `cargo test` run.
     #[test]
+    #[cfg_attr(miri, ignore = "Miri supports only AF_INET and AF_INET6 sockets")]
     fn directories_and_sockets_are_refused_as_not_regular_files() {
         let socket = tmp("socket");
         // A socket left by an earlier, aborted run would make `bind` fail with "address in use".
