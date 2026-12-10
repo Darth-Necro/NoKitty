@@ -30,6 +30,18 @@ MUTANTS = [
     ("M12", "src/probability.rs", "let ok = |q: u64| u128::from(q) * u128::from(q - 1) <= limit;", "let ok = |q: u64| u128::from(q) * u128::from(q - 1) < limit;", "max_invocations off by one at an exactly-tight boundary"),
     ("M13", "src/probability.rs", "Some(shift) => self.num <= (1_u128 << shift),", "Some(shift) => self.num < (1_u128 << shift),", "at_most treated as strictly less"),
     ("M14", "src/probability.rs", "16 * ((1_u64 << 32) - 2)", "16 * ((1_u64 << 32) - 1)", "GCM maximum plaintext off by one block"),
+    ("N01", "src/ntt.rs", "pub const INV_128: u32 = 3303;", "pub const INV_128: u32 = 3304;", "ML-KEM inverse scaling constant wrong"),
+    ("N02", "src/ntt.rs", "Ok(MLKEM.pow(MLKEM_ZETA, u64::from(2 * bit_reverse(i as u32, 7) + 1))?)", "Ok(MLKEM.pow(MLKEM_ZETA, u64::from(2 * bit_reverse(i as u32, 7)))?)", "gamma exponent loses its +1"),
+    ("N03", "src/ntt.rs", "MLKEM.add(MLKEM.mul(a0, b0)?, MLKEM.mul(MLKEM.mul(a1, b1)?, gamma)?)?;", "MLKEM.add(MLKEM.mul(a0, b0)?, MLKEM.mul(a1, b1)?)?;", "BaseCaseMultiply ignores gamma"),
+    ("N04", "src/ntt.rs", "let z = MLDSA.neg(zetas(m)?)?;", "let z = zetas(m)?;", "ML-DSA inverse omits the negation of the zeta"),
+    ("N05", "src/ntt.rs", "pub const INV_256: u32 = 8_347_681;", "pub const INV_256: u32 = 8_347_682;", "ML-DSA inverse scaling constant wrong"),
+    ("N06", "src/ntt.rs", "                let z = zetas(m)?;\n                for j in start..start + len {\n                    let t = MLDSA.mul(z, wh[j + len])?;", "                let z = zetas(m - 1)?;\n                for j in start..start + len {\n                    let t = MLDSA.mul(z, wh[j + len])?;", "ML-DSA forward transform reads the wrong zeta"),
+    ("N07", "src/ntt.rs", "match f.iter().position(|&x| !m.is_canonical(x)) {", "match f.iter().position(|&x| x > m.value()) {", "the value q is accepted as a canonical coefficient"),
+    ("N08", "src/ntt.rs", "r |= ((i >> b) & 1) << (bits - 1 - b);", "r |= ((i >> b) & 1) << (bits - b);", "bit reversal off by one position"),
+    ("N09", "src/ntt.rs", "        if i >= 128 {\n            return Err(NttError::IndexOutOfRange);\n        }\n        Ok(MLKEM.pow(MLKEM_ZETA, u64::from(bit_reverse(i as u32, 7)))?)", "        if i > 128 {\n            return Err(NttError::IndexOutOfRange);\n        }\n        Ok(MLKEM.pow(MLKEM_ZETA, u64::from(bit_reverse(i as u32, 7)))?)", "zeta table accepts index 128"),
+    ("N10", "src/ntt.rs", "                i -= 1; // 127 blocks in total: i runs 127 ..= 1 and ends at 0\n", "", "ML-KEM inverse never advances its zeta index"),
+    ("N11", "src/ntt.rs", "                    fh[j + len] = MLKEM.sub(fh[j], t)?;\n                    fh[j] = MLKEM.add(fh[j], t)?;", "                    fh[j + len] = MLKEM.add(fh[j], t)?;\n                    fh[j] = MLKEM.add(fh[j], t)?;", "forward butterfly adds instead of subtracting"),
+    ("N12", "src/ntt.rs", "        while len >= 2 {\n            let mut start = 0;\n            while start < N {\n                let zeta = zeta_bitrev7(i)?;\n                i += 1;", "        while len >= 4 {\n            let mut start = 0;\n            while start < N {\n                let zeta = zeta_bitrev7(i)?;\n                i += 1;", "ML-KEM forward transform stops a layer early"),
 ]
 
 

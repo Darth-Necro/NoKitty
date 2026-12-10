@@ -51,7 +51,7 @@ A trial merge of the PR #16 head into this branch is recorded in ACCEPTANCE.md.
 | Policy lemma checks (monotonicity, default deny, grant soundness, research separation) | Prose proofs plus selected tests | High: the decision function is the authorization boundary | tests in `nokitty-core` | No | No | **Implemented**, exhaustive over a stated finite space |
 | Kani on parsers, limits, budget | No | High for public-data parsers | standalone crate | No | No | **Implemented**, bounded |
 | Machine-checked proof of arithmetic facts | No | Moderate: closes the gap between exhaustive tests and "for all n" for the limit arithmetic and packing bijection | `formal/lean` | No for arithmetic about models | No | **Implemented** (Lean 4, core only) |
-| NTT reference model | No | Lower than the above; large surface | research | **Yes (Part 9)** | No | **Not implemented**: blocked on Agent 03 scope approval |
+| NTT reference model | No | Lower than the above; checks the printed zeta tables and butterflies against the algebraic definition | research | **Yes (Part 9)**: scope approved by the owner 2026-12-10; contract `PROPOSED`, Agent 03 review open | Scope: done | **Implemented** (`nokitty-mathref::ntt`, ML-KEM and ML-DSA, no production use); see `specifications/NTT_REFERENCE_MODEL_CONTRACT.md` |
 | Proofs about the Rust implementation in a theorem prover (hax, Aeneas, Creusot) | No | Potentially high, large dependency and learning cost | research | Yes | Yes (toolchain) | **Rejected for now** (§5) |
 | Runtime nonce-uniqueness across processes | No | High if achievable | production | **Yes** | **Yes** | **Not implemented**: needs durable state; see §6.3 |
 | dudect / timing tests | No | High | research | **Yes (existing prohibition)** | **Yes** | **Not started**; methodology only |
@@ -69,7 +69,7 @@ Recorded, not silently applied:
 | D3 | Kani "integrate with current work" | Added a standalone crate; PR #16 had no Kani yet | See §1. |
 | D4 | Update README, SECURITY, GOVERNANCE, CONTRIBUTING identity text | **Deferred** (NK-MATH-019 `IN_PROGRESS`). Canonical sentence recorded in §9. | PR #16 rewrote those documents; concurrent edits would manufacture conflicts, and repository description/topics are owner-controlled (B-6). |
 | D5 | Independent technical review | Cannot be supplied by the implementing agent. An adversarial read by a separate session is recorded in §8 as a *finding source*, not as the governance review. Review by Agent 03 and the owner remains open. | `GOVERNANCE.md`: authors do not approve their own security-sensitive work. |
-| D6 | NTT reference model "where proposed" | Not implemented. | Directive Part 9 requires Agent 03 approval first. The structural facts an NTT depends on are checked instead. |
+| D6 | NTT reference model "where proposed" | Not implemented at first; implemented on 2026-12-10 after the owner approved scope for both ML-KEM and ML-DSA. | Directive Part 9 also requires Agent 03 to approve the contract. That review is open, so the contract is `PROPOSED` and the model has no production use. |
 | D7 | Statistical assurance | Methodology only. | Existing prohibition stays. |
 | D8 | `Z_q` model "provides value" | Honest limit: no production code except `fips203` does Z_q arithmetic, so the model's value is verifying the one parser, deriving limits, and preventing parameter confusion in future code. Not a claim that NoKitty is "more secure". | Avoid sophistication theatre. |
 
@@ -154,7 +154,7 @@ no greater than `2^-32`) is what binds.
 
 | Item | Blocked on | Note |
 |---|---|---|
-| NTT reference model | Agent 03 scope and contract (Part 9) | ML-KEM uses an incomplete NTT over 128 quadratic factors (F4); ML-DSA uses a complete 256-point transform with zeta=1753. They must not share code or parameters. |
+| NTT over vectors and matrices, Montgomery form, `Sample*` functions | Separate Agent 03 contracts (the scalar NTT model is implemented; its contract review is open) | ML-KEM uses an incomplete NTT over 128 quadratic factors (F4); ML-DSA uses a complete 256-point transform with zeta=1753. They must not share code or parameters. |
 | Runtime enforcement changes (budgets, size limits, persistence) | Agent 03 contract, owner approval, ADR | §6.3 |
 | Reconcile with SP 800-227 (final 2025-09-18) | Agent 03 | |
 | Re-run ACVP vectors against the corrected FIPS 203/204 editions when published | NIST publication; Agent 03 | NK-MATH-015. Errata read 2026-12-10: no effect on NoKitty (register §1.2) |

@@ -277,7 +277,111 @@ def build() -> dict:
         assert p.numerator < 2**128 and p.denominator < 2**128
         rows.append(f"{n} {q} {p.numerator}/{p.denominator}")
     files["birthday_exact.txt"] = "\n".join(rows) + "\n"
+    build_ntt(files)
     return files
+
+
+# ---- NTT vectors (FIPS 203 Algs. 9-12, FIPS 204 Algs. 41-42) -----------------------------------------------
+# The transforms are computed by DIRECT EVALUATION from their algebraic definitions (O(n^2) polynomial
+# evaluation / reduction modulo X^2 - gamma), not by the butterfly algorithm the standards print, so the
+# Rust model (which implements the printed butterflies) is compared against a different algorithm.
+
+
+def bitrev(i: int, bits: int) -> int:
+    return int(format(i, f"0{bits}b")[::-1], 2)
+
+
+def ntt_mlkem_direct(f):
+    """FIPS 203 (4.12)-(4.13): coordinate i of the NTT is f mod (X^2 - zeta^(2*BitRev7(i)+1)), as a pair."""
+    out = [0] * 256
+    for i in range(128):
+        gamma = pow(17, 2 * bitrev(i, 7) + 1, Q_KEM)
+        out[2 * i] = sum(f[2 * k] * pow(gamma, k, Q_KEM) for k in range(128)) % Q_KEM
+        out[2 * i + 1] = sum(f[2 * k + 1] * pow(gamma, k, Q_KEM) for k in range(128)) % Q_KEM
+    return out
+
+
+def ntt_mldsa_direct(w):
+    """FIPS 204 (2.1)/(7.1): coordinate k of the NTT is w evaluated at zeta^(2*BitRev8(k)+1) (zeta = 1753)."""
+    out = []
+    for k in range(256):
+        z = pow(1753, 2 * bitrev(k, 8) + 1, Q_DSA)
+        acc, zp = 0, 1
+        for j in range(256):
+            acc += w[j] * zp
+            zp = zp * z % Q_DSA
+        out.append(acc % Q_DSA)
+    return out
+
+
+def negacyclic_mul(f, g, q):
+    """Schoolbook product in Z_q[X]/(X^256 + 1)."""
+    h = [0] * 256
+    for i in range(256):
+        for j in range(256):
+            k = i + j
+            if k < 256:
+                h[k] += f[i] * g[j]
+            else:
+                h[k - 256] -= f[i] * g[j]
+    return [x % q for x in h]
+
+
+def _ntt_inputs(q):
+    """Fixed test polynomials. The LCG only SELECTS inputs; it is never key material."""
+    zero = [0] * 256
+    one = [1] + [0] * 255
+    x1 = [0, 1] + [0] * 254
+    x255 = [0] * 255 + [1]
+    allmax = [q - 1] * 256
+    ramp = [i % q for i in range(256)]
+    state, rnd = 0x9E3779B97F4A7C15, []
+    for _ in range(6):
+        v = []
+        for _ in range(256):
+            state = (state * 6364136223846793005 + 1442695040888963407) % 2**64
+            v.append((state >> 11) % q)
+        rnd.append(v)
+    return [("zero", zero), ("one", one), ("x", x1), ("x255", x255), ("allmax", allmax), ("ramp", ramp)] + [
+        (f"rnd{i}", v) for i, v in enumerate(rnd)
+    ]
+
+
+def _fmt(v):
+    return ",".join(str(x) for x in v)
+
+
+def build_ntt(files):
+    ext = _external_ntt()
+    for scheme, q, direct in (("mlkem", Q_KEM, ntt_mlkem_direct), ("mldsa", Q_DSA, ntt_mldsa_direct)):
+        inputs = _ntt_inputs(q)
+        lines = [f"# {scheme} NTT vectors: name f nttf (comma-separated, 256 values each), by direct evaluation"]
+        for name, f in inputs:
+            nf = direct(f)
+            if ext:
+                assert nf == ext[scheme](f), f"external {scheme} NTT disagrees on {name}"
+            lines.append(f"{name} {_fmt(f)} {_fmt(nf)}")
+        # products: NTT-domain multiplication must equal the negacyclic schoolbook product
+        pairs = [(1, 2), (6, 7), (4, 4), (5, 8), (0, 6), (3, 3)]
+        lines.append("# products: name f g h = f*g in Z_q[X]/(X^256+1), by schoolbook convolution")
+        for a, b in pairs:
+            (na, fa), (nb, fb) = inputs[a], inputs[b]
+            lines.append(f"mul_{na}_{nb} {_fmt(fa)} {_fmt(fb)} {_fmt(negacyclic_mul(fa, fb, q))}")
+        files[f"ntt_{scheme}.txt"] = "\n".join(lines) + "\n"
+
+
+def _external_ntt():
+    try:
+        from kyber_py.polynomials.polynomials import PolynomialRing as KR
+        from dilithium_py.polynomials.polynomials import PolynomialRing as DR
+
+        kr, dr = KR(), DR()
+        return {
+            "mlkem": lambda f: list(kr(list(f)).to_ntt().coeffs),
+            "mldsa": lambda f: list(dr(list(f)).to_ntt().coeffs),
+        }
+    except Exception:
+        return None
 
 
 def _external_kyber():
@@ -332,7 +436,7 @@ def main() -> int:
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
     files = build()
     if mode == "write":
-        if not (_external_kyber() and _external_dilithium()):
+        if not (_external_kyber() and _external_dilithium() and _external_ntt()):
             print("refusing to write: the external cross-check libraries (kyber-py, dilithium-py) are not importable")
             return 1
         os.makedirs(FIX, exist_ok=True)
@@ -349,9 +453,9 @@ def main() -> int:
         if not os.path.exists(p) or open(p, newline="").read() != c:
             print(f"MISMATCH {n}")
             bad += 1
-    ext = "applied" if _external_kyber() and _external_dilithium() else "NOT applied (libraries absent)"
+    ext = "applied" if _external_kyber() and _external_dilithium() and _external_ntt() else "NOT applied (libraries absent)"
     print(f"external cross-check: {ext}")
-    if os.environ.get("NOKITTY_REQUIRE_EXTERNAL") == "1" and not (_external_kyber() and _external_dilithium()):
+    if os.environ.get("NOKITTY_REQUIRE_EXTERNAL") == "1" and not (_external_kyber() and _external_dilithium() and _external_ntt()):
         print("NOKITTY_REQUIRE_EXTERNAL=1 and the cross-check libraries are not importable: failing")
         return 1
     print("fixtures match" if not bad else f"{bad} fixture(s) differ")

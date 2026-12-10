@@ -473,7 +473,7 @@ anything outside the listed bounds. Bounded model checking is not an unrestricte
 | NK-MATH-002 | `IMPLEMENTED` | The plan document exists. It is `PROPOSED`, authored by the implementing lane, with no independent review. |
 | NK-MATH-003 | `IN_PROGRESS` | `MATH_STANDARDS_AND_ASSUMPTIONS.md` exists. Updated 2026-12-10 after the owner allowed `csrc.nist.gov` and `nvlpubs.nist.gov`: FIPS 203, FIPS 204, SP 800-227 and SP 800-38D pages and PDFs were read, cited sections confirmed, both FIPS errata spreadsheets read (file hashes in the register). Still unread or unchecked: SP 800-38D revision announcement (HTTP 503), SP 800-227 sections, FIPS 197, SP 800-57/90, RFCs, OpenSSL documentation, ASN.1 specifications. |
 | NK-MATH-004 | `VERIFIED_CI` | Z_q, Compress/Decompress, Power2Round/Decompose and exact bound models. The model and its oracle share an author; independence is by language, method and two third-party libraries. |
-| NK-MATH-005 | `VERIFIED_CI` | Field laws, inverses, root orders (q=3329 has no 512th root; q=8380417 has zeta=1753), parameter-confusion negative tests. No NTT (needs Agent 03 scope). |
+| NK-MATH-005 | `VERIFIED_CI` | Field laws, inverses, root orders (q=3329 has no 512th root; q=8380417 has zeta=1753), parameter-confusion negative tests. NTT models for both schemes were added on 2026-12-10 (section below); their contract awaits Agent 03. |
 | NK-MATH-006 | `IN_PROGRESS` | No new specification documents; properties are attached to the existing `specifications/*` and cited in harness headers. PEM, SPKI, PKCS#8 specifications are not covered by any harness. |
 | NK-MATH-007 | `IN_PROGRESS` | Five harnesses proven within stated bounds and two detection checks fire (table above); one real counterexample (PR #16 fixes it); canonicality of OID decoding not verified. |
 | NK-MATH-008 | `VERIFIED_CI` | Machine-checked in Lean 4.20.0 core. **Abstract-model theorems only, not the Rust code.** Trusted base: the Lean kernel and its `propext`, `Classical.choice`, `Quot.sound`. Not covered: Boole's inequality (needs a probability library). |
@@ -513,3 +513,26 @@ Kani, Lean or mutation step. It found no soundness defect in the mathematics. Fi
 | 11, 12 | Kani covers ML-KEM-512 only; detection harnesses check copies of defective code, not production | Disclosed; not changed. They show the specification assertion has power, not that K01 or K03 would catch every production defect |
 | 14 | `% 35` literal | Fixed |
 | 16 | The Kani cache key does not rotate with the toolchain; top-level pip pins only | Open, low priority |
+
+### NTT reference models, 2026-12-10 (owner decision 5 a and b)
+
+The owner approved ML-KEM and ML-DSA NTT reference models on 2026-12-10. Contract:
+[specifications/NTT_REFERENCE_MODEL_CONTRACT.md](specifications/NTT_REFERENCE_MODEL_CONTRACT.md), status `PROPOSED`:
+the Agent 03 review the directive requires has not happened. Code is research-only
+(`reference-models/nokitty-mathref/src/ntt.rs`); no production or manifest file changed.
+
+Local record (the change after `b1175ea`; **no CI run yet for these files**, so the status is `VERIFIED_LOCAL`):
+
+| Evidence | Command | Result |
+|---|---|---|
+| Model tests | `cargo test --locked --release` in `reference-models/nokitty-mathref` | 50 passed (7 + 15 + 9 + 6 + 13), 0 failed; the 15 new tests are in `tests/ntt.rs` |
+| Oracle fixtures | `python3 -I .../tools/gen_fixtures.py check` | fixtures match; external cross-check applied (`kyber-py` 1.2.0, `dilithium-py` 1.5.1 agreed with the direct-evaluation oracle on all 12 inputs per scheme at generation time) |
+| Mutation check | `python3 -I .../tools/mutation_check.py` | 26 of 26 mutants killed (14 earlier + 12 NTT); survivors none |
+| Static checks | `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` in the crate | clean |
+| Isolation | `bash scripts/check-math-isolation.sh` | passed |
+
+Printed appendix tables, read from the NIST PDFs (hashes in the register, §1.1) and compared with the values the model computes:
+FIPS 203 Appendix A (128 zeta values and 128 gamma values) and FIPS 204 Appendix B (256 zeta values): all equal.
+Limits: finite samples (12 fixed and 16 selected polynomials per scheme for direct evaluation, 24 pairs for the inverse and 16 for linearity, 6 products each); the oracle and the model
+share an author; ACVP and known-answer tests exercise the provider, not this model; no vector or matrix
+operations, no Montgomery form, no sampling.

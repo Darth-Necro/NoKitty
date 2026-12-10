@@ -11,6 +11,7 @@
 //! | [`zq`] | Exact arithmetic in the prime fields `Z_3329` (ML-KEM) and `Z_8380417` (ML-DSA) | FIPS 203 §2.4, §4; FIPS 204 §2.5 |
 //! | [`compress`] | `Compress_d` / `Decompress_d` and their error bound | FIPS 203 §4.2.1, eq. (4.7)-(4.9) |
 //! | [`rounding`] | `Power2Round`, `Decompose`, `mod±` | FIPS 204 §2.3, §7.4 (Algs. 35, 36) |
+//! | [`ntt`] | NTT and NTT-domain multiplication for ML-KEM (incomplete, q=3329) and ML-DSA (complete, q=8380417) | FIPS 203 Algs. 9-12, App. A; FIPS 204 Algs. 41-42, App. B |
 //! | [`probability`] | Exact collision bounds and the largest usage count meeting a bound | SP 800-38D §8.3, §5.2.1.1; Boole's inequality |
 //!
 //! ## Parameter hygiene
@@ -21,8 +22,9 @@
 //!
 //! ## What is not here
 //!
-//! * No Number Theoretic Transform. `Agent 03` must approve its scope and contract first (directive
-//!   Part 9); the structural facts an NTT depends on (`ζ` orders) are checked in [`zq`].
+//! * The [`ntt`] module is a scoped research model approved by the owner on 2026-12-10, with its contract
+//!   in `specifications/NTT_REFERENCE_MODEL_CONTRACT.md` (status `PROPOSED` until Agent 03 reviews it).
+//!   It has no production use.
 //! * No sampling, hashing, encoding of whole keys or any operational primitive.
 //!
 //! ## Verification
@@ -32,6 +34,7 @@
 //! No expected value is produced by this crate. See `docs/assurance/MATH_ASSURANCE_PLAN.md`.
 
 pub mod compress;
+pub mod ntt;
 pub mod probability;
 pub mod rounding;
 pub mod zq;
