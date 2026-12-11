@@ -14,7 +14,9 @@ echo "ok: no oqs crate in the default graph"
 
 echo "H-6: release binary"
 cargo build --release -p nokitty-cli --locked --offline >/dev/null
-bin="target/release/nokitty"
+# Inspect the binary that cargo just built. CARGO_TARGET_DIR moves it; a target directory set in
+# .cargo/config.toml instead is not detected here.
+bin="${CARGO_TARGET_DIR:-target}/release/nokitty"
 [ -x "$bin" ] || { echo "FAIL: $bin not built" >&2; exit 1; }
 if strings -a "$bin" | grep -Eiq 'liboqs|OQS_KEM|OQS_SIG|nokitty-oqs|nokitty_oqs'; then
   echo "FAIL: research symbols or strings present in release binary" >&2

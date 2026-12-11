@@ -1,0 +1,61 @@
+# NoKitty evidence record: which primary-source hosts the build environment's egress proxy allows
+#
+# Purpose    A read-only probe of nine hosts, to support open question Q-3 of
+#            docs/roadmap/NK-LONG_TRACEABILITY.md and the statement in ACCEPTANCE.md (NK-LONG-002) and in the
+#            assurance and research documents that primary standards and literature could not be fetched, so
+#            every external reference in this change is the author's recollection and is flagged unverified.
+# Produced   By an AI-assisted engineering session on 2026-12-09. No human watched or reviewed the run.
+# Revision   Not derived from the repository: the probe reads nothing from it. Run in the working tree that
+#            followed commit 969c3aeb6f93fccc844b3e871411afff6ac1822df7ddd09d999b7a2329b5d587.
+# Host       One cloud build container behind the session's egress proxy. The result describes that proxy's
+#            policy at that moment and says nothing about any other network.
+# Method     One `curl -I` request per host (HEAD, no body, no credentials, 20 s limit). `connect_status` is the
+#            proxy's answer to the CONNECT request that opens the TLS tunnel; `http_status` is the origin's
+#            answer, and is 000 when no tunnel was opened. Nothing was downloaded or stored. The proxy
+#            address is not recorded.
+# Reading    Eight hosts: the proxy refused the tunnel with HTTP 403 (connect_status=403). api.github.com: the
+#            tunnel opened (connect_status=200) and the origin answered the HEAD request for `/` with 400
+#            (unauthenticated API root; the status is incidental, the point is that the host is reachable).
+#            No standard, RFC or paper was therefore read in this session.
+# Limits     A refused tunnel does not show that the host is down or that the content is unavailable by other
+#            means; it shows only this proxy's policy. This is a point-in-time observation.
+#
+# The probe script follows, then its captured output, not edited.
+
+==== probe script (not part of the repository) ====
+#!/bin/bash
+# Read-only probe of which hosts the build environment's egress proxy lets a TLS connection reach.
+# One HEAD-style request (no body, no credentials) per host; nothing is downloaded or stored.
+set -u
+echo "==> environment"
+date -u +"started: %Y-%m-%dT%H:%M:%SZ"
+curl --version | head -1
+echo "proxy variable set: $([ -n "${HTTPS_PROXY:-${https_proxy:-}}" ] && echo yes || echo no) (value not recorded)"
+echo
+echo "==> probes: curl -sS -I --max-time 20 https://<host>/   (records the proxy CONNECT status and the HTTP status)"
+for host in csrc.nist.gov datatracker.ietf.org www.rfc-editor.org docs.openssl.org openssl-library.org eprint.iacr.org arxiv.org zenodo.org api.github.com; do
+  out=$(curl -sS -I --max-time 20 -o /dev/null -w 'connect_status=%{http_connect} http_status=%{http_code}' "https://$host/" 2>&1)
+  rc=$?
+  printf '%-24s curl_exit=%-3s %s\n' "$host" "$rc" "$(echo "$out" | tr '\n' ' ' | cut -c1-200)"
+done
+echo
+date -u +"finished: %Y-%m-%dT%H:%M:%SZ"
+
+==== captured output ====
+==> environment
+started: 2026-12-09T09:28:03Z
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10
+proxy variable set: yes (value not recorded)
+
+==> probes: curl -sS -I --max-time 20 https://<host>/   (records the proxy CONNECT status and the HTTP status)
+csrc.nist.gov            curl_exit=56  curl: (56) CONNECT tunnel failed, response 403 connect_status=403 http_status=000 
+datatracker.ietf.org     curl_exit=56  curl: (56) CONNECT tunnel failed, response 403 connect_status=403 http_status=000 
+www.rfc-editor.org       curl_exit=56  curl: (56) CONNECT tunnel failed, response 403 connect_status=403 http_status=000 
+docs.openssl.org         curl_exit=56  curl: (56) CONNECT tunnel failed, response 403 connect_status=403 http_status=000 
+openssl-library.org      curl_exit=56  curl: (56) CONNECT tunnel failed, response 403 connect_status=403 http_status=000 
+eprint.iacr.org          curl_exit=56  curl: (56) CONNECT tunnel failed, response 403 connect_status=403 http_status=000 
+arxiv.org                curl_exit=56  curl: (56) CONNECT tunnel failed, response 403 connect_status=403 http_status=000 
+zenodo.org               curl_exit=56  curl: (56) CONNECT tunnel failed, response 403 connect_status=403 http_status=000 
+api.github.com           curl_exit=0   connect_status=200 http_status=400 
+
+finished: 2026-12-09T09:28:04Z

@@ -1,0 +1,265 @@
+Repository settings, branches, pull requests and check runs, snapshot 2026-12-10 (GitHub REST API through gh api, read-only)
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed and a model's name, where a commit trailer shows one, is written as <model name>.
+Each entry prints its command and its output. HTTP errors are printed, not hidden.
+
+date (UTC): 2026-12-10T20:57:11Z
+gh: gh version 2.89.0 (2026-03-26)
+
+=== repository: default branch, description, topics, merge settings, security_and_analysis
+$ gh api repos/Darth-Necro/NoKitty --jq {full_name,default_branch,description,topics,visibility,archived,license:.license.spdx_id,delete_branch_on_merge,allow_merge_commit,allow_squash_merge,allow_rebase_merge,allow_auto_merge,has_issues,has_discussions,security_and_analysis}
+{"allow_auto_merge":false,"allow_merge_commit":true,"allow_rebase_merge":true,"allow_squash_merge":true,"archived":false,"default_branch":"claude/dreamy-cerf-22mhbs","delete_branch_on_merge":false,"description":"Open-source post-quantum cryptography and cryptographic resilience engineering in Rust. Experimental development.","full_name":"Darth-Necro/NoKitty","has_discussions":false,"has_issues":true,"license":"Apache-2.0","security_and_analysis":null,"topics":[],"visibility":"public"}
+exit=0
+
+=== branch protection of main (the branch object)
+$ gh api repos/Darth-Necro/NoKitty/branches/main --jq {name,protected,sha:.commit.sha}
+{"name":"main","protected":false,"sha":"1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247"}
+exit=0
+
+=== branch protection rules of main
+$ gh api repos/Darth-Necro/NoKitty/branches/main/protection
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/branches/branch-protection#get-branch-protection","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+exit=1
+
+=== repository rulesets
+$ gh api repos/Darth-Necro/NoKitty/rulesets
+[]exit=0
+
+=== private vulnerability reporting
+$ gh api repos/Darth-Necro/NoKitty/private-vulnerability-reporting
+{"enabled":false}exit=0
+
+=== Dependabot alerts
+$ gh api repos/Darth-Necro/NoKitty/vulnerability-alerts
+{"message":"Access to this GitHub API path is not permitted through this proxy.","documentation_url":"https://docs.anthropic.com/en/docs/claude-code/github-actions"}gh: Access to this GitHub API path is not permitted through this proxy. (HTTP 403)
+exit=1
+
+=== Actions permissions
+$ gh api repos/Darth-Necro/NoKitty/actions/permissions
+{"message":"Access to this GitHub Actions path is not permitted through this proxy.","documentation_url":"https://docs.anthropic.com/en/docs/claude-code/github-actions"}gh: Access to this GitHub Actions path is not permitted through this proxy. (HTTP 403)
+exit=1
+
+=== secret scanning alerts
+$ gh api repos/Darth-Necro/NoKitty/secret-scanning/alerts?per_page=1
+{"message":"Access to this GitHub API path is not permitted through this proxy.","documentation_url":"https://docs.anthropic.com/en/docs/claude-code/github-actions"}gh: Access to this GitHub API path is not permitted through this proxy. (HTTP 403)
+exit=1
+
+=== code scanning alerts of pull request 16 (rule identifiers)
+$ gh api repos/Darth-Necro/NoKitty/code-scanning/alerts?ref=refs/pull/16/merge&state=open&per_page=10
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/code-scanning/code-scanning#list-code-scanning-alerts-for-a-repository","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+exit=1
+
+=== releases
+$ gh api repos/Darth-Necro/NoKitty/releases?per_page=5 --jq length
+0
+exit=0
+
+=== tags
+$ gh api repos/Darth-Necro/NoKitty/tags?per_page=5 --jq length
+0
+exit=0
+
+=== branches
+$ gh api repos/Darth-Necro/NoKitty/branches?per_page=100 --jq .[] | [.name, .commit.sha[0:12], .protected] | @tsv
+claude/dreamy-cerf-22mhbs	b0d488473ee2	false
+claude/ecstatic-hamilton-m7veap	0b7fcafb829b	false
+claude/laughing-bell-f547fs	f5e6941109ce	false
+claude/lucid-cray-kcdz6x	1fd6c5290a5b	false
+claude/wizardly-heisenberg-2tp155	e28f322464f6	false
+claude/zealous-ramanujan-g2gesj	8090cce2e384	false
+dependabot/github_actions/actions/checkout-7.0.1	b7e37e7fac48	false
+dependabot/github_actions/actions/upload-artifact-7.0.2	2773bb33c9a2	false
+main	1cc83b5f17f4	false
+exit=0
+
+=== open pull requests
+$ gh api repos/Darth-Necro/NoKitty/pulls?state=open&per_page=100 --jq .[] | [.number, .draft, .head.ref, .head.sha[0:12], .base.ref, .title] | @tsv
+21	true	claude/laughing-bell-f547fs	f5e6941109ce	main	Register NK-LONG-001 to 030: traceability annex, evidence validator, sovereignty verification, recovery model
+20	true	claude/lucid-cray-kcdz6x	1fd6c5290a5b	main	CLI and assessment corrections (F-002 to F-005, F-012, F-013, F-020) and the maturity framework
+17	true	claude/ecstatic-hamilton-m7veap	0b7fcafb829b	main	Mathematical assurance extension (NK-MATH): reference models, Kani, Lean
+1	false	dependabot/github_actions/actions/upload-artifact-7.0.2	2773bb33c9a2	claude/dreamy-cerf-22mhbs	Bump actions/upload-artifact from 6.0.0 to 7.0.2
+exit=0
+
+=== pull request 16
+$ gh api repos/Darth-Necro/NoKitty/pulls/16 --jq {number,state,draft,merged,merged_at,head:.head.sha[0:12],base:.base.ref,base_sha:.base.sha[0:12],mergeable,mergeable_state,changed_files,commits}
+{"base":"main","base_sha":"83b8526978fa","changed_files":168,"commits":36,"draft":false,"head":"ffae96a61f3f","mergeable":null,"mergeable_state":"unknown","merged":true,"merged_at":"2026-12-10T20:41:17Z","number":16,"state":"closed"}
+exit=0
+
+=== pull request 17
+$ gh api repos/Darth-Necro/NoKitty/pulls/17 --jq {number,state,draft,merged,merged_at,head:.head.sha[0:12],base:.base.ref,base_sha:.base.sha[0:12],mergeable,mergeable_state,changed_files,commits}
+{"base":"main","base_sha":"1cc83b5f17f4","changed_files":68,"commits":17,"draft":true,"head":"0b7fcafb829b","mergeable":true,"mergeable_state":"unstable","merged":false,"merged_at":null,"number":17,"state":"open"}
+exit=0
+
+=== pull request 18
+$ gh api repos/Darth-Necro/NoKitty/pulls/18 --jq {number,state,draft,merged,merged_at,head:.head.sha[0:12],base:.base.ref,base_sha:.base.sha[0:12],mergeable,mergeable_state,changed_files,commits}
+{"base":"main","base_sha":"4307cba2fc7a","changed_files":47,"commits":2,"draft":false,"head":"a0a133154aec","mergeable":null,"mergeable_state":"unknown","merged":true,"merged_at":"2026-12-09T06:58:41Z","number":18,"state":"closed"}
+exit=0
+
+=== pull request 19
+$ gh api repos/Darth-Necro/NoKitty/pulls/19 --jq {number,state,draft,merged,merged_at,head:.head.sha[0:12],base:.base.ref,base_sha:.base.sha[0:12],mergeable,mergeable_state,changed_files,commits}
+{"base":"claude/affectionate-volta-5lnhi1","base_sha":"d1d453cdd57e","changed_files":30,"commits":9,"draft":false,"head":"c180257ae1a2","mergeable":false,"mergeable_state":"dirty","merged":true,"merged_at":"2026-12-10T20:14:36Z","number":19,"state":"closed"}
+exit=0
+
+=== pull request 20
+$ gh api repos/Darth-Necro/NoKitty/pulls/20 --jq {number,state,draft,merged,merged_at,head:.head.sha[0:12],base:.base.ref,base_sha:.base.sha[0:12],mergeable,mergeable_state,changed_files,commits}
+{"base":"main","base_sha":"1cc83b5f17f4","changed_files":31,"commits":11,"draft":true,"head":"1fd6c5290a5b","mergeable":true,"mergeable_state":"unstable","merged":false,"merged_at":null,"number":20,"state":"open"}
+exit=0
+
+=== pull request 21
+$ gh api repos/Darth-Necro/NoKitty/pulls/21 --jq {number,state,draft,merged,merged_at,head:.head.sha[0:12],base:.base.ref,base_sha:.base.sha[0:12],mergeable,mergeable_state,changed_files,commits}
+{"base":"main","base_sha":"83b8526978fa","changed_files":74,"commits":22,"draft":true,"head":"f5e6941109ce","mergeable":true,"mergeable_state":"clean","merged":false,"merged_at":null,"number":21,"state":"open"}
+exit=0
+
+heads queried for check runs: main=1cc83b5f17f4 open-PR-heads=f5e6941109ce 1fd6c5290a5b 0b7fcafb829b 2773bb33c9a2
+
+=== check runs on 1cc83b5f17f4
+$ gh api repos/Darth-Necro/NoKitty/commits/1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247/check-runs?per_page=100 --jq [.total_count, (.check_runs | group_by(.conclusion // .status) | map({(.[0].conclusion // .[0].status): length}) | add)] , (.check_runs[] | [.name, (.conclusion // .status)] | @tsv)
+[13,{"failure":1,"success":12}]
+CodeQL (rust)	success
+CycloneDX SBOM (cargo-cyclonedx)	success
+Scorecard analysis	failure
+Reference model (nokitty-refmodel)	success
+Dependency policy (cargo-deny)	success
+Native providers (OpenSSL 3.5.10)	success
+Verify (ubuntu-24.04)	success
+CodeQL (actions)	success
+Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)	success
+Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)	success
+Native providers (OpenSSL 4.1.1)	success
+Reproducible CLI build	success
+Research liboqs cross-provider (non-blocking)	success
+exit=0
+
+=== check runs on f5e6941109ce
+$ gh api repos/Darth-Necro/NoKitty/commits/f5e6941109ceaf7dbcc43eb03abfbac6c1e0c8877e662dcbac0f1ff51ff8e015/check-runs?per_page=100 --jq [.total_count, (.check_runs | group_by(.conclusion // .status) | map({(.[0].conclusion // .[0].status): length}) | add)] , (.check_runs[] | [.name, (.conclusion // .status)] | @tsv)
+[16,{"success":16}]
+Native providers (OpenSSL 4.1.1)	success
+Research liboqs cross-provider (non-blocking)	success
+Dependency policy (cargo-deny)	success
+Reference model (nokitty-refmodel)	success
+Native providers (OpenSSL 3.5.10)	success
+Verify (ubuntu-24.04)	success
+CycloneDX SBOM (cargo-cyclonedx)	success
+OpenSSL provider, ignored tests (ubuntu-24.04)	success
+Native providers (OpenSSL 4.1.1)	success
+Verify (ubuntu-24.04)	success
+Native providers (OpenSSL 3.5.10)	success
+Research liboqs cross-provider (non-blocking)	success
+CycloneDX SBOM (cargo-cyclonedx)	success
+Dependency policy (cargo-deny)	success
+Reference model (nokitty-refmodel)	success
+OpenSSL provider, ignored tests (ubuntu-24.04)	success
+exit=0
+
+=== check runs on 1fd6c5290a5b
+$ gh api repos/Darth-Necro/NoKitty/commits/1fd6c5290a5b9dad40fab2f22c9af369aea3e07810967d8497aa9b2672631d6d/check-runs?per_page=100 --jq [.total_count, (.check_runs | group_by(.conclusion // .status) | map({(.[0].conclusion // .[0].status): length}) | add)] , (.check_runs[] | [.name, (.conclusion // .status)] | @tsv)
+[28,{"failure":2,"skipped":1,"success":25}]
+CodeQL	success
+ThreadSanitizer (provider and facade on TSan-instrumented OpenSSL 3.5.10)	success
+Mutation testing (weekly, report only)	skipped
+Dependency policy (cargo-deny)	success
+CycloneDX SBOM (cargo-cyclonedx)	success
+Reproducible CLI build	success
+CodeQL (rust)	success
+Fuzz (pkcs8)	success
+Fuzz (spki)	success
+Fuzz (pem)	success
+Fuzz (oid)	success
+Native providers (OpenSSL 4.1.1)	success
+Coverage (report only)	failure
+Fuzz corpus coverage	success
+Fuzz (ek_check)	success
+Miri (nokitty-core)	failure
+CodeQL (actions)	success
+Public API snapshot (nokitty, nokitty-core)	success
+Kani bounded proofs (nokitty-core decoders)	success
+ClusterFuzzLite (code change, address)	success
+Verify (ubuntu-24.04)	success
+Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)	success
+Fuzz (diff_refmodel)	success
+Reference model (nokitty-refmodel)	success
+Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)	success
+Native providers (OpenSSL 3.5.10)	success
+AddressSanitizer (provider, facade, CLI on OpenSSL 3.5.10)	success
+Research liboqs cross-provider (non-blocking)	success
+exit=0
+
+=== check runs on 0b7fcafb829b
+$ gh api repos/Darth-Necro/NoKitty/commits/0b7fcafb829b9519b58bc8a1b7539274d4cd33b53e21929178bff784a277999c/check-runs?per_page=100 --jq [.total_count, (.check_runs | group_by(.conclusion // .status) | map({(.[0].conclusion // .[0].status): length}) | add)] , (.check_runs[] | [.name, (.conclusion // .status)] | @tsv)
+[33,{"in_progress":4,"skipped":1,"success":28}]
+CodeQL	success
+Scorecard	success
+Reference model (nokitty-refmodel)	success
+CodeQL (rust)	success
+Mutation testing (weekly, report only)	skipped
+Lean 4 proofs	success
+Kani bounded model checking	success
+CodeQL (actions)	success
+Reference models, differential tests, mutation check	success
+Scorecard analysis	success
+Research liboqs cross-provider (non-blocking)	success
+Verify (ubuntu-24.04)	success
+Native providers (OpenSSL 4.1.1)	success
+Native providers (OpenSSL 3.5.10)	success
+Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)	in_progress
+Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)	success
+Coverage (report only)	success
+Fuzz (diff_refmodel)	success
+CycloneDX SBOM (cargo-cyclonedx)	success
+Fuzz (spki)	success
+Fuzz (oid)	success
+Fuzz (pkcs8)	success
+Fuzz corpus coverage	success
+Kani bounded proofs (nokitty-core decoders)	in_progress
+ThreadSanitizer (provider and facade on TSan-instrumented OpenSSL 3.5.10)	success
+AddressSanitizer (provider, facade, CLI on OpenSSL 3.5.10)	success
+Fuzz (ek_check)	success
+Fuzz (pem)	success
+Miri (nokitty-core)	in_progress
+Reproducible CLI build	success
+Public API snapshot (nokitty, nokitty-core)	success
+Dependency policy (cargo-deny)	success
+ClusterFuzzLite (code change, address)	in_progress
+exit=0
+
+=== check runs on 2773bb33c9a2
+$ gh api repos/Darth-Necro/NoKitty/commits/2773bb33c9a2dc6a15e67f30ff6644b573222be0e15f18d437abfb4e20777ca0/check-runs?per_page=100 --jq [.total_count, (.check_runs | group_by(.conclusion // .status) | map({(.[0].conclusion // .[0].status): length}) | add)] , (.check_runs[] | [.name, (.conclusion // .status)] | @tsv)
+[3,{"success":3}]
+CycloneDX SBOM (cargo-cyclonedx)	success
+Dependency policy (cargo-deny)	success
+Verify (ubuntu-24.04)	success
+exit=0
+
+=== non-successful check run 149501635567 on 1fd6c5290a5b: output
+$ gh api repos/Darth-Necro/NoKitty/check-runs/149501635567 --jq {id,name,status,conclusion,app:.app.slug,started_at,completed_at,title:.output.title,summary:.output.summary,annotations_count:.output.annotations_count}
+{"annotations_count":1,"app":"github-actions","completed_at":"2026-12-10T20:50:18Z","conclusion":"failure","id":149501635567,"name":"Coverage (report only)","started_at":"2026-12-10T20:48:42Z","status":"completed","summary":null,"title":null}
+exit=0
+
+=== non-successful check run 149501635567: annotations
+$ gh api repos/Darth-Necro/NoKitty/check-runs/149501635567/annotations --jq .[] | {path,start_line,end_line,annotation_level,title,message}
+{"annotation_level":"failure","end_line":717,"message":"Process completed with exit code 1.","path":".github","start_line":717,"title":""}
+exit=0
+
+=== non-successful check run 149501635567: Actions job steps
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/149501635567 --jq {name,run_id,head_sha:.head_sha[0:12],labels,steps:[.steps[] | [.number,.name,.conclusion]]}
+{"head_sha":"1fd6c5290a5b","labels":["ubuntu-24.04"],"name":"Coverage (report only)","run_id":48644191972,"steps":[[1,"Set up job","success"],[2,"Check out repository","success"],[3,"Install cargo-llvm-cov","success"],[4,"Cache Cargo artifacts","success"],[5,"Identify runner image","success"],[6,"Restore OpenSSL install prefix","success"],[7,"Build OpenSSL (pinned release tarball, SHA-256 and signature verified)","skipped"],[8,"Coverage, including provider tests","failure"],[9,"Upload coverage report","skipped"],[16,"Post Restore OpenSSL install prefix","skipped"],[17,"Post Cache Cargo artifacts","skipped"],[18,"Post Check out repository","success"],[19,"Complete job","success"]]}
+exit=0
+
+=== non-successful check run 149501635486 on 1fd6c5290a5b: output
+$ gh api repos/Darth-Necro/NoKitty/check-runs/149501635486 --jq {id,name,status,conclusion,app:.app.slug,started_at,completed_at,title:.output.title,summary:.output.summary,annotations_count:.output.annotations_count}
+{"annotations_count":1,"app":"github-actions","completed_at":"2026-12-10T20:54:08Z","conclusion":"failure","id":149501635486,"name":"Miri (nokitty-core)","started_at":"2026-12-10T20:48:42Z","status":"completed","summary":null,"title":null}
+exit=0
+
+=== non-successful check run 149501635486: annotations
+$ gh api repos/Darth-Necro/NoKitty/check-runs/149501635486/annotations --jq .[] | {path,start_line,end_line,annotation_level,title,message}
+{"annotation_level":"failure","end_line":172,"message":"Process completed with exit code 1.","path":".github","start_line":172,"title":""}
+exit=0
+
+=== non-successful check run 149501635486: Actions job steps
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/149501635486 --jq {name,run_id,head_sha:.head_sha[0:12],labels,steps:[.steps[] | [.number,.name,.conclusion]]}
+{"head_sha":"1fd6c5290a5b","labels":["ubuntu-24.04"],"name":"Miri (nokitty-core)","run_id":48644191972,"steps":[[1,"Set up job","success"],[2,"Check out repository","success"],[3,"Install pinned nightly with Miri","success"],[4,"Miri","failure"],[8,"Post Check out repository","success"],[9,"Complete job","success"]]}
+exit=0
+
+==== default branch against main, 2026-12-10T21:17Z ====
+date (UTC): 2026-12-10T21:17:35Z
+$ git rev-list --left-right --count origin/main...origin/claude/dreamy-cerf-22mhbs   (commits only on main, commits only on the default branch)
+44	0

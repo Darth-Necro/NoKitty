@@ -1,0 +1,201 @@
+Defect reproductions and probes (findings F-002 to F-004, F-012, F-013, F-019, F-020)
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed.
+The CLI and assessment runs use the debug binary built from 8dfc6af36329. The oid probe is a scratch test on origin/main (not in the repository).
+
+
+==== F-002, F-003, F-004: CLI after the corrections ====
+binary: /tmp/claude-0/s/307801912563/scratchpad/target-final/debug/nokitty
+sha256: b2ad08b7ffe83ff7ebfc565c7e925f5a59654fcfd9b4997343139dc09014a83d
+workdir: /tmp/tmp.GVn78gaeHx
+
+---- F-002: non-UTF-8 --out-key name (bytes: k 0xE9 .pem) ----
+error: argument 6 is not valid UTF-8 ("k\xE9.pem"); file names that are not valid UTF-8 are not supported
+
+Try 'nokitty --help' for usage.
+exit=2
+files created (hex of names):
+second distinct non-UTF-8 name (bytes: k 0xE8 .pem), same lossy image:
+error: argument 6 is not valid UTF-8 ("k\xE8.pem"); file names that are not valid UTF-8 are not supported
+
+Try 'nokitty --help' for usage.
+exit=2
+
+---- F-003: FIFO at the key path and at a public input path (5 s timeout) ----
+error: invalid key: private key path is not a regular file
+sign create --key <fifo>: exit=7 (124 = timed out, still blocked)
+error: "fifo" is not a regular file
+sign verify --pub <fifo>: exit=7 (124 = timed out, still blocked)
+
+---- F-004a: sign keygen when --out-pub already exists ----
+error: cannot create "exists.pub": entity already exists
+exit=7
+  ls: cannot access 'orphan.pem': No such file or directory
+
+---- F-004b: kem encapsulate when --out-secret already exists ----
+error: invalid key: output file exists or cannot be created; the public output "ct.out" was removed
+exit=7
+  ls: cannot access 'ct.out': No such file or directory
+
+==== F-012, F-013: assessment BEFORE the corrections (a binary built from the sources before the assess commit; compare the sha256 lines) ====
+binary: /tmp/claude-0/s/307801912563/scratchpad/target-final/debug/nokitty
+sha256: fcbe1cdcc97c70b167e3b86743416a541de37a34a66bbe6bb084941bc259b8b0
+workdir: /tmp/tmp.lu0gsZIrJ6
+timeout: timeout (GNU coreutils) 9.4
+
+---- F-012: nokitty assess cert <FIFO with no writer>, 5 second timeout ----
+exit=124 (124 = timed out, still blocked in open)
+stdout bytes: 0
+stderr:
+
+---- F-013: an ordinary certificate (2048-bit RSA, throwaway key) under hostile file names ----
+openssl: OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+file name containing ESC [2K ESC [3A: exit=0
+  ESC bytes in stdout: 6   (0 = none reach the terminal)
+  the target line as a terminal would receive it (cat -v):
+      - evil^[[2K^[[3Aname.pem [certificate] objects=1 inspection=complete
+file name containing a newline and a forged finding header: exit=0
+  lines that start with '[CRITICAL] NKA-FORGED-001': 3   (0 = no forged line)
+PEM label containing ESC [2J ESC [H: exit=0
+  ESC bytes in stdout: 2
+  the evidence line (cat -v):
+      evidence:    pem_label = PRIVATE KEY ^[[2J^[[H FORGED
+
+---- ordinary names are unchanged ----
+good.pem: exit=0
+    - good.pem [certificate] objects=1 inspection=complete
+    asset:       good.pem
+
+==== F-012, F-013: assessment AFTER the corrections ====
+binary: /tmp/claude-0/s/307801912563/scratchpad/target-final/debug/nokitty
+sha256: b2ad08b7ffe83ff7ebfc565c7e925f5a59654fcfd9b4997343139dc09014a83d
+workdir: /tmp/tmp.82XYgHauCw
+timeout: timeout (GNU coreutils) 9.4
+
+---- F-012: nokitty assess cert <FIFO with no writer>, 5 second timeout ----
+exit=21 (124 = timed out, still blocked in open)
+stdout bytes: 956
+stderr:
+
+---- F-013: an ordinary certificate (2048-bit RSA, throwaway key) under hostile file names ----
+openssl: OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+file name containing ESC [2K ESC [3A: exit=0
+  ESC bytes in stdout: 0   (0 = none reach the terminal)
+  the target line as a terminal would receive it (cat -v):
+      - evil\u{1b}[2K\u{1b}[3Aname.pem [certificate] objects=1 inspection=complete
+file name containing a newline and a forged finding header: exit=0
+  lines that start with '[CRITICAL] NKA-FORGED-001': 0   (0 = no forged line)
+PEM label containing ESC [2J ESC [H: exit=0
+  ESC bytes in stdout: 0
+  the evidence line (cat -v):
+      evidence:    pem_label = PRIVATE KEY \u{1b}[2J\u{1b}[H FORGED
+
+---- ordinary names are unchanged ----
+good.pem: exit=0
+    - good.pem [certificate] objects=1 inspection=complete
+    asset:       good.pem
+
+==== F-019: nokitty_core::oid::encode on main ====
+Probe of nokitty_core::oid::encode on main (finding F-019). The probe file is not part of the repository.
+source revision: 83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192  (origin/main)
+toolchain: cargo 1.97.0 (c980f4866 2026-06-30); rustc 1.97.0 (2d8144b78 2026-07-07)
+
+---- probe source (crates/nokitty-core/tests/oid_probe.rs, added to a scratch worktree only)
+// Probe (not committed): behaviour of `oid::encode` on arcs that do not fit the decoder's limit.
+use nokitty_core::oid::{decode, encode};
+
+#[test]
+fn probe() {
+    let r = std::panic::catch_unwind(|| encode(&[2, u64::MAX]));
+    match r {
+        Ok(v) => println!("encode([2, u64::MAX]) returned {v:02x?}"),
+        Err(_) => println!("encode([2, u64::MAX]) PANICKED"),
+    }
+    let big = encode(&[2, 0, 1u64 << 63]);
+    println!("encode([2, 0, 2^63]) = {big:02x?}");
+    if let Ok(b) = big {
+        println!("decode(encode([2, 0, 2^63])) = {:?}", decode(&b));
+    }
+    let wrapped = std::panic::catch_unwind(|| encode(&[2, u64::MAX - 79]));
+    match wrapped {
+        Ok(v) => println!("encode([2, u64::MAX - 79]) returned {v:02x?}"),
+        Err(_) => println!("encode([2, u64::MAX - 79]) PANICKED"),
+    }
+}
+
+---- $ cargo test -p nokitty-core --locked --test oid_probe -- --nocapture   (dev profile: overflow checks on)
+running 1 test
+thread 'probe' (9270) panicked at crates/nokitty-core/src/oid.rs:59:10:
+attempt to add with overflow
+encode([2, u64::MAX]) PANICKED
+encode([2, 0, 2^63]) = Ok([06, 0b, 50, 81, 80, 80, 80, 80, 80, 80, 80, 80, 00])
+decode(encode([2, 0, 2^63])) = Err(ArcTooLarge)
+thread 'probe' (9270) panicked at crates/nokitty-core/src/oid.rs:59:10:
+attempt to add with overflow
+encode([2, u64::MAX - 79]) PANICKED
+test probe ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+---- $ cargo test --release -p nokitty-core --locked --test oid_probe -- --nocapture   (release profile: overflow checks off)
+running 1 test
+encode([2, u64::MAX]) returned Ok([06, 01, 4f])
+encode([2, 0, 2^63]) = Ok([06, 0b, 50, 81, 80, 80, 80, 80, 80, 80, 80, 80, 00])
+decode(encode([2, 0, 2^63])) = Err(ArcTooLarge)
+encode([2, u64::MAX - 79]) returned Ok([06, 01, 00])
+test probe ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+---- lane A (PR #16) regression test for the same defect, by name
+origin/claude/affectionate-volta-5lnhi1:crates/nokitty-core/src/oid.rs:165:    fn encode_rejects_what_decode_would_reject() {
+
+---- lane C (PR #17) commit that reproduces the overflow with Kani
+1e00938 Kani: OID decode totality verified up to 6 bytes; encode overflow reproduced at oid.rs:59
+
+==== F-020: check-no-research.sh and CARGO_TARGET_DIR ====
+check-no-research.sh and CARGO_TARGET_DIR (finding F-020)
+source revision: 8dfc6af36329d6e555042e961deaa1906ec7d5567a1a6066916d2a4c3b39ff8b plus the one-line change to scripts/check-no-research.sh shown below
+
+---- change
+diff --git a/scripts/check-no-research.sh b/scripts/check-no-research.sh
+index a4c2f31..984e95f 100755
+--- a/scripts/check-no-research.sh
++++ b/scripts/check-no-research.sh
+@@ -14,7 +14,9 @@ echo "ok: no oqs crate in the default graph"
+
+ echo "H-6: release binary"
+ cargo build --release -p nokitty-cli --locked --offline >/dev/null
+-bin="target/release/nokitty"
++# Inspect the binary that cargo just built. CARGO_TARGET_DIR moves it; a target directory set in
++# .cargo/config.toml instead is not detected here.
++bin="${CARGO_TARGET_DIR:-target}/release/nokitty"
+ [ -x "$bin" ] || { echo "FAIL: $bin not built" >&2; exit 1; }
+ if strings -a "$bin" | grep -Eiq 'liboqs|OQS_KEM|OQS_SIG|nokitty-oqs|nokitty_oqs'; then
+   echo "FAIL: research symbols or strings present in release binary" >&2
+
+Setup: a clean export of the revision in each directory; target/release/nokitty is a DECOY file containing the string 'liboqs OQS_KEM'. CARGO_TARGET_DIR points at a scratch directory where cargo builds the real binary (it has no research strings).
+
+---- BEFORE the change: $ CARGO_TARGET_DIR=<scratch> bash scripts/check-no-research.sh   (expected correct result: exit 0, the real binary is clean)
+H-5: dependency graph of the default CLI build
+ok: no oqs crate in the default graph
+H-6: release binary
+    Finished `release` profile [optimized] target(s) in 0.01s
+FAIL: research symbols or strings present in release binary
+decoy: liboqs OQS_KEM
+exit=1
+
+---- AFTER the change: same command
+H-5: dependency graph of the default CLI build
+ok: no oqs crate in the default graph
+H-6: release binary
+    Finished `release` profile [optimized] target(s) in 0.01s
+ok: no research strings in /tmp/claude-0/s/307801912563/scratchpad/target-ncr/release/nokitty
+exit=0
+
+---- AFTER the change, default target directory (CARGO_TARGET_DIR unset): the decoy is overwritten by the real build
+H-5: dependency graph of the default CLI build
+ok: no oqs crate in the default graph
+H-6: release binary
+    Finished `release` profile [optimized] target(s) in 2.90s
+ok: no research strings in target/release/nokitty
+exit=0

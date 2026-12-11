@@ -1,0 +1,102 @@
+# AC-005: authenticated decryption releases nothing on failure.
+# Format and meaning of every field: docs/assurance/README.md. Validated by scripts/check-evidence.sh.
+# Authorship: AI-assisted engineering session. No human has reviewed this case (review_status = "outstanding").
+
+id = "AC-005"
+title = "A failed authenticated decryption returns one uniform error and no plaintext"
+claim_type = "negative-behavior"
+claim = """
+In the facade, the one-shot AEAD open returns plaintext only after the authentication tag verified. Every
+failure becomes a single AuthenticationFailed error with fixed text that does not carry provider detail; a
+provider result whose plaintext length differs from the ciphertext length is not released; and, with the
+OpenSSL provider, altering any enumerated nonce byte, ciphertext byte, associated-data byte or tag bit yields
+AuthenticationFailed.
+"""
+scope = """
+The one-shot seal and open API of the facade. Facade layer: a mock provider. Provider layer: the OpenSSL
+provider in the pinned range, exercised by tests that are ignored unless a supported OpenSSL is present. The
+alterations enumerated are those of the cited native tests (the low bit of every nonce, ciphertext and
+associated-data byte, every one of the 128 tag bits).
+"""
+context = """
+Statement of the invariant: specifications/SECURITY_INVARIANTS.md NK-INV-005 and specifications/AUTHENTICATED_ENCRYPTION.md
+section 4. The native tests run in the scripts/ci-provider-openssl.sh sequence with --include-ignored.
+"""
+status = "SUPPORTED"
+review_status = "outstanding"
+requirements = ["NK-INV-005"]
+limitations = [
+  "Uniformity is a property of the error value and its text. It is not a constant-time or side-channel claim, and timing was not evaluated.",
+  "The facade cannot detect a provider that returns plaintext for a forged tag. The provider-layer argument rests on the native tests and on OpenSSL's own verification before output (SECURITY_INVARIANTS.md, NK-INV-005 limitations).",
+  "One-shot API only; v0.1 has no streaming decryption.",
+  "The native tests are ignored by default. They count as evidence only through the recorded run that includes them, and only for the OpenSSL version recorded there.",
+  "The enumerated alterations are single-bit changes of the nonce, the ciphertext, the associated data and the tag. The cited native test also covers ciphertext shortened by one byte, removed and extended by one byte, associated data dropped and added, a wrong key and a tag taken from another message. Shortening by more than one byte, other message lengths, other associated-data lengths and structured forgeries are not enumerated by any cited test; the facade's size-check test (E4) covers only the size checks that precede the provider.",
+]
+unresolved = [
+  "Execution of the native AEAD tests in CI (VERIFIED_CI) is not established here; the workflow defines the step but no run was inspected.",
+  "A constant-time or timing evaluation of authentication failure is not performed (side-channel evidence requires review).",
+  "Independent review is outstanding (NK-LONG-029).",
+]
+
+[[assumptions]]
+id = "A1"
+text = "The mock provider used by the facade tests returns exactly what each test configures, so the facade's handling of provider results is what is observed."
+
+[[assumptions]]
+id = "A2"
+text = "The OpenSSL build used in the recorded native run is the pinned version and behaves as the pinned version's documentation states for AES-GCM decryption."
+
+[[argument]]
+id = "S1"
+text = """
+Facade layer. Every provider failure during open becomes AuthenticationFailed with one fixed text; a provider
+success with a plaintext of the wrong length is not released; a successful open returns exactly the ciphertext
+length; and size and key checks run before the provider is called.
+"""
+evidence = ["E1", "E2", "E3", "E4"]
+
+[[argument]]
+id = "S2"
+text = """
+Provider layer. With the OpenSSL provider, a round trip succeeds and every enumerated alteration of the
+nonce, ciphertext, associated data and tag yields AuthenticationFailed, in the recorded run that includes the
+ignored native tests.
+"""
+evidence = ["E5", "E6", "E7"]
+
+[[evidence]]
+id = "E1"
+kind = "test"
+ref = "crates/nokitty/src/tests.rs::nk_inv_005_every_open_failure_is_uniform_and_releases_nothing"
+
+[[evidence]]
+id = "E2"
+kind = "test"
+ref = "crates/nokitty/src/tests.rs::nk_inv_005_wrong_length_plaintext_from_provider_is_never_released"
+
+[[evidence]]
+id = "E3"
+kind = "test"
+ref = "crates/nokitty/src/tests.rs::nk_inv_005_successful_open_returns_exactly_the_ciphertext_length"
+
+[[evidence]]
+id = "E4"
+kind = "test"
+ref = "crates/nokitty/src/tests.rs::nk_inv_011_aead_size_and_key_checks_precede_the_provider"
+
+[[evidence]]
+id = "E5"
+kind = "test"
+ref = "crates/nokitty/tests/negative.rs::n6_aead_tamper_every_region_releases_nothing"
+
+[[evidence]]
+id = "E6"
+kind = "test"
+ref = "crates/nokitty/tests/openssl_e2e.rs::aead_round_trip_and_tamper_suite_is_uniform"
+
+[[evidence]]
+id = "E7"
+kind = "record"
+ref = "docs/development/evidence/native-tests-openssl-3.5.10.txt"
+pin = "sha256:816430941ccc7cd7813027883c349e64b51fc9f6c2003908054c3e685c275918"
+contains = "n6_aead_tamper_every_region_releases_nothing ... ok"

@@ -19,7 +19,7 @@
 mod common;
 
 use common::{Cert, NOW, ec_spki, ids, pem, plain_spki, rsa_spki};
-use nokitty_assess::{Classification, Kind, Report, Severity, inspect, inspect_bytes};
+use nokitty_assess::{Classification, Kind, Report, Severity, Target, inspect, inspect_bytes};
 use std::fs;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
@@ -314,6 +314,66 @@ fn file_bounds_and_symlinks() {
     fs::remove_dir_all(d).unwrap();
 }
 
+/// Run `f` on another thread. `None` if it has not returned after ten seconds, so that a regression fails the
+/// test instead of hanging the whole run. A reader blocked in `open(2)` is released through the FIFO, so the
+/// thread does not outlive the test.
+fn within_deadline<T: Send + 'static>(
+    fifo: &Path,
+    f: impl FnOnce() -> T + Send + 'static,
+) -> Option<T> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(f());
+    });
+    let got = rx.recv_timeout(std::time::Duration::from_secs(10)).ok();
+    if got.is_none() {
+        let _ = fs::OpenOptions::new().read(true).write(true).open(fifo);
+    }
+    got
+}
+
+#[test]
+fn a_fifo_or_a_device_is_refused_without_blocking_in_open() {
+    // Finding F-012 in docs/development/MATURITY_FRAMEWORK.md: the type was checked after `open`, and opening a
+    // FIFO that has no writer blocks forever.
+    let d = tmpdir("fifo");
+    let fifo = d.join("pipe.pem");
+    let made = std::process::Command::new("mkfifo")
+        .arg("-m")
+        .arg("600")
+        .arg(&fifo)
+        .status();
+    assert!(
+        made.is_ok_and(|s| s.success()),
+        "the `mkfifo` utility is required by this test"
+    );
+    for kind in [Kind::Certificate, Kind::PublicKey] {
+        for target in [fifo.clone(), PathBuf::from("/dev/null")] {
+            let probe = target.clone();
+            let r = within_deadline(&fifo, move || {
+                let mut r = Report {
+                    evaluated_at: NOW,
+                    ..Report::default()
+                };
+                inspect(&mut r, kind, &probe);
+                r
+            })
+            .unwrap_or_else(|| panic!("inspect blocked in open(2) on {}", target.display()));
+            assert!(!r.targets[0].complete, "{}", target.display());
+            assert!(
+                r.findings[0]
+                    .evidence
+                    .contains(&("reason".into(), "not-a-regular-file".into())),
+                "{}: {:?}",
+                target.display(),
+                r.findings[0].evidence
+            );
+            assert_eq!(nokitty_assess::exit_status(&r), 21);
+        }
+    }
+    fs::remove_dir_all(d).unwrap();
+}
+
 #[test]
 fn inspection_never_modifies_its_inputs() {
     let d = tmpdir("ro");
@@ -460,6 +520,198 @@ fn reports_exclude_names_serials_and_key_bytes_and_support_redaction() {
         assert!(!out.contains("tests/fixtures") && !out.contains("crates/"));
         assert!(out.contains("target-1"));
     }
+}
+
+#[test]
+fn reports_cannot_carry_terminal_control_sequences_or_forged_lines() {
+    // Finding F-013 in docs/development/MATURITY_FRAMEWORK.md. The path and the PEM label are chosen by whoever
+    // supplied the file, and both reach the report.
+    let path = "dir/evil\u{1b}[2K\u{1b}[3A\u{202e}\nNKA-FAKE-000 forged line\u{7f}.pem";
+    let label = "PRIVATE KEY \u{1b}[2J\u{1b}[H\u{9b}31m";
+    let text = format!("-----BEGIN {label}-----\nAAAA\n-----END {label}-----\n");
+    let (findings, objects, complete) =
+        inspect_bytes(Kind::Certificate, path, text.as_bytes(), NOW);
+    assert_eq!(
+        ids(&findings),
+        ["NKA-INPUT-002"],
+        "the hostile label must reach the report, or this test shows nothing"
+    );
+    let mut r = Report {
+        evaluated_at: NOW,
+        ..Report::default()
+    };
+    r.targets.push(Target {
+        asset: path.to_owned(),
+        kind: "certificate",
+        objects_inspected: objects,
+        complete,
+    });
+    r.findings = findings;
+
+    // The oracle is written out here and does not call the code under test.
+    let hostile = |c: char| {
+        c.is_control()
+            || ('\u{202a}'..='\u{202e}').contains(&c)
+            || ('\u{2066}'..='\u{2069}').contains(&c)
+    };
+
+    let text_report = r.to_text();
+    let raw: Vec<char> = text_report
+        .chars()
+        .filter(|&c| c != '\n' && hostile(c))
+        .collect();
+    assert!(raw.is_empty(), "raw characters in the text report: {raw:?}");
+    assert!(
+        text_report.contains("\\u{1b}[2K") && text_report.contains("\\u{202e}"),
+        "the escapes are written out, so the reader can see what the name held:\n{text_report}"
+    );
+    assert!(
+        !text_report.lines().any(|l| l.starts_with("NKA-FAKE-000")),
+        "a newline in a name must not start a line of the report:\n{text_report}"
+    );
+    assert!(
+        text_report
+            .lines()
+            .filter(|l| l.contains("NKA-FAKE-000"))
+            .all(|l| l.contains("\\u{a}")),
+        "the forged text stays on the line of the name that carried it"
+    );
+
+    let json = r.to_json();
+    let raw: Vec<char> = json
+        .trim_end_matches('\n')
+        .chars()
+        .filter(|&c| hostile(c))
+        .collect();
+    assert!(raw.is_empty(), "raw characters in the JSON report: {raw:?}");
+}
+
+/// A report of one input whose path and PEM label are chosen by the caller, as for a file that someone else
+/// supplied: the private-key block is refused, which puts the label into a finding next to the path.
+fn report_of(path: &str, label: &str) -> Report {
+    let text = format!("-----BEGIN {label}-----\nAAAA\n-----END {label}-----\n");
+    let (findings, objects, complete) =
+        inspect_bytes(Kind::Certificate, path, text.as_bytes(), NOW);
+    assert_eq!(
+        ids(&findings),
+        ["NKA-INPUT-002"],
+        "the label must reach the report, or the test that uses it shows nothing"
+    );
+    let mut r = Report {
+        evaluated_at: NOW,
+        ..Report::default()
+    };
+    r.targets.push(Target {
+        asset: path.to_owned(),
+        kind: "certificate",
+        objects_inspected: objects,
+        complete,
+    });
+    r.findings = findings;
+    r
+}
+
+#[test]
+fn invisible_characters_and_backslashes_are_written_out_in_both_report_formats() {
+    // Decision D-8 in docs/development/MATURITY_FRAMEWORK.md (lane E's question Q-8 about finding F-013).
+    // The oracle is written out here and does not call the code under test.
+    let invisible = [
+        '\u{ad}', '\u{200b}', '\u{200c}', '\u{200d}', '\u{2060}', '\u{feff}',
+    ];
+    let in_text = |s: &str| -> String {
+        let mut o = String::new();
+        for c in s.chars() {
+            if c == '\\' {
+                o.push_str("\\\\");
+            } else if invisible.contains(&c) {
+                o.push_str(&format!("\\u{{{:x}}}", u32::from(c)));
+            } else {
+                o.push(c);
+            }
+        }
+        o
+    };
+    let in_json = |s: &str| -> String {
+        let mut o = String::new();
+        for c in s.chars() {
+            if c == '\\' {
+                o.push_str("\\\\");
+            } else if invisible.contains(&c) {
+                o.push_str(&format!("\\u{:04x}", u32::from(c)));
+            } else {
+                o.push(c);
+            }
+        }
+        o
+    };
+
+    let path = "dir/pay\u{200b}pal\\u{1b}\u{feff}.pem";
+    let label = "PRIVATE KEY \u{ad}\u{200b}\u{200c}\u{200d}\u{2060}\u{feff}";
+    let r = report_of(path, label);
+
+    let text = r.to_text();
+    let raw: Vec<char> = text.chars().filter(|c| invisible.contains(c)).collect();
+    assert!(
+        raw.is_empty(),
+        "invisible characters in the text report: {raw:?}"
+    );
+    assert!(
+        text.contains(&in_text(path)),
+        "the path is written with its escapes and a doubled backslash:\n{text}"
+    );
+    assert!(
+        text.contains(&in_text(label)),
+        "the label is written with its escapes:\n{text}"
+    );
+    assert!(
+        text.contains("pay\\u{200b}pal\\\\u{1b}\\u{feff}.pem"),
+        "the expected text, spelled out once:\n{text}"
+    );
+
+    let json = r.to_json();
+    let raw: Vec<char> = json.chars().filter(|c| invisible.contains(c)).collect();
+    assert!(
+        raw.is_empty(),
+        "invisible characters in the JSON report: {raw:?}"
+    );
+    assert!(json.contains(&in_json(path)), "the path in JSON:\n{json}");
+    assert!(json.contains(&in_json(label)), "the label in JSON:\n{json}");
+    assert!(
+        json.contains("pay\\u200bpal\\\\u{1b}\\ufeff.pem"),
+        "the expected JSON text, spelled out once:\n{json}"
+    );
+}
+
+#[test]
+fn two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently() {
+    // The names a person could mistake for each other in a terminal. Each pair below looks alike without the
+    // escapes: the name with a zero width character and the name without it, and a name that holds the text of
+    // an escape and the name that holds the character itself.
+    let mut names = vec!["dir/admin.pem".to_owned()];
+    for c in [
+        '\u{ad}', '\u{200b}', '\u{200c}', '\u{200d}', '\u{2060}', '\u{feff}',
+    ] {
+        names.push(format!("dir/adm{c}in.pem"));
+    }
+    names.push("dir/a\\u{1b}b.pem".to_owned());
+    names.push("dir/a\u{1b}b.pem".to_owned());
+    names.push("dir/a\\\\u{1b}b.pem".to_owned());
+
+    let mut texts = std::collections::HashSet::new();
+    let mut jsons = std::collections::HashSet::new();
+    for name in &names {
+        let r = report_of(name, "PRIVATE KEY");
+        assert!(
+            texts.insert(r.to_text()),
+            "another name prints the same text report as {name:?}"
+        );
+        assert!(
+            jsons.insert(r.to_json()),
+            "another name prints the same JSON report as {name:?}"
+        );
+    }
+    assert_eq!(texts.len(), names.len());
+    assert_eq!(jsons.len(), names.len());
 }
 
 // --- report formats ----------------------------------------------------------------------------------------

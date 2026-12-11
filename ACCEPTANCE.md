@@ -87,6 +87,51 @@ NK-FND-001 to 008, 014, 019, 020, 021, 022. NK-FND-009 remains `VERIFIED_LOCAL` 
 
 Current head `2e2a775`: all four runs (CI and Supply chain, push and pull_request) completed with success; PR #2 `mergeable: true`, `mergeable_state: clean`.
 
+## Longevity programme (NK-LONG) acceptance, 2026-12-09
+
+Requirement text: [REQUIREMENTS.md](REQUIREMENTS.md). Classification, mapping to the existing requirement families and
+work packages: [docs/roadmap/NK-LONG_TRACEABILITY.md](docs/roadmap/NK-LONG_TRACEABILITY.md). None of these is a v0.1 release
+criterion. All work was produced by an AI-assisted session and no independent human review has occurred
+(`NK-LONG-029`). `VERIFIED_LOCAL` below means only that the recorded command succeeded in the recorded environment, run
+by its author; it is not independent reproduction and not review. A status is never raised because a requirement was
+defined or a document written. A `VERIFIED_LOCAL` row holds for the revision named in the header of the evidence
+record it cites; commits made after that revision are listed in the record's "Later work" line and are not covered by
+the row until the record is regenerated. The references to the assignment text (its "Part" numbers, field lists and
+counts) are the author's reading of text that is not stored in the repository and cannot be checked from the tree.
+
+| ID | Acceptance condition | Verification method | Evidence location | Status | Responsible |
+|---|---|---|---|---|---|
+| NK-LONG-001 | Applicable research activities contain reproducible methods, assumptions, results, and limitations | One research record (recovery model) written to the research charter section 6 and to the author's reading of the 15 research-package fields in the assignment text (not stored in the repository); no second item exists; independent reproduction outstanding | `research/recovery-model/README.md`, `docs/roadmap/NK-LONG_TRACEABILITY.md` | IN_PROGRESS | Agent 01 area |
+| NK-LONG-002 | Scientific and technical references are accurate, authoritative, and traceable | Internal references machine-checked by `bash scripts/check-docs.sh` and `bash scripts/check-evidence.sh`; `CITATION.cff` fields tested against the repository; primary standards and literature could not be fetched from the build host, so external references are recollection and are flagged as unverified where they appear | `tools/check_evidence.py`, `tools/tests/test_citation.py`, `CITATION.cff` | IN_PROGRESS | Agent 01 area |
+| NK-LONG-003 | Selected mathematical and engineering findings can be independently reproduced | `bash research/recovery-model/tools/reproduce.sh` on a fresh clone with a cold build, by the author of the model (not independent); includes a Python re-implementation by the same author and a negative control | `docs/development/evidence/recovery-model-reproduction.txt`, `research/recovery-model/tools/reproduce.sh` | IN_PROGRESS | Agent 01 area |
+| NK-LONG-004 | Applicable standardized cryptographic operations have justified independent interoperability evidence | Not started. The existing NoKitty-to-openssl check (S14 a) calls the same OpenSSL library the provider calls, so it is not independent evidence | `docs/roadmap/NK-LONG_TRACEABILITY.md` | NOT_STARTED | Agent 02 |
+| NK-LONG-005 | Compatibility results identify implementations, versions, parameters, formats, and limitations | Not started; depends on NK-LONG-004 | `docs/roadmap/NK-LONG_TRACEABILITY.md` | NOT_STARTED | Agent 02 |
+| NK-LONG-006 | Applicable long-term integrity, confidentiality, migration, and format-preservation requirements are established | Not started; research only, with no format, protocol or trust-anchor authorization | `docs/roadmap/NK-LONG_TRACEABILITY.md` | NOT_STARTED | Agent 03 |
+| NK-LONG-007 | Authorized archival integrity models or verification utilities are implemented and tested | Blocked: a manifest format or a signed manifest needs an approved Agent 03 contract and owner authorization | `docs/roadmap/NK-LONG_TRACEABILITY.md` | BLOCKED_EXTERNAL | Agent 03 and owner |
+| NK-LONG-008 | An appropriately scoped, authoritative, versioned cryptographic knowledge model is established | Not started; needs an accepted specification and primary-source access | `docs/roadmap/NK-LONG_TRACEABILITY.md` | NOT_STARTED | Agent 01 area |
+| NK-LONG-009 | Knowledge records are validated and traceable to authoritative sources | Not started; depends on NK-LONG-008 | `docs/roadmap/NK-LONG_TRACEABILITY.md` | NOT_STARTED | Agent 01 area |
+| NK-LONG-010 | Applicable user ownership, privacy, portability, and technological independence requirements are implemented or verified | `cargo test -p nokitty-cli --locked --test sovereignty --test plain_output -- --include-ignored` (30 tests, 0 ignored), `bash scripts/verify-offline.sh` (6 phases), `bash scripts/mutation-sovereignty.sh` (16 mutants, 0 missed) and `python3 -B -I scripts/mutation-sovereignty-scanner.py` (16 scanner mutants, 16 killed), on a fresh clone of one revision; Linux x86-64, exercised workflow, one host. Run again on the tree merged with `main` after pull request 16 reached it, at revision `dd95532` (the dependency pin was updated from 14 to 31 entries first): `bash scripts/verify.sh` exit 0 (it runs `verify-offline.sh`: all 6 phases passed), `bash scripts/mutation-sovereignty.sh` exit 0 (16 mutants, 0 missed), the scanner mutants 16 of 16 killed, and the whole workspace suite with `--include-ignored` 419 passed, 0 failed (417 passed and 2 failed before the pin update). CI then found a defect in the test that these local runs did not show: the AddressSanitizer job of the Assurance workflow failed `the_cli_binary_imports_no_socket_or_resolver_entry_points` at `c5a9cfd` (run 48652213787, job 149530357648, 16 passed and 1 failed). Its non-vacuity condition required the symbol `malloc` among the undefined dynamic symbols of the CLI binary, and a binary built with a sanitizer defines `malloc` itself; the network-import assertion was not reached, and none of the 127 names that the job printed is one of the 36 names that assertion flags. Fixed at `f8f4600` (the condition now names `EVP_DigestInit_ex` and `__libc_start_main`). At `f8f4600`: the pushed test code fails under a local AddressSanitizer build exactly as in CI (exit 101, the same panic line), the fixed test passes under that build (17 passed), the whole workspace suite with `--include-ignored` 419 passed, 0 failed, `bash scripts/verify.sh` exit 0, `bash scripts/mutation-sovereignty.sh` exit 0 and the scanner mutants 16 of 16 killed. The local sanitizer build uses the stable toolchain's bundled runtime, CI a pinned nightly. The result of CI for the fix is in the description of pull request 21, not here. Run again after pull request 17 merged into `main` and the report writer of pull request 20 was adopted, at revision `c2feef5` (the merge commit `8674146` of `main` `43acbeb`, then one commit that replaces `report.rs` and adds one name to the hostile-name list of `plain_output.rs`): the whole workspace suite with `--include-ignored` 436 passed, 0 failed (419 before, plus 14 tests of pull request 17 and 3 unit tests of the new `report.rs`), `bash scripts/verify.sh` exit 0, `bash scripts/mutation-sovereignty.sh` exit 0 (16 mutants, 24 detections, 3 documented gaps, 0 missed), the scanner mutants 16 of 16 killed, and the extended `plain_output` suite fails 3 of its 13 tests against the writer of `336b7e8` and passes all 13 against the writer of `dbe793f`. The result of CI for that revision is in the description of pull request 21, not here | `docs/development/evidence/offline-verification-openssl-3.5.10.txt`, `docs/development/evidence/post-merge-sync-20261210.txt`, `docs/development/evidence/asan-import-table-fix-20261210.txt`, `docs/development/evidence/sync-main-and-report-writer-20261210.txt`, `docs/security/DIGITAL_SOVEREIGNTY.md`, `crates/nokitty-cli/tests/sovereignty.rs`, AC-003, AC-004 | VERIFIED_LOCAL | Agent 01 area |
+| NK-LONG-011 | Applicable core functionality operates without mandatory external services | Phase 1 (0 network-class system calls in 26 steps), phase 3 (26 steps identical in an empty network namespace) and phase 5 (cold offline build) of `bash scripts/verify-offline.sh`; same limits as NK-LONG-010; the same phases passed again on the merged tree at revision `dd95532` as part of `bash scripts/verify.sh` (0 network-class system calls across 26 steps, 26 steps identical in an empty network namespace), and again at `c2feef5` (the same figures) | `docs/development/evidence/offline-verification-openssl-3.5.10.txt`, `docs/development/evidence/post-merge-sync-20261210.txt`, `docs/development/evidence/sync-main-and-report-writer-20261210.txt`, `scripts/verify-offline.sh`, AC-003 | VERIFIED_LOCAL | Agent 01 area |
+| NK-LONG-012 | Selected justified computer science techniques strengthen implementation assurance | Not started: this change adds no formal-methods or advanced-computer-science technique. The work exists elsewhere: on `main` since pull request 16 merged on 2026-12-10 (it contains pull request 19, NK-AMATH-002, -003, -013, and the Kani, property-test and fuzzing tooling of the assurance programme) and, since pull request 17 merged on 2026-12-10 at 23:17 UTC, on `main` too (NK-MATH: reference models, Kani harnesses, Lean 4 proofs). The dependency pin and the source scans of this change cover the two workspace members that pull request 16 added (`nokitty-amath`, `nokitty-properties`); that is a sovereignty check, not a use of their techniques | `docs/roadmap/NK-LONG_TRACEABILITY.md` | NOT_STARTED | Agent 01 area |
+| NK-LONG-013 | Security-sensitive subsystems have accurate models of trust boundaries, data movement, and state transitions | Executable architectural constraints exist (reviewed dependency universe, unsafe code confined to the FFI module, native-symbol allow-list); no new model of trust boundaries or state transitions was written, and the models belong to Agent 03 | `crates/nokitty-cli/tests/sovereignty.rs`, `docs/security/DIGITAL_SOVEREIGNTY.md` | IN_PROGRESS | Agent 03 |
+| NK-LONG-014 | Selected security claims are supported by explicit arguments, evidence, assumptions, and limitations | `bash scripts/check-evidence.sh` on a fresh clone: 51 unit tests, rule controls (each of the validator's 49 rules removed in turn must fail a test), the validator over six cases (five SUPPORTED, AC-006 INCOMPLETE because fuzzing is not run), and a stale-reference negative control; the same rule check against the validator as first committed reports 27 of 48 rules guarded and fails, which is the recorded finding; independent review of every case is outstanding (NK-LONG-029); the validator also ran on the merged tree at revision `dd95532` as a step of `bash scripts/verify.sh` (6 assurance cases and 30 NK-LONG requirements consistent), and again at `c2feef5` (the same result) | `docs/development/evidence/assurance-validator-run.txt`, `docs/development/evidence/post-merge-sync-20261210.txt`, `docs/development/evidence/sync-main-and-report-writer-20261210.txt`, `docs/assurance/README.md`, `tools/check_evidence.py`, `tools/check_rule_controls.py`, AC-001, AC-002, AC-003, AC-004, AC-005, AC-006 | VERIFIED_LOCAL | Agent 01 area |
+| NK-LONG-015 | Applicable security claims can be traced to implementation and verification evidence | Stale or missing references fail the local check (`scripts/verify.sh` runs it; no workflow does); six cases (five SUPPORTED, one INCOMPLETE) address 8 of the 13 candidate claims listed in the assignment text (not stored in the repository, so the count is the author's reading); 5 candidates not started; every case has independent review outstanding | `docs/assurance/README.md`, `tools/check_evidence.py` | IN_PROGRESS | Agent 01 area |
+| NK-LONG-016 | Selected recovery models account for shared dependencies and authorized recovery constraints | `bash research/recovery-model/tools/reproduce.sh`: 51 tests, 3000-model differential against an exhaustive oracle, five scenarios with exact rational results (one recomputes the figure that pull request 19, merged into `main` with pull request 16 on 2026-12-10, reports for NK-AMATH-009), independent Python cross-check; advisory and read-only, no recovery protocol. Verified part: shared dependencies (beta-factor common cause, named shared events, minimal cut sets) and the threshold quorum of NK-REC-001 as a k-of-n gate. Not covered: recovery constraints other than a threshold (the model is availability-only, assumption A6, and describes only arrangements the owner is authorized to operate, assumption A7); the model's own README says "partly". The reproduction also ran on the merged tree at revision `dd95532` as a step of `bash scripts/verify.sh` ("reproduce.sh: all steps passed"), and again at `c2feef5` (the same line) | `docs/development/evidence/recovery-model-reproduction.txt`, `docs/development/evidence/post-merge-sync-20261210.txt`, `docs/development/evidence/sync-main-and-report-writer-20261210.txt`, `research/recovery-model/README.md` | IN_PROGRESS | Agent 01 area |
+| NK-LONG-017 | Applicable user-facing interfaces have verified non-destructive defaults and understandable failure behavior | Verified for `nokitty assess` (inspection never modifies inputs, key files are never opened) and key-file creation (exclusive, mode 0600) by tests and runtime traces; exit statuses and plain-text errors checked; other commands not reviewed; no usability evaluation | `docs/development/evidence/offline-verification-openssl-3.5.10.txt`, `crates/nokitty-cli/tests/plain_output.rs` | IN_PROGRESS | Agent 01 area |
+| NK-LONG-018 | Selected defensive workflows are evaluated for correct interpretation and misuse resistance | Blocked: needs voluntary human participants and the owner's authorization; no participants were simulated or claimed | `docs/roadmap/NK-LONG_TRACEABILITY.md` | BLOCKED_EXTERNAL | Owner |
+| NK-LONG-019 | Applicable accessibility requirements are implemented or explicitly scoped | Plain-text, colour-independent, escape-safe output verified by `plain_output.rs`; screen-reader behaviour, localization and conformance to an accessibility standard are not assessed and no certification is claimed | `crates/nokitty-cli/tests/plain_output.rs`, `docs/security/DIGITAL_SOVEREIGNTY.md` | IN_PROGRESS | Agent 01 area |
+| NK-LONG-020 | Security-critical English and Spanish terminology is consistently managed where applicable | Not started; deferred until the contracts stabilize | `docs/roadmap/NK-LONG_TRACEABILITY.md` | NOT_STARTED | Agent 01 area |
+| NK-LONG-021 | Essential build, testing, maintenance, and governance knowledge is documented and reproducible | Reproduction commands are written for the sovereignty checks, the assurance validator and the recovery model; the maintainer handbook and continuity procedures are not started (they must reconcile with `docs/process/`, which pull request 16 added to `main` on 2026-12-10) | `docs/security/DIGITAL_SOVEREIGNTY.md`, `docs/assurance/README.md`, `research/recovery-model/README.md` | IN_PROGRESS | Agent 01 area |
+| NK-LONG-022 | Normal operational functionality does not depend on a particular commercial AI provider | No AI-service or network crate in any of the eight `Cargo.lock` files that `git ls-files` lists at revision `dd95532` (walk of the whole repository, with mutants M9 and M16; five files existed when the check was written, pull request 16 added `fuzz/Cargo.lock`, `verification/nokitty-bench/Cargo.lock` and `verification/nokitty-kani/Cargo.lock`, and `strace` shows the test binary opening all eight: record section 7A); at revision `c2feef5` there are ten (pull request 17 added `reference-models/nokitty-mathref/Cargo.lock` and `verification/nokitty-kani-math/Cargo.lock`), `strace` of the lock-walk tests shows all ten opened, and the tests pass (`docs/development/evidence/sync-main-and-report-writer-20261210.txt`, section 5); zero network-class system calls in the workflow; same limits as NK-LONG-010 | `docs/development/evidence/offline-verification-openssl-3.5.10.txt`, `docs/development/evidence/post-merge-sync-20261210.txt`, `docs/development/evidence/sync-main-and-report-writer-20261210.txt`, `crates/nokitty-cli/tests/sovereignty.rs`, AC-003, AC-004 | VERIFIED_LOCAL | Agent 01 area |
+| NK-LONG-023 | Applicable dependency and technology retirement procedures are defined | Not started; follows a stable dependency inventory | `docs/roadmap/NK-LONG_TRACEABILITY.md` | NOT_STARTED | Agent 01 area |
+| NK-LONG-024 | AI-assisted development and review limitations are accurately communicated | Policy drafted and ADR-0301 proposed; not accepted by the owner; no executable verification exists for a policy | `docs/security/AI_CONTRIBUTION_POLICY.md`, `docs/decisions/ADR-0301-longevity-programme-governance.md` | IMPLEMENTED | Agent 01 area |
+| NK-LONG-025 | Qualified external contributors can inspect and reproduce selected research artifacts | Reproduction instructions and scripts exist for the recovery model; no external contributor has reproduced anything | `research/recovery-model/tools/reproduce.sh`, `research/recovery-model/README.md` | IN_PROGRESS | Agent 01 area |
+| NK-LONG-026 | Applicable upstream contributions follow authorization, licensing, and disclosure requirements | Blocked: contact with upstream projects and any publication is the owner's decision; nothing was sent or published | `docs/roadmap/NK-LONG_TRACEABILITY.md` | BLOCKED_EXTERNAL | Owner |
+| NK-LONG-027 | No unauthorized paid infrastructure has been introduced | Change-set checks 1, 2 and 4 on a fresh clone of revision `9c0f65e` against the base `43acbeb` (the merge commit of pull request 17 on `main`): no file deleted (75 added, 7 modified); no workflow, root manifest, toolchain or deny policy changed; every `Cargo.toml` and `Cargo.lock` that exists at the base is byte-identical (nine lock files at the base, ten at `9c0f65e`); one new standalone manifest and lock (`research/recovery-model`, no dependency, no registry package) is added. `bash scripts/verify.sh` exit 0 at `c2feef5`, from which `9c0f65e` differs in four documents and one evidence record and in no code (`git diff --stat c2feef5 9c0f65e` over the code, manifest, lock, toolchain, policy and workflow paths is empty; `docs/development/evidence/sync-main-and-report-writer-20261210.txt`, sections 5 and 8). Scope is the repository: spending outside it (accounts, hosting, compute) cannot be observed from it and is not claimed. The records of the earlier bases (`longevity-change-set-checks-20261210.txt` against `1cc83b5`, `longevity-change-set-checks.txt` against `83b8526`) stay in the repository | `docs/development/evidence/sync-main-and-report-writer-20261210.txt`, `docs/development/evidence/longevity-change-set-checks-20261210.txt`, `docs/development/evidence/post-merge-sync-20261210.txt`, `docs/development/evidence/asan-import-table-fix-20261210.txt` | VERIFIED_LOCAL | Agent 01 area |
+| NK-LONG-028 | Previous engineering, mathematical, defensive, and release requirements remain intact | Change-set checks 1, 3, 5 and 6 on a fresh clone of revision `9c0f65e` against the base `43acbeb`: no file deleted; all 98 REQUIREMENTS.md and 382 ACCEPTANCE.md table lines of the base (the lines that begin with a vertical bar, header and separator lines included) and every heading (6 and 32) present verbatim with no deleted line; all 1855 function names of the base's Rust and Python files still defined. Check 6 (the code that produced the earlier records is unchanged since `dd95532`) fails by design and lists five files: `crates/nokitty-assess/src/report.rs`, `crates/nokitty-cli/tests/plain_output.rs` and `crates/nokitty-cli/tests/sovereignty.rs`, which are this branch's own changes (`git diff --stat 43acbeb 9c0f65e -- crates` lists exactly these three), and `crates/nokitty-core/tests/math_differential.rs` and `crates/nokitty-core/tests/policy_properties.rs`, which are equal to `main`'s and arrived with pull request 17. `bash scripts/verify.sh` exit 0 at `c2feef5` with its one unconditional note and no skipped step. The match is textual and does not show that the meaning of any requirement is unchanged. One product source file differs from `main`: `crates/nokitty-assess/src/report.rs` (escaping of hostile file names and PEM labels, zero-width characters and backslashes), byte-identical (equal blob id) to the version at the heads `dbe793f` and `a7f0f16` of open pull request 20, which fixes the same defect (`docs/development/evidence/sync-main-and-report-writer-20261210.txt`, sections 3 and 8). Of the other two files that differ from `main`, `sovereignty.rs` holds the repair described in NK-LONG-010 and `plain_output.rs` the extended hostile-name list | `docs/development/evidence/sync-main-and-report-writer-20261210.txt`, `docs/development/evidence/longevity-change-set-checks-20261210.txt`, `docs/development/evidence/post-merge-sync-20261210.txt`, `docs/development/evidence/asan-import-table-fix-20261210.txt`, `crates/nokitty-assess/src/report.rs` | VERIFIED_LOCAL | Agent 01 area |
+| NK-LONG-029 | Required independent technical review is completed or explicitly identified as outstanding | Outstanding review is identified in every case and document (`review_status` is validator-enforced), and a reviewer name matching a fixed list of AI names is refused (a name pattern, which other names pass); completion needs a human reviewer chosen by the owner | `docs/assurance/README.md`, `docs/security/AI_CONTRIBUTION_POLICY.md` | BLOCKED_EXTERNAL | Owner |
+| NK-LONG-030 | Implemented capabilities provide measurable public defensive benefit and sustainable maintenance characteristics | Capabilities and their limits are recorded; no adoption, defect-yield or benefit measurement exists, and none can be taken from a single session | `docs/roadmap/NK-LONG_TRACEABILITY.md` | IN_PROGRESS | Agent 01 area |
+
 ## Clean clone test
 
 Executed 2026-12-04 on commit `f52cc84` (branch `claude/dreamy-cerf-22mhbs`). That commit was amended before push to record this result. The amendment changed only this file, so the code tested is identical to the pushed commit. Procedure: `git clone` of the
@@ -530,7 +575,7 @@ keyfile 12 (11 on the E-3 stubs plus E-4), oid 2, pem 3.
 Base revision `b0d4884` plus the uncommitted change set that this section ships with. Toolchain `rustc 1.97.0
 (2d8144b78 2026-07-07)`, `cargo-deny 0.22.3`, Linux x86_64, OpenSSL 3.0.13 CLI (fixture generation only).
 Native OpenSSL tests (`#[ignore]`d, need OpenSSL 3.5+/4.x) were **not** run here and are unaffected by this change.
-No CI run exists for this change set yet; nothing below is `VERIFIED_CI`.
+No CI run existed for this change set when this section was written, so none of D1 to D3 was `VERIFIED_CI` then (written before PR #18 merged; the NK-DEF-006 row below cites later CI runs).
 
 | # | Command | Exit | Result |
 |---|---|---|---|
@@ -554,7 +599,7 @@ key-file finding was first classed `confirmed-weakness` although the file conten
 | NK-DEF-003 | Prioritized, justified plan | `DEFENSIVE_PLAN.md` §2, `ASSESSMENT.md` §8 | IMPLEMENTED | Agent 01 area |
 | NK-DEF-004 | Local read-only assessment implemented and verified | D1, D2, D3; `inspection_never_modifies_its_inputs` | VERIFIED_LOCAL | Agent 01 area |
 | NK-DEF-005 | Findings carry id, evidence, confidence, explanation, remediation | D2 (`json_is_well_formed_and_stable`) | VERIFIED_LOCAL | Agent 01 area |
-| NK-DEF-006 | Inputs bounded and negative-tested | D2 (bounds, symlink, truncation and bit-flip tests). **Gap:** no fuzz target | VERIFIED_LOCAL | Agent 01 area |
+| NK-DEF-006 | Inputs bounded and negative-tested | D2 (bounds, symlink, truncation and bit-flip tests); `a_fifo_or_a_device_is_refused_without_blocking_in_open` (finding F-012 of `docs/development/MATURITY_FRAMEWORK.md`: the file type was checked after `open`, so a FIFO blocked the process; corrected, evidence in `docs/development/evidence/`). CI: https://github.com/Darth-Necro/NoKitty/actions/runs/48257496925 (push) and https://github.com/Darth-Necro/NoKitty/actions/runs/48257698085 (pull_request), both `success` for `7b3ee614249f`; job "Verify (ubuntu-24.04)": all 13 unit, 1 accuracy and 19 behavioural `nokitty-assess` tests `ok`, 236 passed and 0 failed in the job (`docs/development/evidence/nkpro-ci-on-P.txt`). The commit that records this row changes `ACCEPTANCE.md` and files under `docs/development` only. **Gaps:** no fuzz target; a path swapped for a FIFO between `lstat` and `open` can still block | VERIFIED_CI | Agent 01 area |
 | NK-DEF-007 | Sensitive data excluded from default reports | D2 (privacy tests); `ASSESSMENT_PRIVACY.md` | VERIFIED_LOCAL | Agent 01 area |
 | NK-DEF-008 | PQ methodology standards-based and reproducible | `ASSESSMENT.md` §5. **Gap:** NIST IR 8547 primary text unread; citations unverified against primary sources | IN_PROGRESS | Agent 01 area |
 | NK-DEF-009 | PQ assessment executable and tested | D2 (`pq::tests`, certificate tests); classification only | VERIFIED_LOCAL | Agent 01 area |
@@ -580,6 +625,124 @@ key-file finding was first classed `confirmed-weakness` although the file conten
 | NK-DEF-029 | Independent review completed | None. An agent cannot approve its own work | NOT_STARTED | Owner / Agent 03 |
 | NK-DEF-030 | Useful capability evaluable without trusting experimental crypto | `nokitty assess` runs without any provider; review pending | IN_PROGRESS | Agent 01 area |
 
+## Mathematical assurance (NK-MATH), 2026-12-09
+
+Scope, plan and disagreements: [docs/assurance/MATH_ASSURANCE_PLAN.md](docs/assurance/MATH_ASSURANCE_PLAN.md).
+Reproduction: [docs/assurance/MATH_REPRODUCIBILITY.md](docs/assurance/MATH_REPRODUCIBILITY.md).
+Branch `claude/ecstatic-hamilton-m7veap`, draft PR #17, base `main` at `4307cba`. No production source,
+cryptographic contract, dependency, `Cargo.lock` or repository setting was changed.
+
+Local record: `bash scripts/math-verify.sh` at `1e00938`, with `PATH` including Lean 4.20.0: exit 0, 17 steps, 0 skipped
+(`target/math-evidence/steps.tsv`, `MANIFEST.txt`). Environment: `rustc 1.97.0`, `cargo 1.97.0`, Python 3.13.18,
+Kani 0.68.0 with CBMC 6.11.0, Lean 4.20.0. CI for the same commit (`1e00938`, draft PR #17): all 11 jobs succeeded, including the
+`Reference models`, `Kani` and `Lean 4 proofs` jobs of the new `math-assurance.yml`, and `Verify`.
+
+| Evidence | Command or job | Result |
+|---|---|---|
+| Model tests | `cargo test --locked --release` in `reference-models/nokitty-mathref` | 35 passed (7 + 9 + 6 + 13), 0 failed |
+| Oracle fixtures | `python3 -I reference-models/nokitty-mathref/tools/gen_fixtures.py check` | regenerate byte-identically; `write` mode cross-checks `kyber-py` and `dilithium-py` and refuses without them |
+| Mutation check | `python3 -I .../tools/mutation_check.py` | 14 of 14 mutants killed; survivors none; non-compiling none |
+| Production vs model | `cargo test --locked -p nokitty-core --test math_differential` | 8 passed; 4 product mutants killed (manual) |
+| Policy lemmas 2, 3, 5, 6, 7 | `... --test policy_properties` | 6 passed; 4 product mutants killed (manual) |
+| Isolation | `bash scripts/check-math-isolation.sh` | passed; a source reference and a manifest reference each make it fail (negative tests, manual) |
+| Lean 4 | `lake build` plus `#print axioms` for 42 theorems | build succeeded; axioms limited to `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`, no `ofReduceBool` |
+| Kani | see below | |
+
+Kani 0.68.0, harness crate `verification/nokitty-kani-math` (standalone workspace), `cargo kani --harness <name>`, local times:
+
+| Harness | Bound | Result | Time |
+|---|---|---|---|
+| `check_sizes_is_total_and_equals_its_specification` | all `(u64, u64)` | SUCCESSFUL | 0.06 s |
+| `invocation_budget_never_exceeds_its_limit` | unwind 6, 4 steps | SUCCESSFUL | 0.66 s |
+| `encapsulation_key_check_rejects_lengths_0_to_40_with_wrong_length_error` | length 0..=40, unwind 5 | SUCCESSFUL | 0.83 s |
+| `mlkem512_modulus_check_is_exact_and_reports_the_first_offender` | all 800-byte ML-KEM-512 keys, unwind 520 | SUCCESSFUL | 109.7 s |
+| `oid_decode_is_total` | length 0..=6, unwind 8 | SUCCESSFUL (0 of 383 failed, 5 unreachable) | 83.0 s |
+| `detection_check_a_defective_size_gate_is_caught` | planted off-by-one | SUCCESSFUL as expected (assertion fired) | 0.07 s |
+| `detection_check_a_defective_modulus_check_is_caught` | planted two-coefficient defect | SUCCESSFUL as expected (assertion fired) | 0.16 s |
+| `oid_encode_is_total_on_two_arcs` | every `u64` pair, unwind 12 | **FAILED: counterexample** on base `4307cba` (`attempt to add with overflow`, `oid.rs:59`); **VERIFIED** (`VERIFICATION:- SUCCESSFUL`, local run 2026-12-10, 29.8 s wall incl. build) on `main` `1cc83b5` after PR #16's fix | see text |
+
+Counterexample: on `4307cba`, `oid::encode` overflows `arcs[0] * 40 + arcs[1]` for large second arcs (for example `[2, u64::MAX]`). This
+is the defect draft PR #16 fixes. Trial merge of PR #16's head (`872f8a8`) into this branch: clean, no conflicts; on the merged tree
+the same harness reports `VERIFICATION:- SUCCESSFUL` (14.9 s), `math_differential` 8 passed, `policy_properties` 6 passed, isolation passed. The
+harness was held in `KNOWN_COUNTEREXAMPLES` until PR #16 merged; it now verifies on `main` and is in `PROVEN`. The harness crate was renamed to `verification/nokitty-kani-math` on merging `main`, because PR #16 added its own `verification/nokitty-kani` (same package name). No source fix was made here, to avoid duplicating PR #16. Regression test: PR #16's `encode_rejects_what_decode_would_reject`.
+
+Attempts that did not complete (not proofs, recorded as failures of the attempt, not weakened silently):
+- `oid_decode` with the assertion "decode then encode reproduces the input": CBMC out of memory at 3-byte bound; did not finish within 30 minutes at 6 bytes; did not finish within 15 minutes at 4 bytes. The harness was reduced to totality only. Canonicality of OID decoding is therefore **not** verified by Kani; it is covered by PR #16's property and fuzz targets.
+- `oid::encode` three-arc harness with an encode-then-decode assertion: CBMC out of memory (8.5 million variables). Reduced to two arcs, totality only.
+- A previous CI Kani run was cancelled by a newer push (concurrency control) and one failed with a runner shutdown while running the heavy decode harness; neither is a verdict.
+
+What Kani does not establish: unbounded inputs; the `MAX_ARC_BYTES = 9` OID path (needs 9+ content octets); atomics (modelled single-threaded);
+anything outside the listed bounds. Bounded model checking is not an unrestricted proof.
+
+| ID | Status | Basis and exact limits |
+|---|---|---|
+| NK-MATH-001 | `VERIFIED_LOCAL` | Baseline: `bash scripts/verify.sh` at `4307cba` exit 0 (cargo-deny not installed locally; CI ran it). Overlap with PR #16 reconciled in the plan, §1; trial merge clean. |
+| NK-MATH-002 | `IMPLEMENTED` | The plan document exists. It is `PROPOSED`, authored by the implementing lane, with no independent review. |
+| NK-MATH-003 | `IN_PROGRESS` | `MATH_STANDARDS_AND_ASSUMPTIONS.md` exists. Updated 2026-12-10 after the owner allowed `csrc.nist.gov` and `nvlpubs.nist.gov`: FIPS 203, FIPS 204, SP 800-227 and SP 800-38D pages and PDFs were read, cited sections confirmed, both FIPS errata spreadsheets read (file hashes in the register). Still unread or unchecked: SP 800-38D revision announcement (HTTP 503), SP 800-227 sections, FIPS 197, SP 800-57/90, RFCs, OpenSSL documentation, ASN.1 specifications. |
+| NK-MATH-004 | `VERIFIED_CI` | Z_q, Compress/Decompress, Power2Round/Decompose and exact bound models. The model and its oracle share an author; independence is by language, method and two third-party libraries. |
+| NK-MATH-005 | `VERIFIED_CI` | Field laws, inverses, root orders (q=3329 has no 512th root; q=8380417 has zeta=1753), parameter-confusion negative tests. NTT models for both schemes were added on 2026-12-10 (section below); their contract awaits Agent 03. |
+| NK-MATH-006 | `IN_PROGRESS` | No new specification documents; properties are attached to the existing `specifications/*` and cited in harness headers. PEM, SPKI, PKCS#8 specifications are not covered by any harness. |
+| NK-MATH-007 | `IN_PROGRESS` | Five harnesses proven within stated bounds and two detection checks fire (table above); one real counterexample (PR #16 fixes it); canonicality of OID decoding not verified. |
+| NK-MATH-008 | `VERIFIED_CI` | Machine-checked in Lean 4.20.0 core. **Abstract-model theorems only, not the Rust code.** Trusted base: the Lean kernel and its `propext`, `Classical.choice`, `Quot.sound`. Not covered: Boole's inequality (needs a probability library). |
+| NK-MATH-009 | `VERIFIED_CI` | Exact dyadic arithmetic, no floating point. Upper bound only; assumes uniform independent IVs. No Monte Carlo. |
+| NK-MATH-010 | `VERIFIED_CI` (analysis) | The SP 800-38D limits `2^32` and `2^36 - 32` bytes are checked to be consistent with their stated criterion and equal the production constants (the standard fixes the limits by decree) (differential test, Lean). Runtime enforcement, persistent state and cross-process uniqueness are **not** implemented (plan §6.3); `NOT_STARTED`; ADR-0202 (PROPOSED, 2026-12-10) sets out the options and needs acceptance by Agent 03 and the owner. |
+| NK-MATH-011 | `VERIFIED_CI` | Lemmas 2, 3, 5, 6, 7 on the real `Policy::evaluate`, exhaustive over the stated finite space (built-in profiles, listed providers). Composed multi-step policy updates beyond existing `PolicyStore` tests are not covered. |
+| NK-MATH-012 | `IMPLEMENTED` | Methodology document only. Any dudect or timing implementation stays `BLOCKED_EXTERNAL` (Agent 03 contract, owner). |
+| NK-MATH-013 | `IN_PROGRESS` | `PQ_RESEARCH_REGISTER.md` exists; rows coded K are not re-verified against primary sources. |
+| NK-MATH-014 | `IN_PROGRESS` | Covered: §7.2 encapsulation-key modulus check (differential and Kani for ML-KEM-512 only), OID decode totality to 6 bytes, wrong-length rejection. Not covered: ML-KEM-768 and 1024 by Kani (the differential test covers all three), OID canonicality, PEM, SPKI, PKCS#8. |
+| NK-MATH-015 | `NOT_STARTED` | No ACVP change was made; the existing ACVP subset and the owner-approved `kat-internal` path are untouched. Errata read 2026-12-10: none of the 13 entries changes a vector or a requirement NoKitty implements; the vectors were not re-run. |
+| NK-MATH-016 | `VERIFIED_CI` | `check-math-isolation.sh` (workspace members, lockfile, manifests, non-test sources, CLI dependency graph), negative-tested. |
+| NK-MATH-017 | `VERIFIED_LOCAL` | One entry point, `scripts/math-verify.sh`; evidence and hashes in `target/math-evidence/`. Reproduction by someone other than the author has not occurred. |
+| NK-MATH-018 | `VERIFIED_CI` | `.github/workflows/math-assurance.yml` (models, Kani, Lean), actions pinned by SHA, `contents: read`, 14-day retention, free runners. Owner approval of the workflow is still open (O-M2). |
+| NK-MATH-019 | `NOT_STARTED` | Identity text not changed; deferred until PR #16 merges (it rewrote the same documents). Canonical sentence is in the plan, §9. |
+| NK-MATH-020 | `BLOCKED_EXTERNAL` | Needs review by Agent 03 and the owner. No review of this scope has occurred. |
+
+Costs incurred: none. Anticipated: none (free runners, open-source tools).
+
+### Adversarial read of the NK-MATH branch, 2026-12-09
+
+A separate model session read the branch at `dd3fef9` without being told the author's conclusions. This is a
+finding source for the author, **not** the independent review required by `GOVERNANCE.md` (NK-MATH-020 stays
+`BLOCKED_EXTERNAL`). It ran the two new Rust test files (14 passed) and the model tests (35 passed); it ran no
+Kani, Lean or mutation step. It found no soundness defect in the mathematics. Findings and dispositions:
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | CI installed the cross-check libraries with `pip --user`, but the scripts use `python3 -I`, so the libraries were not importable and `check` still exited 0 | Fixed: venv on `PATH`; `NOKITTY_REQUIRE_EXTERNAL=1` (set when `CI` is set) makes `check` fail without them |
+| 2 | A missing `cargo-kani` or `lake` was a silent SKIPPED with exit 0 | Fixed: in CI a missing tool fails the run; explicit `--skip-*` flags still skip and are labelled |
+| 3 | 35 generated files under `formal/lean/.lake` were tracked | Fixed: untracked and ignored |
+| 4 | Test comment claimed a clamp the test does not observe | Fixed: test renamed and comment states the clamp is covered only by the unit test in `aead_limits.rs` |
+| 5 | The "derivation" of 2^32 from a 2^-33 criterion is circular | Fixed in wording: consistency check, the standard fixes the limit by decree |
+| 6 | Grant-soundness test did not assert the imported-key gate | Fixed: assertion added (not mutation-tested) |
+| 7 | Kani harness name and plan text overclaimed ("every wrong length", "canonicity") | Fixed: harness renamed `encapsulation_key_check_rejects_lengths_0_to_40_with_wrong_length_error`; plan text corrected |
+| 8, 9 | Plan said CI had not run; register said Lean covers d = 1..11 | Fixed |
+| 10 | NK-MATH-004/005 `VERIFIED_CI` while model and oracle share an author | Kept; the limit is stated in the table. The owner or Agent 03 may downgrade it |
+| 11, 12 | Kani covers ML-KEM-512 only; detection harnesses check copies of defective code, not production | Disclosed; not changed. They show the specification assertion has power, not that K01 or K03 would catch every production defect |
+| 14 | `% 35` literal | Fixed |
+| 16 | The Kani cache key does not rotate with the toolchain; top-level pip pins only | Open, low priority |
+
+### NTT reference models, 2026-12-10 (owner decision 5 a and b)
+
+The owner approved ML-KEM and ML-DSA NTT reference models on 2026-12-10. Contract:
+[specifications/NTT_REFERENCE_MODEL_CONTRACT.md](specifications/NTT_REFERENCE_MODEL_CONTRACT.md), status `PROPOSED`:
+the Agent 03 review the directive requires has not happened. Code is research-only
+(`reference-models/nokitty-mathref/src/ntt.rs`); no production or manifest file changed.
+
+Local record (the change after `b1175ea`; **no CI run yet for these files**, so the status is `VERIFIED_LOCAL`):
+
+| Evidence | Command | Result |
+|---|---|---|
+| Model tests | `cargo test --locked --release` in `reference-models/nokitty-mathref` | 50 passed (7 + 15 + 9 + 6 + 13), 0 failed; the 15 new tests are in `tests/ntt.rs` |
+| Oracle fixtures | `python3 -I .../tools/gen_fixtures.py check` | fixtures match; external cross-check applied (`kyber-py` 1.2.0, `dilithium-py` 1.5.1 agreed with the direct-evaluation oracle on all 12 inputs per scheme at generation time) |
+| Mutation check | `python3 -I .../tools/mutation_check.py` | 26 of 26 mutants killed (14 earlier + 12 NTT); survivors none |
+| Static checks | `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` in the crate | clean |
+| Isolation | `bash scripts/check-math-isolation.sh` | passed |
+
+Printed appendix tables, read from the NIST PDFs (hashes in the register, §1.1) and compared with the values the model computes:
+FIPS 203 Appendix A (128 zeta values and 128 gamma values) and FIPS 204 Appendix B (256 zeta values): all equal.
+Limits: finite samples (12 fixed and 16 selected polynomials per scheme for direct evaluation, 24 pairs for the inverse and 16 for linearity, 6 products each); the oracle and the model
+share an author; ACVP and known-answer tests exercise the provider, not this model; no vector or matrix
+operations, no Montgomery form, no sampling.
 ## Continuous fuzzing and fuzz coverage record (2026-12-09, Part 2 item 3)
 
 ClusterFuzzLite action `google/clusterfuzzlite/actions/{build_fuzzers,run_fuzzers}` pinned at
@@ -782,6 +945,19 @@ reviews it. Theorem labels C1 to C3 (AMA §5.1) are unrelated to the C-numbered 
 | M16 | `git grep -n -i -E '\bf(32\|64)\b\|percent\|probab\|calibrat\|likelihood\|bayes' -- crates/nokitty-assess` on the merged tree, with the positive control `git grep -c -i confidence -- crates/nokitty-assess`; first run on `origin/main` at `83b8526978fa` | 1; control 0 | No match. The control lists 6 files, the same at `83b8526978fa` and on the merged tree: `src/cert.rs` 3, `src/finding.rs` 6, `src/lib.rs` 2, `src/perms.rs` 2, `src/report.rs` 4, `tests/assess.rs` 1. Correction: this row first listed 5 files, because the first run piped the control through `head -5` and the cut went unnoticed; the search itself was not piped. ADR-0201: `Status: Accepted (owner, 2026-12-09 …)`. PR #17's `ACCEPTANCE.md` contains `NK-MATH` 0 times at `1f51a8a678e1` (grep exit 1) and 24 times at `b1175eac3a64` (added by `dd3fef9`). |
 | M17 | Zero-event binomial limits for AMA O-3: Python `decimal` closed form `1 - 0.05^(1/n)` at 50 digits, and an independent exact `Fraction` bisection on `(1-p)^n = 1/20` (80 halvings) | 0 | n = 15: `0.181036272522` by both methods; n = 24: `0.117346156155` by both. The documented one-liner (AMA §11) prints `0.181036272522084679108990388069` and `0.117346156154948763631114537293`. |
 
+### Miri job timeout on the NK-MATH tests (2026-12-10)
+
+On merged head `0b7fcaf` the `Assurance` workflow's `Miri (nokitty-core)` job was cancelled at its 60-minute limit
+(every other job green). Cause, measured locally with `cargo +nightly-2026-08-21 miri test -p nokitty-core --locked`
+and `MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-disable-isolation"`: the NK-MATH tests added to `nokitty-core`.
+`policy_properties` did not finish in over 9 minutes (it evaluates more than 10^8 requests); the full-size
+`math_differential` boundary sweep did not finish in 4 minutes 40 seconds. Changes: `policy_properties.rs` is excluded
+under Miri (`#![cfg(not(miri))]`; `nokitty-core` is `#![forbid(unsafe_code)]`, so Miri has no undefined behaviour to
+find in it; the ordinary test job still runs the full enumeration, 6 tests passed); `math_differential.rs` keeps all 8
+tests under Miri with the value sweep thinned to every 1021st value plus 3328, 3329 and 4095, and 2 instead of 60
+random rounds (8 passed under Miri in 207.6 s). The full sweeps and their coverage assertions are unchanged outside Miri.
+The Miri result on the new head is recorded by CI, not here.
+
 ## Preview alignment record (2026-12-10)
 
 Scope: documentation only (`README.md`, `SECURITY.md`, `ROADMAP.md`, `PROJECT_STATUS.md`,
@@ -971,4 +1147,4 @@ This is one machine and one toolchain; it is not a claim about other build envir
 | Help | One level: `--help` lists every command. `nokitty <command> --help` is a usage error (exit 2). | Gap recorded, not changed |
 | Help order | `assess` was listed between `kem encapsulate` and `kem decapsulate`. | Fixed in `37d13b5`; `help_lists_each_command_group_contiguously` |
 | Missing or unknown subcommand | `nokitty sign` answered `unexpected argument "sign"`. | Fixed in `37d13b5` (exit status unchanged); `a_missing_or_unknown_subcommand_is_named_in_the_usage_error` |
-| Non-UTF-8 arguments, FIFO inputs, control characters in report text | Defects on `main`. | Not changed here: corrections are in open pull request #20 |
+| Non-UTF-8 arguments, FIFO inputs, control characters in report text | Defects on `main`. | Not changed here: corrected by pull request #20, merged to `main` on 2026-12-10 |

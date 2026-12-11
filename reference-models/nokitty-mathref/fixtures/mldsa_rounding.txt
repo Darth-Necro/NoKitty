@@ -1,0 +1,43 @@
+# FNV-1a64 over the little-endian i32 stream (r1, r0) for r = 0..8380416 (comparison checksum, not cryptographic)
+power2round_d13 edeb2edad5886cbb
+decompose_gamma2_95232 91361b496f37fcc6
+decompose_gamma2_261888 4909890bcdded167
+p2r r=0 r1=0 r0=0
+dec g2=95232 r=0 r1=0 r0=0
+dec g2=261888 r=0 r1=0 r0=0
+p2r r=1 r1=0 r0=1
+dec g2=95232 r=1 r1=0 r0=1
+dec g2=261888 r=1 r1=0 r0=1
+p2r r=4095 r1=0 r0=4095
+dec g2=95232 r=4095 r1=0 r0=4095
+dec g2=261888 r=4095 r1=0 r0=4095
+p2r r=4096 r1=0 r0=4096
+dec g2=95232 r=4096 r1=0 r0=4096
+dec g2=261888 r=4096 r1=0 r0=4096
+p2r r=4097 r1=1 r0=-4095
+dec g2=95232 r=4097 r1=0 r0=4097
+dec g2=261888 r=4097 r1=0 r0=4097
+p2r r=8191 r1=1 r0=-1
+dec g2=95232 r=8191 r1=0 r0=8191
+dec g2=261888 r=8191 r1=0 r0=8191
+p2r r=8192 r1=1 r0=0
+dec g2=95232 r=8192 r1=0 r0=8192
+dec g2=261888 r=8192 r1=0 r0=8192
+p2r r=4190208 r1=511 r0=4096
+dec g2=95232 r=4190208 r1=22 r0=0
+dec g2=261888 r=4190208 r1=8 r0=0
+p2r r=8380415 r1=1023 r0=-1
+dec g2=95232 r=8380415 r1=0 r0=-2
+dec g2=261888 r=8380415 r1=0 r0=-2
+p2r r=8380416 r1=1023 r0=0
+dec g2=95232 r=8380416 r1=0 r0=-1
+dec g2=261888 r=8380416 r1=0 r0=-1
+p2r r=523776 r1=64 r0=-512
+dec g2=95232 r=523776 r1=3 r0=-47616
+dec g2=261888 r=523776 r1=1 r0=0
+p2r r=523777 r1=64 r0=-511
+dec g2=95232 r=523777 r1=3 r0=-47615
+dec g2=261888 r=523777 r1=1 r0=1
+p2r r=190467 r1=23 r0=2051
+dec g2=95232 r=190467 r1=1 r0=3
+dec g2=261888 r=190467 r1=0 r0=190467

@@ -1,0 +1,135 @@
+# NoKitty evidence record: the plain-output tests against main's assessment report writer
+#
+# Purpose    Show that the plain-output tests detect the defect that this branch's `nokitty assess` change
+#            corrects: the report writer on `main` echoes file names and PEM labels read from untrusted input
+#            with their control characters intact. Cited by docs/security/DIGITAL_SOVEREIGNTY.md section 8.1,
+#            row 1. The test file and the fix arrived in one commit (abda17d), so no earlier failing run exists;
+#            this run puts the unfixed writer under the present tests instead.
+# Produced   By an AI-assisted engineering session on 2026-12-09. No human watched or reviewed the run.
+# Revision   969c3aeb6f93fccc844b3e871411afff6ac1822df7ddd09d999b7a2329b5d587 in a scratch `git clone`, with one
+#            change: crates/nokitty-assess/src/report.rs was replaced by the copy on origin/main
+#            (83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192). The lines after the header are
+#            the command's standard output and standard error, redirected to a file, followed by its exit status.
+#            They are not edited.
+# Reproduce  git checkout 969c3ae
+#            git show origin/main:crates/nokitty-assess/src/report.rs > crates/nokitty-assess/src/report.rs
+#            export OPENSSL_DIR=/path/to/openssl-3.5.x-prefix LD_LIBRARY_PATH="$OPENSSL_DIR/lib"
+#            cargo test -p nokitty-cli --locked --test plain_output -- --include-ignored
+# Reading    3 of 13 tests fail (a_hostile_file_name..., hostile_text_read_from_a_file..., assess_json_escapes...),
+#            with the byte offsets quoted in the document; the other 10 pass, including
+#            provider_dependent_commands_are_plain_text, which needs the native provider. With this branch's
+#            report.rs (PR #20's writer, byte for byte) all 13 pass (docs/development/evidence/native-tests-openssl-3.5.10.txt).
+# Limits     One host. A failing test shows that the probed character classes reach the output on `main`; it does
+#            not show that no other class does (docs/security/DIGITAL_SOVEREIGNTY.md section 3, item 3).
+
+revision: 969c3aeb6f93fccc844b3e871411afff6ac1822df7ddd09d999b7a2329b5d587
+modification: crates/nokitty-assess/src/report.rs replaced by origin/main's copy (83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192)
+command: cargo test -p nokitty-cli --locked --test plain_output -- --include-ignored
+started: 2026-12-09T09:16:41Z
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling pkg-config v0.3.34
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling vcpkg v0.2.15
+   Compiling zeroize v1.9.2
+   Compiling nokitty-core v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/prefix-fail-tree/crates/nokitty-core)
+   Compiling nokitty-assess v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/prefix-fail-tree/crates/nokitty-assess)
+   Compiling openssl-sys v0.9.118
+   Compiling nokitty-openssl v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/prefix-fail-tree/crates/nokitty-openssl)
+   Compiling nokitty v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/prefix-fail-tree/crates/nokitty)
+   Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/652115636726/scratchpad/prefix-fail-tree/crates/nokitty-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.32s
+     Running tests/plain_output.rs (target/debug/deps/plain_output-76cc8c29425790a6)
+
+running 13 tests
+test an_unknown_argument_names_the_remedy ... ok
+test a_failure_prints_nothing_on_stdout_and_a_success_nothing_on_stderr ... ok
+test assess_fixture_reports_are_plain_text ... ok
+test help_and_version_are_plain_text_on_stdout_only ... ok
+test control_characters_in_arguments_cannot_reach_the_terminal ... ok
+test invalid_utf8_arguments_cannot_panic_or_reach_the_terminal ... ok
+test provider_dependent_commands_are_plain_text ... ok
+test static_tables_are_plain_text_and_need_no_provider ... ok
+test the_checker_detects_what_it_is_meant_to_detect ... ok
+test a_hostile_file_name_cannot_reach_the_terminal_through_assess ... FAILED
+test hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess ... FAILED
+test assess_json_escapes_control_and_display_altering_characters ... FAILED
+test usage_errors_are_plain_text_and_start_with_error ... ok
+
+failures:
+
+---- a_hostile_file_name_cannot_reach_the_terminal_through_assess stdout ----
+
+thread 'a_hostile_file_name_cannot_reach_the_terminal_through_assess' (2701) panicked at crates/nokitty-cli/tests/plain_output.rs:116:9:
+assess cert "\u{1b}[2J\u{1b}[31mred" stdout: ["ESC at byte 192", "ESC at byte 196", "ESC at byte 353", "ESC at byte 357"]
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: plain_output::assert_plain
+             at ./tests/plain_output.rs:116:9
+   3: plain_output::a_hostile_file_name_cannot_reach_the_terminal_through_assess
+             at ./tests/plain_output.rs:375:13
+   4: plain_output::a_hostile_file_name_cannot_reach_the_terminal_through_assess::{closure#0}
+             at ./tests/plain_output.rs:368:66
+   5: <plain_output::a_hostile_file_name_cannot_reach_the_terminal_through_assess::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   6: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess stdout ----
+
+thread 'hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess' (2728) panicked at crates/nokitty-cli/tests/plain_output.rs:116:9:
+assess cert label "\u{1b}[2J\u{1b}[31mred" stdout: ["ESC at byte 410", "ESC at byte 414"]
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: plain_output::assert_plain
+             at ./tests/plain_output.rs:116:9
+   3: plain_output::hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess
+             at ./tests/plain_output.rs:399:13
+   4: plain_output::hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess::{closure#0}
+             at ./tests/plain_output.rs:388:76
+   5: <plain_output::hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   6: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+---- assess_json_escapes_control_and_display_altering_characters stdout ----
+
+thread 'assess_json_escapes_control_and_display_altering_characters' (2709) panicked at crates/nokitty-cli/tests/plain_output.rs:116:9:
+assess json "c1\u{85}\u{9b}31m" stdout: ["control U+0085 at byte 158", "control U+009B at byte 160", "control U+0085 at byte 299", "control U+009B at byte 301"]
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14
+   2: plain_output::assert_plain
+             at ./tests/plain_output.rs:116:9
+   3: plain_output::assess_json_escapes_control_and_display_altering_characters
+             at ./tests/plain_output.rs:413:9
+   4: plain_output::assess_json_escapes_control_and_display_altering_characters::{closure#0}
+             at ./tests/plain_output.rs:406:65
+   5: <plain_output::assess_json_escapes_control_and_display_altering_characters::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+   6: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    a_hostile_file_name_cannot_reach_the_terminal_through_assess
+    assess_json_escapes_control_and_display_altering_characters
+    hostile_text_read_from_a_file_cannot_reach_the_terminal_through_assess
+
+test result: FAILED. 10 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p nokitty-cli --test plain_output`
+exit status: 101
+finished: 2026-12-09T09:16:44Z

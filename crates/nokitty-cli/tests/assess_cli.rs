@@ -74,6 +74,100 @@ fn usage_errors_exit_two() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn a_hostile_file_name_cannot_inject_terminal_control_sequences() {
+    // Finding F-013 in docs/development/MATURITY_FRAMEWORK.md, through the real dispatcher.
+    let dir = std::env::temp_dir().join(format!("nokitty-assess-cli-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let name = "evil\u{1b}[2K\u{1b}[3A\nNKA-FAKE-000.pem";
+    let path = dir.join(name);
+    std::fs::copy(fixture("rsa1024-sha256.cert.pem"), &path).unwrap();
+    let path = path.to_string_lossy().into_owned();
+    for format in ["text", "json"] {
+        let o = run(&["assess", "cert", "--format", format, "--now", NOW, &path]);
+        assert_eq!(o.exit_code, 20, "{format}: {}", o.stderr);
+        assert!(
+            o.stdout.contains("NKA-KEY-001"),
+            "the weak key is still reported"
+        );
+        assert!(
+            !o.stdout.contains('\u{1b}'),
+            "{format}: an escape character reached the output"
+        );
+        assert!(
+            !o.stdout.lines().any(|l| l.starts_with("NKA-FAKE-000")),
+            "{format}: a file name started a line of the report"
+        );
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes() {
+    // Decision D-8 in docs/development/MATURITY_FRAMEWORK.md (lane E's question Q-8 about finding F-013),
+    // through the real dispatcher. The directory has its own name, so this test does not share files with the
+    // test above.
+    let dir = std::env::temp_dir().join(format!(
+        "nokitty-assess-cli-invisible-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let assess = |name: &str, format: &str| {
+        let path = dir.join(name);
+        std::fs::copy(fixture("rsa1024-sha256.cert.pem"), &path).unwrap();
+        let path = path.to_string_lossy().into_owned();
+        let o = run(&["assess", "cert", "--format", format, "--now", NOW, &path]);
+        assert_eq!(o.exit_code, 20, "{name:?} {format}: {}", o.stderr);
+        assert!(
+            o.stdout.contains("NKA-KEY-001"),
+            "the weak key is still reported"
+        );
+        o.stdout
+    };
+    let invisible = [
+        '\u{ad}', '\u{200b}', '\u{200c}', '\u{200d}', '\u{2060}', '\u{feff}',
+    ];
+
+    // A name with a zero width space, a soft hyphen and a byte order mark: invisible in a terminal.
+    for (format, expected) in [
+        ("text", "pay\\u{200b}pal\\u{ad}\\u{feff}.pem"),
+        ("json", "pay\\u200bpal\\u00ad\\ufeff.pem"),
+    ] {
+        let out = assess("pay\u{200b}pal\u{ad}\u{feff}.pem", format);
+        assert!(
+            out.contains(expected),
+            "{format}: the escapes are written out:\n{out}"
+        );
+        assert!(
+            !out.chars().any(|c| invisible.contains(&c)),
+            "{format}: an invisible character reached the output"
+        );
+    }
+
+    // A file whose name holds the text of an escape does not print like a file whose name holds the character.
+    for format in ["text", "json"] {
+        let literal = assess("a\\u{1b}b.pem", format);
+        let real = assess("a\u{1b}b.pem", format);
+        assert!(
+            literal.contains("a\\\\u{1b}b.pem"),
+            "{format}: the backslash of the name is written twice:\n{literal}"
+        );
+        assert!(
+            !real.contains("a\\\\u{1b}b.pem"),
+            "{format}: the escape character is not written like the text of an escape:\n{real}"
+        );
+        assert!(
+            !real.contains('\u{1b}'),
+            "{format}: an escape character reached the output"
+        );
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn help_lists_the_command() {
     assert!(nokitty_cli::help_text().contains("assess cert|pubkey|keyfile"));

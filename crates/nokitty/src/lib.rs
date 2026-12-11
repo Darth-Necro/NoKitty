@@ -94,6 +94,7 @@
 //! `mldsa_sign_verify` (generate, save and load an ML-DSA key, sign, verify), `mlkem_roundtrip`,
 //! `aes_gcm_seal_open` and `custom_policy_deny`. Run one with
 //! `cargo run -p nokitty --example mlkem_roundtrip` (OpenSSL 3.5 or later must be found at runtime).
+#![forbid(unsafe_code)]
 #![allow(clippy::missing_errors_doc, clippy::must_use_candidate)]
 
 mod context;

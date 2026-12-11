@@ -1,0 +1,100 @@
+# AC-002: the research provider cannot reach a default or release build.
+# Format and meaning of every field: docs/assurance/README.md. Validated by scripts/check-evidence.sh.
+# Authorship: AI-assisted engineering session. No human has reviewed this case (review_status = "outstanding").
+
+id = "AC-002"
+title = "Research code and the research provider are absent from default and release builds"
+claim_type = "negative-behavior"
+claim = """
+An operational policy cannot authorize a research algorithm or a research provider, the research provider
+(liboqs, crate nokitty-oqs) is reachable only through the facade's non-default research feature, the feature set
+that a release build of the CLI resolves contains none of the research, research-oqs, kat-internal or
+diagnostics features, and the CLI binary has no dynamic dependency on liboqs.
+"""
+scope = """
+Cargo's resolved feature set and dependency closure for the CLI and for the core and provider crates, one
+operational policy document set, and the dynamic dependencies of the CLI binary that Cargo builds for the tests,
+on Linux. The research feature itself is not exercised by this case.
+"""
+context = """
+Statement of the invariant: specifications/SECURITY_INVARIANTS.md NK-INV-004. Hardening item H-5 is defined in
+docs/development/OPUS_TO_HAIKU_CONTRACT.md (cargo tree assertions); hardening item H-6 and acceptance item S10
+are in specifications/RELEASE_V0_1.md.
+"""
+status = "SUPPORTED"
+review_status = "outstanding"
+requirements = ["NK-INV-004", "NK-ARCH-009", "NK-DEF-016"]
+limitations = [
+  "A downstream integrator who enables the research-oqs feature on the facade gets research behaviour by design (SECURITY_INVARIANTS.md, NK-INV-004 limitations). The claim covers the CLI as built from this repository, not every consumer of the library.",
+  "The binary linkage test uses the binary Cargo builds for the tests as a stand-in for the release binary; linkage does not depend on the profile, as the test's own header states. No release artifact exists yet.",
+  "The linkage test reads the dynamic dependencies. Static inclusion of liboqs cannot occur without the nokitty-oqs crate, which the dependency-closure tests show is absent from the default graph.",
+  "The textual check in scripts/check-no-research.sh (strings on a release build) is a heuristic that a stripped or obfuscated binary could defeat. It is cited as supporting evidence only.",
+  "Linux only for the binary check.",
+]
+unresolved = [
+  "No workflow runs scripts/check-no-research.sh; the release-binary inspection of H-6 is therefore not executed in CI by the repository's workflows at this revision.",
+  "Independent review of the policy-validation rules is outstanding (NK-LONG-029).",
+]
+
+[[assumptions]]
+id = "A1"
+text = "cargo tree reports the features and dependencies that cargo build would resolve for the same package and edge kinds."
+
+[[argument]]
+id = "S1"
+text = """
+Rule level: constructing an operational policy that allows a research algorithm, or that lists a research-class
+provider, fails; and a research-class provider presenting itself under an operational identity is denied at
+evaluation by its class.
+"""
+evidence = ["E1"]
+
+[[argument]]
+id = "S2"
+text = """
+Dependency level: neither nokitty-core nor nokitty-openssl reaches nokitty-oqs in the locked dependency graph,
+the facade is the only package that depends on it, and the research provider's own closure contains no denied
+crate.
+"""
+evidence = ["E2"]
+
+[[argument]]
+id = "S3"
+text = """
+Build level: the feature set a release build of the CLI resolves contains none of the research features (E3),
+with a positive control showing that the same query does see the kat-internal feature where a test build
+enables it (E6); and the CLI binary does not depend dynamically on liboqs (E4). scripts/check-no-research.sh repeats the dependency
+check on the default graph and adds a textual scan of a release build; it is supporting evidence only (E5).
+"""
+evidence = ["E3", "E4", "E5", "E6"]
+
+[[evidence]]
+id = "E1"
+kind = "test"
+ref = "crates/nokitty-core/tests/invariants.rs::nk_inv_004_research_cannot_enter_operational"
+
+[[evidence]]
+id = "E2"
+kind = "test"
+ref = "crates/nokitty-core/tests/dependency_policy.rs::the_research_provider_is_confined_to_the_facade_feature"
+
+[[evidence]]
+id = "E3"
+kind = "test"
+ref = "crates/nokitty-cli/tests/release_features.rs::the_release_cli_does_not_resolve_kat_internal"
+
+[[evidence]]
+id = "E4"
+kind = "test"
+ref = "crates/nokitty-cli/tests/release_features.rs::the_cli_binary_does_not_link_liboqs"
+
+[[evidence]]
+id = "E5"
+kind = "script"
+ref = "scripts/check-no-research.sh"
+contains = "no oqs crate in the default graph"
+
+[[evidence]]
+id = "E6"
+kind = "test"
+ref = "crates/nokitty-cli/tests/release_features.rs::the_check_sees_kat_internal_where_a_test_build_enables_it"

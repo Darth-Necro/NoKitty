@@ -1,0 +1,1728 @@
+Verification of the merge of main (PRs #16 and #19) into branch claude/lucid-cray-kcdz6x, revision 1fd6c5290a5b9dad40fab2f22c9af369aea3e07810967d8497aa9b2672631d6d
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed and a model's name, where a commit trailer shows one, is written as <model name>.
+Run 2026-12-10T20:46:06Z to 20:47:22Z in a clean detached worktree. Native steps used OpenSSL 3.5.10 built from source into a scratch prefix.
+The driver's status line for V08 says exit=0 because a shell loop returns the status of its last iteration. The per-manifest 'exit=' lines in the V08 output are authoritative: fuzz/Cargo.toml exits 6.
+
+
+==== V01: git rev-parse HEAD && git status --short && git rev-list --left-right --count origin/main...HEAD && git log --format="%h %p %s" -2  ====
+1fd6c5290a5b9dad40fab2f22c9af369aea3e07810967d8497aa9b2672631d6d
+0	11
+1fd6c52 09d6db6 1cc83b5 Merge origin/main (PRs #16 and #19) into the maturity branch
+1cc83b5 83b8526 ffae96a Merge pull request #16 from Darth-Necro/claude/affectionate-volta-5lnhi1
+
+==== V02: cargo --version && rustc --version --verbose && cargo deny --version && git --version && python3 --version && cat rust-toolchain.toml  ====
+cargo 1.97.0 (c980f4866 2026-06-30)
+rustc 1.97.0 (2d8144b78 2026-07-07)
+binary: rustc
+commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3
+commit-date: 2026-07-07
+host: x86_64-unknown-linux-gnu
+release: 1.97.0
+LLVM version: 22.1.6
+cargo-deny 0.22.3
+git version 2.43.0
+Python 3.13.18
+[toolchain]
+# Pinned for reproducible development and CI. Update deliberately via a reviewed pull request.
+channel = "1.97.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
+
+==== V03: unset OPENSSL_DIR; bash scripts/verify.sh  ====
+
+==> git diff --check
+
+==> cargo fmt --all -- --check
+
+==> cargo check --workspace --all-targets --locked
+    Checking nokitty-core v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-core)
+    Checking rand_core v0.10.1
+    Checking cfg-if v1.0.5
+    Checking openssl-sys v0.9.118
+   Compiling getrandom v0.4.3
+   Compiling autocfg v1.5.1
+    Checking cpufeatures v0.3.1
+    Checking chacha20 v0.10.2
+    Checking rand_xorshift v0.5.0
+    Checking nokitty-openssl v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-openssl)
+    Checking nokitty-assess v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-assess)
+    Checking nokitty-amath v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/verification/nokitty-amath)
+    Checking nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty)
+   Compiling num-traits v0.2.19
+    Checking bitflags v2.13.2
+    Checking nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-cli)
+    Checking core_detect v1.0.0
+    Checking regex-syntax v0.8.12
+    Checking unarray v0.1.4
+    Checking rand v0.10.4
+    Checking nokitty-properties v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/verification/nokitty-properties)
+    Checking proptest v1.12.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.50s
+
+==> cargo clippy --workspace --all-targets --locked -- -D warnings
+    Checking nokitty-core v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-core)
+    Checking nokitty-openssl v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-openssl)
+    Checking nokitty-assess v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-assess)
+    Checking nokitty-amath v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/verification/nokitty-amath)
+    Checking nokitty-properties v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/verification/nokitty-properties)
+    Checking nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty)
+    Checking nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.57s
+
+==> cargo test --workspace --locked
+   Compiling nokitty-core v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-core)
+   Compiling rand_core v0.10.1
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.3.1
+   Compiling getrandom v0.4.3
+   Compiling chacha20 v0.10.2
+   Compiling rand_xorshift v0.5.0
+   Compiling num-traits v0.2.19
+   Compiling regex-syntax v0.8.12
+   Compiling rand v0.10.4
+   Compiling nokitty-openssl v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-openssl)
+   Compiling nokitty-assess v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-assess)
+   Compiling nokitty-amath v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/verification/nokitty-amath)
+   Compiling nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty)
+   Compiling bitflags v2.13.2
+   Compiling core_detect v1.0.0
+   Compiling unarray v0.1.4
+   Compiling nokitty-properties v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/verification/nokitty-properties)
+   Compiling proptest v1.12.0
+   Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.32s
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty-c48f747004955104)
+
+running 40 tests
+test tests::aead_policy_denial_consumes_no_budget_and_reaches_no_provider ... ok
+test tests::builder_requires_a_policy_a_matching_contract_and_a_bound_provider ... ok
+test tests::aead_budget_is_reserved_before_the_call_and_never_returned ... ok
+test tests::digest_output_lengths_are_bounded_and_checked ... ok
+test tests::decapsulate_checks_ciphertext_length_before_the_provider ... ok
+test tests::encapsulate_rejects_a_wrong_length_ciphertext_from_the_provider ... ok
+test tests::error_contract::every_error_kind_is_declared_here_exactly_once ... ok
+test tests::error_contract::exit_codes_match_error_contract_and_getting_started ... ok
+test tests::duplicate_provider_identifiers_are_refused ... ok
+test tests::foreign_key_handle_is_a_provider_mismatch_and_never_reaches_the_provider ... ok
+test tests::kdf_derive_is_authorized_and_derived_aead_key_origin_follows_the_kem_secret ... ok
+test tests::generated_keys_seal_and_imported_keys_do_not_under_the_default_policy ... ok
+test tests::lifecycle_state_gates_every_operation_before_the_provider ... ok
+test tests::error_contract::every_error_kind_is_reached_or_reserved_with_a_reason ... ok
+test tests::mutation_kills::a_policy_denial_from_the_provider_is_reported_as_such ... ok
+test tests::aead_budget_is_exact_under_concurrent_seals_through_the_facade ... ok
+test tests::mutation_kills::capabilities_are_those_of_the_bound_provider ... ok
+test tests::mutation_kills::debug_output_names_the_type_and_its_non_secret_fields ... ok
+test tests::lifecycle_transitions_are_atomic_under_contention ... ok
+test tests::mutation_kills::facade_limits_are_the_documented_values ... ok
+test tests::mutation_kills::natural_digest_lengths ... ok
+test tests::mutation_kills::a_provider_handle_that_disagrees_with_the_request_is_a_provider_fault ... ok
+test tests::mutation_kills::messages_of_exactly_the_limit_are_signed_and_verified ... ok
+test tests::mutation_kills::policy_expiry_compares_against_the_wall_clock ... ok
+test tests::nk_inv_002_unauthorized_request_never_reaches_provider ... ok
+test tests::nk_inv_002_denied_generate_and_import_never_reach_provider ... ok
+test tests::nk_inv_003_provider_failure_is_not_retried_elsewhere ... ok
+test tests::nk_inv_005_successful_open_returns_exactly_the_ciphertext_length ... ok
+test tests::nk_inv_005_wrong_length_plaintext_from_provider_is_never_released ... ok
+test tests::nk_inv_005_every_open_failure_is_uniform_and_releases_nothing ... ok
+test tests::nk_inv_006_wrong_length_signature_rejected_before_provider ... ok
+test tests::nk_inv_006_invalid_signature_never_succeeds ... ok
+test tests::nk_inv_009_verifier_expected_algorithm_overrides_key_metadata ... ok
+test tests::nk_inv_011_aead_size_and_key_checks_precede_the_provider ... ok
+test tests::research_provider_cannot_be_bound_by_the_operational_policy ... ok
+test tests::policy_expiry_is_enforced_with_the_wall_clock ... ok
+test tests::provider_identity_names_only_the_bound_provider_and_only_for_tested_algorithms ... ok
+test tests::strict_policy_denies_sha256_hkdf_and_ml_kem_768 ... ok
+test tests::typed_keys_have_redacted_debug ... ok
+test tests::sign_checks_signature_length_and_message_limit ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acvp.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/acvp-ae4068773dbd2e85)
+
+running 13 tests
+test acvp_mldsa_keygen_through_pkcs8_import_and_spki_export ... ignored, needs a supported OpenSSL at runtime
+test acvp_mldsa_sigver_pure_through_the_facade ... ignored, needs a supported OpenSSL at runtime
+test acvp_mlkem_encapsulation_key_check ... ignored, needs a supported OpenSSL at runtime
+test acvp_mlkem_keygen_through_pkcs8_import_and_spki_export ... ignored, needs a supported OpenSSL at runtime
+test digest_known_answers_one_shot_and_streaming ... ignored, needs a supported OpenSSL at runtime
+test gcm_known_answers_open_and_tamper ... ignored, needs a supported OpenSSL at runtime
+test hkdf_known_answers_at_the_provider_contract ... ignored, needs a supported OpenSSL at runtime
+test independent_mldsa_kat_seed_import_and_verification ... ignored, needs a supported OpenSSL at runtime
+test independent_mlkem_kat_decapsulation_and_implicit_rejection_from_seeds ... ignored, needs a supported OpenSSL at runtime
+test kem_to_hkdf_to_aead_under_the_default_policy ... ignored, needs a supported OpenSSL at runtime
+test keys_of_the_wrong_family_are_refused ... ignored, needs a supported OpenSSL at runtime
+test mlkem_encapsulation_key_modulus_check_rejects_import ... ignored, needs a supported OpenSSL at runtime
+test wycheproof_aes256gcm_open_accepts_valid_and_rejects_invalid ... ignored, needs a supported OpenSSL at runtime
+
+test result: ok. 0 passed; 0 failed; 13 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acvp_runtime.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/acvp_runtime-c600c6e22e101558)
+
+running 2 tests
+test acvp_mlkem_encapsulation_with_fixed_m_on_keys_exported_by_nokitty ... ignored, needs a supported OpenSSL at runtime
+test mldsa_kat_signatures_from_seed_keys_exported_by_nokitty ... ignored, needs a supported OpenSSL at runtime
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/concurrency.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/concurrency-f139fb1fe7bcc9e3)
+
+running 4 tests
+test a_hasher_moved_between_threads_matches_the_one_shot_digest ... ignored, needs a supported OpenSSL at runtime
+test concurrent_operations_on_one_context_match_single_threaded_results ... ignored, needs a supported OpenSSL at runtime
+test worker_threads_may_exit_after_the_context_is_dropped ... ignored, needs a supported OpenSSL at runtime
+test shared_facade_objects_are_send_and_sync ... ok
+
+test result: ok. 1 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kat_internal.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/kat_internal-56dfd0e5383c467a)
+
+running 2 tests
+test acvp_mlkem_encapsulation_with_fixed_m_through_the_provider ... ignored, needs a supported OpenSSL at runtime
+test mldsa_kat_signatures_through_the_provider ... ignored, needs a supported OpenSSL at runtime
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/negative.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/negative-8e8fa09dc32bd839)
+
+running 13 tests
+test n12_der_non_minimal_lengths_trailing_and_truncated_through_import ... ignored, needs a supported OpenSSL at runtime
+test n12_pkcs8_v2_embedded_public_key_must_match_the_seed ... ignored, needs a supported OpenSSL at runtime
+test n15_lifecycle_on_real_keys ... ignored, needs a supported OpenSSL at runtime
+test n1_lengths_of_keys_ciphertexts_and_signatures ... ignored, needs a supported OpenSSL at runtime
+test n1_wrong_length_keys_inside_well_formed_der_are_invalid_key ... ignored, needs a supported OpenSSL at runtime
+test n2_modulus_check_at_first_middle_and_last_coefficient ... ignored, needs a supported OpenSSL at runtime
+test n3_implicit_rejection_is_ok_different_and_stable ... ignored, needs a supported OpenSSL at runtime
+test n4_signature_tamper ... ignored, needs a supported OpenSSL at runtime
+test n5_parameter_confusion ... ignored, needs a supported OpenSSL at runtime
+test n6_aead_tamper_every_region_releases_nothing ... ignored, needs a supported OpenSSL at runtime
+test n7_budget_is_exact_with_the_real_provider ... ignored, needs a supported OpenSSL at runtime
+test n8_imported_aes_key_cannot_seal_by_default ... ignored, needs a supported OpenSSL at runtime
+test n9_policy_denials_by_reason ... ignored, needs a supported OpenSSL at runtime
+
+test result: ok. 0 passed; 0 failed; 13 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/openssl_e2e.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/openssl_e2e-f2aa775e18717b39)
+
+running 7 tests
+test aead_round_trip_and_tamper_suite_is_uniform ... ignored, needs a supported OpenSSL at runtime
+test hkdf_binds_purpose_and_digests_match_known_answers ... ignored, needs a supported OpenSSL at runtime
+test kem_round_trip_and_implicit_rejection_and_length_checks ... ignored, needs a supported OpenSSL at runtime
+test malformed_der_and_pem_are_rejected_without_reaching_a_key ... ignored, needs a supported OpenSSL at runtime
+test policy_denied_algorithms_cannot_be_generated_or_imported ... ignored, needs a supported OpenSSL at runtime
+test signatures_round_trip_and_reject_every_mutation ... ignored, needs a supported OpenSSL at runtime
+test signing_keys_round_trip_through_spki_pkcs8_and_pem ... ignored, needs a supported OpenSSL at runtime
+
+test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty_amath-15dc8db67faf353c)
+
+running 15 tests
+test collision::tests::domain_and_edge_cases ... ok
+test explore::tests::detects_traps_and_enforces_the_bound ... ok
+test explore::tests::reports_a_shortest_counterexample ... ok
+test collision::tests::exp_bounds_bracket_and_converge ... ok
+test explore::tests::verifies_a_correct_system_and_counts_it ... ok
+test nat::tests::shifts_bits_and_powers ... ok
+test nat::tests::decimal_round_trip ... ok
+test ratio::tests::field_operations_and_order ... ok
+test ratio::tests::floor_log2_is_exact ... ok
+test ratio::tests::scientific_enclosure_is_sound ... ok
+test reliability::tests::binomial_tail_matches_direct_sum ... ok
+test reliability::tests::two_out_of_three_series_parallel ... ok
+test nat::tests::isqrt_is_exact_floor ... ok
+test nat::tests::arithmetic_matches_u128_reference ... ok
+test nat::tests::wide_division_identity_and_bounds ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/aead_limits_budget.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/aead_limits_budget-054b9eff118f21d7)
+
+running 9 tests
+test constants_follow_from_the_standard ... ok
+test f1_evidence_in_this_revision ... ok
+test machine_readable_and_human_readable_output ... ok
+test f1_two_holders_of_one_key_violate_both_requirements ... ok
+test probability_never_overrides_the_mandatory_limit ... ok
+test the_mandatory_limit_binds_before_the_probability_target ... ok
+test targets_inputs_and_honest_indeterminacy ... ok
+test the_per_key_budget_meets_the_probability_requirement_with_margin_two ... ok
+test equal_partition_restores_compliance_and_is_tight ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cas_protocols.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/cas_protocols-a11d9b9cdb56cd99)
+
+running 5 tests
+test a_non_atomic_budget_is_caught ... ok
+test a_non_atomic_lifecycle_update_resurrects_a_retired_key ... ok
+test source_matches_the_model ... ok
+test invocation_budget_is_exact_under_every_interleaving ... ok
+test lifecycle_cell_is_safe_and_sequentially_explainable_under_every_interleaving ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+     Running tests/collision_bounds.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/collision_bounds-90a77edef802e842)
+
+running 7 tests
+test extreme_inputs ... ok
+test no_catastrophic_cancellation ... ok
+test admissible_sample_count_is_tight ... ok
+test union_bound_induction_statement_holds_for_all_small_cases ... ok
+test enclosure_contains_the_exact_value_on_the_whole_small_domain ... ok
+test probability_is_monotone_in_samples ... ok
+test approximation_error_bound_holds ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/collision_reference.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/collision_reference-97b3a80f2472bd03)
+
+running 1 test
+test every_reference_value_is_reproduced_exactly ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/isolation.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/isolation-bd23a5cc3fe00fb5)
+
+running 2 tests
+test no_crate_depends_on_the_verification_crate ... ok
+test the_verification_crate_adds_no_third_party_code ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lifecycle_model.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/lifecycle_model-28e5e12ec4ee2cc7)
+
+running 6 tests
+test every_maximal_lifecycle_ends_in_destroyed ... ok
+test permission_enlarging_edges_are_exactly_activation_and_early_compromise ... ok
+test temporal_properties_of_the_actor_labelled_system ... ok
+test specification_tables_match_the_code ... ok
+test lemma_9_holds_for_the_documented_height_function ... ok
+test policy_and_lifecycle_compose_exhaustively ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/recovery_reliability.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/recovery_reliability-dfbdf1b7756809d6)
+
+running 4 tests
+test invalid_and_oversized_inputs_are_refused ... ok
+test f2_a_shared_registrar_is_an_undetected_single_point_of_failure ... ok
+test exact_failure_probability_and_the_cost_of_assuming_independence ... ok
+test independent_authorities_need_n_minus_t_plus_one_compromises ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty_assess-92b5aaa0f465bc2e)
+
+running 13 tests
+test armor::tests::decodes_and_tolerates_crlf ... ok
+test armor::tests::rejects_bad_base64_and_unterminated_blocks ... ok
+test armor::tests::block_count_is_bounded ... ok
+test cert::tests::time_parsing_matches_known_epochs ... ok
+test cert::tests::time_parsing_rejects_invalid ... ok
+test der::tests::integer_bit_lengths ... ok
+test der::tests::reads_nested_elements ... ok
+test der::tests::rejects_non_canonical_lengths ... ok
+test armor::tests::private_blocks_are_never_decoded ... ok
+test report::tests::json_escapes_del_c1_and_bidirectional_controls ... ok
+test report::tests::json_escaping ... ok
+test report::tests::text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone ... ok
+test pq::tests::classes ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/accuracy.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/accuracy-a623746c6d7259af)
+
+running 1 test
+test labelled_corpus_agrees_with_specification ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/assess.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/assess-f3b8c4540a05fa23)
+
+running 19 tests
+test deeply_nested_or_huge_lengths_do_not_allocate_or_recurse ... ok
+test file_bounds_and_symlinks ... ok
+test inspection_never_modifies_its_inputs ... ok
+test json_is_well_formed_and_stable ... ok
+test key_file_permissions ... ok
+test a_fifo_or_a_device_is_refused_without_blocking_in_open ... ok
+test private_key_blocks_are_never_decoded_or_echoed ... ok
+test pem_label_mismatch_and_bundles ... ok
+test post_quantum_certificate_is_reported_as_informational_only ... ok
+test real_public_keys ... ok
+test real_certificates_are_classified_as_expected ... ok
+test reports_cannot_carry_terminal_control_sequences_or_forged_lines ... ok
+test structural_garbage_is_incomplete_not_clean ... ok
+test sha1_on_a_self_signed_root_is_context_not_a_defect ... ok
+test reports_exclude_names_serials_and_key_bytes_and_support_redaction ... ok
+test time_dependent_findings ... ok
+test unsupported_and_unknown_identifiers_are_not_guessed ... ok
+test weak_signature_and_key_findings ... ok
+test every_truncation_and_byte_flip_is_handled_without_panic ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/common.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/common-fd29f448089eb79a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty_cli-cad0f72a01727516)
+
+running 27 tests
+test commands::fileio::tests::a_complete_write_leaves_the_file_in_place ... ok
+test commands::fileio::tests::a_directory_is_refused_as_not_a_regular_file ... ok
+test commands::fileio::tests::a_failed_write_removes_the_partial_output ... ok
+test commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_missing_input_is_reported_as_cannot_open ... ok
+test commands::fileio::tests::a_regular_file_is_read_and_the_limit_is_exact ... ok
+test commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... ok
+test commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open ... ok
+test commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output ... ok
+test commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo ... ok
+test commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written ... ok
+test tests::a_non_unicode_argument_is_refused_and_never_rewritten ... ok
+test tests::control_characters_in_arguments_are_escaped ... ok
+test tests::help_declares_identity_and_maturity ... ok
+test tests::help_short_and_long_succeed ... ok
+test commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind ... ok
+test tests::leading_unknown_argument_wins_over_later_valid_flag ... ok
+test tests::no_arguments_prints_help_and_succeeds ... ok
+test tests::the_first_invalid_argument_is_the_one_reported ... ok
+test tests::unicode_arguments_pass_through_unchanged ... ok
+test tests::unknown_argument_is_a_usage_error ... ok
+test tests::version_short_and_long_succeed ... ok
+test tests::no_arguments_is_an_empty_list ... ok
+test tests::version_text_matches_manifest_version ... ok
+test commands::fileio::tests::write_new_never_overwrites_an_existing_file ... ok
+test commands::fileio::tests::both_outputs_are_created_and_only_the_secret_is_private ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty-52d6a490f5b2d602)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/architecture_policy.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/architecture_policy-e2ffc114111c7456)
+
+running 3 tests
+test every_crate_root_of_the_listed_packages_is_in_the_list ... ok
+test the_attribute_is_recognised_only_among_the_leading_inner_attributes ... ok
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/argv_encoding.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/argv_encoding-3e48fbc6273b8399)
+
+running 3 tests
+test valid_unicode_arguments_are_passed_through_unchanged ... ok
+test a_non_utf8_argument_is_refused_wherever_it_appears ... ok
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/assess_cli.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/assess_cli-111b3e9cc06afd64)
+
+running 7 tests
+test help_lists_the_command ... ok
+test unreadable_target_is_incomplete_not_clean ... ok
+test usage_errors_exit_two ... ok
+test expired_certificate_is_judged_against_the_supplied_time ... ok
+test clean_certificate_exits_zero ... ok
+test weak_certificate_exits_twenty_and_json_is_selectable ... ok
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/cli-25ac88dc65f2b893)
+
+running 9 tests
+test help_declares_experimental_maturity_and_no_review ... ok
+test positional_argument_is_rejected ... ok
+test help_exits_zero_and_declares_identity ... ok
+test no_arguments_prints_help_and_exits_zero ... ok
+test unknown_argument_before_valid_flag_is_rejected ... ok
+test unknown_flag_exits_with_usage_status ... ok
+test short_version_matches_long_version ... ok
+test short_help_matches_long_help ... ok
+test version_prints_crate_version_and_exits_zero ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/exit_codes.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/exit_codes-b85d27661e86a649)
+
+running 3 tests
+test every_documented_exit_status_that_the_cli_can_produce ... ignored, needs a supported OpenSSL at runtime
+test hash_command_reproduces_the_authoritative_digests_from_a_file_and_stdin ... ignored, needs a supported OpenSSL at runtime
+test policy_show_prints_the_named_defaults ... ignored, needs a supported OpenSSL at runtime
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/interop.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/interop-d4b318e76e8c557b)
+
+running 4 tests
+test ml_dsa_65_interop ... ignored, requires OpenSSL >= 3.5 and its command-line tool (OPENSSL_DIR)
+test ml_dsa_87_interop ... ignored, requires OpenSSL >= 3.5 and its command-line tool (OPENSSL_DIR)
+test ml_kem_1024_interop ... ignored, requires OpenSSL >= 3.5 and its command-line tool (OPENSSL_DIR)
+test ml_kem_768_interop ... ignored, requires OpenSSL >= 3.5 and its command-line tool (OPENSSL_DIR)
+
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/output_cleanup.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/output_cleanup-5d0e126d6ca6c243)
+
+running 4 tests
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ignored, needs a supported OpenSSL at runtime
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ignored, needs a supported OpenSSL at runtime
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ignored, needs a supported OpenSSL at runtime
+test a_signature_that_cannot_be_written_is_not_left_behind ... ignored, needs a supported OpenSSL at runtime
+
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/release_features.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/release_features-80673384dccd7316)
+
+running 3 tests
+test the_cli_binary_does_not_link_liboqs ... ok
+test the_check_sees_kat_internal_where_a_test_build_enables_it ... ok
+test the_release_cli_does_not_resolve_kat_internal ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty_core-ce2aac79b911d207)
+
+running 75 tests
+test aead_limits::tests::sizes ... ok
+test aead_limits::tests::budget_is_exact_and_never_exceeds_standard ... ok
+test aead_limits::tests::constants_match_standard ... ok
+test fips203::tests::all_ff_rho_is_not_checked ... ok
+test fips203::tests::pack12_is_little_endian_bit_order ... ok
+test fips203::tests::type_check_rejects_every_wrong_length ... ok
+test fips203::tests::non_mlkem_rejected ... ok
+test ids::tests::every_algorithm_has_at_least_one_applicable_operation ... ok
+test ids::tests::oids_are_unique ... ok
+test ids::tests::parse_is_exact_no_aliases ... ok
+test ids::tests::canonical_ids_are_unique_and_roundtrip ... ok
+test fips203::tests::boundary_values ... ok
+test kdf_info::tests::layout_is_stable ... ok
+test kdf_info::tests::rejects_bad_inputs ... ok
+test key_formats::tests::algorithm_binding ... ok
+test aead_limits::tests::budget_holds_under_concurrency ... ok
+test key_formats::tests::pkcs8_version_integer_is_checked_for_minimal_encoding_before_its_value ... ok
+test key_formats::tests::push_tlv_uses_the_shortest_length_form ... ok
+test key_formats::tests::reader_accepts_minimal_long_form_lengths_and_rejects_non_minimal_ones ... ok
+test key_formats::tests::expanded_and_both_forms_are_rejected ... ok
+test key_formats::tests::seed_only_encoding_matches_published_examples ... ok
+test key_formats::tests::every_truncation_is_rejected ... ok
+test key_formats::tests::spki_bit_string_and_modulus_check ... ok
+test key_formats::tests::spki_header_matches_published_examples ... ok
+test key_formats::tests::the_size_gate_rejects_only_inputs_above_max_der ... ok
+test key_formats::tests::structural_strictness ... ok
+test key_lifecycle::tests::compromise_can_be_declared_by_any_trusted_actor ... ok
+test key_formats::tests::version_attributes_and_embedded_public_key ... ok
+test key_lifecycle::tests::destroyed_is_terminal_and_inert ... ok
+test key_lifecycle::tests::exhaustive_reachability_from_compromised ... ok
+test key_lifecycle::tests::no_path_back_to_usable_states ... ok
+test key_lifecycle::tests::only_owner_activates ... ok
+test key_lifecycle::tests::producing_ops_never_allowed_outside_active_retiring ... ok
+test key_lifecycle::tests::untrusted_actor_can_take_no_edge ... ok
+test keyfile::tests::a_failed_write_or_flush_removes_the_partial_file ... ok
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test keyfile::tests::creation_is_exclusive_and_mode_0600 ... ok
+test kdf_info::tests::injective_over_adversarial_corpus ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ok
+test keyfile::tests::mode_0644_is_refused_and_0600_is_accepted ... ok
+test keyfile::tests::input_is_bounded_at_limit_plus_one ... ok
+test keyfile::tests::non_regular_and_missing_paths_are_refused ... ok
+test keyfile::tests::symbolic_links_are_refused_for_reading_and_writing ... ok
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ok
+test oid::tests::encode_rejects_what_decode_would_reject ... ok
+test oid::tests::matches_externally_published_encodings ... ok
+test oid::tests::strictness ... ok
+test oid::tests::roundtrip_all_registered_oids ... ok
+test pem::tests::begin_end_label_mismatch_is_rejected ... ok
+test oid::tests::unknown_but_wellformed_oid_is_rejected_not_guessed ... ok
+test pem::tests::non_canonical_base64_is_rejected ... ok
+test pem::tests::non_canonical_line_lengths_are_rejected ... ok
+test pem::tests::rfc4648_vectors ... ok
+test pem::tests::empty_and_oversized_inputs ... ok
+test pem::tests::surrounding_text_cr_blank_lines_and_missing_newline_are_rejected ... ok
+test pem::tests::wrong_or_wrongly_cased_label_is_rejected ... ok
+test policy::tests::built_in_profiles_publish_named_defaults ... ok
+test policy::tests::classification_gate_denies_disabled_research_and_legacy_producing_even_with_a_rule ... ok
+test policy::tests::default_policy_validates ... ok
+test policy::tests::defaults_must_be_of_the_right_family_and_authorized ... ok
+test policy::tests::grants_carry_the_issuing_policy_identity ... ok
+test policy::tests::research_mode_admits_research_only_algorithms ... ok
+test policy::tests::rules_permit_agrees_with_evaluate_on_every_pair ... ok
+test policy::tests::strict_policy_validates ... ok
+test registry::tests::defaults_are_only_approved ... ok
+test registry::tests::hybrid_without_final_spec_is_research_only ... ok
+test pem::tests::every_truncation_and_single_byte_mutation_is_rejected_or_canonical ... ok
+test registry::tests::quantum_vulnerable_algorithms_are_never_approved_for_production ... ok
+test registry::tests::registry_covers_every_algorithm_exactly_once ... ok
+test sizes::tests::max_object_is_the_true_maximum ... ok
+test sizes::tests::mldsa_sizes_match_fips204_formulas ... ok
+test sizes::tests::mlkem_sizes_match_fips203_formulas ... ok
+test sizes::tests::slhdsa_sizes_match_fips205_formulas ... ok
+test pem::tests::round_trip_all_lengths_and_line_wrapping ... ok
+test key_formats::tests::single_byte_mutations_are_rejected_or_canonical ... ok
+
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/dependency_policy.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/dependency_policy-83a024bbc018ea72)
+
+running 4 tests
+test no_serialization_or_logging_dependency_in_the_product_graph ... ok
+test the_research_provider_is_confined_to_the_facade_feature ... ok
+test the_lock_file_parses_and_names_every_product_crate ... ok
+test the_core_crate_depends_only_on_zeroize ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/invariants.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/invariants-2b4eeb5efa9e9ecf)
+
+running 15 tests
+test nk_inv_002_classification_table_snapshot ... ok
+test nk_inv_001_unknown_identifiers_never_resolve ... ok
+test nk_inv_003_incapable_bound_provider_is_an_error_not_a_fallback ... ok
+test nk_inv_002_capability_is_not_authorization_exhaustive ... ok
+test nk_inv_007_secret_debug_is_redacted ... ok
+test nk_inv_004_research_cannot_enter_operational ... ok
+test nk_inv_013_and_014_lifecycle_gates_in_policy ... ok
+test nk_inv_016_policy_store_is_monotonic_and_mode_preserving ... ok
+test nk_inv_017_provider_identity_version_and_authorization_are_distinct ... ok
+test nk_inv_018_every_denial_maps_to_a_nonzero_failure ... ok
+test nk_pol_legacy_is_consume_only_even_if_policy_is_hand_built ... ok
+test nk_pol_time_is_an_explicit_input ... ok
+test nk_pol_restricted_requires_explicit_rule_and_deny_overrides ... ok
+test nk_pol_validation_rejects_ambiguity ... ok
+test nk_arch_004_evaluation_is_deterministic ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutation_kills.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/mutation_kills-08fd8a3732b50752)
+
+running 21 tests
+test abort_is_allowed_up_to_and_including_transition_prepared ... ok
+test authorization_must_match_every_field ... ok
+test aead_limits_are_the_documented_values ... ok
+test classification_rank_decides_before_category ... ok
+test classification_ranks_are_ordered ... ok
+test complete_requires_the_previous_mechanism_to_be_retired ... ok
+test exit_codes_and_descriptions_are_fixed ... ok
+test invocation_budget_reports_what_was_reserved ... ok
+test kdf_info_limits_are_inclusive ... ok
+test nist_security_categories ... ok
+test oid_decode_splits_the_first_subidentifier_at_40_and_80 ... ok
+test oid_content_limit_is_inclusive_in_both_directions ... ok
+test oid_encode_head_rules ... ok
+test only_the_elliptic_curve_algorithms_are_quantum_vulnerable ... ok
+test recovery_edges ... ok
+test signature_context_bytes_and_key_pair_debug ... ok
+test rollback_is_allowed_from_transition_prepared ... ok
+test pem_limit_is_128_kib_and_inclusive ... ok
+test signature_lengths ... ok
+test slh_dsa_sizes_follow_from_the_parameters ... ok
+test pem_encode_accepts_output_of_exactly_the_limit ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/refmodel_port.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/refmodel_port-db41cdc3ae64cbb0)
+
+running 9 tests
+test nk_inv_008_signature_context_bounds ... ok
+test nk_inv_002_provider_rejects_mismatched_grant ... ok
+test nk_inv_008_key_algorithm_binding ... ok
+test nk_inv_012_recovery_requires_independent_quorum ... ok
+test nk_inv_014_compromised_mechanism_not_reactivated_by_rollback ... ok
+test nk_inv_014_partially_executed_migration_cannot_be_aborted ... ok
+test nk_inv_015_migration_downgrade_requires_explicit_exception_and_is_never_to_ineligible ... ok
+test nk_inv_015_replayed_authorization_rejected ... ok
+test nk_pol_imported_symmetric_key_cannot_seal_by_default ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/secret_zeroize.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/secret_zeroize-621ccf463942f8ed)
+
+running 2 tests
+test seed_sized_value_is_zero_after_drop ... ok
+test shared_secret_sized_value_is_zero_after_drop ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty_openssl-014c7d4af35a0853)
+
+running 4 tests
+test ffi::tests::failure_paths_do_not_leak ... ignored, requires OpenSSL >= 3.5 at runtime
+test ffi::tests::key_outlives_every_other_context_handle ... ignored, requires OpenSSL >= 3.5 at runtime
+test ffi::tests::lib_ctx_create_drop_cycles ... ignored, requires OpenSSL >= 3.5 at runtime
+test ffi::tests::ossl_param_layout_matches_core_h ... ok
+
+test result: ok. 1 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/der_interop.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/der_interop-d6bcf2846d8f19ee)
+
+running 2 tests
+test nokitty_encodings_are_accepted_by_openssl ... ignored, requires OPENSSL_DIR with an OpenSSL >= 3.5 command line
+test openssl_seed_only_pkcs8_and_spki_match_nokitty_encoding ... ignored, requires OPENSSL_DIR with an OpenSSL >= 3.5 command line
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fork_safety.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/fork_safety-09dc07e28431b3b1)
+
+running 1 test
+test child_after_fork_does_not_repeat_parent_random_output ... ignored, requires OpenSSL >= 3.5 at runtime
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/provider.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/provider-28a8bdcc632d00a9)
+
+running 13 tests
+test aead_suite ... ignored, requires OpenSSL >= 3.5 at runtime
+test capabilities_reported_after_selftest ... ignored, requires OpenSSL >= 3.5 at runtime
+test concurrent_sign_encapsulate_decapsulate_on_shared_keys ... ignored, requires OpenSSL >= 3.5 at runtime
+test concurrent_use_of_shared_keys ... ignored, requires OpenSSL >= 3.5 at runtime
+test debug_output_never_contains_secret_bytes ... ignored, requires OpenSSL >= 3.5 at runtime
+test digest_and_hkdf_known_answers ... ignored, requires OpenSSL >= 3.5 at runtime
+test grants_and_foreign_handles ... ignored, requires OpenSSL >= 3.5 at runtime
+test keys_outlive_the_provider ... ignored, requires OpenSSL >= 3.5 at runtime
+test ml_dsa_acvp_keygen_and_roundtrip ... ignored, requires OpenSSL >= 3.5 at runtime
+test ml_dsa_negative_suite ... ignored, requires OpenSSL >= 3.5 at runtime
+test ml_kem_acvp_keygen_from_seed ... ignored, requires OpenSSL >= 3.5 at runtime
+test ml_kem_negative_suite ... ignored, requires OpenSSL >= 3.5 at runtime
+test version_gate_is_consistent ... ok
+
+test result: ok. 1 passed; 0 failed; 12 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty_properties-72b2fcb4c12eee11)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exhaustive_reencode.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/exhaustive_reencode-b08f9ad234a5dedb)
+
+running 3 tests
+test every_accepted_oid_of_one_content_byte_reencodes_to_itself ... ok
+test every_accepted_oid_of_two_content_bytes_reencodes_to_itself ... ok
+test every_accepted_oid_of_three_content_bytes_reencodes_to_itself ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.12s
+
+     Running tests/properties.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/properties-583664fc19a87539)
+
+running 14 tests
+test oid_decode_accepts_only_canonical_der ... ok
+test oid_mutations_never_alias ... ok
+test oid_encode_decode_round_trip ... ok
+test pem_label_is_binding ... ok
+test pkcs8_seed_round_trip ... ok
+test pem_accepts_only_canonical_text ... ok
+test pkcs8_v1_accepts_only_canonical_der ... ok
+test lifecycle_is_monotone_over_paths ... ok
+test spki_accepts_only_canonical_der ... ok
+test policy_grants_only_what_a_rule_allows ... ok
+test truncations_are_rejected ... ok
+test untrusted_actor_never_activates ... ok
+test pem_round_trip ... ok
+test spki_round_trip_mldsa ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+   Doc-tests nokitty
+
+running 12 tests
+test crates/nokitty/src/context.rs - context::Context::builder (line 122) - compile ... ok
+test crates/nokitty/src/lib.rs - (line 73) - compile ... ok
+test crates/nokitty/src/lib.rs - (line 16) - compile ... ok
+test crates/nokitty/src/lib.rs - openssl_provider (line 190) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Aead (line 654) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Digest (line 921) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Kdf (line 802) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Kem (line 423) - compile ... ok
+test crates/nokitty/src/lib.rs - policy::Builtin::from_name (line 152) ... ok
+test crates/nokitty/src/context.rs - context::ContextBuilder::build (line 66) ... ok
+test crates/nokitty/src/ops.rs - ops::Signatures (line 160) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Digest<'_>::output_len (line 945) ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test crates/nokitty/src/keys.rs - keys (line 33) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 26) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 16) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 21) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 39) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 45) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 54) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 58) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 62) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys::KemSharedSecret (line 294) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys::KemSharedSecret (line 299) - compile fail ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+all doctests ran in 0.57s; merged doctests compilation took 0.20s
+   Doc-tests nokitty_amath
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nokitty_assess
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nokitty_cli
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nokitty_core
+
+running 12 tests
+test crates/nokitty-core/src/ids.rs - ids::Operation (line 377) - compile fail ... ok
+test crates/nokitty-core/src/errors.rs - errors::ErrorKind (line 11) - compile fail ... ok
+test crates/nokitty-core/src/ids.rs - ids::Algorithm (line 39) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 27) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 40) - compile fail ... ok
+test crates/nokitty-core/src/policy.rs - policy::Grant (line 269) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 46) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 36) - compile fail ... ok
+test crates/nokitty-core/src/policy.rs - policy::Grant (line 283) - compile fail ... ok
+test crates/nokitty-core/src/provider.rs - provider::Secret (line 33) - compile fail ... ok
+test crates/nokitty-core/src/provider.rs - provider::Secret (line 21) - compile fail ... ok
+test crates/nokitty-core/src/provider.rs - provider::Secret (line 27) - compile fail ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests nokitty_openssl
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nokitty_properties
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+==> cargo doc --workspace --no-deps --locked
+ Documenting nokitty-amath v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/verification/nokitty-amath)
+ Documenting nokitty-assess v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-assess)
+ Documenting nokitty-properties v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/verification/nokitty-properties)
+    Checking nokitty-openssl v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-openssl)
+    Checking nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty)
+ Documenting nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-cli)
+ Documenting nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty)
+ Documenting nokitty-openssl v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-openssl)
+ Documenting nokitty-core v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.76s
+   Generated /tmp/claude-0/s/307801912563/scratchpad/target-final/doc/nokitty/index.html and 6 other files
+
+==> cargo run --locked -q -p nokitty-cli -- --help
+NoKitty 0.1.0
+Not your keys. Not your data. Not your pot pie.
+
+Maintained by Grey Hat Cartel LLC. Licensed under Apache-2.0.
+
+Usage: nokitty [OPTIONS] | <COMMAND> [ARGS]
+
+Options:
+  -h, --help     Print help and exit
+  -V, --version  Print version and exit
+
+Commands:
+  providers                         Show providers and their self-tested capabilities
+  policy show [--profile default|strict]
+  registry                          Show the algorithm classification table
+  hash --alg ID [FILE]              Streaming digest (stdin when FILE is absent)
+  sign keygen --alg ml-dsa-65|ml-dsa-87 --out-key K --out-pub P
+  sign create --key K --context STR --in FILE --out SIG
+  sign verify --alg ID --pub P --context STR --in FILE --sig SIG
+  kem keygen --alg ml-kem-768|ml-kem-1024 --out-key K --out-pub P
+  kem encapsulate --pub P --out-ct CT --out-secret S
+  assess cert|pubkey|keyfile [--format text|json] [--paths show|redact] [--now UNIX] FILE...
+                                    Read-only health check of the named files; changes nothing
+  kem decapsulate --key K --in-ct CT --out-secret S
+
+The KEM commands are primitive-level, for interoperability testing. They are not encryption:
+shared secrets are written to a mode 0600 file and never to standard output. There is no
+file-encryption command in this release.
+
+Status: Experimental development.
+Cryptographic operations use an OpenSSL provider that must be 3.5 or 4.0/4.1 at runtime. This
+software has had no independent review. Do not use NoKitty to protect sensitive data.
+
+==> cargo run --locked -q -p nokitty-cli -- --version
+nokitty 0.1.0
+
+==> bash scripts/check-docs.sh
+check-docs: all required files present; no broken relative links
+
+==> bash scripts/check-vector-provenance.sh
+check-vector-provenance: 11 vector files match their provenance manifests
+
+==> python3 verification/nokitty-amath/tools/collision_reference.py --check
+collision_reference: fixture matches; theorems C1-C3 re-checked on every case
+
+==> cargo deny --locked check advisories bans licenses sources
+warning[license-not-encountered]: license was not encountered
+   ┌─ /tmp/claude-0/s/307801912563/scratchpad/wt-merge/deny.toml:34:6
+   │
+34 │     "Apache-2.0 WITH LLVM-exception",
+   │      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /tmp/claude-0/s/307801912563/scratchpad/wt-merge/deny.toml:35:6
+   │
+35 │     "BSD-2-Clause",
+   │      ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /tmp/claude-0/s/307801912563/scratchpad/wt-merge/deny.toml:36:6
+   │
+36 │     "BSD-3-Clause",
+   │      ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /tmp/claude-0/s/307801912563/scratchpad/wt-merge/deny.toml:37:6
+   │
+37 │     "BSL-1.0",
+   │      ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /tmp/claude-0/s/307801912563/scratchpad/wt-merge/deny.toml:38:6
+   │
+38 │     "CC0-1.0",
+   │      ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /tmp/claude-0/s/307801912563/scratchpad/wt-merge/deny.toml:39:6
+   │
+39 │     "ISC",
+   │      ━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /tmp/claude-0/s/307801912563/scratchpad/wt-merge/deny.toml:41:6
+   │
+41 │     "Unicode-3.0",
+   │      ━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /tmp/claude-0/s/307801912563/scratchpad/wt-merge/deny.toml:42:6
+   │
+42 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+advisories ok, bans ok, licenses ok, sources ok
+
+NOTE: tests marked #[ignore] need OpenSSL 3.5.x or 4.0/4.1 and were NOT run here.
+      Run them with: OPENSSL_DIR=<prefix> LD_LIBRARY_PATH=<prefix>/lib \
+      cargo test --workspace --locked -- --include-ignored
+
+verify.sh: all executed steps passed
+
+==== V04: unset OPENSSL_DIR; bash scripts/check-no-research.sh  ====
+H-5: dependency graph of the default CLI build
+ok: no oqs crate in the default graph
+H-6: release binary
+   Compiling nokitty-core v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-core)
+   Compiling openssl-sys v0.9.118
+   Compiling nokitty-assess v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-assess)
+   Compiling nokitty-openssl v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-openssl)
+   Compiling nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty)
+   Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-cli)
+    Finished `release` profile [optimized] target(s) in 2.90s
+ok: no research strings in /tmp/claude-0/s/307801912563/scratchpad/target-final/release/nokitty
+
+==== V05: export OPENSSL_DIR=/tmp/claude-0/s/307801912563/scratchpad/prefix/openssl-3.5.10; export LD_LIBRARY_PATH=/tmp/claude-0/s/307801912563/scratchpad/prefix/openssl-3.5.10/lib; bash scripts/ci-provider-openssl.sh  ====
+
+==> cargo test -p nokitty-core --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty_core-ce2aac79b911d207)
+
+running 75 tests
+test aead_limits::tests::budget_is_exact_and_never_exceeds_standard ... ok
+test aead_limits::tests::constants_match_standard ... ok
+test aead_limits::tests::sizes ... ok
+test fips203::tests::all_ff_rho_is_not_checked ... ok
+test aead_limits::tests::budget_holds_under_concurrency ... ok
+test fips203::tests::non_mlkem_rejected ... ok
+test fips203::tests::type_check_rejects_every_wrong_length ... ok
+test fips203::tests::pack12_is_little_endian_bit_order ... ok
+test fips203::tests::boundary_values ... ok
+test ids::tests::canonical_ids_are_unique_and_roundtrip ... ok
+test ids::tests::every_algorithm_has_at_least_one_applicable_operation ... ok
+test ids::tests::parse_is_exact_no_aliases ... ok
+test ids::tests::oids_are_unique ... ok
+test kdf_info::tests::layout_is_stable ... ok
+test kdf_info::tests::rejects_bad_inputs ... ok
+test key_formats::tests::algorithm_binding ... ok
+test key_formats::tests::pkcs8_version_integer_is_checked_for_minimal_encoding_before_its_value ... ok
+test key_formats::tests::push_tlv_uses_the_shortest_length_form ... ok
+test key_formats::tests::reader_accepts_minimal_long_form_lengths_and_rejects_non_minimal_ones ... ok
+test key_formats::tests::seed_only_encoding_matches_published_examples ... ok
+test key_formats::tests::expanded_and_both_forms_are_rejected ... ok
+test key_formats::tests::spki_bit_string_and_modulus_check ... ok
+test key_formats::tests::every_truncation_is_rejected ... ok
+test key_formats::tests::spki_header_matches_published_examples ... ok
+test key_formats::tests::the_size_gate_rejects_only_inputs_above_max_der ... ok
+test key_formats::tests::structural_strictness ... ok
+test key_lifecycle::tests::compromise_can_be_declared_by_any_trusted_actor ... ok
+test key_lifecycle::tests::destroyed_is_terminal_and_inert ... ok
+test key_formats::tests::version_attributes_and_embedded_public_key ... ok
+test key_lifecycle::tests::exhaustive_reachability_from_compromised ... ok
+test key_lifecycle::tests::no_path_back_to_usable_states ... ok
+test key_lifecycle::tests::only_owner_activates ... ok
+test key_lifecycle::tests::producing_ops_never_allowed_outside_active_retiring ... ok
+test key_lifecycle::tests::untrusted_actor_can_take_no_edge ... ok
+test keyfile::tests::a_failed_write_or_flush_removes_the_partial_file ... ok
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ok
+test keyfile::tests::input_is_bounded_at_limit_plus_one ... ok
+test keyfile::tests::creation_is_exclusive_and_mode_0600 ... ok
+test keyfile::tests::non_regular_and_missing_paths_are_refused ... ok
+test keyfile::tests::mode_0644_is_refused_and_0600_is_accepted ... ok
+test keyfile::tests::symbolic_links_are_refused_for_reading_and_writing ... ok
+test oid::tests::encode_rejects_what_decode_would_reject ... ok
+test oid::tests::matches_externally_published_encodings ... ok
+test oid::tests::strictness ... ok
+test oid::tests::roundtrip_all_registered_oids ... ok
+test oid::tests::unknown_but_wellformed_oid_is_rejected_not_guessed ... ok
+test pem::tests::begin_end_label_mismatch_is_rejected ... ok
+test kdf_info::tests::injective_over_adversarial_corpus ... ok
+test pem::tests::non_canonical_base64_is_rejected ... ok
+test pem::tests::non_canonical_line_lengths_are_rejected ... ok
+test pem::tests::empty_and_oversized_inputs ... ok
+test pem::tests::every_truncation_and_single_byte_mutation_is_rejected_or_canonical ... ok
+test pem::tests::rfc4648_vectors ... ok
+test pem::tests::surrounding_text_cr_blank_lines_and_missing_newline_are_rejected ... ok
+test pem::tests::wrong_or_wrongly_cased_label_is_rejected ... ok
+test policy::tests::built_in_profiles_publish_named_defaults ... ok
+test policy::tests::classification_gate_denies_disabled_research_and_legacy_producing_even_with_a_rule ... ok
+test policy::tests::default_policy_validates ... ok
+test policy::tests::grants_carry_the_issuing_policy_identity ... ok
+test policy::tests::research_mode_admits_research_only_algorithms ... ok
+test policy::tests::defaults_must_be_of_the_right_family_and_authorized ... ok
+test policy::tests::strict_policy_validates ... ok
+test policy::tests::rules_permit_agrees_with_evaluate_on_every_pair ... ok
+test registry::tests::defaults_are_only_approved ... ok
+test registry::tests::hybrid_without_final_spec_is_research_only ... ok
+test registry::tests::quantum_vulnerable_algorithms_are_never_approved_for_production ... ok
+test registry::tests::registry_covers_every_algorithm_exactly_once ... ok
+test sizes::tests::max_object_is_the_true_maximum ... ok
+test sizes::tests::mldsa_sizes_match_fips204_formulas ... ok
+test sizes::tests::mlkem_sizes_match_fips203_formulas ... ok
+test sizes::tests::slhdsa_sizes_match_fips205_formulas ... ok
+test key_formats::tests::single_byte_mutations_are_rejected_or_canonical ... ok
+test pem::tests::round_trip_all_lengths_and_line_wrapping ... ok
+
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/dependency_policy.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/dependency_policy-83a024bbc018ea72)
+
+running 4 tests
+test no_serialization_or_logging_dependency_in_the_product_graph ... ok
+test the_research_provider_is_confined_to_the_facade_feature ... ok
+test the_lock_file_parses_and_names_every_product_crate ... ok
+test the_core_crate_depends_only_on_zeroize ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/invariants.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/invariants-2b4eeb5efa9e9ecf)
+
+running 15 tests
+test nk_inv_001_unknown_identifiers_never_resolve ... ok
+test nk_inv_002_classification_table_snapshot ... ok
+test nk_inv_003_incapable_bound_provider_is_an_error_not_a_fallback ... ok
+test nk_inv_007_secret_debug_is_redacted ... ok
+test nk_inv_002_capability_is_not_authorization_exhaustive ... ok
+test nk_inv_004_research_cannot_enter_operational ... ok
+test nk_inv_013_and_014_lifecycle_gates_in_policy ... ok
+test nk_inv_016_policy_store_is_monotonic_and_mode_preserving ... ok
+test nk_inv_017_provider_identity_version_and_authorization_are_distinct ... ok
+test nk_inv_018_every_denial_maps_to_a_nonzero_failure ... ok
+test nk_pol_legacy_is_consume_only_even_if_policy_is_hand_built ... ok
+test nk_pol_restricted_requires_explicit_rule_and_deny_overrides ... ok
+test nk_pol_time_is_an_explicit_input ... ok
+test nk_pol_validation_rejects_ambiguity ... ok
+test nk_arch_004_evaluation_is_deterministic ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutation_kills.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/mutation_kills-08fd8a3732b50752)
+
+running 21 tests
+test abort_is_allowed_up_to_and_including_transition_prepared ... ok
+test classification_rank_decides_before_category ... ok
+test aead_limits_are_the_documented_values ... ok
+test authorization_must_match_every_field ... ok
+test classification_ranks_are_ordered ... ok
+test complete_requires_the_previous_mechanism_to_be_retired ... ok
+test exit_codes_and_descriptions_are_fixed ... ok
+test invocation_budget_reports_what_was_reserved ... ok
+test nist_security_categories ... ok
+test kdf_info_limits_are_inclusive ... ok
+test oid_content_limit_is_inclusive_in_both_directions ... ok
+test oid_decode_splits_the_first_subidentifier_at_40_and_80 ... ok
+test oid_encode_head_rules ... ok
+test only_the_elliptic_curve_algorithms_are_quantum_vulnerable ... ok
+test pem_limit_is_128_kib_and_inclusive ... ok
+test recovery_edges ... ok
+test signature_context_bytes_and_key_pair_debug ... ok
+test signature_lengths ... ok
+test rollback_is_allowed_from_transition_prepared ... ok
+test slh_dsa_sizes_follow_from_the_parameters ... ok
+test pem_encode_accepts_output_of_exactly_the_limit ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/refmodel_port.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/refmodel_port-db41cdc3ae64cbb0)
+
+running 9 tests
+test nk_inv_008_signature_context_bounds ... ok
+test nk_inv_008_key_algorithm_binding ... ok
+test nk_inv_014_compromised_mechanism_not_reactivated_by_rollback ... ok
+test nk_inv_012_recovery_requires_independent_quorum ... ok
+test nk_inv_002_provider_rejects_mismatched_grant ... ok
+test nk_inv_014_partially_executed_migration_cannot_be_aborted ... ok
+test nk_inv_015_replayed_authorization_rejected ... ok
+test nk_inv_015_migration_downgrade_requires_explicit_exception_and_is_never_to_ineligible ... ok
+test nk_pol_imported_symmetric_key_cannot_seal_by_default ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/secret_zeroize.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/secret_zeroize-621ccf463942f8ed)
+
+running 2 tests
+test seed_sized_value_is_zero_after_drop ... ok
+test shared_secret_sized_value_is_zero_after_drop ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nokitty_core
+
+running 12 tests
+test crates/nokitty-core/src/errors.rs - errors::ErrorKind (line 11) - compile fail ... ok
+test crates/nokitty-core/src/ids.rs - ids::Operation (line 377) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 27) - compile fail ... ok
+test crates/nokitty-core/src/ids.rs - ids::Algorithm (line 39) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 40) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 36) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 46) - compile fail ... ok
+test crates/nokitty-core/src/policy.rs - policy::Grant (line 269) - compile fail ... ok
+test crates/nokitty-core/src/policy.rs - policy::Grant (line 283) - compile fail ... ok
+test crates/nokitty-core/src/provider.rs - provider::Secret (line 27) - compile fail ... ok
+test crates/nokitty-core/src/provider.rs - provider::Secret (line 21) - compile fail ... ok
+test crates/nokitty-core/src/provider.rs - provider::Secret (line 33) - compile fail ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+==> cargo test -p nokitty-openssl --locked -- --include-ignored
+   Compiling openssl-sys v0.9.118
+   Compiling nokitty-openssl v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-openssl)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.88s
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty_openssl-056a28c6cd7e6e00)
+
+running 4 tests
+test ffi::tests::ossl_param_layout_matches_core_h ... ok
+test ffi::tests::key_outlives_every_other_context_handle ... ok
+test ffi::tests::failure_paths_do_not_leak ... ok
+test ffi::tests::lib_ctx_create_drop_cycles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/der_interop.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/der_interop-5ce2de5d72f68c7c)
+
+running 2 tests
+test openssl_seed_only_pkcs8_and_spki_match_nokitty_encoding ... ok
+test nokitty_encodings_are_accepted_by_openssl ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/fork_safety.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/fork_safety-c139ff808ee78d91)
+
+running 1 test
+test child_after_fork_does_not_repeat_parent_random_output ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/provider.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/provider-f3d642b73304d32a)
+
+running 13 tests
+test capabilities_reported_after_selftest ... ok
+test aead_suite ... ok
+test debug_output_never_contains_secret_bytes ... ok
+test grants_and_foreign_handles ... ok
+test digest_and_hkdf_known_answers ... ok
+test keys_outlive_the_provider ... ok
+test concurrent_use_of_shared_keys ... ok
+test ml_dsa_acvp_keygen_and_roundtrip ... ok
+test concurrent_sign_encapsulate_decapsulate_on_shared_keys ... ok
+test ml_kem_negative_suite ... ok
+test ml_kem_acvp_keygen_from_seed ... ok
+test version_gate_is_consistent ... ok
+test ml_dsa_negative_suite ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests nokitty_openssl
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+==> cargo test -p nokitty --locked -- --include-ignored
+   Compiling nokitty-openssl v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-openssl)
+   Compiling nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.72s
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty-c48f747004955104)
+
+running 40 tests
+test tests::aead_policy_denial_consumes_no_budget_and_reaches_no_provider ... ok
+test tests::builder_requires_a_policy_a_matching_contract_and_a_bound_provider ... ok
+test tests::aead_budget_is_reserved_before_the_call_and_never_returned ... ok
+test tests::duplicate_provider_identifiers_are_refused ... ok
+test tests::decapsulate_checks_ciphertext_length_before_the_provider ... ok
+test tests::encapsulate_rejects_a_wrong_length_ciphertext_from_the_provider ... ok
+test tests::digest_output_lengths_are_bounded_and_checked ... ok
+test tests::error_contract::every_error_kind_is_declared_here_exactly_once ... ok
+test tests::error_contract::exit_codes_match_error_contract_and_getting_started ... ok
+test tests::generated_keys_seal_and_imported_keys_do_not_under_the_default_policy ... ok
+test tests::foreign_key_handle_is_a_provider_mismatch_and_never_reaches_the_provider ... ok
+test tests::lifecycle_state_gates_every_operation_before_the_provider ... ok
+test tests::kdf_derive_is_authorized_and_derived_aead_key_origin_follows_the_kem_secret ... ok
+test tests::mutation_kills::a_policy_denial_from_the_provider_is_reported_as_such ... ok
+test tests::aead_budget_is_exact_under_concurrent_seals_through_the_facade ... ok
+test tests::error_contract::every_error_kind_is_reached_or_reserved_with_a_reason ... ok
+test tests::mutation_kills::capabilities_are_those_of_the_bound_provider ... ok
+test tests::mutation_kills::debug_output_names_the_type_and_its_non_secret_fields ... ok
+test tests::mutation_kills::a_provider_handle_that_disagrees_with_the_request_is_a_provider_fault ... ok
+test tests::lifecycle_transitions_are_atomic_under_contention ... ok
+test tests::mutation_kills::facade_limits_are_the_documented_values ... ok
+test tests::mutation_kills::natural_digest_lengths ... ok
+test tests::mutation_kills::messages_of_exactly_the_limit_are_signed_and_verified ... ok
+test tests::mutation_kills::policy_expiry_compares_against_the_wall_clock ... ok
+test tests::nk_inv_002_unauthorized_request_never_reaches_provider ... ok
+test tests::nk_inv_002_denied_generate_and_import_never_reach_provider ... ok
+test tests::nk_inv_003_provider_failure_is_not_retried_elsewhere ... ok
+test tests::nk_inv_005_every_open_failure_is_uniform_and_releases_nothing ... ok
+test tests::nk_inv_005_wrong_length_plaintext_from_provider_is_never_released ... ok
+test tests::nk_inv_005_successful_open_returns_exactly_the_ciphertext_length ... ok
+test tests::nk_inv_006_wrong_length_signature_rejected_before_provider ... ok
+test tests::nk_inv_006_invalid_signature_never_succeeds ... ok
+test tests::policy_expiry_is_enforced_with_the_wall_clock ... ok
+test tests::nk_inv_011_aead_size_and_key_checks_precede_the_provider ... ok
+test tests::nk_inv_009_verifier_expected_algorithm_overrides_key_metadata ... ok
+test tests::provider_identity_names_only_the_bound_provider_and_only_for_tested_algorithms ... ok
+test tests::research_provider_cannot_be_bound_by_the_operational_policy ... ok
+test tests::strict_policy_denies_sha256_hkdf_and_ml_kem_768 ... ok
+test tests::sign_checks_signature_length_and_message_limit ... ok
+test tests::typed_keys_have_redacted_debug ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acvp.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/acvp-ae4068773dbd2e85)
+
+running 13 tests
+test acvp_mlkem_encapsulation_key_check ... ok
+test digest_known_answers_one_shot_and_streaming ... ok
+test gcm_known_answers_open_and_tamper ... ok
+test acvp_mldsa_keygen_through_pkcs8_import_and_spki_export ... ok
+test hkdf_known_answers_at_the_provider_contract ... ok
+test acvp_mlkem_keygen_through_pkcs8_import_and_spki_export ... ok
+test acvp_mldsa_sigver_pure_through_the_facade ... ok
+test independent_mlkem_kat_decapsulation_and_implicit_rejection_from_seeds ... ok
+test keys_of_the_wrong_family_are_refused ... ok
+test kem_to_hkdf_to_aead_under_the_default_policy ... ok
+test mlkem_encapsulation_key_modulus_check_rejects_import ... ok
+test wycheproof_aes256gcm_open_accepts_valid_and_rejects_invalid ... ok
+test independent_mldsa_kat_seed_import_and_verification ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/acvp_runtime.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/acvp_runtime-c600c6e22e101558)
+
+running 2 tests
+test mldsa_kat_signatures_from_seed_keys_exported_by_nokitty ... ok
+test acvp_mlkem_encapsulation_with_fixed_m_on_keys_exported_by_nokitty ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/concurrency.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/concurrency-f139fb1fe7bcc9e3)
+
+running 4 tests
+test shared_facade_objects_are_send_and_sync ... ok
+test a_hasher_moved_between_threads_matches_the_one_shot_digest ... ok
+test worker_threads_may_exit_after_the_context_is_dropped ... ok
+test concurrent_operations_on_one_context_match_single_threaded_results ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/kat_internal.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/kat_internal-56dfd0e5383c467a)
+
+running 2 tests
+test acvp_mlkem_encapsulation_with_fixed_m_through_the_provider ... ok
+test mldsa_kat_signatures_through_the_provider ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/negative.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/negative-8e8fa09dc32bd839)
+
+running 13 tests
+test n12_der_non_minimal_lengths_trailing_and_truncated_through_import ... ok
+test n1_lengths_of_keys_ciphertexts_and_signatures ... ok
+test n15_lifecycle_on_real_keys ... ok
+test n12_pkcs8_v2_embedded_public_key_must_match_the_seed ... ok
+test n2_modulus_check_at_first_middle_and_last_coefficient ... ok
+test n1_wrong_length_keys_inside_well_formed_der_are_invalid_key ... ok
+test n3_implicit_rejection_is_ok_different_and_stable ... ok
+test n6_aead_tamper_every_region_releases_nothing ... ok
+test n5_parameter_confusion ... ok
+test n7_budget_is_exact_with_the_real_provider ... ok
+test n8_imported_aes_key_cannot_seal_by_default ... ok
+test n4_signature_tamper ... ok
+test n9_policy_denials_by_reason ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/openssl_e2e.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/openssl_e2e-f2aa775e18717b39)
+
+running 7 tests
+test hkdf_binds_purpose_and_digests_match_known_answers ... ok
+test aead_round_trip_and_tamper_suite_is_uniform ... ok
+test kem_round_trip_and_implicit_rejection_and_length_checks ... ok
+test malformed_der_and_pem_are_rejected_without_reaching_a_key ... ok
+test signing_keys_round_trip_through_spki_pkcs8_and_pem ... ok
+test signatures_round_trip_and_reject_every_mutation ... ok
+test policy_denied_algorithms_cannot_be_generated_or_imported ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests nokitty
+
+running 12 tests
+test crates/nokitty/src/context.rs - context::Context::builder (line 122) - compile ... ok
+test crates/nokitty/src/lib.rs - (line 16) - compile ... ok
+test crates/nokitty/src/lib.rs - (line 73) - compile ... ok
+test crates/nokitty/src/lib.rs - openssl_provider (line 190) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Aead (line 654) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Digest (line 921) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Kdf (line 802) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Kem (line 423) - compile ... ok
+test crates/nokitty/src/ops.rs - ops::Signatures (line 160) - compile ... ok
+test crates/nokitty/src/context.rs - context::ContextBuilder::build (line 66) ... ok
+test crates/nokitty/src/lib.rs - policy::Builtin::from_name (line 152) ... ok
+test crates/nokitty/src/ops.rs - ops::Digest<'_>::output_len (line 945) ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test crates/nokitty/src/keys.rs - keys (line 16) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 33) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 21) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 26) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 39) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 45) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 54) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 58) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys (line 62) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys::KemSharedSecret (line 294) - compile fail ... ok
+test crates/nokitty/src/keys.rs - keys::KemSharedSecret (line 299) - compile fail ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+all doctests ran in 0.30s; merged doctests compilation took 0.22s
+
+==> cargo test -p nokitty-cli --locked -- --include-ignored
+   Compiling nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty)
+   Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.43s
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty_cli-273b1a901924f4c3)
+
+running 27 tests
+test commands::fileio::tests::a_complete_write_leaves_the_file_in_place ... ok
+test commands::fileio::tests::a_failed_write_removes_the_partial_output ... ok
+test commands::fileio::tests::a_directory_is_refused_as_not_a_regular_file ... ok
+test commands::fileio::tests::a_missing_input_is_reported_as_cannot_open ... ok
+test commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_regular_file_is_read_and_the_limit_is_exact ... ok
+test commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... ok
+test commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output ... ok
+test commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open ... ok
+test commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo ... ok
+test commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written ... ok
+test tests::a_non_unicode_argument_is_refused_and_never_rewritten ... ok
+test tests::control_characters_in_arguments_are_escaped ... ok
+test tests::help_declares_identity_and_maturity ... ok
+test commands::fileio::tests::write_new_never_overwrites_an_existing_file ... ok
+test tests::help_short_and_long_succeed ... ok
+test tests::leading_unknown_argument_wins_over_later_valid_flag ... ok
+test tests::no_arguments_is_an_empty_list ... ok
+test commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind ... ok
+test tests::no_arguments_prints_help_and_succeeds ... ok
+test tests::the_first_invalid_argument_is_the_one_reported ... ok
+test tests::unicode_arguments_pass_through_unchanged ... ok
+test commands::fileio::tests::both_outputs_are_created_and_only_the_secret_is_private ... ok
+test tests::unknown_argument_is_a_usage_error ... ok
+test tests::version_short_and_long_succeed ... ok
+test tests::version_text_matches_manifest_version ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/nokitty-8a0c5f9528b7b334)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/architecture_policy.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/architecture_policy-3f22f426d77af48c)
+
+running 3 tests
+test every_crate_root_of_the_listed_packages_is_in_the_list ... ok
+test the_attribute_is_recognised_only_among_the_leading_inner_attributes ... ok
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/argv_encoding.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/argv_encoding-f300739d11bf9bc4)
+
+running 3 tests
+test a_non_utf8_argument_is_refused_wherever_it_appears ... ok
+test valid_unicode_arguments_are_passed_through_unchanged ... ok
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/assess_cli.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/assess_cli-d6d9c29d0dd501b7)
+
+running 7 tests
+test help_lists_the_command ... ok
+test unreadable_target_is_incomplete_not_clean ... ok
+test clean_certificate_exits_zero ... ok
+test usage_errors_exit_two ... ok
+test expired_certificate_is_judged_against_the_supplied_time ... ok
+test weak_certificate_exits_twenty_and_json_is_selectable ... ok
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/cli-83b4676e32d8983c)
+
+running 9 tests
+test positional_argument_is_rejected ... ok
+test help_declares_experimental_maturity_and_no_review ... ok
+test help_exits_zero_and_declares_identity ... ok
+test no_arguments_prints_help_and_exits_zero ... ok
+test unknown_flag_exits_with_usage_status ... ok
+test unknown_argument_before_valid_flag_is_rejected ... ok
+test short_help_matches_long_help ... ok
+test short_version_matches_long_version ... ok
+test version_prints_crate_version_and_exits_zero ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/exit_codes.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/exit_codes-b51b8d4d3b9b34a6)
+
+running 3 tests
+test policy_show_prints_the_named_defaults ... ok
+test hash_command_reproduces_the_authoritative_digests_from_a_file_and_stdin ... ok
+test every_documented_exit_status_that_the_cli_can_produce ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/interop.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/interop-8e566d64e42e5f31)
+
+running 4 tests
+test ml_kem_768_interop ... ok
+test ml_kem_1024_interop ... ok
+test ml_dsa_87_interop ... ok
+test ml_dsa_65_interop ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/output_cleanup.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/output_cleanup-9c631fac8fa39bd6)
+
+running 4 tests
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ok
+test a_signature_that_cannot_be_written_is_not_left_behind ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ok
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/release_features.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/release_features-510bdd26b8c4f4db)
+
+running 3 tests
+test the_cli_binary_does_not_link_liboqs ... ok
+test the_release_cli_does_not_resolve_kat_internal ... ok
+test the_check_sees_kat_internal_where_a_test_build_enables_it ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests nokitty_cli
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+==> cargo run -p nokitty --locked --example mldsa_sign_verify
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/examples/mldsa_sign_verify`
+ML-DSA-65 signature of 3309 bytes verified
+tampered message: InvalidSignature (exit code 3)
+
+==> cargo run -p nokitty --locked --example mlkem_roundtrip
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/examples/mlkem_roundtrip`
+ML-KEM-768: 1088-byte ciphertext, shared secrets match
+short ciphertext: InvalidInputLength
+
+==> cargo run -p nokitty --locked --example aes_gcm_seal_open
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/examples/aes_gcm_seal_open`
+sealed: 12-byte nonce, 11-byte ciphertext, 16-byte tag; 1 invocation used
+wrong AAD: AuthenticationFailed
+changed tag: AuthenticationFailed
+
+==> cargo run -p nokitty --locked --example custom_policy_deny
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/examples/custom_policy_deny`
+sign: PolicyDenied, CLI exit code 5: operation denied by policy
+ML-DSA-87 sign and verify still allowed
+
+==> bash scripts/check-mandatory-tests.sh /tmp/tmp.jw0CbI6OM3
+check-mandatory-tests: 325 tests passed, 0 ignored
+
+ci-provider-openssl.sh: all steps passed
+
+==== V06: export OPENSSL_DIR=/tmp/claude-0/s/307801912563/scratchpad/prefix/openssl-3.5.10; export LD_LIBRARY_PATH=/tmp/claude-0/s/307801912563/scratchpad/prefix/openssl-3.5.10/lib; bash scripts/verify-install.sh  ====
+
+==> cargo install --locked (clean root)
+  Installing nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-cli)
+    Updating crates.io index
+   Compiling openssl-sys v0.9.118
+   Compiling nokitty-openssl v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-openssl)
+   Compiling nokitty v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty)
+   Compiling nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-cli)
+    Finished `release` profile [optimized] target(s) in 1.79s
+  Installing /tmp/tmp.2KZ6o9AKLn/bin/nokitty
+   Installed package `nokitty-cli v0.1.0 (/tmp/claude-0/s/307801912563/scratchpad/wt-merge/crates/nokitty-cli)` (executable `nokitty`)
+warning: be sure to add `/tmp/tmp.2KZ6o9AKLn/bin` to your PATH to be able to run the installed binaries
+
+==> version, help, usage error
+
+==> provider capability discovery reports the linked OpenSSL
+
+==> digest known answer (sha-256 of 'abc')
+
+==> sign / verify, tamper and wrong-context rejection (exit 3)
+
+==> key file with group/world bits is refused (exit 7)
+
+==> KEM round trip: both sides derive the same secret
+
+==> malformed inputs fail closed (exit 7)
+
+verify-install.sh: all steps passed
+
+==== V07: export OPENSSL_DIR=/tmp/claude-0/s/307801912563/scratchpad/prefix/openssl-3.5.10; export LD_LIBRARY_PATH=/tmp/claude-0/s/307801912563/scratchpad/prefix/openssl-3.5.10/lib; cargo test -p nokitty-cli --locked --test output_cleanup -- --include-ignored  ====
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/output_cleanup.rs (/tmp/claude-0/s/307801912563/scratchpad/target-final/debug/deps/output_cleanup-9c631fac8fa39bd6)
+
+running 4 tests
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ok
+test a_signature_that_cannot_be_written_is_not_left_behind ... ok
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+==== V08:  for m in crates/nokitty-oqs/Cargo.toml reference-models/nokitty-refmodel/Cargo.toml research/provider-probes/Cargo.toml fuzz/Cargo.toml verification/nokitty-bench/Cargo.toml verification/nokitty-kani/Cargo.toml; do   echo "=== cargo deny --locked --manifest-path $m check advisories bans licenses sources"   timeout 300 cargo deny --locked --manifest-path "$m" check advisories bans licenses sources 2>&1 | tail -6 | cu ====
+=== cargo deny --locked --manifest-path crates/nokitty-oqs/Cargo.toml check advisories bans licenses sources
+   ┌─ deny.toml:42:6
+   │
+42 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+advisories ok, bans ok, licenses ok, sources ok
+exit=0
+=== cargo deny --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml check advisories bans licenses sources
+   ┌─ deny.toml:42:6
+   │
+42 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+advisories ok, bans ok, licenses ok, sources ok
+exit=0
+=== cargo deny --locked --manifest-path research/provider-probes/Cargo.toml check advisories bans licenses sources
+   ┌─ deny.toml:42:6
+   │
+42 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+advisories ok, bans ok, licenses ok, sources ok
+exit=0
+=== cargo deny --locked --manifest-path fuzz/Cargo.toml check advisories bans licenses sources
+19 │ nokitty-refmodel = { path = "../reference-models/nokitty-refmodel" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ nokitty-fuzz v0.0.0
+
+advisories ok, bans FAILED, licenses FAILED, sources ok
+exit=6
+=== cargo deny --locked --manifest-path verification/nokitty-bench/Cargo.toml check advisories bans licenses sources
+   ┌─ deny.toml:42:6
+   │
+42 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+advisories ok, bans ok, licenses ok, sources ok
+exit=0
+=== cargo deny --locked --manifest-path verification/nokitty-kani/Cargo.toml check advisories bans licenses sources
+   ┌─ deny.toml:42:6
+   │
+42 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+advisories ok, bans ok, licenses ok, sources ok
+exit=0
+
+==== summary of the driver ====
+start (UTC): 2026-12-10T20:46:06Z  revision: 1fd6c5290a5b9dad40fab2f22c9af369aea3e07810967d8497aa9b2672631d6d
+V01 exit=0 seconds=0  source revision, tree state, distance from main
+V02 exit=0 seconds=0  toolchain versions
+V03 exit=0 seconds=58  verify.sh (system OpenSSL, CI Verify parity)
+V04 exit=0 seconds=3  check-no-research.sh (H-5, H-6, S10; run by the Verify job of the merged workflow)
+V05 exit=0 seconds=8  native: ci-provider-openssl.sh (OpenSSL 3.5.10)
+V06 exit=0 seconds=2  native: verify-install.sh (OpenSSL 3.5.10)
+V07 exit=0 seconds=0  native: output_cleanup tests alone (real write failure)
+V08 exit=0 seconds=4  cargo deny, the manifests that CI does not cover (F-006)
+driver finished (UTC): 2026-12-10T20:47:22Z
+
+==== F-023: the failing manifest in detail (cargo deny --locked --manifest-path fuzz/Cargo.toml check bans licenses) ====
+date (UTC): 2026-12-10T20:55:35Z   cargo-deny: cargo-deny 0.22.3
+
+=== A. the failure on the committed policy (fuzz manifest, bans and licenses) ===
+$ cargo deny --locked --manifest-path fuzz/Cargo.toml check bans licenses
+error[wildcard]: found 2 wildcard dependencies for crate 'nokitty-fuzz'
+   ┌─ /home/user/NoKitty/fuzz/Cargo.toml:17:16
+   │                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+error[rejected]: failed to satisfy license requirements
+   ┌─ /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/Cargo.toml:36:36
+36 │ license = "(MIT OR Apache-2.0) AND NCSA"
+   │                                    rejected: license is not explicitly allowed
+   ├ NCSA - University of Illinois/NCSA Open Source License:
+   ├ libfuzzer-sys v0.4.13
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:34:6
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:35:6
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:36:6
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:37:6
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:38:6
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:39:6
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:41:6
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:42:6
+bans FAILED, licenses FAILED
+pipeline exit statuses: 6 0 0 0 0
+
+=== B. the licence the policy allows today ===
+[licenses]
+version = 2
+confidence-threshold = 0.93
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
+# Every entry must justify itself in docs/legal/LICENSING.md.
+exceptions = []
+
+[bans]
+
+==== F-023: two candidate corrections tried in a scratch worktree (nothing committed; the worktree was restored) ====
+date (UTC): 2026-12-10T20:55:53Z   cargo-deny: cargo-deny 0.22.3   scratch worktree 1fd6c5290a5b; nothing below is committed
+
+=== fuzz/Cargo.toml dependency lines 12-24 ===
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+nokitty-core = { path = "../crates/nokitty-core" }
+# Differential oracle: the executable reference model nokitty-core was ported from.
+nokitty-refmodel = { path = "../reference-models/nokitty-refmodel" }
+
+[workspace]
+members = ["."]
+
+[profile.release]
+$ grep -n "publish" fuzz/Cargo.toml; sed -n "1,10p" fuzz/Cargo.toml
+9:publish = false
+(publish line exit: 0)
+nokitty-refmodel version: version = "0.0.0"   nokitty-core: version.workspace = true
+
+=== Variant 1: deny.toml only: allow NCSA and allow-wildcard-paths ===
+ 1 file changed, 2 insertions(+)
+$ cargo deny --locked --manifest-path fuzz/Cargo.toml check bans licenses
+bans ok, licenses ok
+pipeline exit statuses: 0 0 0 0 0
+--- the root manifest must still pass with that deny.toml:
+bans ok, licenses ok
+pipeline exit statuses: 0 0 0 0
+
+=== Variant 2: fuzz/Cargo.toml only: add a version to the two path dependencies; deny.toml allows NCSA only ===
+-nokitty-core = { path = "../crates/nokitty-core" }
++nokitty-core = { path = "../crates/nokitty-core", version = "0.1.0" }
+-nokitty-refmodel = { path = "../reference-models/nokitty-refmodel" }
++nokitty-refmodel = { path = "../reference-models/nokitty-refmodel", version = "0.1.0" }
+$ cargo deny --locked --manifest-path fuzz/Cargo.toml check bans licenses
+2026-12-10 20:55:54 [ERROR] failed to fetch crates: error: failed to select a version for the requirement `nokitty-refmodel = "^0.1.0"`
+2026-12-10 20:55:54 [ERROR] `cargo metadata` exited with an error: error: failed to select a version for the requirement `nokitty-refmodel = "^0.1.0"`
+pipeline exit statuses: 1 0 0 0 0
+
+scratch worktree clean again: 0 changed paths
+date (UTC): 2026-12-10T20:56:01Z   scratch worktree 1fd6c5290a5b; nothing below is committed
+=== Variant 2 (corrected): versions that match the path crates (core 0.1.0 from the workspace, refmodel 0.0.0); deny.toml allows NCSA only ===
++    "NCSA",
+-nokitty-core = { path = "../crates/nokitty-core" }
++nokitty-core = { path = "../crates/nokitty-core", version = "0.1.0" }
+-nokitty-refmodel = { path = "../reference-models/nokitty-refmodel" }
++nokitty-refmodel = { path = "../reference-models/nokitty-refmodel", version = "0.0.0" }
+$ cargo deny --locked --manifest-path fuzz/Cargo.toml check bans licenses
+bans ok, licenses ok
+pipeline exit statuses: 0 0 0 0 0
+lockfile of the fuzz crate changed by the edit? 0 path(s)
+scratch worktree clean again: 0 changed paths

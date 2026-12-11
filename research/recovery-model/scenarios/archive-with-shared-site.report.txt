@@ -1,0 +1,21 @@
+recovery-model report (advisory; NOT operational)
+This tool performs no cryptographic operation and recovers nothing. Probabilities are inputs, not measurements.
+scenario: archive-with-shared-site.txt
+basic events: 7   gates: 6   top: recovery_unavailable
+P(top event) = 1417903/25000000 = 0.056716120000 (truncated)
+minimal cut sets: 4 (order:count 1:1 2:3)
+  order 1  p=1/200  {site_disaster}
+  order 2  p=1/25  {decoder_a_unavailable, decoder_b_unavailable}
+  order 2  p=1/100  {key_paper_lost, key_vault_lost}
+  order 2  p=1/400  {copy_a_media_failure, copy_b_media_failure}
+single points of failure: site_disaster
+shared dependencies (used by more than one gate): site_disaster (2 gates)
+importance (Birnbaum, exact, most important first):
+  site_disaster            118503/125000 = 0.948024000000 (truncated)
+  decoder_a_unavailable    7860699/40000000 = 0.196517475000 (truncated)
+  decoder_b_unavailable    7860699/40000000 = 0.196517475000 (truncated)
+  key_paper_lost           238203/2500000 = 0.095281200000 (truncated)
+  key_vault_lost           238203/2500000 = 0.095281200000 (truncated)
+  copy_a_media_failure     59103/1250000 = 0.047282400000 (truncated)
+  copy_b_media_failure     59103/1250000 = 0.047282400000 (truncated)
+oracle cross-check (exhaustive, 2^7 states): agrees

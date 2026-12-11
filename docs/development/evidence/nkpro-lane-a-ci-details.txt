@@ -1,0 +1,235 @@
+Lane A's two non-successful results (findings F-021 and F-022): the code, the job definition and the job logs
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed.
+CI log lines have their timestamps and colour sequences removed. Job logs were read with gh api repos/Darth-Necro/NoKitty/actions/jobs/<id>/logs.
+The classification of the two alerts in F-021 is the author's reading of the source. CodeQL was not run here and the alert list is not readable with this token.
+
+date (UTC): 2026-12-09T08:01:31Z
+lane A head: 2fda26f7d50c   main: 83b8526978fa
+
+################ 1. CodeQL alerts on lane A (check run "CodeQL", two annotations)
+Flagged: crates/nokitty-openssl/src/lib.rs line 640 and crates/nokitty/src/tests.rs line 256 (see github-state).
+
+---- 1a. the production line on lane A, then the same lines on main
+
+$ git show origin/claude/affectionate-volta-5lnhi1:crates/nokitty-openssl/src/lib.rs | lines 625-650
+625	    fn seal(
+626	        &self,
+627	        grant: &Grant,
+628	        key: &dyn KeyHandle,
+629	        aad: &[u8],
+630	        plaintext: &[u8],
+631	    ) -> Result<Sealed, Error> {
+632	        let k = own_aes(key)?;
+633	        check_grant(grant, OPENSSL, Algorithm::Aes256Gcm, Operation::Seal)?;
+634	        aead_limits::check_sizes(plaintext.len() as u64, aad.len() as u64).map_err(|_| {
+635	            Error::new(
+636	                ErrorKind::ResourceLimitExceeded,
+637	                "AEAD input exceeds the one-shot limit",
+638	            )
+639	        })?;
+640	        let mut nonce = [0u8; 12];
+641	        ffi::random_bytes(&self.lib, &mut nonce)?;
+642	        let (ciphertext, tag) =
+643	            ffi::gcm_seal(&self.lib, k.key.expose_secret(), &nonce, aad, plaintext)?;
+644	        Ok(Sealed {
+645	            nonce,
+646	            ciphertext,
+647	            tag,
+648	        })
+649	    }
+650
+
+$ git show origin/main:crates/nokitty-openssl/src/lib.rs | lines 636-646
+636	                ErrorKind::ResourceLimitExceeded,
+637	                "AEAD input exceeds the one-shot limit",
+638	            )
+639	        })?;
+640	        let mut nonce = [0u8; 12];
+641	        ffi::random_bytes(&self.lib, &mut nonce)?;
+642	        let (ciphertext, tag) =
+643	            ffi::gcm_seal(&self.lib, k.key.expose_secret(), &nonce, aad, plaintext)?;
+644	        Ok(Sealed {
+645	            nonce,
+646	            ciphertext,
+
+---- 1b. what ffi::random_bytes does (lane A, then main)
+
+$ git grep -n -E 'fn random_bytes' origin/claude/affectionate-volta-5lnhi1 -- crates/nokitty-openssl/src
+crates/nokitty-openssl/src/ffi/mod.rs:242:pub(crate) fn random_bytes(lib: &LibCtx, buf: &mut [u8]) -> Result<(), Error> {
+
+$ git show origin/claude/affectionate-volta-5lnhi1:crates/nokitty-openssl/src/ffi/mod.rs | lines 241-251
+241	/// Fill `buf` from the library context's DRBG.
+242	pub(crate) fn random_bytes(lib: &LibCtx, buf: &mut [u8]) -> Result<(), Error> {
+243	    // SAFETY: `buf` is writable for `buf.len()` bytes; `lib.ctx` is live. Strength 0 selects the default.
+244	    let r = unsafe { RAND_bytes_ex(lib.ctx, buf.as_mut_ptr(), buf.len(), 0) };
+245	    if r == 1 {
+246	        Ok(())
+247	    } else {
+248	        Err(fail(ErrorKind::RandomnessFailure, "random generation"))
+249	    }
+250	}
+251
+
+$ git grep -n -E 'fn random_bytes' origin/main -- crates/nokitty-openssl/src
+crates/nokitty-openssl/src/ffi/mod.rs:182:pub(crate) fn random_bytes(lib: &LibCtx, buf: &mut [u8]) -> Result<(), Error> {
+
+---- 1c. the test-code line on lane A, and the cfg(test) gate of that module
+
+$ git show origin/claude/affectionate-volta-5lnhi1:crates/nokitty/src/tests.rs | lines 250-260
+250	    fn seal(&self, g: &Grant, key: &dyn KeyHandle, _: &[u8], pt: &[u8]) -> Result<Sealed, Error> {
+251	        self.hit();
+252	        check_grant(g, self.ident.id, key.algorithm(), Operation::Seal)?;
+253	        self.failure()?;
+254	        let n = pt.len() - usize::from(self.short_output && !pt.is_empty());
+255	        Ok(Sealed {
+256	            nonce: [0u8; 12],
+257	            ciphertext: vec![0u8; n],
+258	            tag: [0u8; 16],
+259	        })
+260	    }
+
+$ git show origin/claude/affectionate-volta-5lnhi1:crates/nokitty/src/lib.rs | lines 17-21
+17	mod keys;
+18	mod ops;
+19	#[cfg(test)]
+20	mod tests;
+21
+
+---- 1d. the workflow that produces the alerts exists on lane A only
+
+$ git ls-tree -r --name-only origin/main -- .github/workflows | grep -i codeql   (main)
+exit=1 (1 = no match)
+$ git ls-tree -r --name-only origin/claude/affectionate-volta-5lnhi1 -- .github/workflows | grep -i codeql   (lane A)
+.github/workflows/codeql.yml
+
+$ git show origin/claude/affectionate-volta-5lnhi1:.github/workflows/codeql.yml | lines 36-49
+36	        language: [rust, actions]
+37	    steps:
+38	      - name: Check out repository
+39	        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+40	        with:
+41	          persist-credentials: false
+42
+43	      - name: Initialize CodeQL
+44	        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+45	        with:
+46	          languages: ${{ matrix.language }}
+47	          build-mode: none
+48
+49	      - name: Analyze
+
+################ 2. macOS arm64 job on lane A (job 148136101917)
+
+---- 2a. the job definition and its test script on lane A
+
+$ git show origin/claude/affectionate-volta-5lnhi1:.github/workflows/ci.yml | lines 160-169
+160
+161	  # macOS (THREAT_MODEL R-6, blocker B-5). Non-blocking until it has been green on several runs; then
+162	  # remove continue-on-error. OpenSSL is built from the same pinned, signature-verified tarball as on
+163	  # Linux, so the result does not depend on the Homebrew openssl@3 version.
+164	  native-macos:
+165	    name: Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)
+166	    runs-on: macos-15
+167	    continue-on-error: true
+168	    timeout-minutes: 60
+169	    steps:
+
+$ git show origin/claude/affectionate-volta-5lnhi1:.github/workflows/ci.yml | lines 198-202
+198	        if: steps.ossl-cache.outputs.cache-hit != 'true'
+199	        run: >-
+200	          bash scripts/ci-build-openssl.sh
+201	          3.5.10 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+202	          "$HOME/nokitty-prefix/openssl-3.5.10"
+
+$ git show origin/claude/affectionate-volta-5lnhi1:scripts/ci-provider-openssl.sh | grep -n -E 'step cargo|check-mandatory'
+19:step cargo test -p nokitty-core --locked
+21:step cargo test -p nokitty-openssl --locked -- --include-ignored
+23:step cargo test -p nokitty --locked -- --include-ignored
+24:step cargo test -p nokitty-cli --locked -- --include-ignored
+27:step bash scripts/check-mandatory-tests.sh "$log"
+
+---- 2b. the job log (gh api repos/Darth-Necro/NoKitty/actions/jobs/148136101917/logs); timestamps and colour sequences removed
+exit=0; 6952 lines
+
+$ grep -n -E '^Image: |^Version: ' (runner image)
+4:Version: 20261111.635
+17:Image: macos-15-arm64
+18:Version: 20261130.0572.1
+
+$ lines 6910-6936 of the log (the failing test binary and the error that ends the job)
+6910
+6911	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+6912
+6913	     Running tests/release_features.rs (target/debug/deps/release_features-d823d79d191c5567)
+6914
+6915	running 3 tests
+6916	test the_cli_binary_does_not_link_liboqs ... FAILED
+6917	test the_release_cli_does_not_resolve_kat_internal ... ok
+6918	test the_check_sees_kat_internal_where_a_test_build_enables_it ... ok
+6919
+6920	failures:
+6921
+6922	---- the_cli_binary_does_not_link_liboqs stdout ----
+6923
+6924	thread 'the_cli_binary_does_not_link_liboqs' (108911) panicked at crates/nokitty-cli/tests/release_features.rs:83:10:
+6925	run ldd: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+6926	note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+6927
+6928
+6929	failures:
+6930	    the_cli_binary_does_not_link_liboqs
+6931
+6932	test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+6933
+6934	error: test failed, to rerun pass `-p nokitty-cli --test release_features`
+6935	##[error]Process completed with exit code 101.
+6936	Post job cleanup.
+
+$ sed -n '1,6915p' <log> | grep -c 'test result: ok'
+26
+$ sed -n '1,6915p' <log> | grep 'test result: ok' | sum of passed
+277
+$ grep -c 'test result: FAILED' <log>
+1
+
+---- 2c. the failing test is identical on main and lane A, and is on main
+
+$ git diff --stat origin/main origin/claude/affectionate-volta-5lnhi1 -- crates/nokitty-cli/tests/release_features.rs   (empty output = identical)
+exit=0
+
+$ git show origin/main:crates/nokitty-cli/tests/release_features.rs | lines 78-95
+78	#[test]
+79	fn the_cli_binary_does_not_link_liboqs() {
+80	    let out = Command::new("ldd")
+81	        .arg(env!("CARGO_BIN_EXE_nokitty"))
+82	        .output()
+83	        .expect("run ldd");
+84	    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+85	    assert!(
+86	        out.status.success(),
+87	        "ldd failed: {}",
+88	        String::from_utf8_lossy(&out.stderr)
+89	    );
+90	    assert!(
+91	        text.contains("libc.so"),
+92	        "ldd output not understood:\n{text}"
+93	    );
+94	    assert!(!text.contains("liboqs"), "the CLI links liboqs:\n{text}");
+95	}
+
+$ which ldd otool   (this Linux host; otool is the macOS counterpart of ldd)
+/usr/bin/ldd
+exit=1
+
+---- 2d. lane D's macOS job (job 148122697420, PR 19 head, stacked on lane A) fails in the same test
+exit=0; 6939 lines
+
+$ grep -n -E 'FAILED|panicked at|run ldd|test result: FAILED|Process completed' <log of job 148122697420>
+6903:test the_cli_binary_does_not_link_liboqs ... FAILED
+6911:thread 'the_cli_binary_does_not_link_liboqs' (122613) panicked at crates/nokitty-cli/tests/release_features.rs:83:10:
+6912:run ldd: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+6919:test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+6922:##[error]Process completed with exit code 101.
+
+$ git diff --stat origin/claude/affectionate-volta-5lnhi1 origin/claude/gracious-johnson-ob2jel -- crates/nokitty-cli/tests/release_features.rs   (empty output = identical)
+exit=0

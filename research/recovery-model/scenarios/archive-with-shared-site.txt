@@ -1,0 +1,18 @@
+# Synthetic scenario. An encrypted archive can be opened only if the archive is readable AND the key is
+# obtainable AND a decoder is available. Each requirement has redundancy, but both archive copies sit in
+# the same building: one event (site_disaster) defeats the redundancy.
+event copy_a_media_failure 1/20
+event copy_b_media_failure 1/20
+event site_disaster        1/200
+event key_paper_lost       1/10
+event key_vault_lost       1/10
+event decoder_a_unavailable 1/5
+event decoder_b_unavailable 1/5
+
+gate copy_a_lost       or  copy_a_media_failure site_disaster
+gate copy_b_lost       or  copy_b_media_failure site_disaster
+gate archive_lost      and copy_a_lost copy_b_lost
+gate key_unavailable   and key_paper_lost key_vault_lost
+gate decoder_unavailable and decoder_a_unavailable decoder_b_unavailable
+gate recovery_unavailable or archive_lost key_unavailable decoder_unavailable
+top recovery_unavailable

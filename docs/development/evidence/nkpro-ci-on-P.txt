@@ -1,0 +1,676 @@
+GitHub Actions results for the head of pull request 20, commit 7b3ee614249f (finding F-007 counted; regression tests of this branch in CI)
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed.
+Source: the REST API through gh (runs, check runs, jobs) and the job logs of the same API. Job logs have the byte-order mark, the leading timestamp and the colour sequences removed.
+Derived figures (counts, sums) are computed by jq and awk from the rows printed above them. The commit changes documentation only after the code commit 1669205c075b.
+
+date (UTC): 2026-12-09T08:23:40Z
+gh: gh version 2.89.0 (2026-03-26)
+commit examined: 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299
+pull request 20 base: 83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192
+
+################ 1. Pull request
+
+=== pull request 20
+$ gh api repos/Darth-Necro/NoKitty/pulls/20 --jq {number,state,draft,mergeable,mergeable_state,head:.head.sha,base:.base.sha,commits,changed_files,comments,review_comments}
+{"base":"83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192","changed_files":30,"comments":0,"commits":9,"draft":true,"head":"7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299","mergeable":true,"mergeable_state":"clean","number":20,"review_comments":0,"state":"open"}
+exit=0
+
+=== reviews on pull request 20 (count)
+$ gh api repos/Darth-Necro/NoKitty/pulls/20/reviews?per_page=100 --jq length
+0
+exit=0
+
+################ 2. Workflow runs for the head commit
+
+=== workflow runs: id, run number, workflow, workflow file, event, status, conclusion, created, updated, attempt
+$ gh api repos/Darth-Necro/NoKitty/actions/runs?head_sha=7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299&per_page=100 --jq .total_count, (.workflow_runs | sort_by(.event, .name)[] | [.id, .run_number, .name, .path, .event, .status, .conclusion, .created_at, .updated_at, .run_attempt] | @tsv)
+6
+48257698085	193	CI	.github/workflows/ci.yml	pull_request	completed	success	2026-12-09T08:05:58Z	2026-12-09T08:06:43Z	1
+48257698195	36	Crypto provider	.github/workflows/crypto-provider.yml	pull_request	completed	success	2026-12-09T08:05:58Z	2026-12-09T08:08:13Z	1
+48257698062	194	Supply chain	.github/workflows/supply-chain.yml	pull_request	completed	success	2026-12-09T08:05:58Z	2026-12-09T08:06:32Z	1
+48257496925	192	CI	.github/workflows/ci.yml	push	completed	success	2026-12-09T08:04:39Z	2026-12-09T08:05:29Z	1
+48257496975	35	Crypto provider	.github/workflows/crypto-provider.yml	push	completed	success	2026-12-09T08:04:39Z	2026-12-09T08:07:36Z	1
+48257496938	193	Supply chain	.github/workflows/supply-chain.yml	push	completed	success	2026-12-09T08:04:39Z	2026-12-09T08:04:59Z	1
+exit=0
+
+---- derived: runs per workflow and event (each cell is the number of runs)
+{"pull_request":1,"push":1,"workflow":"CI"}
+{"pull_request":1,"push":1,"workflow":"Crypto provider"}
+{"pull_request":1,"push":1,"workflow":"Supply chain"}
+---- derived: conclusions of all runs
+{"success":6}
+
+################ 3. Check runs for the head commit
+
+=== check runs: id, name, status, conclusion, app
+$ gh api repos/Darth-Necro/NoKitty/commits/7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299/check-runs?per_page=100 --jq .total_count, (.check_runs | sort_by(.name, .id)[] | [.id, .name, .status, .conclusion, .app.slug] | @tsv)
+16
+148142739800	CycloneDX SBOM (cargo-cyclonedx)	completed	success	github-actions
+148143406177	CycloneDX SBOM (cargo-cyclonedx)	completed	success	github-actions
+148142740261	Dependency policy (cargo-deny)	completed	success	github-actions
+148143405738	Dependency policy (cargo-deny)	completed	success	github-actions
+148142740168	Native providers (OpenSSL 3.5.10)	completed	success	github-actions
+148143406547	Native providers (OpenSSL 3.5.10)	completed	success	github-actions
+148142740201	Native providers (OpenSSL 4.1.1)	completed	success	github-actions
+148143406478	Native providers (OpenSSL 4.1.1)	completed	success	github-actions
+148142740617	OpenSSL provider, ignored tests (ubuntu-24.04)	completed	success	github-actions
+148143406872	OpenSSL provider, ignored tests (ubuntu-24.04)	completed	success	github-actions
+148142740074	Reference model (nokitty-refmodel)	completed	success	github-actions
+148143406382	Reference model (nokitty-refmodel)	completed	success	github-actions
+148142739834	Research liboqs cross-provider (non-blocking)	completed	success	github-actions
+148143406501	Research liboqs cross-provider (non-blocking)	completed	success	github-actions
+148142740258	Verify (ubuntu-24.04)	completed	success	github-actions
+148143406070	Verify (ubuntu-24.04)	completed	success	github-actions
+exit=0
+---- derived: conclusions of all check runs
+{"success":16}
+---- derived: check runs per name (a count of 2 means the same job ran for both events)
+CycloneDX SBOM (cargo-cyclonedx)	2
+Dependency policy (cargo-deny)	2
+Native providers (OpenSSL 3.5.10)	2
+Native providers (OpenSSL 4.1.1)	2
+OpenSSL provider, ignored tests (ubuntu-24.04)	2
+Reference model (nokitty-refmodel)	2
+Research liboqs cross-provider (non-blocking)	2
+Verify (ubuntu-24.04)	2
+
+################ 4. Jobs of each run, with duration in seconds (completed_at - started_at)
+
+---- run 48257496925 (event push)
+148142739834	Research liboqs cross-provider (non-blocking)	success	2026-12-09T08:04:42Z	2026-12-09T08:04:58Z	16
+148142740074	Reference model (nokitty-refmodel)	success	2026-12-09T08:04:42Z	2026-12-09T08:04:56Z	14
+148142740168	Native providers (OpenSSL 3.5.10)	success	2026-12-09T08:04:42Z	2026-12-09T08:05:16Z	34
+148142740201	Native providers (OpenSSL 4.1.1)	success	2026-12-09T08:04:43Z	2026-12-09T08:05:29Z	46
+148142740258	Verify (ubuntu-24.04)	success	2026-12-09T08:04:42Z	2026-12-09T08:05:13Z	31
+
+---- run 48257496938 (event push)
+148142739800	CycloneDX SBOM (cargo-cyclonedx)	success	2026-12-09T08:04:42Z	2026-12-09T08:04:59Z	17
+148142740261	Dependency policy (cargo-deny)	success	2026-12-09T08:04:42Z	2026-12-09T08:04:57Z	15
+
+---- run 48257496975 (event push)
+148142740617	OpenSSL provider, ignored tests (ubuntu-24.04)	success	2026-12-09T08:04:43Z	2026-12-09T08:07:36Z	173
+
+---- run 48257698085 (event pull_request)
+148143406070	Verify (ubuntu-24.04)	success	2026-12-09T08:06:01Z	2026-12-09T08:06:28Z	27
+148143406382	Reference model (nokitty-refmodel)	success	2026-12-09T08:06:01Z	2026-12-09T08:06:21Z	20
+148143406478	Native providers (OpenSSL 4.1.1)	success	2026-12-09T08:06:01Z	2026-12-09T08:06:33Z	32
+148143406501	Research liboqs cross-provider (non-blocking)	success	2026-12-09T08:06:01Z	2026-12-09T08:06:19Z	18
+148143406547	Native providers (OpenSSL 3.5.10)	success	2026-12-09T08:06:02Z	2026-12-09T08:06:42Z	40
+
+---- run 48257698062 (event pull_request)
+148143405738	Dependency policy (cargo-deny)	success	2026-12-09T08:06:01Z	2026-12-09T08:06:22Z	21
+148143406177	CycloneDX SBOM (cargo-cyclonedx)	success	2026-12-09T08:06:02Z	2026-12-09T08:06:32Z	30
+
+---- run 48257698195 (event pull_request)
+148143406872	OpenSSL provider, ignored tests (ubuntu-24.04)	success	2026-12-09T08:06:01Z	2026-12-09T08:08:13Z	132
+
+---- derived: jobs and job-seconds per event (sum of the last column above; wall-clock overlap is not removed)
+pull_request	jobs=8	job_seconds=320
+push	jobs=8	job_seconds=346
+all	jobs=16	job_seconds=666
+
+################ 5. What triggers each workflow at the head commit (the on: block) and its concurrency group
+
+---- .github/workflows/ci.yml at 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299
+on:
+  push:
+    branches: ["main", "claude/**", "haiku/**"]
+  pull_request:
+  workflow_dispatch:
+
+15:concurrency:
+16-  group: ci-${{ github.workflow }}-${{ github.ref }}
+17-  cancel-in-progress: true
+
+---- .github/workflows/crypto-provider.yml at 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299
+on:
+  push:
+    branches: ["main", "claude/**", "haiku/**"]
+  pull_request:
+  workflow_dispatch:
+
+16:concurrency:
+17-  group: crypto-${{ github.workflow }}-${{ github.ref }}
+18-  cancel-in-progress: true
+
+---- .github/workflows/supply-chain.yml at 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299
+on:
+  push:
+    branches: ["main", "claude/**", "haiku/**"]
+  pull_request:
+  schedule:
+    # Weekly, to surface newly published advisories against an unchanged lockfile.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+17:concurrency:
+18-  group: supply-chain-${{ github.ref }}
+19-  cancel-in-progress: true
+
+################ 6. Steps that ran in each job log (lines that start a step: '##[group]Run ...')
+
+---- verify-148142740258  (50898 bytes)
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+##[group]Run rustup show active-toolchain
+##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+##[group]Run cargo metadata --locked --format-version 1 > /dev/null
+##[group]Run cargo fmt --all -- --check
+##[group]Run cargo check --workspace --all-targets --locked
+##[group]Run cargo clippy --workspace --all-targets --locked -- -D warnings
+##[group]Run cargo test --workspace --locked
+##[group]Run cargo doc --workspace --no-deps --locked
+##[group]Run cargo run --locked -q -p nokitty-cli -- --help
+##[group]Run cargo run --locked -q -p nokitty-cli -- --version
+##[group]Run set +e
+##[group]Run bash scripts/check-docs.sh
+
+---- native-3.5.10-148142740168  (44333 bytes)
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+##[group]Run rustup show active-toolchain
+##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+##[group]Run echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+##[group]Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+##[group]Run prefix="$HOME/nokitty-prefix/openssl-3.5.10"
+##[group]Run bash scripts/ci-provider-openssl.sh
+##[group]Run bash scripts/verify-install.sh
+
+---- native-4.1.1-148142740201  (44560 bytes)
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+##[group]Run rustup show active-toolchain
+##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+##[group]Run echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+##[group]Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+##[group]Run prefix="$HOME/nokitty-prefix/openssl-4.1.1"
+##[group]Run bash scripts/ci-provider-openssl.sh
+##[group]Run bash scripts/verify-install.sh
+
+---- refmodel-148142740074  (21902 bytes)
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+##[group]Run rustup show active-toolchain
+##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+##[group]Run cargo fmt --check --manifest-path reference-models/nokitty-refmodel/Cargo.toml
+##[group]Run cargo clippy --all-targets --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml -- -D warnings
+##[group]Run cargo test --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml
+##[group]Run cargo doc --no-deps --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml
+
+---- ignored-tests-148142740617  (1838701 bytes)
+##[group]Run actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+##[group]Run export PREFIX="$RUNNER_TEMP/openssl"
+##[group]Run set -o pipefail
+
+---- verify-148143406070  (49505 bytes)
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+##[group]Run rustup show active-toolchain
+##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+##[group]Run cargo metadata --locked --format-version 1 > /dev/null
+##[group]Run cargo fmt --all -- --check
+##[group]Run cargo check --workspace --all-targets --locked
+##[group]Run cargo clippy --workspace --all-targets --locked -- -D warnings
+##[group]Run cargo test --workspace --locked
+##[group]Run cargo doc --workspace --no-deps --locked
+##[group]Run cargo run --locked -q -p nokitty-cli -- --help
+##[group]Run cargo run --locked -q -p nokitty-cli -- --version
+##[group]Run set +e
+##[group]Run bash scripts/check-docs.sh
+
+---- native-3.5.10-148143406547  (42990 bytes)
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+##[group]Run rustup show active-toolchain
+##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+##[group]Run echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+##[group]Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+##[group]Run prefix="$HOME/nokitty-prefix/openssl-3.5.10"
+##[group]Run bash scripts/ci-provider-openssl.sh
+##[group]Run bash scripts/verify-install.sh
+
+---- native-4.1.1-148143406478  (42966 bytes)
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+##[group]Run rustup show active-toolchain
+##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+##[group]Run echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+##[group]Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+##[group]Run prefix="$HOME/nokitty-prefix/openssl-4.1.1"
+##[group]Run bash scripts/ci-provider-openssl.sh
+##[group]Run bash scripts/verify-install.sh
+
+---- refmodel-148143406382  (22168 bytes)
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+##[group]Run rustup show active-toolchain
+##[group]Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+##[group]Run cargo fmt --check --manifest-path reference-models/nokitty-refmodel/Cargo.toml
+##[group]Run cargo clippy --all-targets --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml -- -D warnings
+##[group]Run cargo test --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml
+##[group]Run cargo doc --no-deps --locked --manifest-path reference-models/nokitty-refmodel/Cargo.toml
+
+################ 7. Tests added on this branch: result lines in the job logs
+The list is computed from the two git trees: for every .rs file under crates/ or scripts/ that differs between
+83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192 and 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299, the names of the functions annotated #[test] at each revision are compared.
+tests added: 37   tests removed: 0
+
+---- the added tests (file | libtest module prefix | name)
+crates/nokitty-assess/src/report.rs|report::tests::|json_escapes_del_c1_and_bidirectional_controls
+crates/nokitty-assess/src/report.rs|report::tests::|text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone
+crates/nokitty-assess/tests/assess.rs||a_fifo_or_a_device_is_refused_without_blocking_in_open
+crates/nokitty-assess/tests/assess.rs||reports_cannot_carry_terminal_control_sequences_or_forged_lines
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_complete_write_leaves_the_file_in_place
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_directory_is_refused_as_not_a_regular_file
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_failed_write_removes_the_partial_output
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_fifo_is_refused_without_blocking_in_open
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_missing_input_is_reported_as_cannot_open
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_partial_file_that_cannot_be_removed_is_reported_as_such
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_public_output_that_cannot_be_removed_is_reported_as_such
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_regular_file_is_read_and_the_limit_is_exact
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_secret_that_cannot_be_created_removes_the_public_output
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|an_error_that_only_surfaces_at_flush_is_not_reported_as_success
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|an_existing_public_output_means_no_secret_is_ever_written
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|both_outputs_are_created_and_only_the_secret_is_private
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|naming_one_path_for_both_outputs_leaves_nothing_behind
+crates/nokitty-cli/src/commands/fileio.rs|commands::fileio::tests::|write_new_never_overwrites_an_existing_file
+crates/nokitty-cli/src/lib.rs|tests::|a_non_unicode_argument_is_refused_and_never_rewritten
+crates/nokitty-cli/src/lib.rs|tests::|no_arguments_is_an_empty_list
+crates/nokitty-cli/src/lib.rs|tests::|the_first_invalid_argument_is_the_one_reported
+crates/nokitty-cli/src/lib.rs|tests::|unicode_arguments_pass_through_unchanged
+crates/nokitty-cli/tests/architecture_policy.rs||every_crate_root_of_the_listed_packages_is_in_the_list
+crates/nokitty-cli/tests/architecture_policy.rs||nk_arch_002_core_facade_and_cli_forbid_unsafe_code
+crates/nokitty-cli/tests/architecture_policy.rs||the_attribute_is_recognised_only_among_the_leading_inner_attributes
+crates/nokitty-cli/tests/argv_encoding.rs||a_non_utf8_argument_is_refused_wherever_it_appears
+crates/nokitty-cli/tests/argv_encoding.rs||a_non_utf8_output_path_is_refused_and_no_file_is_created
+crates/nokitty-cli/tests/argv_encoding.rs||valid_unicode_arguments_are_passed_through_unchanged
+crates/nokitty-cli/tests/assess_cli.rs||a_hostile_file_name_cannot_inject_terminal_control_sequences
+crates/nokitty-cli/tests/output_cleanup.rs||a_ciphertext_that_cannot_be_written_means_no_shared_secret_file
+crates/nokitty-cli/tests/output_cleanup.rs||a_public_key_that_cannot_be_written_leaves_neither_key_file
+crates/nokitty-cli/tests/output_cleanup.rs||a_secret_key_that_cannot_be_created_removes_the_public_key
+crates/nokitty-cli/tests/output_cleanup.rs||a_signature_that_cannot_be_written_is_not_left_behind
+crates/nokitty-core/src/keyfile.rs|keyfile::tests::|a_fifo_is_refused_before_it_is_opened
+crates/nokitty-core/src/keyfile.rs|keyfile::tests::|a_partial_file_that_cannot_be_removed_is_reported_as_such
+crates/nokitty-core/src/keyfile.rs|keyfile::tests::|directories_and_sockets_are_refused_as_not_regular_files
+
+---- per log: the result line of every added test (matched on module prefix and name)
+
+---- verify-148142740258
+test report::tests::json_escapes_del_c1_and_bidirectional_controls ... ok
+test report::tests::text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone ... ok
+test a_fifo_or_a_device_is_refused_without_blocking_in_open ... ok
+test reports_cannot_carry_terminal_control_sequences_or_forged_lines ... ok
+test commands::fileio::tests::a_complete_write_leaves_the_file_in_place ... ok
+test commands::fileio::tests::a_directory_is_refused_as_not_a_regular_file ... ok
+test commands::fileio::tests::a_failed_write_removes_the_partial_output ... ok
+test commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open ... ok
+test commands::fileio::tests::a_missing_input_is_reported_as_cannot_open ... ok
+test commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_regular_file_is_read_and_the_limit_is_exact ... ok
+test commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output ... ok
+test commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo ... ok
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... ok
+test commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written ... ok
+test commands::fileio::tests::both_outputs_are_created_and_only_the_secret_is_private ... ok
+test commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind ... ok
+test commands::fileio::tests::write_new_never_overwrites_an_existing_file ... ok
+test tests::a_non_unicode_argument_is_refused_and_never_rewritten ... ok
+test tests::no_arguments_is_an_empty_list ... ok
+test tests::the_first_invalid_argument_is_the_one_reported ... ok
+test tests::unicode_arguments_pass_through_unchanged ... ok
+test every_crate_root_of_the_listed_packages_is_in_the_list ... ok
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... ok
+test the_attribute_is_recognised_only_among_the_leading_inner_attributes ... ok
+test a_non_utf8_argument_is_refused_wherever_it_appears ... ok
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... ok
+test valid_unicode_arguments_are_passed_through_unchanged ... ok
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ignored, needs a supported OpenSSL at runtime
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ignored, needs a supported OpenSSL at runtime
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ignored, needs a supported OpenSSL at runtime
+test a_signature_that_cannot_be_written_is_not_left_behind ... ignored, needs a supported OpenSSL at runtime
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ok
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ok
+summary for verify-148142740258: added tests ok=33 ignored=4 FAILED=0 no-line=0 (of 37)
+
+---- native-3.5.10-148142740168
+test commands::fileio::tests::a_complete_write_leaves_the_file_in_place ... ok
+test commands::fileio::tests::a_directory_is_refused_as_not_a_regular_file ... ok
+test commands::fileio::tests::a_failed_write_removes_the_partial_output ... ok
+test commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open ... ok
+test commands::fileio::tests::a_missing_input_is_reported_as_cannot_open ... ok
+test commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_regular_file_is_read_and_the_limit_is_exact ... ok
+test commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output ... ok
+test commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo ... ok
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... ok
+test commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written ... ok
+test commands::fileio::tests::both_outputs_are_created_and_only_the_secret_is_private ... ok
+test commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind ... ok
+test commands::fileio::tests::write_new_never_overwrites_an_existing_file ... ok
+test tests::a_non_unicode_argument_is_refused_and_never_rewritten ... ok
+test tests::no_arguments_is_an_empty_list ... ok
+test tests::the_first_invalid_argument_is_the_one_reported ... ok
+test tests::unicode_arguments_pass_through_unchanged ... ok
+test every_crate_root_of_the_listed_packages_is_in_the_list ... ok
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... ok
+test the_attribute_is_recognised_only_among_the_leading_inner_attributes ... ok
+test a_non_utf8_argument_is_refused_wherever_it_appears ... ok
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... ok
+test valid_unicode_arguments_are_passed_through_unchanged ... ok
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ok
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ok
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ok
+test a_signature_that_cannot_be_written_is_not_left_behind ... ok
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ok
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ok
+summary for native-3.5.10-148142740168: added tests ok=33 ignored=0 FAILED=0 no-line=4 (of 37)
+
+---- native-4.1.1-148142740201
+test commands::fileio::tests::a_complete_write_leaves_the_file_in_place ... ok
+test commands::fileio::tests::a_directory_is_refused_as_not_a_regular_file ... ok
+test commands::fileio::tests::a_failed_write_removes_the_partial_output ... ok
+test commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open ... ok
+test commands::fileio::tests::a_missing_input_is_reported_as_cannot_open ... ok
+test commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_regular_file_is_read_and_the_limit_is_exact ... ok
+test commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output ... ok
+test commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo ... ok
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... ok
+test commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written ... ok
+test commands::fileio::tests::both_outputs_are_created_and_only_the_secret_is_private ... ok
+test commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind ... ok
+test commands::fileio::tests::write_new_never_overwrites_an_existing_file ... ok
+test tests::a_non_unicode_argument_is_refused_and_never_rewritten ... ok
+test tests::no_arguments_is_an_empty_list ... ok
+test tests::the_first_invalid_argument_is_the_one_reported ... ok
+test tests::unicode_arguments_pass_through_unchanged ... ok
+test every_crate_root_of_the_listed_packages_is_in_the_list ... ok
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... ok
+test the_attribute_is_recognised_only_among_the_leading_inner_attributes ... ok
+test a_non_utf8_argument_is_refused_wherever_it_appears ... ok
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... ok
+test valid_unicode_arguments_are_passed_through_unchanged ... ok
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ok
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ok
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ok
+test a_signature_that_cannot_be_written_is_not_left_behind ... ok
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ok
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ok
+summary for native-4.1.1-148142740201: added tests ok=33 ignored=0 FAILED=0 no-line=4 (of 37)
+
+---- refmodel-148142740074
+summary for refmodel-148142740074: added tests ok=0 ignored=0 FAILED=0 no-line=37 (of 37)
+
+---- ignored-tests-148142740617
+summary for ignored-tests-148142740617: added tests ok=0 ignored=0 FAILED=0 no-line=37 (of 37)
+
+---- verify-148143406070
+test report::tests::json_escapes_del_c1_and_bidirectional_controls ... ok
+test report::tests::text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone ... ok
+test a_fifo_or_a_device_is_refused_without_blocking_in_open ... ok
+test reports_cannot_carry_terminal_control_sequences_or_forged_lines ... ok
+test commands::fileio::tests::a_complete_write_leaves_the_file_in_place ... ok
+test commands::fileio::tests::a_directory_is_refused_as_not_a_regular_file ... ok
+test commands::fileio::tests::a_failed_write_removes_the_partial_output ... ok
+test commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open ... ok
+test commands::fileio::tests::a_missing_input_is_reported_as_cannot_open ... ok
+test commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_regular_file_is_read_and_the_limit_is_exact ... ok
+test commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output ... ok
+test commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo ... ok
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... ok
+test commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written ... ok
+test commands::fileio::tests::both_outputs_are_created_and_only_the_secret_is_private ... ok
+test commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind ... ok
+test commands::fileio::tests::write_new_never_overwrites_an_existing_file ... ok
+test tests::a_non_unicode_argument_is_refused_and_never_rewritten ... ok
+test tests::no_arguments_is_an_empty_list ... ok
+test tests::the_first_invalid_argument_is_the_one_reported ... ok
+test tests::unicode_arguments_pass_through_unchanged ... ok
+test every_crate_root_of_the_listed_packages_is_in_the_list ... ok
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... ok
+test the_attribute_is_recognised_only_among_the_leading_inner_attributes ... ok
+test a_non_utf8_argument_is_refused_wherever_it_appears ... ok
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... ok
+test valid_unicode_arguments_are_passed_through_unchanged ... ok
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ignored, needs a supported OpenSSL at runtime
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ignored, needs a supported OpenSSL at runtime
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ignored, needs a supported OpenSSL at runtime
+test a_signature_that_cannot_be_written_is_not_left_behind ... ignored, needs a supported OpenSSL at runtime
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ok
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ok
+summary for verify-148143406070: added tests ok=33 ignored=4 FAILED=0 no-line=0 (of 37)
+
+---- native-3.5.10-148143406547
+test commands::fileio::tests::a_complete_write_leaves_the_file_in_place ... ok
+test commands::fileio::tests::a_directory_is_refused_as_not_a_regular_file ... ok
+test commands::fileio::tests::a_failed_write_removes_the_partial_output ... ok
+test commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open ... ok
+test commands::fileio::tests::a_missing_input_is_reported_as_cannot_open ... ok
+test commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_regular_file_is_read_and_the_limit_is_exact ... ok
+test commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output ... ok
+test commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo ... ok
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... ok
+test commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written ... ok
+test commands::fileio::tests::both_outputs_are_created_and_only_the_secret_is_private ... ok
+test commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind ... ok
+test commands::fileio::tests::write_new_never_overwrites_an_existing_file ... ok
+test tests::a_non_unicode_argument_is_refused_and_never_rewritten ... ok
+test tests::no_arguments_is_an_empty_list ... ok
+test tests::the_first_invalid_argument_is_the_one_reported ... ok
+test tests::unicode_arguments_pass_through_unchanged ... ok
+test every_crate_root_of_the_listed_packages_is_in_the_list ... ok
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... ok
+test the_attribute_is_recognised_only_among_the_leading_inner_attributes ... ok
+test a_non_utf8_argument_is_refused_wherever_it_appears ... ok
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... ok
+test valid_unicode_arguments_are_passed_through_unchanged ... ok
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ok
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ok
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ok
+test a_signature_that_cannot_be_written_is_not_left_behind ... ok
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ok
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ok
+summary for native-3.5.10-148143406547: added tests ok=33 ignored=0 FAILED=0 no-line=4 (of 37)
+
+---- native-4.1.1-148143406478
+test commands::fileio::tests::a_complete_write_leaves_the_file_in_place ... ok
+test commands::fileio::tests::a_directory_is_refused_as_not_a_regular_file ... ok
+test commands::fileio::tests::a_failed_write_removes_the_partial_output ... ok
+test commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open ... ok
+test commands::fileio::tests::a_missing_input_is_reported_as_cannot_open ... ok
+test commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such ... ok
+test commands::fileio::tests::a_regular_file_is_read_and_the_limit_is_exact ... ok
+test commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output ... ok
+test commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo ... ok
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... ok
+test commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written ... ok
+test commands::fileio::tests::both_outputs_are_created_and_only_the_secret_is_private ... ok
+test commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind ... ok
+test commands::fileio::tests::write_new_never_overwrites_an_existing_file ... ok
+test tests::a_non_unicode_argument_is_refused_and_never_rewritten ... ok
+test tests::no_arguments_is_an_empty_list ... ok
+test tests::the_first_invalid_argument_is_the_one_reported ... ok
+test tests::unicode_arguments_pass_through_unchanged ... ok
+test every_crate_root_of_the_listed_packages_is_in_the_list ... ok
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... ok
+test the_attribute_is_recognised_only_among_the_leading_inner_attributes ... ok
+test a_non_utf8_argument_is_refused_wherever_it_appears ... ok
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... ok
+test valid_unicode_arguments_are_passed_through_unchanged ... ok
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ok
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ok
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ok
+test a_signature_that_cannot_be_written_is_not_left_behind ... ok
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ok
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ok
+summary for native-4.1.1-148143406478: added tests ok=33 ignored=0 FAILED=0 no-line=4 (of 37)
+
+---- refmodel-148143406382
+summary for refmodel-148143406382: added tests ok=0 ignored=0 FAILED=0 no-line=37 (of 37)
+
+---- derived: added tests that have an ok line in at least one log of the push run (verify, native 3.5.10, native 4.1.1, refmodel, ignored-tests)
+added tests=37  with an ok line in at least one push-run log=37  with a FAILED line=0
+---- derived: added tests that have an ok line in at least one log of the pull_request run (verify, native 3.5.10, native 4.1.1, refmodel)
+added tests=37  with an ok line in at least one pull_request-run log=37  with a FAILED line=0
+---- derived: added tests with no ok line in the push-run native 3.5.10 log, and what the same tests show in the push-run verify log
+crates/nokitty-assess/src/report.rs	json_escapes_del_c1_and_bidirectional_controls	native: absent	verify: ok
+crates/nokitty-assess/src/report.rs	text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone	native: absent	verify: ok
+crates/nokitty-assess/tests/assess.rs	a_fifo_or_a_device_is_refused_without_blocking_in_open	native: absent	verify: ok
+crates/nokitty-assess/tests/assess.rs	reports_cannot_carry_terminal_control_sequences_or_forged_lines	native: absent	verify: ok
+
+################ 8. Totals of the libtest 'test result:' lines in each job log
+verify-148142740258: result lines=34 passed=236 failed=0 ignored=65
+native-3.5.10-148142740168: result lines=29 passed=268 failed=0 ignored=0
+native-4.1.1-148142740201: result lines=29 passed=268 failed=0 ignored=0
+refmodel-148142740074: result lines=3 passed=86 failed=0 ignored=0
+ignored-tests-148142740617: result lines=5 passed=20 failed=0 ignored=0
+verify-148143406070: result lines=34 passed=236 failed=0 ignored=65
+native-3.5.10-148143406547: result lines=29 passed=268 failed=0 ignored=0
+native-4.1.1-148143406478: result lines=29 passed=268 failed=0 ignored=0
+refmodel-148143406382: result lines=3 passed=86 failed=0 ignored=0
+
+################ 9. Gate and toolchain lines in the job logs
+
+---- verify-148142740258
+172:1.97.0-x86_64-unknown-linux-gnu (overridden by '/home/runner/work/NoKitty/NoKitty/rust-toolchain.toml')
+916:check-docs: all required files present; no broken relative links
+
+---- native-3.5.10-148142740168
+169:1.97.0-x86_64-unknown-linux-gnu (overridden by '/home/runner/work/NoKitty/NoKitty/rust-toolchain.toml')
+285:OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+761:==> bash scripts/check-mandatory-tests.sh /tmp/tmp.bx1grHgFAK
+762:check-mandatory-tests: all mandatory tests ran and passed
+764:ci-provider-openssl.sh: all steps passed
+809:verify-install.sh: all steps passed
+
+---- native-4.1.1-148142740201
+173:1.97.0-x86_64-unknown-linux-gnu (overridden by '/home/runner/work/NoKitty/NoKitty/rust-toolchain.toml')
+287:OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)
+764:==> bash scripts/check-mandatory-tests.sh /tmp/tmp.HGrY8o2lm4
+765:check-mandatory-tests: all mandatory tests ran and passed
+767:ci-provider-openssl.sh: all steps passed
+813:verify-install.sh: all steps passed
+
+---- refmodel-148142740074
+169:1.97.0-x86_64-unknown-linux-gnu (overridden by '/home/runner/work/NoKitty/NoKitty/rust-toolchain.toml')
+
+---- ignored-tests-148142740617
+3979:build-openssl: installed OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026) to /home/runner/work/_temp/openssl
+
+---- verify-148143406070
+184:1.97.0-x86_64-unknown-linux-gnu (overridden by '/home/runner/work/NoKitty/NoKitty/rust-toolchain.toml')
+928:check-docs: all required files present; no broken relative links
+
+---- native-3.5.10-148143406547
+185:1.97.0-x86_64-unknown-linux-gnu (overridden by '/home/runner/work/NoKitty/NoKitty/rust-toolchain.toml')
+299:OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+775:==> bash scripts/check-mandatory-tests.sh /tmp/tmp.o76KN5fjiX
+776:check-mandatory-tests: all mandatory tests ran and passed
+778:ci-provider-openssl.sh: all steps passed
+823:verify-install.sh: all steps passed
+
+---- native-4.1.1-148143406478
+184:1.97.0-x86_64-unknown-linux-gnu (overridden by '/home/runner/work/NoKitty/NoKitty/rust-toolchain.toml')
+297:OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)
+774:==> bash scripts/check-mandatory-tests.sh /tmp/tmp.AjduIdEGc8
+775:check-mandatory-tests: all mandatory tests ran and passed
+777:ci-provider-openssl.sh: all steps passed
+823:verify-install.sh: all steps passed
+
+---- refmodel-148143406382
+180:1.97.0-x86_64-unknown-linux-gnu (overridden by '/home/runner/work/NoKitty/NoKitty/rust-toolchain.toml')
+
+---- scripts/mandatory-tests.txt at 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299 (the gate that check-mandatory-tests.sh enforces on the native jobs)
+# Tests that MUST appear as "ok" in the native OpenSSL job's output (one libtest name per line).
+# A name that is absent (excluded, renamed, ignored and not run) fails the job (scripts/check-mandatory-tests.sh).
+# NK-ARCH-002 enforcement (a plain test) and the output-cleanup regressions (finding F-004; `#[ignore]`d, native provider).
+nk_arch_002_core_facade_and_cli_forbid_unsafe_code
+a_public_key_that_cannot_be_written_leaves_neither_key_file
+a_signature_that_cannot_be_written_is_not_left_behind
+a_ciphertext_that_cannot_be_written_means_no_shared_secret_file
+a_secret_key_that_cannot_be_created_removes_the_public_key
+digest_and_hkdf_known_answers
+ml_dsa_acvp_keygen_and_roundtrip
+ml_kem_acvp_keygen_from_seed
+ml_kem_negative_suite
+ml_dsa_negative_suite
+ml_kem_768_interop
+ml_kem_1024_interop
+ml_dsa_65_interop
+ml_dsa_87_interop
+aead_round_trip_and_tamper_suite_is_uniform
+hkdf_binds_purpose_and_digests_match_known_answers
+kem_round_trip_and_implicit_rejection_and_length_checks
+signatures_round_trip_and_reject_every_mutation
+signing_keys_round_trip_through_spki_pkcs8_and_pem
+malformed_der_and_pem_are_rejected_without_reaching_a_key
+policy_denied_algorithms_cannot_be_generated_or_imported
+tests::nk_inv_002_unauthorized_request_never_reaches_provider
+tests::nk_inv_005_every_open_failure_is_uniform_and_releases_nothing
+tests::aead_budget_is_reserved_before_the_call_and_never_returned
+nk_inv_004_research_cannot_enter_operational
+acvp_mlkem_encapsulation_with_fixed_m_through_the_provider
+mldsa_kat_signatures_through_the_provider
+the_release_cli_does_not_resolve_kat_internal
+the_cli_binary_does_not_link_liboqs
+
+################ 10. Scripts of this branch that no workflow or script runs
+
+---- git grep -n check-no-research 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299 -- .github scripts (the script's own file excluded)
+exit=1 (1 means no match)
+occurrences of check-no-research in verify-148142740258: 0
+occurrences of check-no-research in native-3.5.10-148142740168: 0
+occurrences of check-no-research in native-4.1.1-148142740201: 0
+occurrences of check-no-research in refmodel-148142740074: 0
+occurrences of check-no-research in ignored-tests-148142740617: 0
+occurrences of check-no-research in verify-148143406070: 0
+occurrences of check-no-research in native-3.5.10-148143406547: 0
+occurrences of check-no-research in native-4.1.1-148143406478: 0
+occurrences of check-no-research in refmodel-148143406382: 0
+
+---- git grep -n repro-build-check 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299 -- .github scripts (the script's own file excluded)
+exit=1 (1 means no match)
+occurrences of repro-build-check in verify-148142740258: 0
+occurrences of repro-build-check in native-3.5.10-148142740168: 0
+occurrences of repro-build-check in native-4.1.1-148142740201: 0
+occurrences of repro-build-check in refmodel-148142740074: 0
+occurrences of repro-build-check in ignored-tests-148142740617: 0
+occurrences of repro-build-check in verify-148143406070: 0
+occurrences of repro-build-check in native-3.5.10-148143406547: 0
+occurrences of repro-build-check in native-4.1.1-148143406478: 0
+occurrences of repro-build-check in refmodel-148143406382: 0
+
+################ 11. What each event built
+
+---- verify-148142740258
+120:[command]/usr/bin/git checkout --progress --force -B claude/lucid-cray-kcdz6x refs/remotes/origin/claude/lucid-cray-kcdz6x
+
+---- verify-148143406070
+116:[command]/usr/bin/git checkout --progress --force refs/remotes/pull/20/merge
+134:HEAD is now at 61ae7cc Merge 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299 into 83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192
+
+---- the merge commit that the pull_request run checked out, and whether its tree equals the tree of the head
+$ git fetch origin refs/pull/20/merge   (read-only; the ref moves when the pull request head moves)
+merge commit now at refs/pull/20/merge: 61ae7cc2474b8655415a9b15ebc8f119909957f90f2df9e8fca4ba1152d07cfb
+it is the commit named in the pull_request run log (61ae7cc2474b)
+parents: 83b8526978fa 7b3ee614249f
+tree of the merge commit: 8fea07de27e4eb199ffbf20dab9a71a35c42366f0058de0b29d29da9b5928040
+tree of the head commit : 8fea07de27e4eb199ffbf20dab9a71a35c42366f0058de0b29d29da9b5928040
+the two trees are identical
+files that differ between the code commit 1669205c075b and the head 7b3ee614249fc6b57e8c8c1de93fd49c4c15a99de16e54a12783330eddaa0299, by directory:
+      1 docs/development
+     10 docs/development/evidence

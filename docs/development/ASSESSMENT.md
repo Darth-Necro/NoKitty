@@ -34,7 +34,8 @@ manifest parsing, CBOM output, signature or chain validation, automatic remediat
 | Explicit targets | The API takes a path per target; there is no walker. The CLI rejects zero files. | `usage_errors_exit_two` |
 | No network | `nokitty-assess` depends only on `nokitty-core` and `zeroize`; neither uses sockets. | `cargo tree -p nokitty-assess` (§6) |
 | Bounded input | 256 KiB per file (`MAX_INPUT_BYTES`), `take(limit+1)` read, at most 16 PEM blocks, DER lengths capped at 3 length octets and checked against the remaining input, no recursion, no allocation sized from input fields. | `file_bounds_and_symlinks`, `deeply_nested_or_huge_lengths...`, truncation/bit-flip test |
-| Symlinks refused | `lstat` first; the opened descriptor must be the same device and inode. | `file_bounds_and_symlinks`, `key_file_permissions` |
+| Symlinks and special files refused | `lstat` first. A symbolic link is refused, and so is anything that is not a regular file (FIFO, socket, device, directory), *before* the path is opened, because opening a FIFO that has no writer blocks forever. The opened descriptor must then be the same device and inode. A path swapped for a FIFO between the `lstat` and the `open` can still block; closing that window needs `O_NONBLOCK`, which `std` does not expose. | `file_bounds_and_symlinks`, `a_fifo_or_a_device_is_refused_without_blocking_in_open`, `key_file_permissions` |
+| Output safe to print | File names and PEM labels are chosen by whoever supplied the file. Control characters (newline and escape included), DEL, the C1 range, line and paragraph separators, bidirectional formatting characters and six invisible format characters (U+00AD, U+200B to U+200D, U+2060, U+FEFF) are written as `\u{..}` escapes in the text report, and as `\uXXXX` in JSON. The text report writes a backslash as two, so a name that holds the text `\u{1b}` and a name that holds the escape character print differently and the output can be decoded back to the name. Names without a backslash or an unsafe character are unchanged. Not covered: other format characters (for example U+2061 to U+2064, variation selectors, tag characters). A legitimate zero width non-joiner or joiner is shown as an escape. | `reports_cannot_carry_terminal_control_sequences_or_forged_lines`, `invisible_characters_and_backslashes_are_written_out_in_both_report_formats`, `two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently`, `a_hostile_file_name_cannot_inject_terminal_control_sequences`, `invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes`, `report::tests` |
 | Never panics on hostile input | Every truncation of every fixture and every single-byte flip of a synthetic certificate is parsed. | `every_truncation_and_byte_flip_is_handled_without_panic` |
 | Private keys not read | PEM blocks whose label contains `PRIVATE KEY`, `SECRET` or `ENCRYPTED` are never base64-decoded; `keyfile` checks never open the file. | `private_key_blocks_are_never_decoded_or_echoed`, `key_file_permissions` |
 | Buffers cleared | Input and decoded buffers are zeroized on drop. Best effort: the allocator and OS may retain copies (see SECURITY_LIMITATIONS). | review |
@@ -230,10 +231,10 @@ it means nothing.
 | 21 | No such weakness, but at least one target was not completely inspected: missing or unreadable file, directory, symbolic link, file over 256 KiB, undecodable or mislabelled PEM, malformed DER. For `keyfile`, a symbolic link is instead the medium finding `NKA-KEYFILE-002` and gives 20. | §10.4 (c) |
 | 2 | Usage error. No file is read. | §10.4 (d) |
 
-Known defect on `main`: a FIFO (named pipe) with no writer given to `assess cert` or `assess pubkey` blocks
-the process, because the file type is checked after the file is opened. Observed on `1cc83b5`:
-`timeout 5 nokitty assess cert <fifo>` ended with status 124 (killed by `timeout`). A correction is proposed
-in pull request #20, which is open and not merged. `assess keyfile` is not affected; it never opens the file.
+Corrected defect: on `1cc83b5` a FIFO (named pipe) with no writer given to `assess cert` or `assess pubkey`
+blocked the process (`timeout 5 nokitty assess cert <fifo>` ended with status 124). Pull request #20, merged to
+`main` on 2026-12-10, checks the file type before opening. Re-observed on the merge of `main` at `367e20a` into
+this branch: the same command returns at once with `NKA-INPUT-001`, `reason = not-a-regular-file`, status 21.
 
 ### 10.4 Worked examples with repository fixtures
 

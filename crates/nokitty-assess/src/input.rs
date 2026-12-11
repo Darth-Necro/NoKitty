@@ -9,13 +9,21 @@ pub const MAX_INPUT_BYTES: usize = 256 * 1024;
 /// Why a target could not be read. Strings are stable report values.
 pub(crate) type ReadError = &'static str;
 
-/// Read a regular file of at most [`MAX_INPUT_BYTES`]. The path is `lstat`ed first and a symbolic link is
-/// refused; on Unix the opened descriptor must be the same device and inode (a link swapped in between is
-/// detected). The read itself is bounded with `take`, so growth after the size check cannot exceed the limit.
+/// Read a regular file of at most [`MAX_INPUT_BYTES`]. The path is `lstat`ed first; a symbolic link and anything
+/// that is not a regular file (FIFO, socket, device, directory) is refused *before* the path is opened, because
+/// opening a FIFO that has no writer blocks the process indefinitely. On Unix the opened descriptor must then be
+/// the same device and inode (a link swapped in between is detected). The read itself is bounded with `take`, so
+/// growth after the size check cannot exceed the limit.
+///
+/// A path that is replaced by a FIFO between the `lstat` and the `open` can still block (that needs write access
+/// to the containing directory); closing that window needs `O_NONBLOCK`, which `std` does not expose portably.
 pub(crate) fn read_bounded(path: &Path) -> Result<Vec<u8>, ReadError> {
     let link = std::fs::symlink_metadata(path).map_err(|e| io_reason(&e))?;
     if link.file_type().is_symlink() {
         return Err("symbolic-link-refused");
+    }
+    if !link.file_type().is_file() {
+        return Err("not-a-regular-file");
     }
     let file = std::fs::File::open(path).map_err(|e| io_reason(&e))?;
     let meta = file.metadata().map_err(|e| io_reason(&e))?;

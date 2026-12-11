@@ -1,0 +1,115 @@
+# AC-006: decoders reject malformed input safely. INCOMPLETE: the fuzzing evidence its claim type requires is outstanding.
+# Format and meaning of every field: docs/assurance/README.md. Validated by scripts/check-evidence.sh.
+# Authorship: AI-assisted engineering session. No human has reviewed this case (review_status = "outstanding").
+
+id = "AC-006"
+title = "Malformed encodings are rejected without a panic, unbounded allocation or key release"
+claim_type = "robustness"
+claim = """
+The decoders that accept untrusted bytes (DER, PEM, SPKI and PKCS#8 import in the facade, and the certificate,
+public-key and key-file parsers of the assessment crate) reject malformed input without panicking, without
+allocating or recursing in proportion to an attacker-chosen length, and without releasing key material.
+"""
+scope = """
+The import path of the facade for non-minimal DER lengths, trailing data and truncation; the assessment parsers
+for every truncation of the three fixture PEM texts and of one synthetic certificate encoding, for three XOR
+masks per byte of that encoding (inspected as a certificate and as a public key; the key-file parser is not
+mutated) and for one 104-byte input with a large declared length and 100 nested constructed headers. This is the
+part of the claim that hand-written tests can support. The part that requires fuzzing is not supported.
+"""
+context = """
+The claim type robustness requires fuzzing evidence (docs/security/SECURITY_CLAIMS.md section 3). Fuzz harnesses for
+the PEM, PKCS#8, SPKI, OID and ML-KEM key-check decoders are in the `fuzz/` crate, which pull request 16 added to
+`main` (targets pem, pkcs8, spki, oid, ek_check and diff_refmodel; they need a nightly toolchain and cargo-fuzz). They have
+not been run for this case.
+"""
+status = "INCOMPLETE"
+review_status = "outstanding"
+requirements = ["NK-INV-001", "NK-DEF-004"]
+limitations = [
+  "Hand-written enumerations bound what was thought of. They do not establish that no panic or unbounded allocation exists for inputs nobody enumerated; that is what fuzzing is for.",
+  "Memory behaviour (peak allocation) is argued from the absence of length-proportional allocation in the code paths the tests reach, not measured under a resource limit.",
+  "Both facade-import tests (E1, E2) are ignored unless a supported OpenSSL is present. They count only through the recorded native run (E7, E8), for the OpenSSL version recorded there.",
+  "The assessment mutation test discards the result of every PEM truncation and every byte flip: it establishes completion without a panic, not the classification of each result. The byte flips use three masks (0x01, 0x80, 0xff) on one synthetic RSA-2048 certificate, not on the fixtures, and are never applied to the key-file parser.",
+  "The nested and huge-length test uses one input and asserts the finding identifier only. No test measures allocation or recursion depth.",
+]
+unresolved = [
+  "No fuzzing has been run for this case. The harnesses are in the `fuzz/` crate of this tree (since pull request 16 merged), but the environment of this change has neither a nightly toolchain nor cargo-fuzz, and their results would need to be recorded before this case can be SUPPORTED.",
+  "No sanitizer run (address, undefined behaviour) is recorded for the decoders.",
+  "Independent review is outstanding (NK-LONG-029).",
+]
+
+[[assumptions]]
+id = "A1"
+text = "The three fixture PEM texts and the synthetic certificate built in the test are well-formed, so that every truncation and byte flip is a mutation of a valid encoding."
+
+[[argument]]
+id = "S1"
+text = """
+The facade's import path rejects non-minimal DER lengths, trailing data and truncated encodings with an error
+and no key, and the OpenSSL-backed import rejects malformed DER and PEM without reaching a key. Both tests are
+ignored without a native OpenSSL, so they are counted through the recorded run that includes them (E7, E8).
+"""
+evidence = ["E1", "E2", "E7", "E8"]
+
+[[argument]]
+id = "S2"
+text = """
+The assessment parsers complete without a panic on every truncation of the three fixture PEM texts and of one
+synthetic certificate encoding, and on three XOR masks per byte of that encoding; every truncation of the
+encoding is reported as incomplete input (NKA-INPUT-001). They refuse files above their size bound and symbolic
+links, and report one deeply nested input with a large declared length as incomplete input. No test measures
+allocation or recursion, so the absence of length-proportional allocation or recursion is argued from the code
+paths the tests reach, not shown.
+"""
+evidence = ["E3", "E4", "E5"]
+
+[[argument]]
+id = "S3"
+text = "Coverage-guided fuzzing of the decoders finds no crash, hang or out-of-memory condition."
+evidence = ["E6"]
+
+[[evidence]]
+id = "E1"
+kind = "test"
+ref = "crates/nokitty/tests/negative.rs::n12_der_non_minimal_lengths_trailing_and_truncated_through_import"
+
+[[evidence]]
+id = "E2"
+kind = "test"
+ref = "crates/nokitty/tests/openssl_e2e.rs::malformed_der_and_pem_are_rejected_without_reaching_a_key"
+
+[[evidence]]
+id = "E3"
+kind = "test"
+ref = "crates/nokitty-assess/tests/assess.rs::every_truncation_and_byte_flip_is_handled_without_panic"
+
+[[evidence]]
+id = "E4"
+kind = "test"
+ref = "crates/nokitty-assess/tests/assess.rs::deeply_nested_or_huge_lengths_do_not_allocate_or_recurse"
+
+[[evidence]]
+id = "E5"
+kind = "test"
+ref = "crates/nokitty-assess/tests/assess.rs::file_bounds_and_symlinks"
+
+[[evidence]]
+id = "E6"
+kind = "fuzz"
+outstanding = true
+reason = "The fuzz harnesses are in the fuzz/ crate of this tree (since pull request 16 merged); no fuzzing has been run for this case, because the environment of this change has neither a nightly toolchain nor cargo-fuzz."
+
+[[evidence]]
+id = "E7"
+kind = "record"
+ref = "docs/development/evidence/native-tests-openssl-3.5.10.txt"
+pin = "sha256:816430941ccc7cd7813027883c349e64b51fc9f6c2003908054c3e685c275918"
+contains = "n12_der_non_minimal_lengths_trailing_and_truncated_through_import ... ok"
+
+[[evidence]]
+id = "E8"
+kind = "record"
+ref = "docs/development/evidence/native-tests-openssl-3.5.10.txt"
+pin = "sha256:816430941ccc7cd7813027883c349e64b51fc9f6c2003908054c3e685c275918"
+contains = "malformed_der_and_pem_are_rejected_without_reaching_a_key ... ok"

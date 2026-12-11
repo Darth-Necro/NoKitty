@@ -1,0 +1,6 @@
+# Synthetic scenario. Two redundant copies, each lost with total probability 1/10. A standard beta-factor
+# model attributes beta = 1/5 of that to a cause common to both copies (the same fault, the same operator,
+# the same batch of media). Recovery is unavailable when both copies are lost.
+beta copies 1/5 1/10 copy_a copy_b
+gate both_lost and copy_a copy_b
+top both_lost

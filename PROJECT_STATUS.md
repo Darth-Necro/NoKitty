@@ -56,7 +56,7 @@ The PR-by-PR reconciliation history through 2026-12-05 is archived in
    Then `--branch main` and its explanation can be removed from `README.md` and `GETTING_STARTED.md`.
 2. Pull request #1 (Dependabot, `actions/upload-artifact`) targets `claude/dreamy-cerf-22mhbs`. Retarget
    it to `main` or close it; Dependabot opens new pull requests against the default branch.
-3. Open pull requests #17, #20 and #21 already target `main`; no change is needed.
+3. Pull requests #17, #20 and #21 targeted `main` and were merged on 2026-12-10; no retargeting is needed.
 4. Scheduled runs (`supply-chain.yml`, `assurance.yml`, `codeql.yml`, `scorecard.yml`,
    `cflite_batch.yml`) and manual dispatch start using the workflow files on `main`. Check that the next
    `Scorecard` run on `main` no longer fails with "Only the default branch is supported".
