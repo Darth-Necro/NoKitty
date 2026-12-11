@@ -1,5 +1,11 @@
 # Tests that MUST appear as "ok" in the native OpenSSL job's output (one libtest name per line).
 # A name that is absent (excluded, renamed, ignored and not run) fails the job (scripts/check-mandatory-tests.sh).
+# NK-ARCH-002 enforcement (a plain test) and the output-cleanup regressions (finding F-004; `#[ignore]`d, native provider).
+nk_arch_002_core_facade_and_cli_forbid_unsafe_code
+a_public_key_that_cannot_be_written_leaves_neither_key_file
+a_signature_that_cannot_be_written_is_not_left_behind
+a_ciphertext_that_cannot_be_written_means_no_shared_secret_file
+a_secret_key_that_cannot_be_created_removes_the_public_key
 digest_and_hkdf_known_answers
 ml_dsa_acvp_keygen_and_roundtrip
 ml_kem_acvp_keygen_from_seed

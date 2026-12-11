@@ -1,0 +1,172 @@
+Fail-before runs and scripted mutants (experiment E-2)
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed.
+Method 1: the tests of commit N run against the sources of commit N-1. Method 2: a text edit reintroduces the defect.
+Kept: the driver summary and, per run, the lines matching FAILED, panicked, test result and error. The full cargo output is not kept.
+
+
+==== driver summary ====
+parents: C1<-83b8526978fa263bc3165559d702a9a384e2df2529feba4e9bbf402d13bfd192 C2<-a736517e62736828677394140dbc24d4389aedfc873010ebbf29060e443954b9 C3<-74965b2906c0d14fa381936fbaddfb0dd5da02bb094517de528a37b8e8152aca C4<-de70eb9ea1e13d41c934ed545b4ddc04e769e27603087d7d8e1937ebc87e3372 C5<-41c58f33d4931c072d96073dbf4480af418e3feefe1443d60394afdc22cc499e
+FB-C1 exit=101 detects=yes  C1 tests (argv_encoding) on the sources before C1  failing: a_non_utf8_argument_is_refused_wherever_it_appears,a_non_utf8_output_path_is_refused_and_no_file_is_created
+FB-C4 exit=101 detects=yes  C4 test (architecture_policy) on the sources before C4  failing: nk_arch_002_core_facade_and_cli_forbid_unsafe_code
+FB-C5 exit=101 detects=yes  C5 tests (assess, assess_cli) on the sources before C5  failing: a_fifo_or_a_device_is_refused_without_blocking_in_open,a_hostile_file_name_cannot_inject_terminal_control_sequences,reports_cannot_carry_terminal_control_sequences_or_forged_lines
+FB-C3-native exit=101 detects=yes  C3 native tests (output_cleanup) on the sources before C3 (real RLIMIT_FSIZE failure)  failing: a_ciphertext_that_cannot_be_written_means_no_shared_secret_file,a_public_key_that_cannot_be_written_leaves_neither_key_file,a_secret_key_that_cannot_be_created_removes_the_public_key,a_signature_that_cannot_be_written_is_not_left_behind
+M-keyfile-type exit=101 detects=yes  keyfile: lstat type check removed  failing: keyfile::tests::a_fifo_is_refused_before_it_is_opened,keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files
+M-keyfile-claim exit=101 detects=yes  keyfile: removal outcome no longer checked (always claims removal)  failing: keyfile::tests::a_failed_write_or_flush_removes_the_partial_file,keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such
+M-argv exit=101 detects=yes  argv: lossy conversion restored  failing: a_non_utf8_argument_is_refused_wherever_it_appears,a_non_utf8_output_path_is_refused_and_no_file_is_created,tests::a_non_unicode_argument_is_refused_and_never_rewritten,tests::the_first_invalid_argument_is_the_one_reported
+M-fileio-input exit=101 detects=yes  fileio: pre-open regular-file check removed  failing: commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open,commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo
+M-fileio-order exit=101 detects=yes  fileio: secret created first, no cleanup  failing: commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such,commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output,commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written,commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind
+M-fileio-claim exit=101 detects=yes  fileio: partial output not removed, message still claims removal  failing: commands::fileio::tests::a_failed_write_removes_the_partial_output,commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such,commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success
+M-fileio-flush exit=101 detects=yes  fileio: flush/fsync result ignored  failing: commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success
+M-forbid-facade exit=101 detects=yes  facade root loses forbid(unsafe_code)  failing: nk_arch_002_core_facade_and_cli_forbid_unsafe_code
+M-assess-input exit=101 detects=yes  assess: lstat type check removed  failing: a_fifo_or_a_device_is_refused_without_blocking_in_open
+M-assess-escape exit=101 detects=yes  assess: nothing is treated as unsafe  failing: a_hostile_file_name_cannot_inject_terminal_control_sequences,report::tests::json_escapes_del_c1_and_bidirectional_controls,report::tests::json_escaping,report::tests::text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone,reports_cannot_carry_terminal_control_sequences_or_forged_lines
+fail-before driver finished
+
+==== FB-C1: failing-test lines ====
+test a_non_utf8_argument_is_refused_wherever_it_appears ... FAILED
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... FAILED
+thread 'a_non_utf8_argument_is_refused_wherever_it_appears' (31735) panicked at crates/nokitty-cli/tests/argv_encoding.rs:99:5:
+thread 'a_non_utf8_output_path_is_refused_and_no_file_is_created' (31736) panicked at crates/nokitty-cli/tests/argv_encoding.rs:68:5:
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+error: test failed, to rerun pass `-p nokitty-cli --test argv_encoding`
+error: 1 target failed:
+
+==== FB-C3-native: failing-test lines ====
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... FAILED
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... FAILED
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... FAILED
+test a_signature_that_cannot_be_written_is_not_left_behind ... FAILED
+thread 'a_secret_key_that_cannot_be_created_removes_the_public_key' (1212) panicked at crates/nokitty-cli/tests/output_cleanup.rs:260:5:
+thread 'a_ciphertext_that_cannot_be_written_means_no_shared_secret_file' (1210) panicked at crates/nokitty-cli/tests/output_cleanup.rs:104:5:
+thread 'a_public_key_that_cannot_be_written_leaves_neither_key_file' (1211) panicked at crates/nokitty-cli/tests/output_cleanup.rs:104:5:
+thread 'a_signature_that_cannot_be_written_is_not_left_behind' (1213) panicked at crates/nokitty-cli/tests/output_cleanup.rs:104:5:
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+error: test failed, to rerun pass `-p nokitty-cli --test output_cleanup`
+error: 1 target failed:
+
+==== FB-C4: failing-test lines ====
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... FAILED
+thread 'nk_arch_002_core_facade_and_cli_forbid_unsafe_code' (32316) panicked at crates/nokitty-cli/tests/architecture_policy.rs:92:5:
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `-p nokitty-cli --test architecture_policy`
+error: 1 target failed:
+
+==== FB-C5: failing-test lines ====
+test reports_cannot_carry_terminal_control_sequences_or_forged_lines ... FAILED
+test a_fifo_or_a_device_is_refused_without_blocking_in_open ... FAILED
+thread 'reports_cannot_carry_terminal_control_sequences_or_forged_lines' (617) panicked at crates/nokitty-assess/tests/assess.rs:563:5:
+thread 'a_fifo_or_a_device_is_refused_without_blocking_in_open' (603) panicked at crates/nokitty-assess/tests/assess.rs:361:32:
+test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.00s
+error: test failed, to rerun pass `-p nokitty-assess --test assess`
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... FAILED
+thread 'a_hostile_file_name_cannot_inject_terminal_control_sequences' (630) panicked at crates/nokitty-cli/tests/assess_cli.rs:95:9:
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+error: test failed, to rerun pass `-p nokitty-cli --test assess_cli`
+error: 2 targets failed:
+
+==== M-argv: failing-test lines ====
+test tests::a_non_unicode_argument_is_refused_and_never_rewritten ... FAILED
+test tests::the_first_invalid_argument_is_the_one_reported ... FAILED
+thread 'tests::a_non_unicode_argument_is_refused_and_never_rewritten' (2631) panicked at crates/nokitty-cli/src/lib.rs:375:71:
+thread 'tests::the_first_invalid_argument_is_the_one_reported' (2638) panicked at crates/nokitty-cli/src/lib.rs:397:74:
+test result: FAILED. 25 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+error: test failed, to rerun pass `-p nokitty-cli --lib`
+test a_non_utf8_argument_is_refused_wherever_it_appears ... FAILED
+test a_non_utf8_output_path_is_refused_and_no_file_is_created ... FAILED
+thread 'a_non_utf8_argument_is_refused_wherever_it_appears' (2644) panicked at crates/nokitty-cli/tests/argv_encoding.rs:99:5:
+thread 'a_non_utf8_output_path_is_refused_and_no_file_is_created' (2645) panicked at crates/nokitty-cli/tests/argv_encoding.rs:68:5:
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `-p nokitty-cli --test argv_encoding`
+error: 2 targets failed:
+
+==== M-assess-escape: failing-test lines ====
+test report::tests::json_escapes_del_c1_and_bidirectional_controls ... FAILED
+test report::tests::json_escaping ... FAILED
+test report::tests::text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone ... FAILED
+thread 'report::tests::json_escapes_del_c1_and_bidirectional_controls' (6754) panicked at crates/nokitty-assess/src/report.rs:266:9:
+thread 'report::tests::json_escaping' (6755) panicked at crates/nokitty-assess/src/report.rs:258:9:
+thread 'report::tests::text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone' (6756) panicked at crates/nokitty-assess/src/report.rs:276:9:
+test result: FAILED. 10 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+error: test failed, to rerun pass `-p nokitty-assess --lib`
+test reports_cannot_carry_terminal_control_sequences_or_forged_lines ... FAILED
+thread 'reports_cannot_carry_terminal_control_sequences_or_forged_lines' (6775) panicked at crates/nokitty-assess/tests/assess.rs:563:5:
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `-p nokitty-assess --test assess`
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... FAILED
+thread 'a_hostile_file_name_cannot_inject_terminal_control_sequences' (6815) panicked at crates/nokitty-cli/tests/assess_cli.rs:95:9:
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `-p nokitty-cli --test assess_cli`
+error: 3 targets failed:
+
+==== M-assess-input: failing-test lines ====
+test a_fifo_or_a_device_is_refused_without_blocking_in_open ... FAILED
+thread 'a_fifo_or_a_device_is_refused_without_blocking_in_open' (5779) panicked at crates/nokitty-assess/tests/assess.rs:361:32:
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.07s
+error: test failed, to rerun pass `-p nokitty-assess --test assess`
+error: 1 target failed:
+
+==== M-fileio-claim: failing-test lines ====
+test commands::fileio::tests::a_failed_write_removes_the_partial_output ... FAILED
+test commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... FAILED
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... FAILED
+thread 'commands::fileio::tests::a_failed_write_removes_the_partial_output' (4284) panicked at crates/nokitty-cli/src/commands/fileio.rs:396:9:
+thread 'commands::fileio::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such' (4288) panicked at crates/nokitty-cli/src/commands/fileio.rs:441:9:
+thread 'commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success' (4295) panicked at crates/nokitty-cli/src/commands/fileio.rs:413:9:
+test result: FAILED. 12 passed; 3 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.06s
+error: test failed, to rerun pass `-p nokitty-cli --lib`
+error: 1 target failed:
+
+==== M-fileio-flush: failing-test lines ====
+test commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success ... FAILED
+thread 'commands::fileio::tests::an_error_that_only_surfaces_at_flush_is_not_reported_as_success' (4819) panicked at crates/nokitty-cli/src/commands/fileio.rs:407:76:
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.09s
+error: test failed, to rerun pass `-p nokitty-cli --lib`
+error: 1 target failed:
+
+==== M-fileio-input: failing-test lines ====
+test commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open ... FAILED
+test commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo ... FAILED
+thread 'commands::fileio::tests::a_fifo_is_refused_without_blocking_in_open' (3179) panicked at crates/nokitty-cli/src/commands/fileio.rs:329:14:
+thread 'commands::fileio::tests::a_symbolic_link_is_followed_to_a_regular_file_but_not_to_a_fifo' (3186) panicked at crates/nokitty-cli/src/commands/fileio.rs:351:14:
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 12 filtered out; finished in 10.07s
+error: test failed, to rerun pass `-p nokitty-cli --lib`
+error: 1 target failed:
+
+==== M-fileio-order: failing-test lines ====
+test commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such ... FAILED
+test commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output ... FAILED
+test commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written ... FAILED
+test commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind ... FAILED
+thread 'commands::fileio::tests::a_public_output_that_cannot_be_removed_is_reported_as_such' (3764) panicked at crates/nokitty-cli/src/commands/fileio.rs:519:9:
+thread 'commands::fileio::tests::a_secret_that_cannot_be_created_removes_the_public_output' (3766) panicked at crates/nokitty-cli/src/commands/fileio.rs:490:9:
+thread 'commands::fileio::tests::an_existing_public_output_means_no_secret_is_ever_written' (3771) panicked at crates/nokitty-cli/src/commands/fileio.rs:478:9:
+thread 'commands::fileio::tests::naming_one_path_for_both_outputs_leaves_nothing_behind' (3774) panicked at crates/nokitty-cli/src/commands/fileio.rs:537:9:
+test result: FAILED. 11 passed; 4 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.08s
+error: test failed, to rerun pass `-p nokitty-cli --lib`
+error: 1 target failed:
+
+==== M-forbid-facade: failing-test lines ====
+test nk_arch_002_core_facade_and_cli_forbid_unsafe_code ... FAILED
+thread 'nk_arch_002_core_facade_and_cli_forbid_unsafe_code' (5394) panicked at crates/nokitty-cli/tests/architecture_policy.rs:92:5:
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `-p nokitty-cli --test architecture_policy`
+error: 1 target failed:
+
+==== M-keyfile-claim: failing-test lines ====
+test keyfile::tests::a_failed_write_or_flush_removes_the_partial_file ... FAILED
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... FAILED
+thread 'keyfile::tests::a_failed_write_or_flush_removes_the_partial_file' (1842) panicked at crates/nokitty-core/src/keyfile.rs:357:9:
+thread 'keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such' (1844) panicked at crates/nokitty-core/src/keyfile.rs:390:9:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.06s
+error: test failed, to rerun pass `-p nokitty-core --lib`
+error: 1 target failed:
+
+==== M-keyfile-type: failing-test lines ====
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... FAILED
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... FAILED
+thread 'keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files' (1466) panicked at crates/nokitty-core/src/keyfile.rs:296:13:
+thread 'keyfile::tests::a_fifo_is_refused_before_it_is_opened' (1462) panicked at crates/nokitty-core/src/keyfile.rs:271:14:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 58 filtered out; finished in 10.00s
+error: test failed, to rerun pass `-p nokitty-core --lib`
+error: 1 target failed:

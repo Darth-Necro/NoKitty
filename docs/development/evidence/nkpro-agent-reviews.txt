@@ -1,0 +1,88 @@
+Agent reviews (not independent human reviews, not audits)
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed.
+R1: this branch's original series, range 4307cba..5aefdb0. R2: lane A's FFI diff against main, at an earlier lane A head.
+Both reports are verbatim. R2 is the second of two drafts; the first draft has the same findings.
+
+
+==== R1 report ====
+Range 4307cba..5aefdb0 (HEAD 5aefdb0), working tree unchanged by me. Result: no critical, high or medium defect. The four commits behave correctly in every scenario I executed. The findings are test-validity, policy and documentation defects.
+
+FINDINGS
+
+F1 (low) fileio.rs:73-80, test :309-327. The `write_new` cleanup is unguarded. The test calls `write_or_remove` directly; nothing proves `write_new` calls it. Mutant: restore the old `write_new` body (`f.write_all(bytes).map_err(..)`); `cargo test -p nokitty-cli --lib fileio::` gives rc=0, 11 passed (mutant survives). Production wiring is right: `( trap '' XFSZ; ulimit -f 1; nokitty kem encapsulate ... )` prints `error: cannot write "ct": file too large; the partial file was removed` and leaves no `ct`. So "each defect is detected by a mutant" (commit text) is false for this half of F-004. Fix: integration test using that RLIMIT_FSIZE technique, or split create from write so the path is testable.
+
+F2 (low) architecture_policy.rs:27-29. `declares_forbid` is a trimmed-line equality, so it passes without the property. Wrapping the attribute in `/* */`, or moving it into `mod unrelated { #![forbid(unsafe_code)] }` in main.rs, still gives `test result: ok. 2 passed`. With the latter plus `#[allow(unsafe_code)] fn probe() { unsafe { .. } }` added, `cargo build -p nokitty-cli` succeeds and the test stays green. Header lines 4-8 say check + build "establishes the requirement"; ACCEPTANCE.md has no record (CLAUDE.md). Fix: scan only the leading inner-attribute block, reject comments and nested modules, soften the claim.
+
+F3 (low) architecture_policy.rs:12. New `#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]` has no stated reason (CONTRIBUTING.md:42) and is unnecessary: with the line deleted, `cargo clippy -p nokitty-cli --all-targets --locked -- -D warnings` exits 0 (clippy.toml already allows these in tests). Delete it. (The `allow` at main.rs:16 is needed and has a reason: without it clippy fails with `unnecessary_debug_formatting`.)
+
+F4 (low) keyfile.rs:132-136 (unchanged, now relied on). `let _ = remove_file(path); Err(.. "the partial file was removed")` reports removal unconditionally. fileio.rs:13-21 claims "a failed command leaves no secret on disk" and "the message says when a file could not be removed"; neither holds for the secret. If removal fails the user is told it was removed, the public output is then deleted too, and a truncated 0600 key remains that blocks retry (O_EXCL). Fix: report the real outcome as `fileio::write_or_remove` does; say "best effort" in both headers.
+
+F5 (low) keyfile.rs:282-296. `remove_file(&socket)` runs after the asserts, so a failing run leaves the socket; a repeated pid+counter name then makes `UnixListener::bind` fail. Evidence after failing mutant runs: `ls /tmp | grep nk-keyfile` shows `nk-keyfile-14417-1-socket`, `-16479-2-socket`, `-778-3-socket`, `-2507-3-socket`; python `bind()` on an existing socket path gives `[Errno 98] Address already in use`. Fix: Drop guard in a private directory (like `Scratch` in fileio.rs), unlink before bind.
+
+F6 (low) main.rs:1 and lib.rs:10-11. "All behavior is implemented in `nokitty_cli::run`" and "All argument handling lives in `run` ... The binary performs the final write" are now false: `collect_args` validates arguments and builds a usage `Outcome` in the binary, duplicating `usage_error`'s "Try '.. --help'" text. Update the docs or move decoding into the library.
+
+F7 (nit) Overclaims. fileio.rs:4 "each covered by a test in this file": no test there for device/socket input, the `take(limit+1)` growth bound, or never-followed outputs. fileio.rs:20-21 "never leaves a secret" holds only for returned errors (a kill during the secret write leaves a partial 0600 file). Commit aec548a says no replacement character reaches the terminal, but `nokitty registry $'a\xef\xbf\xbd\xe9'` prints `"a<U+FFFD>\xE9"`.
+
+F8 (nit) Hygiene. CHANGELOG.md not updated for three user-visible changes (CONTRIBUTING.md "Document every user-visible behavior change"). argv_encoding.rs:1 cites "finding F-002", defined nowhere in the repo. Commit ec6d5a1 says twelve tests; `grep -c '#\[test\]'` gives 11.
+
+F9 (nit) fileio.rs:73-96. The public output is neither fsynced nor checked at close (the secret path uses `sync_all`), so deferred write errors (NFS, quota) leave a truncated public file with exit 0. "Removed if not completely written" covers synchronous errors only.
+
+F10 (nit, non-Unix) fileio.rs:108-127. On non-Unix `write_secret` always fails (keyfile stub). The new order now creates then deletes the public file before failing (previously nothing was created), and an orphan remains if deletion fails. It compiles. Check the platform first.
+
+EXAMINED, NO DEFECT
+- Input checks (fileio.rs:30-69, keyfile.rs:42-48): FIFO, symlink to FIFO, directory, /dev/zero, /dev/null, `--key` FIFO and `--key` symlink all exit 7 at once under `timeout 10`; symlink semantics match the docs; the documented lstat/open race is accurately described. `hash FILE` is unchanged by design (FIFO with a writer: rc 0).
+- Output order and cleanup (real binary, native OpenSSL 3.5.10): same path for both outputs, `k` vs `./k`, symlinked directory, hard links (same inode), existing secret, existing public, both existing, missing directories, dangling symlinks, `kem encapsulate` variants. Always exit 7, no secret without its public file, no leftovers, pre-existing files untouched. Messages use `{:?}` and static secret text.
+- Regressions: exit codes 7/8 unchanged (errors.rs); `cargo test -p nokitty-cli --include-ignored` (exit_codes, interop) passes; scripts/verify-install.sh passes; no script, spec or doc depends on the old order or messages.
+- Policy: fmt, workspace clippy `-D warnings`, `RUSTFLAGS=-D warnings cargo test --workspace`, rustdoc `-D warnings` (also with private items), `git diff --check`, check-docs.sh all exit 0. Cargo.toml/lock unchanged; core closure test passes (zeroize only). `forbid` is at all four roots; a facade mutant with `#[allow(unsafe_code)]` fails with E0453; no `unsafe` token in the three crates. Each intermediate commit builds, is fmt/clippy clean and passes (133/135/146 tests).
+- Test validity: mutants killed: keyfile early check removed, fileio input check removed, secret-first order, public cleanup removed, lossy args (unit and integration), attribute removed. The new architecture test fails on baseline naming the 3 roots. 60 parallel repeats of the new unit tests: 0 failures, no leftovers.
+- Portability by reading: unix-only code sits under `cfg(unix)`; `argv_encoding.rs` is `#![cfg(unix)]`; socket path lengths fit macOS limits; `mkfifo -m` and the O_RDWR FIFO release work on BSD/macOS.
+
+COULD NOT VERIFY
+- Non-Unix compile and macOS/BSD runs (only x86_64-unknown-linux-gnu installed); runs as non-root; `research-oqs` under `forbid` (needs liboqs; `grep unsafe crates/nokitty` finds none); whether a coordination record exists for editing a core-crate file (PR text not visible).
+- Housekeeping: scratch under review1/ plus `target-review1-*` build dirs. I did not delete two stale sockets from my failing mutant runs, `/tmp/nk-keyfile-778-3-socket` and `/tmp/nk-keyfile-2507-3-socket` (outside the allowed area). No memory-derived facts are in this report.
+
+==== R2 report ====
+SCOPE AND RESULT
+Reviewed origin/claude/affectionate-volta-5lnhi1 against origin/main (merge-base diff) from a git-archive copy, OpenSSL 3.5.10. No critical, high or medium defect. All 61 `unsafe {}` blocks, 5 `unsafe impl` and the 8 hand-declared externs hold up; the non-FFI diff changes no policy, error-class or identifier behaviour. Findings are low or nit. On the branch copy, exit 0 each: `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets --locked -- -D warnings`; `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked`; `bash scripts/check-docs.sh`; `cargo test --workspace --locked -- --include-ignored` with OPENSSL_DIR=3.5.10 (every suite ok, 0 failed).
+
+FINDINGS
+
+F1 (low) SAFETY/doc text that is not true as written; soundness itself holds. ffi/mod.rs:
+- L112-114 says the context "is only passed to fetch and `*_new_from_*` functions". It also goes to `RAND_bytes_ex` (L244), `EVP_DigestSignInit_ex` (L550), `EVP_DigestVerifyInit_ex` (L611).
+- L243 "Strength 0 selects the default": RAND_bytes(3) (3.5.10) says output has strength "at least strength bits"; 0 is no minimum.
+- L833 "EVP_MD ... owned solely by this value": EVP_MD_fetch returns a shared ref-counted object.
+- L129-137 (T-4) names only bio_prov.c. `ossl_default_provider_init` (defltprov.c:735-736) also calls `ossl_prov_seeding_from_dispatch`, whose provider_seeding.c:44-80 does the same unsynchronized `set_func` check-then-set on 8 more globals. PROVIDER_LOAD covers it, but T-4 understates scope. The S-2 suppression text says `init_thread_deregister` is reached only on provider free; `ossl_cleanup_thread` (initthread.c:232, init.c:471) also calls it at process exit.
+- L261-270 says the `Pkey` getter path is exercised by concurrency.rs under TSan. `grep -n "export\|seed\|import" crates/nokitty/tests/concurrency.rs` prints nothing. Source says the claim is true (p_lib.c:2456-2468 `EVP_PKEY_get_params` is a const dispatch; ML-DSA getters return stored encodings, ml_dsa_key.c:515-538; `ml_kem_get_params`, ml_kem_kmgmt.c:565-640, encodes into the caller buffer) but nothing tests it.
+Fix: correct the comments; add concurrent export_public/export_seed to the stress test.
+
+F2 (low) `Digest::finish_fixed`, ffi/mod.rs:880-890, is a safe fn with an unchecked size. `EVP_DigestFinal_ex` writes the full digest into `vec![0u8; out_len]`; the SAFETY text says the caller checked it equals the digest size, but nothing compares with `EVP_MD_get_size`. lib.rs:676-680 hard-codes 32/48/64/32/64 (correct today); one wrong entry is a heap overflow in safe code. Fix: allocate `EVP_MAX_MD_SIZE` (64; exported by openssl-sys 0.9.118) or query `EVP_MD_get_size`, then compare `n` and truncate.
+
+F3 (low, pre-existing) The long-term AES-256 key comes from the public DRBG: lib.rs:596-597 via ffi/mod.rs:244. The 96-bit GCM nonce (lib.rs:641), sent in clear, comes from the same instance. RAND(7) (3.5.10) advises RAND_priv_bytes for secret values so that none of the secret-bearing instance's output is visible; OpenSSL's own ML-KEM and ML-DSA key generation use `RAND_priv_bytes_ex` (ml_kem.c:2216, ml_dsa_key.c:478), though its ML-KEM encapsulation draws m from the public DRBG (ml_kem.c:2324), so this is hardening, not a break. Fix: hand-declare `RAND_priv_bytes_ex(ctx, buf, 32, 256)` (absent from openssl-sys) for `generate_key`; keep the public DRBG for nonces.
+
+F4 (low) Randomness and fork assumptions missing from SL-6 (SECURITY_LIMITATIONS.md:35 names only fork):
+- If the host installs a RAND_METHOD, `RAND_bytes_ex` and `RAND_priv_bytes_ex` ignore the context DRBG (RAND_bytes(3); rand_lib.c:447-451, 486-490), including inside OpenSSL's own keygen; the private context does not isolate randomness from process-global state. Fix: refuse at init when `RAND_get_rand_method() != RAND_OpenSSL()`, or document.
+- DRBG fork detection is by PID (RAND(7) lines 38-53): a child that keeps PID 1 in a new PID namespace, or a restored VM/process snapshot, continues the same DRBG state, so repeated keys and GCM nonces are possible.
+- `SHARED`/`PROVIDER_LOAD` (ffi/mod.rs:127,137) are held across `OSSL_LIB_CTX_new`/`OSSL_PROVIDER_load` with no atfork handler; a fork from another thread in that window leaves a locked mutex in the child. Narrow; document.
+
+F5 (low) The T-3 regression test cannot fail in a plain test run. crates/nokitty/tests/concurrency.rs:206-248 run against origin/main sources (no `SHARED`): `test worker_threads_may_exit_after_the_context_is_dropped ... ok`. Only LSan or valgrind sees the leak. The comment at L241 "frees the OSSL_LIB_CTX while the workers are still alive" is now false: `SHARED` holds an `Arc`, so `drop(c)` frees nothing. Reverting `shared()` is caught only by scripts/ci-asan.sh; nothing outside TSan covers concurrent `LibCtx::new` (T-4). Fix: add a deterministic test (`LibCtx::shared()` twice gives `Arc::ptr_eq`; the context outlives every provider) and correct the comment.
+
+F6 (nit, pre-existing) ffi/mod.rs:506-508 reports an `EVP_PKEY_decapsulate` failure as `InvalidInputLength`. Length and key kind are already checked (lib.rs:446-454) and ML-KEM rejects implicitly, so the only remaining failure is internal (`EVP_MD_CTX_new`, ml_kem.c:2354-2360). Use `InternalProviderFailure`.
+
+F7 (nit) Docs: ops.rs:342 and :552 stray lines ("Export a verification key as PEM", "Export an encapsulation key as PEM") are merged into the docs of `verifying_key`/`encapsulation_key` (on main at :342/:550); new ops.rs:575 "Export a encapsulation key"; recovery.rs:145 cites RECOVERY_ENGINE.md section 4, phases are section 2 (pre-existing); lib.rs:176-177 one over-long doc line; docs/security/FFI_REVIEW.md (unchanged) still says `LibCtx` is "Freed exactly once" and has no T-3/T-4 entry.
+
+Nits: `fail()` (ffi/mod.rs:68-77) uses `ERR_clear_error`, discarding the host thread's own queued errors (use `ERR_set_mark`/`ERR_pop_to_mark`). 32-byte secrets move by value (lib.rs:596-604, `to_array` 322-327), so `zeroize()` clears only the named local.
+
+NO DEFECT FOUND
+- Every unsafe block: pointer validity and lifetimes of CString/OSSL_PARAM arrays, null handling, adopt-before-check in keygen/fromdata, drop order (`Pkey`, `Digest`, ctx guards), single free, no leak on failure paths. Valgrind memcheck on the nokitty-openssl unit tests (4) and tests/provider.rs (13): 0 errors, 0 definitely/indirectly lost.
+- Sizes: NULL-buffer size query (EVP_PKEY_gettable_params(3) lines 71-74; p_lib.c:2268-2285), in/out sizes for encapsulate, decapsulate and sign, `c_int::try_from` in GCM, zero-initialised buffers. Return conventions (`<= 0`, `!= 1`, verify 1/0/negative, RAND `== 1`) are right. Every failure path clears the error queue; errors carry only static strings. Failure paths zeroize plaintext, shared secret and seed; no secret in Debug.
+- Locks: SHARED then PROVIDER_LOAD, `Drop` takes only PROVIDER_LOAD, poisoning handled.
+- T-3 independently reproduced. `valgrind --leak-check=full <concurrency test binary> --include-ignored --test-threads=1 worker_threads_may_exit_after_the_context_is_dropped`: main-based build, definitely lost 320 B in 8 blocks, indirectly lost 23,245 B in 93 blocks, 47 errors (23,565 B in 101 blocks, equal to ACCEPTANCE B3's ASan figure); branch, 0 and 0, 0 errors (both show one 48-byte possibly-lost Rust test-harness block). T-4 and T-5 sources confirmed (bio_prov.c; initthread.c lines 435-436 and 466; SHA-256 of cited files match).
+- oid.rs: `checked_add` plus MAX_ARC_VALUE = 2^63-1 matches decode's 9-octet limit; boundary test and 14 property tests pass.
+- errors, ids, migration, recovery: the diff is `#[allow(missing_docs)]` removal plus doc comments. By script, all 35 documented identifiers equal `canonical_id()`; categories, exit codes and phase docs match code and specs. In ops.rs and lib.rs only `LibCtx::shared()` changes behaviour.
+- Tests and vectors: error_contract.rs assertions are meaningful; sha256 of the 5 pinned upstream files and both derived files match the provenance manifests; derived HKDF and GCM records equal upstream field by field.
+
+NOT VERIFIED
+- ASan/TSan claims (ACCEPTANCE A4, B3, B4, B30): no nightly toolchain or TSan-instrumented libcrypto here. `Pkey`/`Digest` thread-safety is source-read only; S-2 match counts (1 vs 8) and the claim that only unit tests reach `init_thread_deregister` are unchecked.
+- OpenSSL 4.0/4.1 and non-Linux behaviour.
+
+Memory: no stored notes used. Environment notes (this session): raw.githubusercontent.com works for pinned upstream files while docs.openssl.org and github.com return 403; `cargo test --offline` fails on proptest.

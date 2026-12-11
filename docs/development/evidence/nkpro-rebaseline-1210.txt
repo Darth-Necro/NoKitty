@@ -1,0 +1,675 @@
+Re-baseline of 2026-12-10: pull requests, trial merges, re-checks of earlier findings, lane E trial
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed and a model's name, where a commit trailer shows one, is written as <model name>.
+Measured 2026-12-10T20:38Z to 21:30Z. Heads move; every record names its revision and time.
+
+
+==== pull requests at 2026-12-10T20:51Z ====
+date (UTC): 2026-12-10T20:51:41Z
+PR #16 state=closed merged=true draft=false head=claude/affectionate-volta-5lnhi1@ffae96a61f3f base=main mergeable_state=unknown files=168 commits=36 merged_at=2026-12-10T20:41:17Z merge_commit=1cc83b5f17f4 merged_by=Darth-Necro
+PR #17 state=open merged=false draft=true head=claude/ecstatic-hamilton-m7veap@43d06fef37e0 base=main mergeable_state=dirty files=68 commits=16 merged_at=- merge_commit=- merged_by=-
+PR #18 state=closed merged=true draft=false head=claude/wizardly-cannon-ms4uwy@a0a133154aec base=main mergeable_state=unknown files=47 commits=2 merged_at=2026-12-09T06:58:41Z merge_commit=83b8526978fa merged_by=Darth-Necro
+PR #19 state=closed merged=true draft=false head=claude/gracious-johnson-ob2jel@c180257ae1a2 base=claude/affectionate-volta-5lnhi1 mergeable_state=dirty files=30 commits=9 merged_at=2026-12-10T20:14:36Z merge_commit=ffae96a61f3f merged_by=Darth-Necro
+PR #20 state=open merged=false draft=true head=claude/lucid-cray-kcdz6x@1fd6c5290a5b base=main mergeable_state=unstable files=31 commits=11 merged_at=- merge_commit=3835f3b1f44f merged_by=-
+PR #21 state=open merged=false draft=true head=claude/laughing-bell-f547fs@f5e6941109ce base=main mergeable_state=clean files=74 commits=22 merged_at=- merge_commit=84d137384129 merged_by=-
+
+==== pull requests again at 2026-12-10T21:13Z (lane C pushed in between; PR #22 listed; code-scanning alert list unreadable) ====
+date (UTC): 2026-12-10T21:12:57Z
+$ gh api repos/Darth-Necro/NoKitty/pulls/<n>   (read-only)
+PR #1 state=open merged=false draft=false head=dependabot/github_actions/actions/upload-artifact-7.0.2@2773bb33c9a2 base=claude/dreamy-cerf-22mhbs mergeable_state=clean files=1 commits=1 created=2026-12-04T13:20:38Z updated=2026-12-05T14:49:56Z merged_at=- merged_by=- author=dependabot[bot]
+PR #16 state=closed merged=true draft=false head=claude/affectionate-volta-5lnhi1@ffae96a61f3f base=main mergeable_state=unknown files=168 commits=36 created=2026-12-09T05:37:30Z updated=2026-12-10T20:41:22Z merged_at=2026-12-10T20:41:17Z merged_by=Darth-Necro author=Darth-Necro
+PR #17 state=open merged=false draft=true head=claude/ecstatic-hamilton-m7veap@0b7fcafb829b base=main mergeable_state=unstable files=68 commits=17 created=2026-12-09T06:32:27Z updated=2026-12-10T20:53:03Z merged_at=- merged_by=- author=Darth-Necro
+PR #18 state=closed merged=true draft=false head=claude/wizardly-cannon-ms4uwy@a0a133154aec base=main mergeable_state=unknown files=47 commits=2 created=2026-12-09T06:58:27Z updated=2026-12-09T06:59:43Z merged_at=2026-12-09T06:58:41Z merged_by=Darth-Necro author=Darth-Necro
+PR #19 state=closed merged=true draft=false head=claude/gracious-johnson-ob2jel@c180257ae1a2 base=claude/affectionate-volta-5lnhi1 mergeable_state=dirty files=30 commits=9 created=2026-12-09T07:22:39Z updated=2026-12-10T20:41:52Z merged_at=2026-12-10T20:14:36Z merged_by=Darth-Necro author=Darth-Necro
+PR #20 state=open merged=false draft=true head=claude/lucid-cray-kcdz6x@1fd6c5290a5b base=main mergeable_state=unstable files=31 commits=11 created=2026-12-09T08:05:54Z updated=2026-12-10T20:48:34Z merged_at=- merged_by=- author=Darth-Necro
+PR #21 state=open merged=false draft=true head=claude/laughing-bell-f547fs@f5e6941109ce base=main mergeable_state=clean files=74 commits=22 created=2026-12-09T10:13:10Z updated=2026-12-09T10:24:09Z merged_at=- merged_by=- author=Darth-Necro
+PR #22 state=open merged=false draft=false head=claude/happy-wright-x0lj5a@71a3c29b46c7 base=main mergeable_state=clean files=9 commits=4 created=2026-12-10T20:59:11Z updated=2026-12-10T21:03:00Z merged_at=- merged_by=- author=Darth-Necro
+
+$ gh api repos/Darth-Necro/NoKitty/pulls/22  (title and files; the body is the description of another lane and was read, not reviewed)
+title: Align documentation with main, document nokitty assess, add a verified Linux quickstart
+  modified	+94/-1	ACCEPTANCE.md
+  modified	+12/-0	CHANGELOG.md
+  modified	+51/-10	PROJECT_STATUS.md
+  modified	+11/-5	README.md
+  modified	+6/-5	ROADMAP.md
+  modified	+12/-8	SECURITY.md
+  modified	+150/-0	docs/development/ASSESSMENT.md
+  modified	+71/-1	docs/development/GETTING_STARTED.md
+  modified	+1/-1	docs/security/SECURITY_LIMITATIONS.md
+
+$ gh api repos/Darth-Necro/NoKitty/code-scanning/alerts?per_page=5&state=open
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/code-scanning/code-scanning#list-code-scanning-alerts-for-a-repository","status":"403"}gh: Resourc
+
+==== trial merges at 2026-12-10T21:12Z (the heads of that time, pinned full ids inside) ====
+date (UTC): 2026-12-10T21:12:28Z
+git: git version 2.43.0
+
+heads (full object ids):
+  P     origin/claude/lucid-cray-kcdz6x              1fd6c5290a5b9dad40fab2f22c9af369aea3e07810967d8497aa9b2672631d6d
+  main  origin/main                                  1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247
+  C     origin/claude/ecstatic-hamilton-m7veap       0b7fcafb829b9519b58bc8a1b7539274d4cd33b53e21929178bff784a277999c
+  E     origin/claude/laughing-bell-f547fs           f5e6941109ceaf7dbcc43eb03abfbac6c1e0c8877e662dcbac0f1ff51ff8e015
+  F     origin/claude/happy-wright-x0lj5a            71a3c29b46c79540e274948ebdc1c7edc2ff0a0f85cd8c66531426554bc9dec3
+
+relation of each head to main (commits only on main, commits only on the head):  $ git rev-list --left-right --count origin/main...<head>
+  P   0 11
+  C   0 17
+  E   37 22
+  F   0 4
+
+pairs:  $ git merge-tree --write-tree --name-only <first> <second>   (exit 0 = clean, 1 = conflicts)
+  P + main  exit=0
+  P + C     exit=0
+  P + E     exit=0
+  P + F     exit=0
+  main + C  exit=0
+  main + E  exit=0
+  main + F  exit=0
+  C + E     exit=1  conflicting: docs/decisions/README.md
+  C + F     exit=0
+  E + F     exit=0
+
+files of verification/nokitty-kani* on C and on main:
+ origin/main
+    verification/nokitty-kani/Cargo.lock
+    verification/nokitty-kani/Cargo.toml
+    verification/nokitty-kani/README.md
+    verification/nokitty-kani/src/lib.rs
+ origin/claude/ecstatic-hamilton-m7veap
+    verification/nokitty-kani-math/Cargo.lock
+    verification/nokitty-kani-math/Cargo.toml
+    verification/nokitty-kani-math/src/harnesses.rs
+    verification/nokitty-kani-math/src/lib.rs
+    verification/nokitty-kani/.gitignore
+    verification/nokitty-kani/Cargo.lock
+    verification/nokitty-kani/Cargo.toml
+    verification/nokitty-kani/README.md
+    verification/nokitty-kani/src/lib.rs
+
+conflict messages of P + F:  $ git merge-tree --write-tree --name-only --messages P F
+
+Auto-merging ACCEPTANCE.md
+Auto-merging CHANGELOG.md
+Auto-merging docs/development/ASSESSMENT.md
+
+==== PR #22 (lane F) after its head moved at about 21:13:40Z: state, commits, files, trial merges with the new head, the one hunk read ====
+date (UTC): 2026-12-10T21:29:07Z   PR #22 (lane F) after its head moved at about 21:13:40Z
+
+$ gh api repos/Darth-Necro/NoKitty/pulls/22   (read-only)
+state=open draft=false head=154af98315a06179b25ba66bb44d3bcb7a5e757567a2cd042718eaa3441e25a8 commits=8 files=13 +832/-32 mergeable_state=unstable created=2026-12-10T20:59:11Z updated=2026-12-10T21:13:46Z
+
+$ gh api repos/Darth-Necro/NoKitty/pulls/22/commits
+3e0ced1b21fa 2026-12-10T20:52:22Z Bring README, SECURITY, ROADMAP and PROJECT_STATUS in line with main at 1cc83b5
+c17281cf660b 2026-12-10T20:52:22Z Document the syntax, scope and exit statuses of nokitty assess with observed output
+eaac7a148208 2026-12-10T20:52:22Z Add a Linux x86-64 quickstart and the assess exit statuses to GETTING_STARTED
+71a3c29b46c7 2026-12-10T20:58:07Z Record the 2026-12-10 verification, the clean-clone quickstart run and the changelog entry
+37d13b5d754d 2026-12-10T21:07:01Z Name the expected subcommands in usage errors; keep the kem lines together in help
+d620a0988195 2026-12-10T21:07:01Z Test openssl-held keys: encapsulate to an openssl public key, refuse expandedKey and both
+ae6e5ba9cbed 2026-12-10T21:10:14Z Lead the README with one reproducible assess result and separate status lines
+154af98315a0 2026-12-10T21:12:48Z Record interoperability inventory, installed-binary run, twin release builds and CLI review
+
+$ gh api repos/Darth-Necro/NoKitty/pulls/22/files
+modified	+195/-1	ACCEPTANCE.md
+modified	+28/-0	CHANGELOG.md
+modified	+55/-10	PROJECT_STATUS.md
+modified	+67/-5	README.md
+modified	+6/-5	ROADMAP.md
+modified	+12/-8	SECURITY.md
+modified	+27/-1	crates/nokitty-cli/src/lib.rs
+modified	+66/-0	crates/nokitty-cli/tests/cli.rs
+modified	+146/-0	crates/nokitty-cli/tests/interop.rs
+modified	+157/-0	docs/development/ASSESSMENT.md
+modified	+71/-1	docs/development/GETTING_STARTED.md
+modified	+1/-1	docs/security/SECURITY_LIMITATIONS.md
+modified	+1/-0	scripts/mandatory-tests.txt
+
+$ gh api repos/Darth-Necro/NoKitty/commits/154af98315a0/check-runs   (counts by conclusion or status)
+total=29
+in_progress: 1
+skipped: 1
+success: 27
+
+$ git merge-tree --write-tree --name-only <first> <second>   (exit 0 = clean, 1 = conflicts)
+  HEAD (0c35113324f4) + F (154af98315a0)  exit=0
+  origin/main (1cc83b5f17f4) + F (154af98315a0)  exit=0
+  origin/claude/ecstatic-hamilton-m7veap (0b7fcafb829b) + F (154af98315a0)  exit=0
+  origin/claude/laughing-bell-f547fs (f5e6941109ce) + F (154af98315a0)  exit=0
+
+$ git diff --stat origin/main...F -- crates scripts   (what lane F changes outside documents)
+ crates/nokitty-cli/src/lib.rs       |  28 ++++++-
+ crates/nokitty-cli/tests/cli.rs     |  66 ++++++++++++++++
+ crates/nokitty-cli/tests/interop.rs | 146 ++++++++++++++++++++++++++++++++++++
+ scripts/mandatory-tests.txt         |   1 +
+ 4 files changed, 240 insertions(+), 1 deletion(-)
+
+$ git diff origin/main...F -- SECURITY.md   (the one hunk of lane F that was read here; the rest of its diff was not reviewed)
+diff --git a/SECURITY.md b/SECURITY.md
+index 2049415..da1eaf5 100644
+--- a/SECURITY.md
++++ b/SECURITY.md
+@@ -24,7 +24,7 @@ Actual present limitations are recorded in
+ | Version | Supported |
+ |---|---|
+ | Unreleased `main` and development branches | Not supported for production use. Security fixes are applied on a best-effort basis. |
+-| 0.1.0 | Not a production release. Supported only as an experimental reference build. |
++| 0.1.0 | Not released. `0.1.0` is the workspace version that `nokitty --version` prints for any build of the source; no tag, release or published artifact exists. |
+
+ No version of NoKitty is currently a supported production version. This table will be updated
+ when a release is authorized under [GOVERNANCE.md](GOVERNANCE.md).
+@@ -33,15 +33,19 @@ when a release is authorized under [GOVERNANCE.md](GOVERNANCE.md).
+
+ **Do not open a public issue, pull request, or discussion for a suspected vulnerability.**
+
+-Use a private channel:
++**No private reporting route is confirmed to work yet.** Both candidates are pending an owner action
++(`PROJECT_STATUS.md`, blocker B-2):
+
+ - GitHub private vulnerability reporting for `Darth-Necro/NoKitty`, at
+-  <https://github.com/Darth-Necro/NoKitty/security/advisories/new>. **Verified disabled on 2026-12-04**
+-  (`GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` returned `enabled: false`). Enabling it is an
+-  owner action; see `PROJECT_STATUS.md`, "Owner actions".
+-- If private reporting is not enabled, contact the project owner, Grey Hat Cartel LLC, through
+-  the channel the owner designates. **No dedicated security contact address has been configured.**
+-  This is an open item that must be resolved before any public security-sensitive release.
++  <https://github.com/Darth-Necro/NoKitty/security/advisories/new>. **Disabled when last checked, on
++  2026-12-10** (`GET repos/Darth-Necro/NoKitty/private-vulnerability-reporting` returned `enabled: false`; the
++  same result as on 2026-12-04). Until the owner enables it, that link does not accept a report.
++- A security contact designated by the project owner, Grey Hat Cartel LLC. **None has been designated; this
++  repository contains no security contact address.**
++
++Until one of the two exists, the project has no working private route, and how to reach the owner in the
++meantime is an owner decision that has not been made. This gap must be closed before any release or public
++preview announcement.
+
+ Include: affected version or commit, component, reproduction steps, observed and expected
+ results, and your assessment of impact. Do not include real private keys, credentials, or
+
+==== semantic trial: the new head of PR #22 merged into the local head of this branch in a scratch worktree, then verify.sh and the native provider script ====
+semantic trial of P + F (lane F = PR #22)   date (UTC): 2026-12-10T21:28:02Z
+P (local head of the branch of this work): 0c35113324f44651eac066aa538ebfe6b2952b0f0d21335ed40f59bd6d5aee77
+F (origin/claude/happy-wright-x0lj5a):     154af98315a06179b25ba66bb44d3bcb7a5e757567a2cd042718eaa3441e25a8
+
+$ git merge --no-commit --no-ff <F>
+Auto-merging ACCEPTANCE.md
+Auto-merging CHANGELOG.md
+Auto-merging crates/nokitty-cli/src/lib.rs
+Auto-merging docs/development/ASSESSMENT.md
+Auto-merging scripts/mandatory-tests.txt
+Automatic merge went well; stopped before committing as requested
+merge exit: 0
+$ git status --short
+M  ACCEPTANCE.md
+M  CHANGELOG.md
+M  PROJECT_STATUS.md
+M  README.md
+M  ROADMAP.md
+M  SECURITY.md
+M  crates/nokitty-cli/src/lib.rs
+M  crates/nokitty-cli/tests/cli.rs
+M  crates/nokitty-cli/tests/interop.rs
+M  docs/development/ASSESSMENT.md
+M  docs/development/GETTING_STARTED.md
+M  docs/security/SECURITY_LIMITATIONS.md
+M  scripts/mandatory-tests.txt
+$ git diff --name-only --diff-filter=U   (unmerged paths; empty = none)
+
+$ unset OPENSSL_DIR; bash scripts/verify.sh
+verify.sh exit: 0
+50 test binaries: passed=357 failed=0 ignored=70
+check-vector-provenance: 11 vector files match their provenance manifests
+verify.sh: all executed steps passed
+
+$ OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh
+ci-provider-openssl.sh exit: 0
+32 test binaries: passed=328 failed=0 ignored=0
+check-mandatory-tests: 328 tests passed, 0 ignored
+ci-provider-openssl.sh: all steps passed
+
+end (UTC): 2026-12-10T21:28:40Z
+
+==== trial merges before PR #16 merged (2026-12-10T20:38Z to 20:39Z, the heads of that time) ====
+date (UTC): 2026-12-10T20:38:28Z
+git: git version 2.43.0
+
+heads:
+  P     09d6db6e1b77bde7753446789c1134a67531d754437a9bc9ceb10ec22537e0f3 09d6db6e1b77
+  main  origin/main                                      83b8526978fa
+  A     origin/claude/affectionate-volta-5lnhi1          ffae96a61f3f
+  C     origin/claude/ecstatic-hamilton-m7veap           d3691e91ae4e
+  D     origin/claude/gracious-johnson-ob2jel            c180257ae1a2
+
+relation of each head to main (commits only on main, commits only on the head):
+  P   0 10
+  A   0 36
+  C   0 14
+  D   0 35
+
+pairs: $ git merge-tree --write-tree --name-only <first> <second>   (exit 0 = clean, 1 = conflicts)
+  P + main  exit=0
+  P + A     exit=1  conflicting: CHANGELOG.md crates/nokitty/src/lib.rs
+  P + C     exit=0
+  P + D     exit=1  conflicting: CHANGELOG.md crates/nokitty/src/lib.rs
+  main + A  exit=0
+  main + C  exit=0
+  main + D  exit=0
+  A + C     exit=1  conflicting: ACCEPTANCE.md verification/nokitty-kani/Cargo.toml verification/nokitty-kani/src/lib.rs
+  A + D     exit=0
+  C + D     exit=1  conflicting: ACCEPTANCE.md verification/nokitty-kani/Cargo.toml verification/nokitty-kani/src/lib.rs
+date (UTC): 2026-12-10T20:39:49Z
+git: git version 2.43.0
+
+heads:
+  P     09d6db6e1b77bde7753446789c1134a67531d754437a9bc9ceb10ec22537e0f3 09d6db6e1b77
+  main  origin/main                                      83b8526978fa
+  A     origin/claude/affectionate-volta-5lnhi1          ffae96a61f3f
+  C     origin/claude/ecstatic-hamilton-m7veap           177386bbbd65
+  D     origin/claude/gracious-johnson-ob2jel            c180257ae1a2
+  E     origin/claude/laughing-bell-f547fs               f5e6941109ce
+
+relation of each head to main (commits only on main, commits only on the head):
+  P   0 10
+  A   0 36
+  C   0 15
+  D   0 35
+  E   0 22
+
+pairs: $ git merge-tree --write-tree --name-only <first> <second>   (exit 0 = clean, 1 = conflicts)
+  P + main  exit=0
+  P + A     exit=1  conflicting: CHANGELOG.md crates/nokitty/src/lib.rs
+  P + C     exit=0
+  P + D     exit=1  conflicting: CHANGELOG.md crates/nokitty/src/lib.rs
+  P + E     exit=0
+  main + A  exit=0
+  main + C  exit=0
+  main + D  exit=0
+  main + E  exit=0
+  A + C     exit=1  conflicting: ACCEPTANCE.md verification/nokitty-kani/Cargo.toml verification/nokitty-kani/src/lib.rs
+  A + D     exit=0
+  A + E     exit=0
+  C + D     exit=1  conflicting: ACCEPTANCE.md verification/nokitty-kani/Cargo.toml verification/nokitty-kani/src/lib.rs
+  C + E     exit=1  conflicting: docs/decisions/README.md
+
+==== trial merges after PR #16 merged (2026-12-10T20:51Z, pinned full ids inside) ====
+date (UTC): 2026-12-10T20:51:55Z
+git: git version 2.43.0
+
+heads (full object ids):
+  P     origin/claude/lucid-cray-kcdz6x                  1fd6c5290a5b9dad40fab2f22c9af369aea3e07810967d8497aa9b2672631d6d
+  main  origin/main                                      1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247
+  A     origin/claude/affectionate-volta-5lnhi1          ffae96a61f3f8df8e290fc5b53af46b8a9ba158b40cf33b735beca996b2a73c2
+  C     origin/claude/ecstatic-hamilton-m7veap           43d06fef37e0587c9337446609497ad25c8a9529bda945b6000361699d8ad50e
+  D     origin/claude/gracious-johnson-ob2jel            c180257ae1a2a7913e7c1b8d42ce1c343bd02f569a15138d5ff45b6219dff1fc
+  E     origin/claude/laughing-bell-f547fs               f5e6941109ceaf7dbcc43eb03abfbac6c1e0c8877e662dcbac0f1ff51ff8e015
+
+is the head an ancestor of main (already merged)?  $ git merge-base --is-ancestor <head> origin/main
+  P   no
+  A   yes
+  C   no
+  D   yes
+  E   no
+
+relation of each head to main (commits only on main, commits only on the head):  $ git rev-list --left-right --count origin/main...<head>
+  P   0 11
+  A   1 0
+  C   37 16
+  D   2 0
+  E   37 22
+
+pairs:  $ git merge-tree --write-tree --name-only <first> <second>   (exit 0 = clean, 1 = conflicts)
+  P + main  exit=0
+  P + C     exit=1  conflicting: ACCEPTANCE.md verification/nokitty-kani/Cargo.toml verification/nokitty-kani/src/lib.rs
+  P + E     exit=0
+  main + C  exit=1  conflicting: ACCEPTANCE.md verification/nokitty-kani/Cargo.toml verification/nokitty-kani/src/lib.rs
+  main + E  exit=0
+  C + E     exit=1  conflicting: docs/decisions/README.md
+
+conflict messages of main + C:  $ git merge-tree --write-tree --name-only --messages origin/main <C>
+
+Auto-merging ACCEPTANCE.md
+CONFLICT (content): Merge conflict in ACCEPTANCE.md
+Auto-merging verification/nokitty-kani/Cargo.toml
+CONFLICT (add/add): Merge conflict in verification/nokitty-kani/Cargo.toml
+Auto-merging verification/nokitty-kani/src/lib.rs
+CONFLICT (add/add): Merge conflict in verification/nokitty-kani/src/lib.rs
+
+==== the crate verification/nokitty-kani exists on main and on lane C with different content (add/add) ====
+date (UTC): 2026-12-10T20:52:08Z   main=1cc83b5f17f4  C=43d06fef37e0
+
+$ git log --format="%h %an %ad %s" --date=short -n 3 origin/main -- verification/nokitty-kani   (who added it to main)
+3a05246 2026-12-09 Complete the Kani item: compositional harnesses, 12-byte OID bound, README and record
+0c48785 2026-12-09 Add the kani job to Assurance; reduce the bounds of the harnesses that timed out
+2f6074f 2026-12-09 Add Kani harnesses for the core decoders and an exhaustive OID re-encode test (in progress)
+
+$ git log --format="%h %ad %s" --date=short -n 3 <C> -- verification/nokitty-kani
+64e82d6 2026-12-09 Address adversarial read: CI cross-check libraries, fail on missing tools, untrack Lean build output, correct overclaims
+1e00938 2026-12-09 Kani: OID decode totality verified up to 6 bytes; encode overflow reproduced at oid.rs:59
+7af28fc 2026-12-09 OID encode harness: totality only, drop the round-trip assertion that exhausted memory
+
+=== origin/main : files of verification/nokitty-kani ===
+  verification/nokitty-kani/Cargo.lock                     23 lines
+  verification/nokitty-kani/Cargo.toml                     19 lines
+  verification/nokitty-kani/README.md                      83 lines
+  verification/nokitty-kani/src/lib.rs                    210 lines
+  #[kani::proof] occurrences in src:  12
+  Cargo.toml package name/version:
+    name = "nokitty-kani"
+    version = "0.0.0"
+    edition = "2024"
+
+=== origin/claude/ecstatic-hamilton-m7veap : files of verification/nokitty-kani ===
+  verification/nokitty-kani/.gitignore                      1 lines
+  verification/nokitty-kani/Cargo.lock                     23 lines
+  verification/nokitty-kani/Cargo.toml                     18 lines
+  verification/nokitty-kani/src/harnesses.rs              222 lines
+  verification/nokitty-kani/src/lib.rs                     14 lines
+  #[kani::proof] occurrences in src:  8
+  Cargo.toml package name/version:
+    name = "nokitty-kani"
+    version = "0.0.0"
+    edition = "2024"
+
+$ git diff --stat origin/main..<C> -- verification/nokitty-kani
+ verification/nokitty-kani/.gitignore       |   1 +
+ verification/nokitty-kani/Cargo.toml       |  15 +-
+ verification/nokitty-kani/README.md        |  83 -----------
+ verification/nokitty-kani/src/harnesses.rs | 222 +++++++++++++++++++++++++++++
+ verification/nokitty-kani/src/lib.rs       | 216 ++--------------------------
+ 5 files changed, 240 insertions(+), 297 deletions(-)
+
+==== lane E merged into main in a scratch worktree, then its own dependency-pin tests (merge exit 0, two tests fail) ====
+date (UTC): 2026-12-10T20:53:41Z
+main = 1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247
+E    = f5e6941109ceaf7dbcc43eb03abfbac6c1e0c8877e662dcbac0f1ff51ff8e015
+worktree add exit: 0
+merge exit: 0
+ create mode 100644 tools/tests/test_check_evidence.py
+ create mode 100644 tools/tests/test_check_rule_controls.py
+ create mode 100644 tools/tests/test_citation.py
+merged tree HEAD: 34c421a2d713
+
+$ cargo test -p nokitty-cli --locked --test sovereignty
+running 17 tests
+test only_inline_test_modules_are_skipped_by_the_source_scans ... ok
+test no_network_telemetry_or_ai_service_crate_is_locked_anywhere_in_the_repository ... ok
+test the_binary_predicates_detect_what_they_are_meant_to_detect ... ok
+test the_assessment_crate_contains_no_write_capable_filesystem_or_process_api ... ok
+test the_cli_binary_links_no_network_or_tls_library ... ok
+test the_ffi_extractor_detects_what_it_is_meant_to_detect ... ok
+test the_lock_file_walk_finds_every_known_lock_and_enters_no_build_directory ... ok
+test the_provider_ffi_surface_stays_inside_the_reviewed_openssl_families ... ok
+test product_sources_contain_no_network_process_or_resolver_api ... ok
+test the_service_crate_predicate_detects_what_it_is_meant_to_detect ... ok
+test the_source_scanner_detects_what_it_is_meant_to_detect ... ok
+test the_unsafe_scanner_detects_what_it_is_meant_to_detect ... ok
+test the_write_capable_scanner_detects_what_it_is_meant_to_detect ... ok
+test unsafe_code_is_confined_to_the_owned_ffi_module ... ok
+test every_reviewed_workspace_crate_is_source_scanned ... FAILED
+test the_resolved_dependency_universe_is_exactly_the_reviewed_set ... FAILED
+test the_cli_binary_imports_no_socket_or_resolver_entry_points ... ok
+failures:
+---- every_reviewed_workspace_crate_is_source_scanned stdout ----
+thread 'every_reviewed_workspace_crate_is_source_scanned' (14344) panicked at crates/nokitty-cli/tests/sovereignty.rs:715:9:
+nokitty-amath is a workspace member but not in the reviewed universe
+   2: sovereignty::every_reviewed_workspace_crate_is_source_scanned
+   3: sovereignty::every_reviewed_workspace_crate_is_source_scanned::{closure#0}
+   4: <sovereignty::every_reviewed_workspace_crate_is_source_scanned::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+---- the_resolved_dependency_universe_is_exactly_the_reviewed_set stdout ----
+thread 'the_resolved_dependency_universe_is_exactly_the_reviewed_set' (14357) panicked at crates/nokitty-cli/tests/sovereignty.rs:243:5:
+Cargo.lock no longer matches the reviewed dependency universe.
+Review each added package for network, telemetry and service capability (docs/security/DIGITAL_SOVEREIGNTY.md section 4), then update REVIEWED_UNIVERSE.
+   2: sovereignty::the_resolved_dependency_universe_is_exactly_the_reviewed_set
+   3: sovereignty::the_resolved_dependency_universe_is_exactly_the_reviewed_set::{closure#0}
+   4: <sovereignty::the_resolved_dependency_universe_is_exactly_the_reviewed_set::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+failures:
+    every_reviewed_workspace_crate_is_source_scanned
+    the_resolved_dependency_universe_is_exactly_the_reviewed_set
+test result: FAILED. 15 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+error: test failed, to rerun pass `-p nokitty-cli --test sovereignty`
+cargo test pipeline exit statuses: 101 0 0 0 0
+worktree removed
+
+==== F-001 re-read at the merged tree, S15 ledger row, F-008 status documents ====
+date (UTC): 2026-12-10T20:52:37Z   tree = 1fd6c5290a5b (merge of origin/main 1cc83b5f17f4)
+
+=== F-001 re-read: the statements the finding quoted ===
+$ grep -n -i -E "no cryptographic operation|implements no cryptographic|performs no cryptographic|No provider" SECURITY.md docs/security/SECURITY_LIMITATIONS.md README.md
+(rc=0)
+
+$ sed -n "10,16p" SECURITY.md
+- NoKitty is **not FIPS validated**.
+- NoKitty is **not guaranteed to resist all quantum attacks**.
+- NoKitty is **not guaranteed to resist future AI-assisted or classical cryptanalysis**.
+- No security certification is implied by this repository.
+- The library and CLI perform real cryptographic operations (ML-KEM-768/1024, ML-DSA-65/87,
+  SHA-2, SHA-3, HKDF, AES-256-GCM). Every primitive is delegated to OpenSSL 3.5.x or 4.0/4.1; NoKitty
+  implements policy, encodings, validation and secret containment around it. None of this has had
+
+$ grep -n -E "^\| ?(SL-1|SL-8|SL-9|SL-10)\b|^## |SL-1\b|SL-8\b" docs/security/SECURITY_LIMITATIONS.md | head
+30:| SL-1 | No independent cryptographic review of any NoKitty code. | No security property has external review. Do not use NoKitty to protect sensitive data. | TM R-2 |
+37:| SL-8 | Blocking CI runs on Linux x86-64 (Ubuntu 24.04) only. Linux AArch64 (Ubuntu 24.04) runs the native provider suite as a non-blocking job: first green run 48253460129, 280 mandatory tests passed on OpenSSL 3.5.10. macOS
+38:| SL-9 | Hand-written decoders (DER, PEM, OID) are covered by unit, negative and property tests and by fuzz targets, but have no long-running fuzzing campaign. | Robustness on arbitrary input is not claimed (SECURITY_CLAIMS §3
+39:| SL-10 | The OpenSSL FFI boundary relies on 5 hand-written `unsafe impl Send/Sync` (4 more in the research `nokitty-oqs` crate) and 61 `unsafe` blocks, reviewed in `FFI_REVIEW.md`. The provider and facade tests, including mult
+
+=== ledger rows for S15 and H-15 on main ===
+167:| S15 | NOT_STARTED | Agent 01 owns `SECURITY_LIMITATIONS.md` | Not reviewed here |
+
+=== F-008: PROJECT_STATUS.md B-1 and ROADMAP.md milestone lines ===
+29:| B-1 | The GitHub default branch is `claude/dreamy-cerf-22mhbs`, not `main`. | Owner action | Settings → General → Default branch → `main`. API (admin): `gh api -X PATCH repos/Darth-Necro/NoKitty -f default_branch=main` |
+49:below need the repository-wide run (push to the default branch or the schedule) and an owner action.
+55:| Branch-Protection | Protection rules on the default branch | B-7 |
+59:| All repository-wide checks, and publishing | scorecard-action refuses non-pull-request runs on any branch other than the default branch | B-1: with the default branch at `claude/dreamy-cerf-22mhbs`, the `push: main` and scheduled runs
+9:| M0 Foundation | Workspace, toolchain, CI, supply-chain tooling, governance | Done. NK-FND-001 to NK-FND-023 are in `ACCEPTANCE.md`. |
+10:| M1 Cryptographic architecture | Threat model, invariants, provider contract, ADR-0101 to ADR-0111 | ADRs accepted 2026-12-04. The specification documents remain PROPOSED as documents. |
+11:| M2 Provider engineering | OpenSSL operational provider; liboqs research provider | Implemented and experimental. Thread safety of the FFI layer is not established (NK-PROV-014). |
+12:| M3 Cryptographic operations | ML-KEM, ML-DSA, digests, HKDF, AES-GCM with KAT, negative and interop tests | Implemented. Full ACVP vector sets and independent review are outstanding (S6 to S8). |
+13:| M4 Policy and agility | Policy engine, grants, named profiles, downgrade resistance | Policy engine implemented. Signed policies are deferred. |
+15:| M5 Discovery and inventory | Dependency discovery, CBOM | Not started |
+16:| M6 Migration and recovery | Operational migration and trust recovery | State machines are in `nokitty-core`; no operational tooling |
+17:| M7 Research laboratory | Isolated experimental cryptography | liboqs research provider and provider probes exist |
+18:| M8 Release verification | Independent assessment and release preparation | Not started. Needs owner authorization. |
+
+==== F-001 grep with the exit status of grep itself, R2-1 and R2-7 matches, F-019 test ====
+date (UTC): 2026-12-10T20:52:58Z   tree = 1fd6c5290a5b
+
+$ grep -n -i -E "no cryptographic operation|implements no cryptographic|performs no cryptographic|No provider" SECURITY.md docs/security/SECURITY_LIMITATIONS.md README.md
+grep exit status: 1   (1 = no match)
+
+$ grep -o -n -E "solely owned|Freed exactly once|Strength 0 selects the default" docs/security/FFI_REVIEW.md crates/nokitty-openssl/src/ffi/mod.rs
+docs/security/FFI_REVIEW.md:131:Freed exactly once
+crates/nokitty-openssl/src/ffi/mod.rs:243:Strength 0 selects the default
+grep exit status: 0
+
+=== test that holds the F-019 inputs ===
+$ sed -n "155,170p" crates/nokitty-core/src/oid.rs
+        .ok_or(OidError::Unknown)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Regression: `encode` produced 10-octet subidentifiers that `decode` rejects, and overflowed
+    /// on `2 * 40 + arcs[1]` (found by `tests/properties.rs::oid_encode_decode_round_trip`).
+    #[test]
+    fn encode_rejects_what_decode_would_reject() {
+        assert_eq!(encode(&[2, 0, 1 << 63]), Err(OidError::ArcTooLarge));
+        assert_eq!(encode(&[2, u64::MAX]), Err(OidError::ArcTooLarge));
+        assert_eq!(encode(&[2, u64::MAX - 79]), Err(OidError::ArcTooLarge));
+        let max = encode(&[2, 0, MAX_ARC_VALUE]).unwrap();
+        assert_eq!(decode(&max).unwrap(), vec![2, 0, MAX_ARC_VALUE]);
+
+=== did that test run and pass in V03 (verify.sh at 1fd6c5290a5b)? ===
+510:test oid::tests::encode_rejects_what_decode_would_reject ... ok
+grep exit status: 0
+
+==== lane A review items R2-1 to R2-5 and F-019, constructs present in the merged code ====
+date (UTC): 2026-12-10T20:52:37Z   tree = 1fd6c5290a5b
+Re-check of lane A review items R2-1..R2-5 in the merged code (read-only grep; presence of constructs, not a re-review)
+
+--- R2-2: output size of Digest::finish_fixed (needs EVP_MAX_MD_SIZE or EVP_MD_get_size / a size check)
+$ git grep -n -E "EVP_MAX_MD_SIZE|EVP_MD_get_size|EVP_MD_size|get_size" -- crates/nokitty-openssl
+(rc=1)
+
+--- R2-3: private randomness (RAND_priv_bytes_ex) vs public (RAND_bytes_ex)
+$ git grep -n -E "RAND_priv_bytes|RAND_bytes_ex" -- crates/nokitty-openssl
+crates/nokitty-openssl/src/ffi/mod.rs:30:    fn RAND_bytes_ex(
+crates/nokitty-openssl/src/ffi/mod.rs:244:    let r = unsafe { RAND_bytes_ex(lib.ctx, buf.as_mut_ptr(), buf.len(), 0) };
+(rc=0)
+
+--- R2-4: host RAND_METHOD check, atfork
+$ git grep -n -i -E "RAND_get_rand_method|RAND_set_rand_method|atfork|pthread_atfork" -- crates/nokitty-openssl docs/security
+(rc=1)
+
+--- R2-5: deterministic test that fails when LibCtx::shared() is reverted (ptr_eq)
+$ git grep -n -E "ptr_eq" -- crates/nokitty-openssl crates/nokitty
+(rc=1)
+
+--- R2-1: the comment at ffi/mod.rs (SAFETY text for the context argument)
+$ grep -n -E "strength 0|selects the default|solely owned|Freed exactly once" crates/nokitty-openssl/src/ffi/mod.rs docs/security/FFI_REVIEW.md
+crates/nokitty-openssl/src/ffi/mod.rs:243:    // SAFETY: `buf` is writable for `buf.len()` bytes; `lib.ctx` is live. Strength 0 selects the default.
+docs/security/FFI_REVIEW.md:131:| `OSSL_LIB_CTX` + `OSSL_PROVIDER` (`LibCtx`) | `OSSL_LIB_CTX_new`, `OSSL_PROVIDER_load`; `Drop`: `OSSL_PROVIDER_unload` then `OSSL_LIB_CTX_free` (H41 `crypto.h:649`, `provider.h:25,33`) |
+(rc=0)
+
+--- F-019: oid::encode
+$ grep -n -E "checked_add|MAX_ARC_VALUE|ArcTooLarge" crates/nokitty-core/src/oid.rs | head
+12:const MAX_ARC_VALUE: u64 = (1 << (7 * MAX_ARC_BYTES)) - 1;
+28:    ArcTooLarge,
+38:/// `ArcTooLarge` if any subidentifier would need more than `MAX_ARC_BYTES` octets, so that
+49:        .checked_add(arcs[1])
+50:        .ok_or(OidError::ArcTooLarge)?;
+53:        .any(|v| v > MAX_ARC_VALUE)
+55:        return Err(OidError::ArcTooLarge);
+119:                return Err(OidError::ArcTooLarge);
+166:        assert_eq!(encode(&[2, 0, 1 << 63]), Err(OidError::ArcTooLarge));
+167:        assert_eq!(encode(&[2, u64::MAX]), Err(OidError::ArcTooLarge));
+
+==== hardening items H-1, H-7, H-9, H-11, H-12, workflow files, action pins, sign-off mentions ====
+date (UTC): 2026-12-10T20:55:20Z   tree = 1fd6c5290a5b  (merge of origin/main 1cc83b5f17f4)
+
+=== H-1: workspace members ===
+$ sed -n "/^members/,/^\]/p" Cargo.toml
+members = [
+    "crates/nokitty",
+    "crates/nokitty-cli",
+    "crates/nokitty-assess",
+    "crates/nokitty-core",
+    "crates/nokitty-openssl",
+    "verification/nokitty-amath",
+    "verification/nokitty-properties",
+]
+$ grep -n -E "^exclude" -A8 Cargo.toml | head -n 12
+13:exclude = ["crates/nokitty-oqs", "fuzz"]
+14-
+15-[workspace.package]
+16-version = "0.1.0"
+17-edition = "2024"
+18-# Tested floor: the toolchain pinned in rust-toolchain.toml (1.97.0).
+19-# Older toolchains have not been tested; see docs/decisions/ADR-0002-toolchain.md.
+20-rust-version = "1.97.0"
+21-license = "Apache-2.0"
+
+=== H-7: expose_secret call-site audit (script, workflow, test) ===
+$ git grep -l -E "expose_secret" -- scripts .github tools
+exit: 1  (1 = none)
+$ git grep -n -i -E "expose_secret.*(baseline|audit|count)|(audit|baseline).*expose_secret" -- scripts .github docs/development docs/security | head -n 5
+docs/development/MATURITY_FRAMEWORK.md:269:| H-7 | `expose_secret` call-site audit with committed baseline | **`NOT_STARTED`** | no script, workflow or test counts call sites (`git grep` over `scripts
+docs/development/MATURITY_FRAMEWORK.md:596:| WP-09 | H-7: committed baseline of `expose_secret` call sites and a check | Agent 01 | wiring into `verify.sh` is single-owner (OA-13) | none for the scrip
+docs/development/OPUS_TO_HAIKU_CONTRACT.md:24:| H-7 | `expose_secret` audit: CI prints the count and locations of `expose_secret` in product crates and fails if the count changes without an update to
+exit: 0
+
+=== H-9: standards checklist in the PR template ===
+$ grep -n -i -E "standard|FIPS|NIST|re-verif" .github/pull_request_template.md
+43:- [ ] Standard review (non-security change)
+exit: 0
+
+=== H-11: deny.toml bans ===
+$ sed -n "/^\[bans\]/,/^\[/p" deny.toml
+[bans]
+# Two versions of one crate in the graph fail the check (`cargo tree --workspace -d --target all`
+# printed nothing on 2026-12-09). An unavoidable duplicate must be listed in `skip` with a reason.
+multiple-versions = "deny"
+wildcards = "deny"
+highlight = "all"
+# No crates are banned. OpenSSL is reached only through `openssl-sys` (pinned `=0.9.118`,
+# ADR-0101 A1) from nokitty-openssl. liboqs is reached only through the owned FFI module of the
+# research crate nokitty-oqs, an optional dependency behind the facade's non-default
+# `research-oqs` feature. The `openssl` and `oqs` wrapper crates are not used.
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+
+=== H-12: secret scanner configuration ===
+$ git ls-files | grep -i -E "gitleaks|secret|trufflehog|detect-secrets"
+crates/nokitty-core/tests/secret_zeroize.rs
+docs/decisions/ADR-0104-secret-representation.md
+research/provider-probes/src/secret.rs
+specifications/SECRET_HANDLING.md
+exit: 0  (1 = none)
+
+=== workflow files and trigger lines ===
+assurance.yml
+cflite_batch.yml
+cflite_pr.yml
+ci.yml
+codeql.yml
+release.yml
+scorecard.yml
+supply-chain.yml
+
+=== action pins: every uses: line not pinned to a 40-hex commit (excluding local actions) ===
+$ grep -h -E "^[[:space:]-]*uses:" .github/workflows/*.yml | grep -v -E "@[0-9a-f]{40}" | grep -v "uses: \./"
+unpinned exit: 1  (1 = none unpinned)
+total uses: lines: 69   distinct action@sha pairs: 13
+
+=== CHANGELOG mentions of the maturity document ===
+exit: 1
+
+=== Agent 03 sign-offs (S3, S4, S6 to S11) in ACCEPTANCE.md ===
+exit: 1
+
+==== model identifiers in commit messages (CLAUDE.md convention) ====
+date (UTC): 2026-12-10T20:52:08Z
+
+=== model identifiers in commit messages (CLAUDE.md: "Do not include model identifiers in commit messages ...") ===
+$ git log origin/main --format=%H%x09%B | ... counts
+commits reachable from origin/main: 136 ; with a model identifier in the message: 76
+
+own commits (origin/main..HEAD) with a model identifier:
+0
+
+=== sample: first lines of three such commits on main ===
+  d1d453c Co-Authored-By: <model name> <noreply@anthropic.com>
+  3a05246 Co-Authored-By: <model name> <noreply@anthropic.com>
+  897e1e8 Co-Authored-By: <model name> <noreply@anthropic.com>
+  0c48785 Co-Authored-By: <model name> <noreply@anthropic.com>
+
+==== CI on main at the merge commit of PR #16 ====
+date (UTC): 2026-12-10T20:55:34Z
+=== check runs on main 1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247 ===
+total=13
+completed	success	github-actions	CodeQL (actions)	149496735140
+completed	success	github-actions	CodeQL (rust)	149496735983
+completed	success	github-actions	CycloneDX SBOM (cargo-cyclonedx)	149496735370
+completed	success	github-actions	Dependency policy (cargo-deny)	149496735176
+completed	success	github-actions	Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)	149496735049
+completed	success	github-actions	Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)	149496735134
+completed	success	github-actions	Native providers (OpenSSL 3.5.10)	149496735174
+completed	success	github-actions	Native providers (OpenSSL 4.1.1)	149496735021
+completed	success	github-actions	Reference model (nokitty-refmodel)	149496735248
+completed	success	github-actions	Reproducible CLI build	149496734729
+completed	success	github-actions	Research liboqs cross-provider (non-blocking)	149496734597
+completed	failure	github-actions	Scorecard analysis	149496735308
+completed	success	github-actions	Verify (ubuntu-24.04)	149496735165
+
+=== workflow runs on main 1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247 (events) ===
+completed	success	push	CI	48642823159
+completed	success	push	CodeQL	48642823277
+completed	failure	push	Scorecard	48642823194
+completed	success	push	Supply chain	48642823168
+
+=== sign-offs recorded anywhere in tracked markdown ===
+exit: 1
+
+==== Scorecard failure on main: the error line of the job log (job 149496735308) ====
+283:2026-12-10T20:41:35.7147515Z ##[error]Only the default branch claude/dreamy-cerf-22mhbs is supported.

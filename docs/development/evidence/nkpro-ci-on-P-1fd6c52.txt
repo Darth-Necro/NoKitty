@@ -1,0 +1,683 @@
+CI on the merge head 1fd6c5290a5b (pull_request events), the two failing jobs, and their local reproduction and correction (F-027, F-028)
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed and a model's name, where a commit trailer shows one, is written as <model name>.
+Workflow runs, check runs, the code-scanning check, and the failing lines of the Miri and Coverage job logs (job logs read through gh api .../actions/jobs/<id>/logs).
+Then the local runs with the CI commands before and after the correction, which is code commit 0c35113324f4. The scratch directory of the sandbox appears in paths.
+
+date (UTC): 2026-12-10T20:57:33Z
+head: 1fd6c5290a5b9dad40fab2f22c9af369aea3e07810967d8497aa9b2672631d6d
+
+$ gh api "repos/Darth-Necro/NoKitty/actions/runs?head_sha=<head>&per_page=100"
+total_count=5
+completed	failure	pull_request	Assurance	run 48644191972	attempt 1	created 2026-12-10T20:48:38Z	updated 2026-12-10T20:55:01Z
+completed	success	pull_request	CI	run 48644191925	attempt 1	created 2026-12-10T20:48:38Z	updated 2026-12-10T20:49:33Z
+completed	success	pull_request	ClusterFuzzLite PR fuzzing	run 48644191933	attempt 1	created 2026-12-10T20:48:38Z	updated 2026-12-10T20:55:53Z
+completed	success	pull_request	CodeQL	run 48644192060	attempt 1	created 2026-12-10T20:48:38Z	updated 2026-12-10T20:53:33Z
+completed	success	pull_request	Supply chain	run 48644191968	attempt 1	created 2026-12-10T20:48:38Z	updated 2026-12-10T20:49:11Z
+
+$ gh api "repos/Darth-Necro/NoKitty/commits/<head>/check-runs?per_page=100"
+total_count=28
+completed	success	github-actions	AddressSanitizer (provider, facade, CLI on OpenSSL 3.5.10)	id 149501635124	2026-12-10T20:48:42Z	2026-12-10T20:49:53Z
+completed	success	github-actions	ClusterFuzzLite (code change, address)	id 149501635455	2026-12-10T20:48:42Z	2026-12-10T20:55:52Z
+completed	success	github-advanced-security	CodeQL	id 149501946314	2026-12-10T20:49:07Z	2026-12-10T20:49:09Z
+completed	success	github-actions	CodeQL (actions)	id 149501635482	2026-12-10T20:48:42Z	2026-12-10T20:49:17Z
+completed	success	github-actions	CodeQL (rust)	id 149501635988	2026-12-10T20:48:41Z	2026-12-10T20:53:32Z
+completed	failure	github-actions	Coverage (report only)	id 149501635567	2026-12-10T20:48:42Z	2026-12-10T20:50:18Z
+completed	success	github-actions	CycloneDX SBOM (cargo-cyclonedx)	id 149501636540	2026-12-10T20:48:43Z	2026-12-10T20:49:11Z
+completed	success	github-actions	Dependency policy (cargo-deny)	id 149501636663	2026-12-10T20:48:42Z	2026-12-10T20:48:54Z
+completed	success	github-actions	Fuzz (diff_refmodel)	id 149501635403	2026-12-10T20:48:42Z	2026-12-10T20:51:02Z
+completed	success	github-actions	Fuzz (ek_check)	id 149501635499	2026-12-10T20:48:42Z	2026-12-10T20:50:58Z
+completed	success	github-actions	Fuzz (oid)	id 149501635579	2026-12-10T20:48:42Z	2026-12-10T20:50:40Z
+completed	success	github-actions	Fuzz (pem)	id 149501635589	2026-12-10T20:48:43Z	2026-12-10T20:50:59Z
+completed	success	github-actions	Fuzz (pkcs8)	id 149501635663	2026-12-10T20:48:42Z	2026-12-10T20:50:58Z
+completed	success	github-actions	Fuzz (spki)	id 149501635606	2026-12-10T20:48:42Z	2026-12-10T20:50:47Z
+completed	success	github-actions	Fuzz corpus coverage	id 149501635565	2026-12-10T20:48:42Z	2026-12-10T20:49:50Z
+completed	success	github-actions	Kani bounded proofs (nokitty-core decoders)	id 149501635460	2026-12-10T20:48:42Z	2026-12-10T20:55:00Z
+completed	failure	github-actions	Miri (nokitty-core)	id 149501635486	2026-12-10T20:48:42Z	2026-12-10T20:54:08Z
+completed	skipped	github-actions	Mutation testing (weekly, report only)	id 149501637546	2026-12-10T20:48:39Z	2026-12-10T20:48:39Z
+completed	success	github-actions	Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)	id 149501635405	2026-12-10T20:48:44Z	2026-12-10T20:49:16Z
+completed	success	github-actions	Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)	id 149501635387	2026-12-10T20:48:43Z	2026-12-10T20:49:32Z
+completed	success	github-actions	Native providers (OpenSSL 3.5.10)	id 149501635363	2026-12-10T20:48:42Z	2026-12-10T20:49:18Z
+completed	success	github-actions	Native providers (OpenSSL 4.1.1)	id 149501635573	2026-12-10T20:48:42Z	2026-12-10T20:49:11Z
+completed	success	github-actions	Public API snapshot (nokitty, nokitty-core)	id 149501635471	2026-12-10T20:48:42Z	2026-12-10T20:50:10Z
+completed	success	github-actions	Reference model (nokitty-refmodel)	id 149501635397	2026-12-10T20:48:42Z	2026-12-10T20:49:01Z
+completed	success	github-actions	Reproducible CLI build	id 149501636057	2026-12-10T20:48:43Z	2026-12-10T20:49:08Z
+completed	success	github-actions	Research liboqs cross-provider (non-blocking)	id 149501634959	2026-12-10T20:48:42Z	2026-12-10T20:49:14Z
+completed	success	github-actions	ThreadSanitizer (provider and facade on TSan-instrumented OpenSSL 3.5.10)	id 149501643078	2026-12-10T20:48:42Z	2026-12-10T20:51:58Z
+completed	success	github-actions	Verify (ubuntu-24.04)	id 149501635421	2026-12-10T20:48:42Z	2026-12-10T20:49:23Z
+
+$ conclusions grouped
+{"failure":2,"skipped":1,"success":25}
+
+=== the code-scanning check (app github-advanced-security) id 149501946314 ===
+{"conclusion":"success","id":149501946314,"name":"CodeQL","status":"completed","summary":"[View all branch alerts](/Darth-Necro/NoKitty/security/code-scanning?query=pr%3A20+tool%3ACodeQL+is%3Aopen).","title":"No new alerts in code changed by this pull request"}
+--- annotations:
+(annotation count: 0)
+
+==== Miri (nokitty-core), job 149501635486: lines around the failure ====
+2026-12-10T20:54:06.2348135Z test key_lifecycle::tests::no_path_back_to_usable_states ... ok
+2026-12-10T20:54:06.3008640Z test key_lifecycle::tests::only_owner_activates ... ok
+2026-12-10T20:54:06.3807511Z test key_lifecycle::tests::producing_ops_never_allowed_outside_active_retiring ... ok
+2026-12-10T20:54:06.4612027Z test key_lifecycle::tests::untrusted_actor_can_take_no_edge ... ok
+2026-12-10T20:54:06.5799638Z test keyfile::tests::a_failed_write_or_flush_removes_the_partial_file ... ok
+2026-12-10T20:54:06.6620646Z error: unsupported operation: can't call foreign function `posix_spawnattr_init` on OS `linux`
+2026-12-10T20:54:06.6621445Z    --> /home/runner/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/process/unix/unix.rs:706:20
+2026-12-10T20:54:06.6622342Z     |
+2026-12-10T20:54:06.6622779Z 706 |             cvt_nz(libc::posix_spawnattr_init(attrs.get()))?;
+2026-12-10T20:54:06.6623207Z     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsupported operation occurred here
+2026-12-10T20:54:06.6623764Z     |
+2026-12-10T20:54:06.6624769Z     = help: this means the program tried to do something Miri does not support; it does not indicate a bug in the program
+2026-12-10T20:54:06.6625401Z     = note: this is on thread `keyfile::tests:`
+2026-12-10T20:54:06.6625776Z     = note: stack backtrace:
+2026-12-10T20:54:06.6626376Z             0: std::sys::process::unix::unix::<impl std::sys::process::unix::common::Command>::posix_spawn
+2026-12-10T20:54:06.6627232Z                 at /home/runner/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/process/unix/unix.rs:706:20: 706:59
+2026-12-10T20:54:06.6628098Z             1: std::sys::process::unix::unix::<impl std::sys::process::unix::common::Command>::spawn
+2026-12-10T20:54:06.6629003Z                 at /home/runner/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/process/unix/unix.rs:73:28: 73:68
+2026-12-10T20:54:06.6629544Z             2: std::sys::process::status
+2026-12-10T20:54:06.6630103Z                 at /home/runner/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/process/mod.rs:96:36: 96:67
+2026-12-10T20:54:06.6630625Z             3: std::process::Command::status
+2026-12-10T20:54:06.6631150Z                 at /home/runner/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/process.rs:1191:9: 1191:37
+2026-12-10T20:54:06.6631707Z             4: keyfile::tests::a_fifo_is_refused_before_it_is_opened
+2026-12-10T20:54:06.6632038Z                 at crates/nokitty-core/src/keyfile.rs:265:20: 269:22
+2026-12-10T20:54:06.6632412Z             5: keyfile::tests::a_fifo_is_refused_before_it_is_opened::{closure#0}
+2026-12-10T20:54:06.6632808Z                 at crates/nokitty-core/src/keyfile.rs:262:47: 262:47
+2026-12-10T20:54:06.6633032Z
+2026-12-10T20:54:06.6633293Z note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+2026-12-10T20:54:06.6633568Z
+2026-12-10T20:54:06.6729548Z error: aborting due to 1 previous error
+2026-12-10T20:54:06.6729799Z
+2026-12-10T20:54:06.6888181Z error: test failed, to rerun pass `-p nokitty-core --lib`
+2026-12-10T20:54:06.6888917Z
+2026-12-10T20:54:06.6889029Z Caused by:
+2026-12-10T20:54:06.6890356Z   process didn't exit successfully: `/home/runner/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/bin/cargo-miri runner /home/runner/work/NoKitty/NoKitty/target/miri/x86_64-unknown-linux-gnu/debug/build/nokitty-core/
+2026-12-10T20:54:06.6892004Z note: test exited abnormally; to see the full output pass --no-capture to the harness.
+2026-12-10T20:54:06.6909907Z test keyfile::tests::a_fifo_is_refused_before_it_is_opened ...
+
+==== Coverage (report only), job 149501635567: the profile-merge failure at the end of the log ====
+1133:2026-12-10T20:50:15.9504083Z warning: /home/runner/work/NoKitty/NoKitty/target/llvm-cov-target/NoKitty-5281-2768713910385485649_0.profraw: invalid instrumentation profile data (file header is corrupt)
+1134:2026-12-10T20:50:15.9505047Z warning: /home/runner/work/NoKitty/NoKitty/target/llvm-cov-target/NoKitty-5280-2768713910385485649_0.profraw: invalid instrumentation profile data (file header is corrupt)
+1135:2026-12-10T20:50:15.9505940Z warning: /home/runner/work/NoKitty/NoKitty/target/llvm-cov-target/NoKitty-5282-2768713910385485649_0.profraw: invalid instrumentation profile data (file header is corrupt)
+1136:2026-12-10T20:50:15.9506849Z warning: /home/runner/work/NoKitty/NoKitty/target/llvm-cov-target/NoKitty-5286-2768713910385485649_0.profraw: invalid instrumentation profile data (file header is corrupt)
+1137:2026-12-10T20:50:15.9507396Z error: no profile can be merged
+1138:2026-12-10T20:50:15.9513556Z error: failed to merge profile data: process didn't exit successfully: `/home/runner/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-profdata merge -sparse -f /home/runner/work/NoKitty/NoKitty/target/llvm-cov-target/N
+1139:2026-12-10T20:50:15.9528023Z ##[error]Process completed with exit code 1.
+
+==== F-027: installation of the pinned nightly toolchain with Miri (the version CI pins) ====
+date (UTC): 2026-12-10T20:58:34Z
+$ rustup toolchain install nightly-2026-12-05 --profile minimal --component miri,rust-src
+info: downloading component 'rust-std'
+info: downloading component 'rustc'
+info: installing component 'cargo'
+info: installing component 'miri'
+info: installing component 'rust-src'
+info: installing component 'rust-std'
+info: installing component 'rustc'
+
+  nightly-2026-12-05-x86_64-unknown-linux-gnu installed - rustc 1.102.0-nightly (61893d563 2026-12-04)
+
+info: checking for self-update
+info: downloading self-update
+install exit statuses: 0 0
+$ cargo +nightly-2026-12-05 miri setup
+   Compiling proc_macro v0.0.0 (/root/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/proc_macro)
+   Compiling getopts v0.2.24
+   Compiling sysroot v0.0.0 (/root/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/sysroot)
+   Compiling custom-local-sysroot v0.0.0 (/tmp/rustc-build-sysroot-KSBwcQ)
+    Finished `custom_sysroot` profile [optimized] target(s) in 16.37s
+A sysroot for Miri is now available in `/root/.cache/miri/nightly-2026-12-05-x86_64-unknown-linux-gnu`.
+setup exit statuses: 0 0
+miri 0.1.0 (61893d5636 2026-12-04)
+rustc 1.102.0-nightly (61893d563 2026-12-04)
+binary: rustc
+commit-hash: 61893d56367670287cae0462cb6618d050a27b2f
+commit-date: 2026-12-04
+date (UTC): 2026-12-10T20:59:02Z
+
+==== F-027: before the correction. The Miri job's command, tree 1fd6c5290a5b, no edits (the failure of CI reproduced) ====
+label: before
+date (UTC): 2026-12-10T20:59:51Z   tree: 1fd6c5290a5b   dirty paths: 0
+MIRIFLAGS=-Zmiri-strict-provenance -Zmiri-disable-isolation
+$ cargo +nightly-2026-12-05 miri test -p nokitty-core --locked
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty-openssl/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-openssl` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty-cli/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-cli` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> verification/nokitty-amath/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-amath` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> verification/nokitty-properties/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-properties` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty-assess/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-assess` (manifest) generated 1 warning
+   Compiling zeroize v1.9.2
+   Compiling nokitty-core v0.1.0 (/home/user/NoKitty/crates/nokitty-core)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.47s
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/nokitty-core/f42231142ad77d30/out/nokitty_core-f42231142ad77d30)
+
+running 75 tests
+test aead_limits::tests::budget_holds_under_concurrency ... ok
+test aead_limits::tests::budget_is_exact_and_never_exceeds_standard ... ok
+test aead_limits::tests::constants_match_standard ... ok
+test aead_limits::tests::sizes ... ok
+test fips203::tests::all_ff_rho_is_not_checked ... ok
+test fips203::tests::boundary_values ... ok
+test fips203::tests::non_mlkem_rejected ... ok
+test fips203::tests::pack12_is_little_endian_bit_order ... ok
+test fips203::tests::type_check_rejects_every_wrong_length ... ok
+test ids::tests::canonical_ids_are_unique_and_roundtrip ... ok
+test ids::tests::every_algorithm_has_at_least_one_applicable_operation ... ok
+test ids::tests::oids_are_unique ... ok
+test ids::tests::parse_is_exact_no_aliases ... ok
+test kdf_info::tests::injective_over_adversarial_corpus ... ok
+test kdf_info::tests::layout_is_stable ... ok
+test kdf_info::tests::rejects_bad_inputs ... ok
+test key_formats::tests::algorithm_binding ... ok
+test key_formats::tests::every_truncation_is_rejected ... ok
+test key_formats::tests::expanded_and_both_forms_are_rejected ... ok
+test key_formats::tests::pkcs8_version_integer_is_checked_for_minimal_encoding_before_its_value ... ok
+test key_formats::tests::push_tlv_uses_the_shortest_length_form ... ok
+test key_formats::tests::reader_accepts_minimal_long_form_lengths_and_rejects_non_minimal_ones ... ok
+test key_formats::tests::seed_only_encoding_matches_published_examples ... ok
+test key_formats::tests::single_byte_mutations_are_rejected_or_canonical ... ok
+test key_formats::tests::spki_bit_string_and_modulus_check ... ok
+test key_formats::tests::spki_header_matches_published_examples ... ok
+test key_formats::tests::structural_strictness ... ok
+test key_formats::tests::the_size_gate_rejects_only_inputs_above_max_der ... ok
+test key_formats::tests::version_attributes_and_embedded_public_key ... ok
+test key_lifecycle::tests::compromise_can_be_declared_by_any_trusted_actor ... ok
+test key_lifecycle::tests::destroyed_is_terminal_and_inert ... ok
+test key_lifecycle::tests::exhaustive_reachability_from_compromised ... ok
+test key_lifecycle::tests::no_path_back_to_usable_states ... ok
+test key_lifecycle::tests::only_owner_activates ... ok
+test key_lifecycle::tests::producing_ops_never_allowed_outside_active_retiring ... ok
+test key_lifecycle::tests::untrusted_actor_can_take_no_edge ... ok
+test keyfile::tests::a_failed_write_or_flush_removes_the_partial_file ... ok
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... error: unsupported operation: can't call foreign function `posix_spawnattr_init` on OS `linux`
+   --> /root/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/process/unix/unix.rs:706:20
+    |
+706 |             cvt_nz(libc::posix_spawnattr_init(attrs.get()))?;
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsupported operation occurred here
+    |
+    = help: this means the program tried to do something Miri does not support; it does not indicate a bug in the program
+    = note: this is on thread `keyfile::tests:`
+    = note: stack backtrace:
+            0: std::sys::process::unix::unix::<impl std::sys::process::unix::common::Command>::posix_spawn
+                at /root/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/process/unix/unix.rs:706:20: 706:59
+            1: std::sys::process::unix::unix::<impl std::sys::process::unix::common::Command>::spawn
+                at /root/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/process/unix/unix.rs:73:28: 73:68
+            2: std::sys::process::status
+                at /root/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/process/mod.rs:96:36: 96:67
+            3: std::process::Command::status
+                at /root/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/process.rs:1191:9: 1191:37
+            4: keyfile::tests::a_fifo_is_refused_before_it_is_opened
+                at crates/nokitty-core/src/keyfile.rs:265:20: 269:22
+            5: keyfile::tests::a_fifo_is_refused_before_it_is_opened::{closure#0}
+                at crates/nokitty-core/src/keyfile.rs:262:47: 262:47
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+error: aborting due to 1 previous error
+
+error: test failed, to rerun pass `-p nokitty-core --lib`
+
+Caused by:
+  process didn't exit successfully: `/root/.rustup/toolchains/nightly-2026-12-05-x86_64-unknown-linux-gnu/bin/cargo-miri runner /tmp/claude-0/s/307801912563/scratchpad/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/nokitty-core/f42231142ad77d30/out/nokitty_core-f42231142ad77d30` (exit status: 1)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.
+pipeline exit statuses: 1 0
+date (UTC): 2026-12-10T21:05:29Z
+
+==== F-027: after the correction. The same command on the tree of code commit 0c35113324f4 (the full nokitty-core Miri run) ====
+label: after
+date (UTC): 2026-12-10T21:08:12Z   tree: 1fd6c5290a5b   dirty paths: 2
+MIRIFLAGS=-Zmiri-strict-provenance -Zmiri-disable-isolation
+$ cargo +nightly-2026-12-05 miri test -p nokitty-core --locked
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty-openssl/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-openssl` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty-cli/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-cli` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> verification/nokitty-amath/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-amath` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> verification/nokitty-properties/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-properties` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/nokitty-assess/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `nokitty-assess` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (/tmp/claude-0/s/307801912563/scratchpad/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/nokitty-core/f42231142ad77d30/out/nokitty_core-f42231142ad77d30)
+
+running 75 tests
+test aead_limits::tests::budget_holds_under_concurrency ... ok
+test aead_limits::tests::budget_is_exact_and_never_exceeds_standard ... ok
+test aead_limits::tests::constants_match_standard ... ok
+test aead_limits::tests::sizes ... ok
+test fips203::tests::all_ff_rho_is_not_checked ... ok
+test fips203::tests::boundary_values ... ok
+test fips203::tests::non_mlkem_rejected ... ok
+test fips203::tests::pack12_is_little_endian_bit_order ... ok
+test fips203::tests::type_check_rejects_every_wrong_length ... ok
+test ids::tests::canonical_ids_are_unique_and_roundtrip ... ok
+test ids::tests::every_algorithm_has_at_least_one_applicable_operation ... ok
+test ids::tests::oids_are_unique ... ok
+test ids::tests::parse_is_exact_no_aliases ... ok
+test kdf_info::tests::injective_over_adversarial_corpus ... ok
+test kdf_info::tests::layout_is_stable ... ok
+test kdf_info::tests::rejects_bad_inputs ... ok
+test key_formats::tests::algorithm_binding ... ok
+test key_formats::tests::every_truncation_is_rejected ... ok
+test key_formats::tests::expanded_and_both_forms_are_rejected ... ok
+test key_formats::tests::pkcs8_version_integer_is_checked_for_minimal_encoding_before_its_value ... ok
+test key_formats::tests::push_tlv_uses_the_shortest_length_form ... ok
+test key_formats::tests::reader_accepts_minimal_long_form_lengths_and_rejects_non_minimal_ones ... ok
+test key_formats::tests::seed_only_encoding_matches_published_examples ... ok
+test key_formats::tests::single_byte_mutations_are_rejected_or_canonical ... ok
+test key_formats::tests::spki_bit_string_and_modulus_check ... ok
+test key_formats::tests::spki_header_matches_published_examples ... ok
+test key_formats::tests::structural_strictness ... ok
+test key_formats::tests::the_size_gate_rejects_only_inputs_above_max_der ... ok
+test key_formats::tests::version_attributes_and_embedded_public_key ... ok
+test key_lifecycle::tests::compromise_can_be_declared_by_any_trusted_actor ... ok
+test key_lifecycle::tests::destroyed_is_terminal_and_inert ... ok
+test key_lifecycle::tests::exhaustive_reachability_from_compromised ... ok
+test key_lifecycle::tests::no_path_back_to_usable_states ... ok
+test key_lifecycle::tests::only_owner_activates ... ok
+test key_lifecycle::tests::producing_ops_never_allowed_outside_active_retiring ... ok
+test key_lifecycle::tests::untrusted_actor_can_take_no_edge ... ok
+test keyfile::tests::a_failed_write_or_flush_removes_the_partial_file ... ok
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ignored, Miri cannot spawn the `mkfifo` utility
+test keyfile::tests::a_partial_file_that_cannot_be_removed_is_reported_as_such ... ok
+test keyfile::tests::creation_is_exclusive_and_mode_0600 ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ignored, Miri supports only AF_INET and AF_INET6 sockets
+test keyfile::tests::input_is_bounded_at_limit_plus_one ... ok
+test keyfile::tests::mode_0644_is_refused_and_0600_is_accepted ... ok
+test keyfile::tests::non_regular_and_missing_paths_are_refused ... ok
+test keyfile::tests::symbolic_links_are_refused_for_reading_and_writing ... ok
+test oid::tests::encode_rejects_what_decode_would_reject ... ok
+test oid::tests::matches_externally_published_encodings ... ok
+test oid::tests::roundtrip_all_registered_oids ... ok
+test oid::tests::strictness ... ok
+test oid::tests::unknown_but_wellformed_oid_is_rejected_not_guessed ... ok
+test pem::tests::begin_end_label_mismatch_is_rejected ... ok
+test pem::tests::empty_and_oversized_inputs ... ok
+test pem::tests::every_truncation_and_single_byte_mutation_is_rejected_or_canonical ... ok
+test pem::tests::non_canonical_base64_is_rejected ... ok
+test pem::tests::non_canonical_line_lengths_are_rejected ... ok
+test pem::tests::rfc4648_vectors ... ok
+test pem::tests::round_trip_all_lengths_and_line_wrapping ... ok
+test pem::tests::surrounding_text_cr_blank_lines_and_missing_newline_are_rejected ... ok
+test pem::tests::wrong_or_wrongly_cased_label_is_rejected ... ok
+test policy::tests::built_in_profiles_publish_named_defaults ... ok
+test policy::tests::classification_gate_denies_disabled_research_and_legacy_producing_even_with_a_rule ... ok
+test policy::tests::default_policy_validates ... ok
+test policy::tests::defaults_must_be_of_the_right_family_and_authorized ... ok
+test policy::tests::grants_carry_the_issuing_policy_identity ... ok
+test policy::tests::research_mode_admits_research_only_algorithms ... ok
+test policy::tests::rules_permit_agrees_with_evaluate_on_every_pair ... ok
+test policy::tests::strict_policy_validates ... ok
+test registry::tests::defaults_are_only_approved ... ok
+test registry::tests::hybrid_without_final_spec_is_research_only ... ok
+test registry::tests::quantum_vulnerable_algorithms_are_never_approved_for_production ... ok
+test registry::tests::registry_covers_every_algorithm_exactly_once ... ok
+test sizes::tests::max_object_is_the_true_maximum ... ok
+test sizes::tests::mldsa_sizes_match_fips204_formulas ... ok
+test sizes::tests::mlkem_sizes_match_fips203_formulas ... ok
+test sizes::tests::slhdsa_sizes_match_fips205_formulas ... ok
+
+test result: ok. 73 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1421.24s
+
+     Running tests/dependency_policy.rs (/tmp/claude-0/s/307801912563/scratchpad/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/nokitty-core/54da74a2b3bfe4c9/out/dependency_policy-54da74a2b3bfe4c9)
+
+running 4 tests
+test no_serialization_or_logging_dependency_in_the_product_graph ... ok
+test the_core_crate_depends_only_on_zeroize ... ok
+test the_lock_file_parses_and_names_every_product_crate ... ok
+test the_research_provider_is_confined_to_the_facade_feature ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.63s
+
+     Running tests/invariants.rs (/tmp/claude-0/s/307801912563/scratchpad/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/nokitty-core/97ca058ae1745557/out/invariants-97ca058ae1745557)
+
+running 15 tests
+test nk_arch_004_evaluation_is_deterministic ... ok
+test nk_inv_001_unknown_identifiers_never_resolve ... ok
+test nk_inv_002_capability_is_not_authorization_exhaustive ... ok
+test nk_inv_002_classification_table_snapshot ... ok
+test nk_inv_003_incapable_bound_provider_is_an_error_not_a_fallback ... ok
+test nk_inv_004_research_cannot_enter_operational ... ok
+test nk_inv_007_secret_debug_is_redacted ... ok
+test nk_inv_013_and_014_lifecycle_gates_in_policy ... ok
+test nk_inv_016_policy_store_is_monotonic_and_mode_preserving ... ok
+test nk_inv_017_provider_identity_version_and_authorization_are_distinct ... ok
+test nk_inv_018_every_denial_maps_to_a_nonzero_failure ... ok
+test nk_pol_legacy_is_consume_only_even_if_policy_is_hand_built ... ok
+test nk_pol_restricted_requires_explicit_rule_and_deny_overrides ... ok
+test nk_pol_time_is_an_explicit_input ... ok
+test nk_pol_validation_rejects_ambiguity ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.81s
+
+     Running tests/mutation_kills.rs (/tmp/claude-0/s/307801912563/scratchpad/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/nokitty-core/8c7883c755eaeaff/out/mutation_kills-8c7883c755eaeaff)
+
+running 21 tests
+test abort_is_allowed_up_to_and_including_transition_prepared ... ok
+test aead_limits_are_the_documented_values ... ok
+test authorization_must_match_every_field ... ok
+test classification_rank_decides_before_category ... ok
+test classification_ranks_are_ordered ... ok
+test complete_requires_the_previous_mechanism_to_be_retired ... ok
+test exit_codes_and_descriptions_are_fixed ... ok
+test invocation_budget_reports_what_was_reserved ... ok
+test kdf_info_limits_are_inclusive ... ok
+test nist_security_categories ... ok
+test oid_content_limit_is_inclusive_in_both_directions ... ok
+test oid_decode_splits_the_first_subidentifier_at_40_and_80 ... ok
+test oid_encode_head_rules ... ok
+test only_the_elliptic_curve_algorithms_are_quantum_vulnerable ... ok
+test pem_encode_accepts_output_of_exactly_the_limit ... ok
+test pem_limit_is_128_kib_and_inclusive ... ok
+test recovery_edges ... ok
+test rollback_is_allowed_from_transition_prepared ... ok
+test signature_context_bytes_and_key_pair_debug ... ok
+test signature_lengths ... ok
+test slh_dsa_sizes_follow_from_the_parameters ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 962.39s
+
+     Running tests/refmodel_port.rs (/tmp/claude-0/s/307801912563/scratchpad/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/nokitty-core/f03f1b9531316cd6/out/refmodel_port-f03f1b9531316cd6)
+
+running 9 tests
+test nk_inv_002_provider_rejects_mismatched_grant ... ok
+test nk_inv_008_key_algorithm_binding ... ok
+test nk_inv_008_signature_context_bounds ... ok
+test nk_inv_012_recovery_requires_independent_quorum ... ok
+test nk_inv_014_compromised_mechanism_not_reactivated_by_rollback ... ok
+test nk_inv_014_partially_executed_migration_cannot_be_aborted ... ok
+test nk_inv_015_migration_downgrade_requires_explicit_exception_and_is_never_to_ineligible ... ok
+test nk_inv_015_replayed_authorization_rejected ... ok
+test nk_pol_imported_symmetric_key_cannot_seal_by_default ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
+
+     Running tests/secret_zeroize.rs (/tmp/claude-0/s/307801912563/scratchpad/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/nokitty-core/cb37a5bfc87fa58d/out/secret_zeroize-cb37a5bfc87fa58d)
+
+running 2 tests
+test seed_sized_value_is_zero_after_drop ... ok
+test shared_secret_sized_value_is_zero_after_drop ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+   Doc-tests nokitty_core
+
+running 12 tests
+test crates/nokitty-core/src/ids.rs - ids::Operation (line 377) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 27) - compile fail ... ok
+test crates/nokitty-core/src/ids.rs - ids::Algorithm (line 39) - compile fail ... ok
+test crates/nokitty-core/src/errors.rs - errors::ErrorKind (line 11) - compile fail ... ok
+test crates/nokitty-core/src/policy.rs - policy::Grant (line 269) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 40) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 46) - compile fail ... ok
+test crates/nokitty-core/src/lib.rs - (line 36) - compile fail ... ok
+test crates/nokitty-core/src/provider.rs - provider::Secret (line 27) - compile fail ... ok
+test crates/nokitty-core/src/policy.rs - policy::Grant (line 283) - compile fail ... ok
+test crates/nokitty-core/src/provider.rs - provider::Secret (line 21) - compile fail ... ok
+test crates/nokitty-core/src/provider.rs - provider::Secret (line 33) - compile fail ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+pipeline exit statuses: 0 0
+date (UTC): 2026-12-10T21:48:31Z
+
+==== F-028: installation of cargo-llvm-cov 0.9.4 ====
+date (UTC): 2026-12-10T20:59:51Z
+$ rustup component add llvm-tools
+info: component llvm-tools is up to date
+exit statuses: 0 0
+$ cargo install cargo-llvm-cov --version 0.9.4 --locked --root /tmp/claude-0/s/307801912563/scratchpad/tools
+   Compiling shell-escape v0.1.5
+   Compiling cargo-llvm-cov v0.9.4
+    Finished `release` profile [optimized] target(s) in 59.69s
+  Installing /tmp/claude-0/s/307801912563/scratchpad/tools/bin/cargo-llvm-cov
+   Installed package `cargo-llvm-cov v0.9.4` (executable `cargo-llvm-cov`)
+warning: be sure to add `/tmp/claude-0/s/307801912563/scratchpad/tools/bin` to your PATH to be able to run the installed binaries
+exit statuses: 0 0
+total 13496
+drwxr-xr-x 2 root root    4096 Dec 10 21:00 .
+drwxr-xr-x 3 root root    4096 Dec  9 06:17 ..
+-rwxr-xr-x 1 root root 8948520 Dec  9 06:17 cargo-deny
+-rwxr-xr-x 1 root root 4858408 Dec 10 21:00 cargo-llvm-cov
+cargo-llvm-cov 0.9.4
+date (UTC): 2026-12-10T21:00:50Z
+
+==== F-028: before the correction. The Coverage job's command restricted to the test file, tree 1fd6c5290a5b, no edits (the failure of CI reproduced) ====
+label: before
+date (UTC): 2026-12-10T21:01:37Z   tree: 1fd6c5290a5b   dirty paths: 0
+cargo-llvm-cov: cargo-llvm-cov 0.9.4
+$ cargo llvm-cov -p nokitty-cli --locked --test output_cleanup --lcov --output-path <scratch>/lcov.info -- --include-ignored
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling pkg-config v0.3.34
+   Compiling vcpkg v0.2.15
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling zeroize v1.9.2
+   Compiling nokitty-core v0.1.0 (/home/user/NoKitty/crates/nokitty-core)
+   Compiling nokitty-assess v0.1.0 (/home/user/NoKitty/crates/nokitty-assess)
+   Compiling openssl-sys v0.9.118
+   Compiling nokitty-openssl v0.1.0 (/home/user/NoKitty/crates/nokitty-openssl)
+   Compiling nokitty v0.1.0 (/home/user/NoKitty/crates/nokitty)
+   Compiling nokitty-cli v0.1.0 (/home/user/NoKitty/crates/nokitty-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.30s
+     Running tests/output_cleanup.rs (/tmp/claude-0/s/307801912563/scratchpad/target-llvmcov/llvm-cov-target/debug/deps/output_cleanup-9c631fac8fa39bd6)
+
+running 4 tests
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ok
+test a_signature_that_cannot_be_written_is_not_left_behind ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ok
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+warning: /tmp/claude-0/s/307801912563/scratchpad/target-llvmcov/llvm-cov-target/NoKitty-17446-7942419403356648444_0.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: /tmp/claude-0/s/307801912563/scratchpad/target-llvmcov/llvm-cov-target/NoKitty-17445-7942419403356648444_0.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: /tmp/claude-0/s/307801912563/scratchpad/target-llvmcov/llvm-cov-target/NoKitty-17447-7942419403356648444_0.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: /tmp/claude-0/s/307801912563/scratchpad/target-llvmcov/llvm-cov-target/NoKitty-17451-7942419403356648444_0.profraw: invalid instrumentation profile data (file header is corrupt)
+error: no profile can be merged
+error: failed to merge profile data: process didn't exit successfully: `/root/.rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-profdata merge -sparse -f /tmp/claude-0/s/307801912563/scratchpad/target-llvmcov/llvm-cov-target/NoKitty-profraw-list -o /tmp/claude-0/s/307801912563/scratchpad/target-llvmcov/llvm-cov-target/NoKitty.profdata` (exit status: 1)
+pipeline exit statuses: 1 0
+profraw files in the profile directory: 12
+sizes of the smallest profraw files (bytes):
+512 512 512 512 7080 57832
+date (UTC): 2026-12-10T21:01:41Z
+
+==== F-028: after the correction. The same command on the tree of code commit 0c35113324f4 ====
+label: after
+date (UTC): 2026-12-10T21:02:52Z   tree: 1fd6c5290a5b   dirty paths: 1
+cargo-llvm-cov: cargo-llvm-cov 0.9.4
+$ cargo llvm-cov -p nokitty-cli --locked --test output_cleanup --lcov --output-path <scratch>/lcov.info -- --include-ignored
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+   Compiling nokitty v0.1.0 (/home/user/NoKitty/crates/nokitty)
+   Compiling nokitty-cli v0.1.0 (/home/user/NoKitty/crates/nokitty-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+     Running tests/output_cleanup.rs (/tmp/claude-0/s/307801912563/scratchpad/target-llvmcov/llvm-cov-target/debug/deps/output_cleanup-9c631fac8fa39bd6)
+
+running 4 tests
+test a_secret_key_that_cannot_be_created_removes_the_public_key ... ok
+test a_ciphertext_that_cannot_be_written_means_no_shared_secret_file ... ok
+test a_signature_that_cannot_be_written_is_not_left_behind ... ok
+test a_public_key_that_cannot_be_written_leaves_neither_key_file ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+    Finished report saved to /tmp/claude-0/s/307801912563/scratchpad/logs/doc1210/lcov-after.info
+pipeline exit statuses: 0 0
+profraw files in the profile directory: 8
+sizes of the smallest profraw files (bytes):
+7080 57832 57832 57832 57832 57832
+date (UTC): 2026-12-10T21:02:54Z
+
+==== the code commit ====
+commit 0c35113324f44651eac066aa538ebfe6b2952b0f0d21335ed40f59bd6d5aee77
+subject: Keep two tests of this branch from failing the Miri and Coverage jobs (F-027, F-028)
+
+ crates/nokitty-cli/tests/output_cleanup.rs | 5 +++++
+ crates/nokitty-core/src/keyfile.rs         | 9 +++++++++
+ 2 files changed, 14 insertions(+)
+
+==== scripts/verify.sh on the tree of code commit 0c35113324f4 (the tree held its two files uncommitted at the time of the run). Filtered: step headers, the test lines named, the counts, the closing lines ====
+start=2026-12-10T21:22:28Z
+1fd6c5290a5b9dad40fab2f22c9af369aea3e07810967d8497aa9b2672631d6d
+ M crates/nokitty-cli/tests/output_cleanup.rs
+ M crates/nokitty-core/src/keyfile.rs
+==> git diff --check
+==> cargo fmt --all -- --check
+==> cargo check --workspace --all-targets --locked
+==> cargo clippy --workspace --all-targets --locked -- -D warnings
+==> cargo test --workspace --locked
+test keyfile::tests::a_fifo_is_refused_before_it_is_opened ... ok
+test keyfile::tests::directories_and_sockets_are_refused_as_not_regular_files ... ok
+==> cargo doc --workspace --no-deps --locked
+==> cargo run --locked -q -p nokitty-cli -- --help
+==> cargo run --locked -q -p nokitty-cli -- --version
+==> bash scripts/check-docs.sh
+==> bash scripts/check-vector-provenance.sh
+check-vector-provenance: 11 vector files match their provenance manifests
+==> python3 verification/nokitty-amath/tools/collision_reference.py --check
+==> cargo deny --locked check advisories bans licenses sources
+advisories ok, bans ok, licenses ok, sources ok
+verify.sh: all executed steps passed
+verify.sh exit: 0
+end=2026-12-10T21:23:03Z
+$ grep -E "^test result:" <log> | awk (sum of passed, failed, ignored over all test binaries)
+50 test binaries: passed=355 failed=0 ignored=69

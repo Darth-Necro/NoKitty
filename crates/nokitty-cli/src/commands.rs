@@ -4,9 +4,13 @@
 use nokitty::policy::Builtin;
 use nokitty::{Algorithm, Context, Error, ErrorKind, SignatureContext, keyfile, registry};
 use std::fmt::Write as _;
-use std::fs::{File, OpenOptions};
-use std::io::{Read, Write};
+use std::fs::File;
+use std::io::Read;
 use std::path::Path;
+
+mod fileio;
+
+use fileio::{read_bounded, write_new, write_public_then_secret, write_secret};
 
 /// Result of a command: text for stdout, or a failure.
 pub(crate) type CmdResult = Result<String, Failure>;
@@ -111,51 +115,8 @@ const MAX_PEM: usize = nokitty::formats::pem::MAX_PEM_BYTES;
 const MAX_MESSAGE: usize = nokitty::MAX_SIGNATURE_MESSAGE;
 const MAX_SMALL: usize = 64 * 1024;
 
-/// Read at most `limit` bytes. The size is checked through `metadata()` and the read itself is bounded with
-/// `take(limit + 1)`, which defeats growth between the check and the read.
-fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, Failure> {
-    let f = File::open(path)
-        .map_err(|e| Failure::input(format!("cannot open {path:?}: {}", e.kind())))?;
-    let meta = f
-        .metadata()
-        .map_err(|e| Failure::input(format!("cannot stat {path:?}: {}", e.kind())))?;
-    if !meta.is_file() {
-        return Err(Failure::input(format!("{path:?} is not a regular file")));
-    }
-    if usize::try_from(meta.len()).map_or(true, |n| n > limit) {
-        return Err(Failure::from(Error::new(
-            ErrorKind::ResourceLimitExceeded,
-            "input file exceeds the limit",
-        )));
-    }
-    let mut buf = Vec::new();
-    f.take(limit as u64 + 1)
-        .read_to_end(&mut buf)
-        .map_err(|e| Failure::input(format!("cannot read {path:?}: {}", e.kind())))?;
-    if buf.len() > limit {
-        return Err(Failure::from(Error::new(
-            ErrorKind::ResourceLimitExceeded,
-            "input file exceeds the limit",
-        )));
-    }
-    Ok(buf)
-}
-
-/// Create a public output file exclusively (`O_EXCL`): an existing file is never overwritten.
-fn write_new(path: &str, bytes: &[u8]) -> Result<(), Failure> {
-    let mut f = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(path)
-        .map_err(|e| Failure::input(format!("cannot create {path:?}: {}", e.kind())))?;
-    f.write_all(bytes)
-        .map_err(|e| Failure::input(format!("cannot write {path:?}: {}", e.kind())))
-}
-
-/// Create a secret output file: exclusive, mode 0600 (`keyfile`).
-fn write_secret(path: &str, bytes: &[u8]) -> Result<(), Failure> {
-    keyfile::create_private_key_file(Path::new(path), bytes).map_err(Failure::from)
-}
+// Bounded reads, exclusive creation and cleanup of outputs live in `fileio`, where they are tested without a
+// provider.
 
 fn read_private_pem(path: &str) -> Result<nokitty::SecretVec, Failure> {
     keyfile::read_private_key_file(Path::new(path), MAX_PEM).map_err(Failure::from)
@@ -324,8 +285,12 @@ pub(crate) fn sign_keygen(rest: &[&str]) -> CmdResult {
     let pair = ctx.signature().generate(alg)?;
     let priv_pem = ctx.signature().export_private_key_pem(&pair.signing)?;
     let pub_pem = ctx.signature().export_verifying_key_pem(&pair.verifying)?;
-    write_secret(out_key, priv_pem.expose_secret())?;
-    write_new(out_pub, pub_pem.as_bytes())?;
+    write_public_then_secret(
+        out_pub,
+        pub_pem.as_bytes(),
+        out_key,
+        priv_pem.expose_secret(),
+    )?;
     Ok(format!("generated {} key pair\n", alg.canonical_id()))
 }
 
@@ -372,8 +337,12 @@ pub(crate) fn kem_keygen(rest: &[&str]) -> CmdResult {
     let pub_pem = ctx
         .kem()
         .export_encapsulation_key_pem(&pair.encapsulation)?;
-    write_secret(out_key, priv_pem.expose_secret())?;
-    write_new(out_pub, pub_pem.as_bytes())?;
+    write_public_then_secret(
+        out_pub,
+        pub_pem.as_bytes(),
+        out_key,
+        priv_pem.expose_secret(),
+    )?;
     Ok(format!("generated {} key pair\n", alg.canonical_id()))
 }
 
@@ -390,8 +359,7 @@ pub(crate) fn kem_encapsulate(rest: &[&str]) -> CmdResult {
         .kem()
         .import_encapsulation_key_pem(&read_bounded(pub_path, MAX_PEM)?)?;
     let (ct, ss) = ctx.kem().encapsulate(&ek)?;
-    write_new(out_ct, &ct)?;
-    write_secret(out_secret, ss.expose_secret())?;
+    write_public_then_secret(out_ct, &ct, out_secret, ss.expose_secret())?;
     Ok(format!(
         "encapsulated to {} key; shared secret written to the secret file\n",
         ek.algorithm().canonical_id()

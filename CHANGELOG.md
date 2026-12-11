@@ -72,6 +72,31 @@ release has been published; every entry below is on `main` and unreleased.
   evidence-based findings (text and JSON), post-quantum classification, synthetic fixtures and accuracy corpus
   (NK-DEF-004 to NK-DEF-009, 017, 018; ADR-0201 accepted).
 
+### Fixed (2026-12-09, command-line input handling and assessment reports)
+
+- Command-line arguments that are not valid UTF-8 are refused with exit status 2 and a message that shows the
+  argument escaped. They used to be converted with U+FFFD replacement characters, which could read or create a
+  file other than the one named. File names that are not valid UTF-8 are therefore not supported.
+- A path that is not a regular file (FIFO, socket, device, directory) is refused before it is opened, by the CLI
+  readers, the private-key reader and `nokitty assess cert|pubkey`. A FIFO that has no writer no longer blocks
+  the process.
+- A command that writes a public output and a secret output now creates the public file first and removes what
+  it created if a later step fails, so no secret key is left without its public key and no partial signature or
+  ciphertext is left behind. Write errors that only surface at flush are reported, and the message says whether
+  the partial file could be removed.
+- `nokitty assess` text and JSON reports write control, bidirectional-formatting, DEL and C1 characters, and the
+  invisible format characters U+00AD, U+200B to U+200D, U+2060 and U+FEFF, in file names and PEM labels as
+  escapes, so an input file cannot start a terminal control sequence, forge a line of the report or take the
+  name of another file by a character that has no visible form. The text report writes a backslash as two, so a
+  file whose name holds the text `\u{1b}` and a file whose name holds the escape character print differently and
+  the text can be decoded back to the name. Other Unicode format characters are not escaped, and a legitimate
+  zero width non-joiner or joiner is shown as an escape.
+- `nokitty`, `nokitty-cli` (library and binary) and `nokitty-assess` declare `#![forbid(unsafe_code)]`, and a
+  test fails if a crate root loses it (NK-ARCH-002).
+- `scripts/check-no-research.sh` (H-5, H-6) inspects the binary that cargo built when `CARGO_TARGET_DIR` is set.
+  It used to read `target/release/nokitty` regardless, so it failed with "not built" in a clean checkout or
+  examined a stale file.
+
 ### Added (2026-12-09, mutation testing)
 
 - `scripts/ci-mutants.sh`, `.cargo/mutants.toml` and a weekly, non-blocking `mutants` job in

@@ -1,0 +1,439 @@
+nkpro-escaping-and-lane-c-1210.txt: readings of 2026-12-10 from 23:17Z that follow nkpro-lanes-1210-late.txt (section 1.10 of docs/development/MATURITY_FRAMEWORK.md).
+Branch of this work: claude/lucid-cray-kcdz6x. Code commit of the escaping change (decision D-8): dbe793f699a3. Head when this file was built: dbe793f699a3
+Built: 2026-12-10T23:36:44Z. Every command below is read-only (gh api GET, git log/show/diff/merge-tree/rev-parse) except the fail-before runs of section 2, which
+replaced two functions of crates/nokitty-assess/src/report.rs by their previous text in the working tree and restored the file byte for byte (cmp), and the two merged-tree
+trials of sections 4 and 5, which merged into and built in a detached scratch worktree outside the repository (removed afterwards).
+Tool versions: rustc 1.97.0 (2d8144b78 2026-07-07) | cargo 1.97.0 (c980f4866 2026-06-30) | git version 2.43.0 | gh version 2.89.0 (2026-03-26)
+
+================================================================================
+1. State of main and of the open pull requests (GitHub REST API, GET)
+================================================================================
+date (UTC) of the first reading: 2026-12-10T23:25Z; the heads below are those of the reading of section 3
+
+$ gh api repos/Darth-Necro/NoKitty/pulls/<n>   for n in 17 20 21 22 23
+PR #17: state=closed draft=false merged=true merged_at=2026-12-10T23:17:43Z mergeable=null mergeable_state=unknown head=6385a2f62d1e commits=18 changed_files=68 comments=0 review_comments=0
+PR #20: state=open draft=false merged=false merged_at=- mergeable=true mergeable_state=unstable head=dbe793f699a3 commits=14 changed_files=35 comments=0 review_comments=0
+PR #21: state=open draft=false merged=false merged_at=- mergeable=false mergeable_state=dirty head=c0744c779f4d commits=31 changed_files=81 comments=0 review_comments=0
+PR #22: state=open draft=false merged=false merged_at=- mergeable=false mergeable_state=dirty head=d912bc5d1668 commits=9 changed_files=13 comments=0 review_comments=0
+PR #23: state=open draft=true merged=false merged_at=- mergeable=true mergeable_state=clean head=56c8f3fa839c commits=3 changed_files=14 comments=0 review_comments=0
+
+$ gh api repos/Darth-Necro/NoKitty/issues/20/events   (the events of PR #20)
+2026-12-10T21:13:22Z referenced actor=Darth-Necro
+2026-12-10T21:13:22Z referenced actor=Darth-Necro
+2026-12-10T22:04:19Z referenced actor=Darth-Necro
+2026-12-10T22:04:20Z referenced actor=Darth-Necro
+2026-12-10T23:19:11Z ready_for_review actor=Darth-Necro
+
+pulls/20/reviews: 0
+pulls/20/comments: 0
+issues/20/comments: 0
+
+$ git show -s --format='%H%n%P%n%cd%n%s' --date=iso-strict origin/main
+43acbeb7bfa2126bcea83ccdc8efa358611d44759c5fd142298d42b6a848f619
+1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247 6385a2f62d1e7c71250405254c6d17a0262977e5ef55f1bff8a2b9fb21afb31d
+2026-12-10T16:17:42-07:00
+Merge pull request #17 from Darth-Necro/claude/ecstatic-hamilton-m7veap
+tree of main:                 c26abdc23f63152395c2b8b1f833ec63650e0a2ca754c12ca990558278b24733
+tree of lane C head 6385a2f:  c26abdc23f63152395c2b8b1f833ec63650e0a2ca754c12ca990558278b24733
+(the merge commit of PR #17 and the head of lane C have the same tree)
+
+================================================================================
+2. Decision D-8 (report escaping): code commit dbe793f699a3, fail-before and pass-after
+================================================================================
+
+$ git show --stat --format=%H%n%s dbe793f699a3
+dbe793f699a3c7824d58d81be43335c1a4b237f7a2d91329e62d67ed440d061e
+nokitty assess: write invisible format characters as escapes and double the backslash in the text report
+
+ CHANGELOG.md                           |  10 ++-
+ crates/nokitty-assess/src/report.rs    | 158 +++++++++++++++++++++++++++++----
+ crates/nokitty-assess/tests/assess.rs  | 128 ++++++++++++++++++++++++++
+ crates/nokitty-cli/tests/assess_cli.rs |  64 +++++++++++++
+ docs/development/ASSESSMENT.md         |   2 +-
+ 5 files changed, 343 insertions(+), 19 deletions(-)
+[exit 0]
+
+--- 2.1 fail-before, unit tests: the previous is_unsafe_char and plain spliced under the new tests ---
+(command: cargo test -p nokitty-assess --locked --lib; the filtered lines of its output follow; the cargo test exit status was 101)
+test armor::tests::block_count_is_bounded ... ok
+test armor::tests::rejects_bad_base64_and_unterminated_blocks ... ok
+test cert::tests::time_parsing_rejects_invalid ... ok
+test cert::tests::time_parsing_matches_known_epochs ... ok
+test armor::tests::private_blocks_are_never_decoded ... ok
+test armor::tests::decodes_and_tolerates_crlf ... ok
+test der::tests::integer_bit_lengths ... ok
+test der::tests::reads_nested_elements ... ok
+test der::tests::rejects_non_canonical_lengths ... ok
+test report::tests::json_escapes_del_c1_and_bidirectional_controls ... ok
+test pq::tests::classes ... ok
+test report::tests::json_escaping ... ok
+test report::tests::text_writes_unsafe_characters_as_escapes_and_leaves_the_rest_alone ... ok
+test report::tests::text_and_json_write_the_invisible_format_characters_as_escapes ... FAILED
+test report::tests::text_writes_a_backslash_as_two_so_that_an_escape_cannot_be_forged ... FAILED
+test report::tests::text_escaping_can_be_undone_so_two_names_never_print_alike ... FAILED
+failures:
+---- report::tests::text_and_json_write_the_invisible_format_characters_as_escapes stdout ----
+thread 'report::tests::text_and_json_write_the_invisible_format_characters_as_escapes' (951) panicked at crates/nokitty-assess/src/report.rs:304:13:
+  left: "a\u{ad}b"
+ right: "a\\u{ad}b"
+---- report::tests::text_writes_a_backslash_as_two_so_that_an_escape_cannot_be_forged stdout ----
+thread 'report::tests::text_writes_a_backslash_as_two_so_that_an_escape_cannot_be_forged' (953) panicked at crates/nokitty-assess/src/report.rs:284:9:
+  left: "a\\b"
+ right: "a\\\\b"
+---- report::tests::text_escaping_can_be_undone_so_two_names_never_print_alike stdout ----
+thread 'report::tests::text_escaping_can_be_undone_so_two_names_never_print_alike' (952) panicked at crates/nokitty-assess/src/report.rs:383:13:
+  left: None
+ right: Some("\\")
+failures:
+test result: FAILED. 13 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+error: test failed, to rerun pass `-p nokitty-assess --lib`
+
+--- 2.2 fail-before, integration test and CLI test: the same splice ---
+## assess integration tests (crates/nokitty-assess/tests/assess.rs) against the old implementation
+test reports_cannot_carry_terminal_control_sequences_or_forged_lines ... ok
+test invisible_characters_and_backslashes_are_written_out_in_both_report_formats ... FAILED
+test two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently ... FAILED
+---- invisible_characters_and_backslashes_are_written_out_in_both_report_formats stdout ----
+thread 'invisible_characters_and_backslashes_are_written_out_in_both_report_formats' (2083) panicked at crates/nokitty-assess/tests/assess.rs:654:5:
+   2: assess::invisible_characters_and_backslashes_are_written_out_in_both_report_formats
+   3: assess::invisible_characters_and_backslashes_are_written_out_in_both_report_formats::{closure#0}
+   4: <assess::invisible_characters_and_backslashes_are_written_out_in_both_report_formats::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+---- two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently stdout ----
+thread 'two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently' (2100) panicked at crates/nokitty-assess/tests/assess.rs:704:9:
+another name prints the same text report as "dir/a\u{1b}b.pem"
+   2: assess::two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently
+   3: assess::two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently::{closure#0}
+   4: <assess::two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+    invisible_characters_and_backslashes_are_written_out_in_both_report_formats
+    two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently
+test result: FAILED. 19 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+error: test failed, to rerun pass `-p nokitty-assess --test assess`
+cargo test exit=101
+## nokitty assess CLI test (crates/nokitty-cli/tests/assess_cli.rs) against the old implementation
+test a_hostile_file_name_cannot_inject_terminal_control_sequences ... ok
+test invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes ... FAILED
+---- invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes stdout ----
+thread 'invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes' (2289) panicked at crates/nokitty-cli/tests/assess_cli.rs:141:9:
+text: the escapes are written out:
+   2: assess_cli::invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes
+   3: assess_cli::invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes::{closure#0}
+   4: <assess_cli::invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+    invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `-p nokitty-cli --test assess_cli`
+cargo test exit=101
+
+--- 2.3 pass-after: scripts/verify.sh on HEAD 336b7e80d9c1 plus this change (the working tree held the five files of the commit; the tree was committed unchanged as dbe793f699a3) ---
+revision and working-tree state when verify.sh ran (first line: HEAD; then git status --short):
+336b7e80d9c116125568aed4f73692d5d4d03fa9593d2944f0e681a61355a031
+ M CHANGELOG.md
+ M crates/nokitty-assess/src/report.rs
+ M crates/nokitty-assess/tests/assess.rs
+ M crates/nokitty-cli/tests/assess_cli.rs
+ M docs/development/ASSESSMENT.md
+ M docs/development/MATURITY_FRAMEWORK.md
+?? docs/development/evidence/nkpro-lanes-1210-late.txt
+
+steps and result of scripts/verify.sh:
+==> git diff --check
+==> cargo fmt --all -- --check
+==> cargo check --workspace --all-targets --locked
+==> cargo clippy --workspace --all-targets --locked -- -D warnings
+==> cargo test --workspace --locked
+==> cargo doc --workspace --no-deps --locked
+==> cargo run --locked -q -p nokitty-cli -- --help
+==> cargo run --locked -q -p nokitty-cli -- --version
+==> bash scripts/check-docs.sh
+==> bash scripts/check-vector-provenance.sh
+check-vector-provenance: 11 vector files match their provenance manifests
+==> python3 verification/nokitty-amath/tools/collision_reference.py --check
+verify.sh: all executed steps passed
+verify.sh exit=0
+test binaries: 50, passed=361 failed=0 ignored=69
+the six tests of this change in that log:
+test report::tests::text_and_json_write_the_invisible_format_characters_as_escapes ... ok
+test report::tests::text_writes_a_backslash_as_two_so_that_an_escape_cannot_be_forged ... ok
+test report::tests::text_escaping_can_be_undone_so_two_names_never_print_alike ... ok
+test invisible_characters_and_backslashes_are_written_out_in_both_report_formats ... ok
+test two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently ... ok
+test invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes ... ok
+cargo-deny was not on PATH in the shell of verify.sh (its message follows); it was run separately, section 2.4:
+801:NOTE: cargo-deny not installed; dependency policy NOT verified locally.
+802:      Install with: cargo install cargo-deny --version 0.22.3 --locked
+
+native provider script (OpenSSL 3.5.10 built from source in a scratch prefix):
+==> cargo test -p nokitty-core --locked
+==> cargo test -p nokitty-openssl --locked -- --include-ignored
+==> cargo test -p nokitty --locked -- --include-ignored
+==> cargo test -p nokitty-cli --locked -- --include-ignored
+==> cargo run -p nokitty --locked --example mldsa_sign_verify
+==> cargo run -p nokitty --locked --example mlkem_roundtrip
+==> cargo run -p nokitty --locked --example aes_gcm_seal_open
+==> cargo run -p nokitty --locked --example custom_policy_deny
+==> bash scripts/check-mandatory-tests.sh /tmp/tmp.ovXmRDROoF
+check-mandatory-tests: 326 tests passed, 0 ignored
+ci-provider-openssl.sh: all steps passed
+ci-provider-openssl.sh exit=0
+ci-provider-openssl.sh exit=0
+test binaries: 32, passed=326 failed=0 ignored=0
+
+--- 2.4 cargo deny --locked check advisories bans licenses sources (root manifest; cargo-deny 0.22.3) ---
+advisories ok, bans ok, licenses ok, sources ok
+Cargo.lock and every other lockfile: unchanged by the commit (git show --stat above lists no lockfile)
+
+--- 2.5 scans of the commit ---
+model identifiers or attribution trailers that name a model in the diff and the message (the pattern is not written out here, so that this file passes the same scan): 0
+e-mail addresses of the owner or the user in the diff and the message: 0
+
+================================================================================
+3. Trial merges at the new main (git merge-tree --write-tree --name-only; exit status and conflicted paths)
+================================================================================
+date (UTC): 2026-12-10T23:36:48Z
+main                                     43acbeb7bfa2   commits behind main: 0
+claude/lucid-cray-kcdz6x                 dbe793f699a3   commits behind main: 19
+claude/laughing-bell-f547fs              c0744c779f4d   commits behind main: 19
+claude/happy-wright-x0lj5a               d912bc5d1668   commits behind main: 19
+claude/happy-wright-x0lj5a-maintenance   56c8f3fa839c   commits behind main: 19
+
+main                                     claude/lucid-cray-kcdz6x                 exit=0
+main                                     claude/laughing-bell-f547fs              exit=1 docs/decisions/README.md
+main                                     claude/happy-wright-x0lj5a               exit=1 ACCEPTANCE.md
+main                                     claude/happy-wright-x0lj5a-maintenance   exit=0
+claude/lucid-cray-kcdz6x                 claude/laughing-bell-f547fs              exit=1 crates/nokitty-assess/src/report.rs
+claude/lucid-cray-kcdz6x                 claude/happy-wright-x0lj5a               exit=0
+claude/lucid-cray-kcdz6x                 claude/happy-wright-x0lj5a-maintenance   exit=0
+claude/laughing-bell-f547fs              claude/happy-wright-x0lj5a               exit=0
+claude/laughing-bell-f547fs              claude/happy-wright-x0lj5a-maintenance   exit=0
+claude/happy-wright-x0lj5a               claude/happy-wright-x0lj5a-maintenance   exit=0
+
+lane C is part of main since 23:17:43Z; the conflicts of E (docs/decisions/README.md) and F (ACCEPTANCE.md) with main are the ones that section 1.7 and the matrix of nkpro-lanes-1210-late.txt predicted for the pairs C+E and C+F.
+The conflict of P and E in crates/nokitty-assess/src/report.rs is new with dbe793f699a3 (section 5).
+
+================================================================================
+4. Merged-tree trial: P (dbe793f699a3) merged with main 43acbeb7bfa2 in a detached scratch worktree
+================================================================================
+semantic trial of P + <ref> (PM-43acbeb)   date (UTC): 2026-12-10T23:26:49Z
+P (local head of the branch of this work): dbe793f699a3c7824d58d81be43335c1a4b237f7a2d91329e62d67ed440d061e
+<ref> = origin/main at: 43acbeb7bfa2126bcea83ccdc8efa358611d44759c5fd142298d42b6a848f619
+
+$ git merge --no-commit --no-ff <F>
+Auto-merging ACCEPTANCE.md
+Automatic merge went well; stopped before committing as requested
+merge exit: 0
+$ git status --short
+A  .github/workflows/math-assurance.yml
+M  .gitignore
+M  ACCEPTANCE.md
+A  crates/nokitty-core/tests/math_differential.rs
+A  crates/nokitty-core/tests/policy_properties.rs
+A  docs/assurance/MATH_ASSURANCE_PLAN.md
+A  docs/assurance/MATH_REPRODUCIBILITY.md
+A  docs/assurance/MATH_STANDARDS_AND_ASSUMPTIONS.md
+A  docs/assurance/PQ_RESEARCH_REGISTER.md
+A  docs/assurance/STATISTICAL_ASSURANCE_METHODOLOGY.md
+A  docs/decisions/ADR-0202-cross-process-aead-key-use-accounting.md
+M  docs/decisions/README.md
+A  formal/lean/NoKittyFormal.lean
+A  formal/lean/NoKittyFormal/Compress.lean
+A  formal/lean/NoKittyFormal/Encoding.lean
+A  formal/lean/NoKittyFormal/UsageLimits.lean
+A  formal/lean/NoKittyFormal/Zq.lean
+A  formal/lean/lake-manifest.json
+A  formal/lean/lakefile.toml
+A  formal/lean/lean-toolchain
+A  reference-models/nokitty-mathref/.gitignore
+A  reference-models/nokitty-mathref/Cargo.lock
+A  reference-models/nokitty-mathref/Cargo.toml
+A  reference-models/nokitty-mathref/fixtures/PROVENANCE.txt
+A  reference-models/nokitty-mathref/fixtures/appendix_mldsa.txt
+A  reference-models/nokitty-mathref/fixtures/appendix_mlkem.txt
+A  reference-models/nokitty-mathref/fixtures/birthday_exact.txt
+A  reference-models/nokitty-mathref/fixtures/collision_bounds.txt
+A  reference-models/nokitty-mathref/fixtures/compress_d1.txt
+A  reference-models/nokitty-mathref/fixtures/compress_d10.txt
+$ git diff --name-only --diff-filter=U   (unmerged paths; empty = none)
+
+$ unset OPENSSL_DIR; bash scripts/verify.sh
+verify.sh exit: 0
+52 test binaries: passed=375 failed=0 ignored=69
+check-vector-provenance: 11 vector files match their provenance manifests
+verify.sh: all executed steps passed
+
+$ OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh
+ci-provider-openssl.sh exit: 0
+34 test binaries: passed=340 failed=0 ignored=0
+check-mandatory-tests: 340 tests passed, 0 ignored
+ci-provider-openssl.sh: all steps passed
+
+end (UTC): 2026-12-10T23:27:40Z
+
+tests only in this trial's verify.sh log compared with the earlier trial of P 336b7e80d9c1 + lane C head 6385a2f62d1e (SEM-verify-PC-6385a2f62d1e.log, nkpro-lanes-1210-late.txt section 5):
+test invisible_characters_and_backslashes_are_written_out_in_both_report_formats
+test invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes
+test report::tests::text_and_json_write_the_invisible_format_characters_as_escapes
+test report::tests::text_escaping_can_be_undone_so_two_names_never_print_alike
+test report::tests::text_writes_a_backslash_as_two_so_that_an_escape_cannot_be_forged
+test two_names_that_differ_only_in_an_invisible_character_or_a_backslash_print_differently
+tests only in the earlier trial: 0
+native script: tests only in this trial:
+test invisible_characters_and_backslashes_in_a_file_name_are_written_as_escapes
+
+================================================================================
+5. Conflict of P and lane E in crates/nokitty-assess/src/report.rs, and its resolution
+================================================================================
+$ git rev-parse origin/claude/laughing-bell-f547fs:crates/nokitty-assess/src/report.rs   (lane E's file)
+d983ac64f0c8359b1f5fcca1642b265264e7214f5447f0d39f7cbca7f436e7fc
+$ git rev-parse 336b7e80d9c1:crates/nokitty-assess/src/report.rs   (this branch's file before dbe793f699a3)
+d983ac64f0c8359b1f5fcca1642b265264e7214f5447f0d39f7cbca7f436e7fc
+$ git rev-parse dbe793f699a3:crates/nokitty-assess/src/report.rs
+5cc16570dcd16e47583844fdb3fec163eb4a99154b0dfa782a3647a533241da9
+(lane E's commit adad0f5, 'adopt PR #20's report writer', copied this branch's file; the two blobs above are equal)
+
+$ git log --format='%h %s' origin/main..origin/claude/laughing-bell-f547fs -- crates/nokitty-assess/src/report.rs
+adad0f5 assess, tests: adopt PR #20's report writer; make two tests robust to it
+abda17d assess: escape hostile file names and PEM labels in reports
+4081b0c Merge origin/main (PR #18, nokitty assess) into the longevity branch
+
+$ git diff --stat origin/main origin/claude/laughing-bell-f547fs -- crates/nokitty-assess
+ crates/nokitty-assess/src/report.rs | 82 ++++++++++++++++++++++++++++++++-----
+ 1 file changed, 71 insertions(+), 11 deletions(-)
+
+--- resolution trial: merge E into P, take P's report.rs, run verify.sh and the native script (script trial-resolve-PE.sh) ---
+trial: P + lane E with the conflict in report.rs resolved by taking P's file   date (UTC): 2026-12-10T23:29:12Z
+P: dbe793f699a3c7824d58d81be43335c1a4b237f7a2d91329e62d67ed440d061e
+E: c0744c779f4d8c22bd4d772b93ad2220469cb40da0ec9c5252795022e632aead
+
+$ git merge --no-commit --no-ff <E>
+Auto-merging ACCEPTANCE.md
+Auto-merging crates/nokitty-assess/src/report.rs
+CONFLICT (content): Merge conflict in crates/nokitty-assess/src/report.rs
+Auto-merging scripts/mandatory-tests.txt
+Automatic merge failed; fix conflicts and then commit the result.
+merge exit: 1
+$ git diff --name-only --diff-filter=U   (unmerged paths)
+crates/nokitty-assess/src/report.rs
+$ git checkout --ours -- crates/nokitty-assess/src/report.rs   (ours = P) && git add
+$ git diff --name-only --diff-filter=U   (after the resolution; empty = none)
+$ git diff --cached --stat -- crates/nokitty-assess   (what lane E changes in the assess crate once P owns report.rs)
+
+$ unset OPENSSL_DIR; bash scripts/verify.sh
+verify.sh exit: 0
+61 test binaries: passed=443 failed=0 ignored=70
+check-vector-provenance: 11 vector files match their provenance manifests
+verify.sh: all executed steps passed
+
+$ OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh
+ci-provider-openssl.sh exit: 0
+34 test binaries: passed=356 failed=0 ignored=0
+check-mandatory-tests: 356 tests passed, 0 ignored
+ci-provider-openssl.sh: all steps passed
+
+end (UTC): 2026-12-10T23:30:17Z
+
+================================================================================
+6. Miri job durations of every Assurance run on the branches of the lanes (script miri-durations.sh, read at 2026-12-10T23:26:59Z)
+================================================================================
+#!/usr/bin/env bash
+# Read-only: duration of the "Miri (nokitty-core)" job of every Assurance workflow run on the given branches.
+set -u
+R=Darth-Necro/NoKitty
+echo "date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "limit in assurance.yml on main: $(gh api repos/$R/contents/.github/workflows/assurance.yml?ref=main --jq .content | base64 -d | grep -n -B1 -A3 'Miri (nokitty-core)' | tr '\n' ' ' | cut -c1-300)"
+for b in "$@"; do
+  echo
+  echo "\$ gh api repos/$R/actions/workflows/assurance.yml/runs?branch=$b   (read-only)"
+  for id in $(gh api "repos/$R/actions/workflows/assurance.yml/runs?branch=$b&per_page=30" --jq '.workflow_runs[].id'); do
+    sha=$(gh api repos/$R/actions/runs/$id --jq '.head_sha[0:12]')
+    gh api repos/$R/actions/runs/$id/jobs --jq --arg sha "$sha" '.jobs[] | select(.name|test("Miri")) | "run '$id' head '$sha' job \(.id) \(.conclusion // .status) \(.started_at) -> \(.completed_at // "-")"' 2>/dev/null || \
+    gh api repos/$R/actions/runs/$id/jobs --jq '.jobs[] | select(.name|test("Miri")) | "run '$id' head '$sha' job \(.id) \(.conclusion // .status) \(.started_at) -> \(.completed_at // "-")"'
+  done | while read -r line; do
+    s=$(echo "$line" | sed -E 's/.* ([0-9T:-]+Z) -> .*/\1/'); e=$(echo "$line" | sed -E 's/.* -> ([0-9T:-]+Z|-)$/\1/')
+    if [ "$e" != "-" ] && [ -n "$s" ]; then d=$(( $(date -u -d "$e" +%s) - $(date -u -d "$s" +%s) )); echo "$line   duration=$((d/60)) min $((d%60)) s"; else echo "$line   duration=running"; fi
+  done
+done
+
+date (UTC): 2026-12-10T23:26:59Z
+limit in assurance.yml on main: 141-  miri: 142:    name: Miri (nokitty-core) 143-    runs-on: ubuntu-24.04 144-    timeout-minutes: 60 145-    steps:
+
+$ gh api repos/Darth-Necro/NoKitty/actions/workflows/assurance.yml/runs?branch=claude/affectionate-volta-5lnhi1   (read-only)
+run 48637641546 head ffae96a61f3f job 149478258646 success 2026-12-10T20:14:46Z -> 2026-12-10T20:45:49Z   duration=31 min 3 s
+run 48295558306 head d1d453cdd57e job 148274063581 success 2026-12-09T11:51:22Z -> 2026-12-09T12:20:07Z   duration=28 min 45 s
+run 48295304952 head 3a0524664e8b job 148273017958 cancelled 2026-12-09T11:49:37Z -> 2026-12-09T11:51:18Z   duration=1 min 41 s
+run 48284640137 head 897e1e81982e job 148235925179 success 2026-12-09T10:46:55Z -> 2026-12-09T11:36:28Z   duration=49 min 33 s
+run 48271910425 head 2f6074f6c71e job 148191806773 success 2026-12-09T09:33:30Z -> 2026-12-09T10:16:21Z   duration=42 min 51 s
+run 48271075814 head d4f10ce93bf1 job 148188813583 cancelled 2026-12-09T09:28:33Z -> 2026-12-09T09:33:26Z   duration=4 min 53 s
+run 48255505979 head 2fda26f7d50c job 148136235286 cancelled 2026-12-09T07:51:20Z -> 2026-12-09T08:51:35Z   duration=60 min 15 s
+run 48253460393 head 116b9f85e261 job 148129319225 cancelled 2026-12-09T07:36:52Z -> 2026-12-09T07:51:17Z   duration=14 min 25 s
+run 48253214132 head 24e094233300 job 148128599680 cancelled 2026-12-09T07:35:19Z -> 2026-12-09T07:36:46Z   duration=1 min 27 s
+run 48253123858 head 2117fae13fa1 job 148128292378 cancelled 2026-12-09T07:34:40Z -> 2026-12-09T07:35:09Z   duration=0 min 29 s
+run 48252682722 head e2fdc9f66dbc job 148126819076 cancelled 2026-12-09T07:31:32Z -> 2026-12-09T07:34:36Z   duration=3 min 4 s
+run 48251950518 head 229815ce39c1 job 148124235977 cancelled 2026-12-09T07:26:02Z -> 2026-12-09T07:31:28Z   duration=5 min 26 s
+run 48243018301 head 09f8fa270656 job 148094620449 success 2026-12-09T06:21:10Z -> 2026-12-09T06:38:25Z   duration=17 min 15 s
+run 48241965629 head d01573de0a1a job 148091070487 cancelled 2026-12-09T06:13:13Z -> 2026-12-09T06:21:06Z   duration=7 min 53 s
+run 48240422224 head 57f94963ea65 job 148085930537 cancelled 2026-12-09T06:01:29Z -> 2026-12-09T06:13:10Z   duration=11 min 41 s
+run 48239583951 head 9e7424446525 job 148083162658 cancelled 2026-12-09T05:54:49Z -> 2026-12-09T06:01:26Z   duration=6 min 37 s
+run 48238975393 head 7ebd085f3fa1 job 148081149712 cancelled 2026-12-09T05:50:01Z -> 2026-12-09T05:54:45Z   duration=4 min 44 s
+run 48237434523 head 872f8a88e1dc job 148075900023 cancelled 2026-12-09T05:37:37Z -> 2026-12-09T05:49:57Z   duration=12 min 20 s
+
+$ gh api repos/Darth-Necro/NoKitty/actions/workflows/assurance.yml/runs?branch=claude/lucid-cray-kcdz6x   (read-only)
+run 48672402846 head dbe793f699a3 job 149601602570 in_progress 2026-12-10T23:26:46Z -> -   duration=running
+run 48655731651 head 336b7e80d9c1 job 149542900599 success 2026-12-10T21:49:58Z -> 2026-12-10T22:37:18Z   duration=47 min 20 s
+run 48644191972 head 1fd6c5290a5b job 149501635486 failure 2026-12-10T20:48:42Z -> 2026-12-10T20:54:08Z   duration=5 min 26 s
+
+$ gh api repos/Darth-Necro/NoKitty/actions/workflows/assurance.yml/runs?branch=claude/ecstatic-hamilton-m7veap   (read-only)
+run 48661534457 head 6385a2f62d1e job 149563436314 success 2026-12-10T22:21:47Z -> 2026-12-10T23:08:06Z   duration=46 min 19 s
+run 48645031753 head 0b7fcafb829b job 149504659722 cancelled 2026-12-10T20:53:12Z -> 2026-12-10T21:53:26Z   duration=60 min 14 s
+
+$ gh api repos/Darth-Necro/NoKitty/actions/workflows/assurance.yml/runs?branch=claude/laughing-bell-f547fs   (read-only)
+run 48658385203 head c0744c779f4d job 149552508240 success 2026-12-10T22:04:46Z -> 2026-12-10T22:52:29Z   duration=47 min 43 s
+run 48652213787 head c5a9cfdf45b1 job 149530357625 cancelled 2026-12-10T21:31:04Z -> 2026-12-10T22:04:41Z   duration=33 min 37 s
+
+$ gh api repos/Darth-Necro/NoKitty/actions/workflows/assurance.yml/runs?branch=claude/happy-wright-x0lj5a   (read-only)
+run 48659159307 head d912bc5d1668 job 149555081060 success 2026-12-10T22:08:41Z -> 2026-12-10T23:00:16Z   duration=51 min 35 s
+run 48648896120 head 154af98315a0 job 149518572435 success 2026-12-10T21:13:33Z -> 2026-12-10T22:01:23Z   duration=47 min 50 s
+
+================================================================================
+7. CI of dbe793f699a3 (Actions API, GET)
+================================================================================
+date (UTC): 2026-12-10T23:36:48Z
+$ gh api 'repos/Darth-Necro/NoKitty/actions/runs?head_sha=<dbe793f699a3>'
+48672402846	Assurance	pull_request	in_progress	-	2026-12-10T23:26:42Z
+48672402904	CI	pull_request	completed	success	2026-12-10T23:26:42Z
+48672402864	ClusterFuzzLite PR fuzzing	pull_request	completed	success	2026-12-10T23:26:42Z
+48672402829	CodeQL	pull_request	completed	success	2026-12-10T23:26:42Z
+48672402959	Math assurance	pull_request	completed	success	2026-12-10T23:26:42Z
+48672402825	Supply chain	pull_request	completed	success	2026-12-10T23:26:42Z
+
+$ gh api 'repos/Darth-Necro/NoKitty/commits/<dbe793f699a3>/check-runs'
+total=31
+completed	success	AddressSanitizer (provider, facade, CLI on OpenSSL 3.5.10)	2026-12-10T23:26:45Z	2026-12-10T23:28:16Z
+completed	success	ClusterFuzzLite (code change, address)	2026-12-10T23:26:45Z	2026-12-10T23:33:10Z
+completed	success	CodeQL	2026-12-10T23:27:10Z	2026-12-10T23:27:13Z
+completed	success	CodeQL (actions)	2026-12-10T23:26:45Z	2026-12-10T23:27:20Z
+completed	success	CodeQL (rust)	2026-12-10T23:26:45Z	2026-12-10T23:31:51Z
+completed	success	Coverage (report only)	2026-12-10T23:26:45Z	2026-12-10T23:28:23Z
+completed	success	CycloneDX SBOM (cargo-cyclonedx)	2026-12-10T23:26:45Z	2026-12-10T23:27:01Z
+completed	success	Dependency policy (cargo-deny)	2026-12-10T23:26:45Z	2026-12-10T23:27:00Z
+completed	success	Fuzz (diff_refmodel)	2026-12-10T23:26:46Z	2026-12-10T23:28:37Z
+completed	success	Fuzz (ek_check)	2026-12-10T23:26:45Z	2026-12-10T23:28:32Z
+completed	success	Fuzz (oid)	2026-12-10T23:26:46Z	2026-12-10T23:28:33Z
+completed	success	Fuzz (pem)	2026-12-10T23:26:46Z	2026-12-10T23:28:37Z
+completed	success	Fuzz (pkcs8)	2026-12-10T23:26:45Z	2026-12-10T23:28:33Z
+completed	success	Fuzz (spki)	2026-12-10T23:26:46Z	2026-12-10T23:28:39Z
+completed	success	Fuzz corpus coverage	2026-12-10T23:26:46Z	2026-12-10T23:27:37Z
+completed	success	Kani bounded model checking	2026-12-10T23:26:45Z	2026-12-10T23:30:17Z
+completed	success	Kani bounded proofs (nokitty-core decoders)	2026-12-10T23:26:46Z	2026-12-10T23:33:00Z
+completed	success	Lean 4 proofs	2026-12-10T23:26:46Z	2026-12-10T23:28:10Z
+in_progress	-	Miri (nokitty-core)	2026-12-10T23:26:46Z	-
+completed	skipped	Mutation testing (weekly, report only)	2026-12-10T23:26:42Z	2026-12-10T23:26:42Z
+completed	success	Native provider (Linux arm64, OpenSSL 3.5.10, non-blocking)	2026-12-10T23:26:48Z	2026-12-10T23:27:33Z
+completed	success	Native provider (macOS arm64, OpenSSL 3.5.10, non-blocking)	2026-12-10T23:26:46Z	2026-12-10T23:27:39Z
+completed	success	Native providers (OpenSSL 3.5.10)	2026-12-10T23:26:46Z	2026-12-10T23:27:31Z
+completed	success	Native providers (OpenSSL 4.1.1)	2026-12-10T23:26:46Z	2026-12-10T23:27:36Z
+completed	success	Public API snapshot (nokitty, nokitty-core)	2026-12-10T23:26:46Z	2026-12-10T23:27:20Z
+completed	success	Reference model (nokitty-refmodel)	2026-12-10T23:26:45Z	2026-12-10T23:27:09Z
+completed	success	Reference models, differential tests, mutation check	2026-12-10T23:26:45Z	2026-12-10T23:28:18Z
+completed	success	Reproducible CLI build	2026-12-10T23:26:45Z	2026-12-10T23:27:07Z
+completed	success	Research liboqs cross-provider (non-blocking)	2026-12-10T23:26:45Z	2026-12-10T23:27:02Z
+completed	success	ThreadSanitizer (provider and facade on TSan-instrumented OpenSSL 3.5.10)	2026-12-10T23:26:46Z	2026-12-10T23:27:41Z
+completed	success	Verify (ubuntu-24.04)	2026-12-10T23:26:45Z	2026-12-10T23:27:25Z

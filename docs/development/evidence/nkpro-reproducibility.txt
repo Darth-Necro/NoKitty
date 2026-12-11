@@ -1,0 +1,122 @@
+Reproducibility of the release CLI binary (experiment E-1), scripts/repro-build-check.sh
+Recorded for docs/development/MATURITY_FRAMEWORK.md (agent-run, single shared Linux x86-64 VM). Verbatim, except that trailing whitespace is removed.
+Two environments: system OpenSSL 3.0.13 headers, and OPENSSL_DIR with OpenSSL 3.5.10. Revision 8dfc6af36329.
+
+
+==== environment 1: system OpenSSL headers ====
+== environment
+source revision : 8dfc6af36329d6e555042e961deaa1906ec7d5567a1a6066916d2a4c3b39ff8b
+Cargo.lock sha256: df0d16043f6c328a18333373cd8304274879a32ad4e82df8cf9fef5774505c5d
+work directory  : /tmp/claude-0/s/307801912563/scratchpad/repro-final-sys
+host            : Linux 6.18.44-fc-v1422 x86_64
+rustc            : rustc 1.97.0 (2d8144b78 2026-07-07)
+rustc            : binary: rustc
+rustc            : commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3
+rustc            : commit-date: 2026-07-07
+rustc            : host: x86_64-unknown-linux-gnu
+rustc            : release: 1.97.0
+rustc            : LLVM version: 22.1.6
+cargo           : cargo 1.97.0 (c980f4866 2026-06-30)
+cc              : cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ld              : GNU ld (GNU Binutils for Ubuntu) 2.42
+libc            : ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+OpenSSL (system)     : 3.0.13
+
+== builds (cargo build --release --locked --offline -p nokitty-cli, fresh target directory each)
+P1  src-a cargo-home-1 epoch=1000000000 remap=no  dwarf=no  sha256=a87a947f15a31b4209894af706a2fa397e31568b9eed2a118e248bc99f90b6b9 bytes=885744
+P2  src-b cargo-home-1 epoch=1700000000 remap=no  dwarf=no  sha256=a87a947f15a31b4209894af706a2fa397e31568b9eed2a118e248bc99f90b6b9 bytes=885744
+P3  src-b cargo-home-2 epoch=1700000000 remap=no  dwarf=no  sha256=a87a947f15a31b4209894af706a2fa397e31568b9eed2a118e248bc99f90b6b9 bytes=885744
+R1  src-a cargo-home-1 epoch=1000000000 remap=yes dwarf=no  sha256=a87a947f15a31b4209894af706a2fa397e31568b9eed2a118e248bc99f90b6b9 bytes=885744
+R2  src-b cargo-home-2 epoch=1700000000 remap=yes dwarf=no  sha256=a87a947f15a31b4209894af706a2fa397e31568b9eed2a118e248bc99f90b6b9 bytes=885744
+D1  src-a cargo-home-1 epoch=1000000000 remap=no  dwarf=yes sha256=94051f8d6c42f3512251a0a64e1493b13f678720f7450776b04fa50f57d1a205 bytes=6542864
+D2  src-b cargo-home-2 epoch=1700000000 remap=no  dwarf=yes sha256=b0fb1cd183df78b28a29997c351159b1e3a0c39e7c5ae0e11dcbdb99a11c38bf bytes=6542864
+D3  src-a cargo-home-1 epoch=1000000000 remap=yes dwarf=yes sha256=f4abf32cdb745c6ebefa788b9bbb492e3f0bf266af7fc3f5edfb7f72dbcd9778 bytes=6540736
+D4  src-b cargo-home-2 epoch=1700000000 remap=yes dwarf=yes sha256=f4abf32cdb745c6ebefa788b9bbb492e3f0bf266af7fc3f5edfb7f72dbcd9778 bytes=6540736
+
+== comparisons
+P1 vs P2: IDENTICAL
+P1 vs P3: IDENTICAL
+R1 vs R2: IDENTICAL
+-- sensitivity controls (binaries that keep DWARF, so that source paths are embedded)
+D1 vs D2: DIFFERENT
+    differing bytes : 2138127 (sizes 6542864 and 6542864)
+    sections holding the first 5000 differences:
+         4980 .debug_info
+           20 .note.gnu.build-id
+    first differing printable strings (diff of strings -n 8):
+      4952a4953
+      > /tmp/claude-0/s/307801912563/scratchpad/repro-final-sys/cargo-home-2/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs/@/zeroize.b8b5786dd43443fc-cgu.0
+      6306a6308
+      > /tmp/claude-0/s/307801912563/scratchpad/repro-final-sys/cargo-home-2/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2
+      6776a6779
+      > /tmp/claude-0/s/307801912563/scratchpad/repro-final-sys/src-b
+      7441d7443
+      < /tmp/claude-0/s/307801912563/scratchpad/repro-final-sys/src-a
+      14821d14822
+      < /tmp/claude-0/s/307801912563/scratchpad/repro-final-sys/cargo-home-1/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs/@/zeroize.b8b5786dd43443fc-cgu.0
+      22050d22050
+      < /tmp/claude-0/s/307801912563/scratchpad/repro-final-sys/cargo-home-1/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2
+D3 vs D4: IDENTICAL
+
+result: R1 and R2 are bit-identical in the environment above
+control: D1 and D2 differ, so the comparison can see embedded paths; identical P/R pairs are informative
+
+==== environment 2: OPENSSL_DIR = OpenSSL 3.5.10 ====
+== environment
+source revision : 8dfc6af36329d6e555042e961deaa1906ec7d5567a1a6066916d2a4c3b39ff8b
+Cargo.lock sha256: df0d16043f6c328a18333373cd8304274879a32ad4e82df8cf9fef5774505c5d
+work directory  : /tmp/claude-0/s/307801912563/scratchpad/repro-final-native
+host            : Linux 6.18.44-fc-v1422 x86_64
+rustc            : rustc 1.97.0 (2d8144b78 2026-07-07)
+rustc            : binary: rustc
+rustc            : commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3
+rustc            : commit-date: 2026-07-07
+rustc            : host: x86_64-unknown-linux-gnu
+rustc            : release: 1.97.0
+rustc            : LLVM version: 22.1.6
+cargo           : cargo 1.97.0 (c980f4866 2026-06-30)
+cc              : cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ld              : GNU ld (GNU Binutils for Ubuntu) 2.42
+libc            : ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+OpenSSL (OPENSSL_DIR): /tmp/claude-0/s/307801912563/scratchpad/prefix/openssl-3.5.10, headers 3.5.10
+
+== builds (cargo build --release --locked --offline -p nokitty-cli, fresh target directory each)
+P1  src-a cargo-home-1 epoch=1000000000 remap=no  dwarf=no  sha256=b4e1d3ccf06ef9c1d76b6bec5d42487614450525020120cc903973375b19cea0 bytes=885744
+P2  src-b cargo-home-1 epoch=1700000000 remap=no  dwarf=no  sha256=b4e1d3ccf06ef9c1d76b6bec5d42487614450525020120cc903973375b19cea0 bytes=885744
+P3  src-b cargo-home-2 epoch=1700000000 remap=no  dwarf=no  sha256=b4e1d3ccf06ef9c1d76b6bec5d42487614450525020120cc903973375b19cea0 bytes=885744
+R1  src-a cargo-home-1 epoch=1000000000 remap=yes dwarf=no  sha256=b4e1d3ccf06ef9c1d76b6bec5d42487614450525020120cc903973375b19cea0 bytes=885744
+R2  src-b cargo-home-2 epoch=1700000000 remap=yes dwarf=no  sha256=b4e1d3ccf06ef9c1d76b6bec5d42487614450525020120cc903973375b19cea0 bytes=885744
+D1  src-a cargo-home-1 epoch=1000000000 remap=no  dwarf=yes sha256=cab21456b3618620326bbae93b59be5606f592b83aefe2a9c25fdfe963c8f592 bytes=6543008
+D2  src-b cargo-home-2 epoch=1700000000 remap=no  dwarf=yes sha256=a2411375f9e78fca1a949ed687467b90d3d0614e7f2877cdc122ff29cfcf6779 bytes=6543072
+D3  src-a cargo-home-1 epoch=1000000000 remap=yes dwarf=yes sha256=183fbc4a0bc213ad81db3eb97b675c70c450c8971cdd5dddca0c27b522c4fd9f bytes=6540736
+D4  src-b cargo-home-2 epoch=1700000000 remap=yes dwarf=yes sha256=183fbc4a0bc213ad81db3eb97b675c70c450c8971cdd5dddca0c27b522c4fd9f bytes=6540736
+
+== comparisons
+P1 vs P2: IDENTICAL
+P1 vs P3: IDENTICAL
+R1 vs R2: IDENTICAL
+-- sensitivity controls (binaries that keep DWARF, so that source paths are embedded)
+D1 vs D2: DIFFERENT
+cmp: EOF on /tmp/claude-0/s/307801912563/scratchpad/repro-final-native/nokitty-D1 after byte 6543008
+    differing bytes : 1729112 (sizes 6543008 and 6543072)
+    sections holding the first 5000 differences:
+         4979 .debug_info
+           20 .note.gnu.build-id
+            1 (outside any section)
+    first differing printable strings (diff of strings -n 8):
+      3392d3391
+      < /tmp/claude-0/s/307801912563/scratchpad/repro-final-native/src-a
+      4277d4275
+      < /tmp/claude-0/s/307801912563/scratchpad/repro-final-native/cargo-home-1/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2
+      6954a6953
+      > /tmp/claude-0/s/307801912563/scratchpad/repro-final-native/cargo-home-2/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs/@/zeroize.b8b5786dd43443fc-cgu.0
+      10213d10211
+      < /tmp/claude-0/s/307801912563/scratchpad/repro-final-native/cargo-home-1/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs/@/zeroize.b8b5786dd43443fc-cgu.0
+      10882a10881
+      > /tmp/claude-0/s/307801912563/scratchpad/repro-final-native/cargo-home-2/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2
+      17214a17214
+      > /tmp/claude-0/s/307801912563/scratchpad/repro-final-native/src-b
+D3 vs D4: IDENTICAL
+
+result: R1 and R2 are bit-identical in the environment above
+control: D1 and D2 differ, so the comparison can see embedded paths; identical P/R pairs are informative
