@@ -173,3 +173,160 @@ BoringSSL). Contributions of cited, labelled cases are welcome.
 
 None has occurred. Requested before any claim beyond "experimental": a cryptographer's check of §4 thresholds
 and §5 citations; a parser review (fuzzing is not yet set up for this crate: **gap**, recorded in ACCEPTANCE.md).
+
+## 10. Using the command: syntax, results and worked examples
+
+Everything in this section was observed on `main` at `1cc83b5` (2026-12-10) with the binary built by
+`cargo build --workspace --locked`. The command needs no cryptographic provider, so it runs with any OpenSSL
+the build links against, including one that `nokitty providers` refuses.
+
+### 10.1 Syntax as implemented
+
+* `nokitty assess cert|pubkey|keyfile [OPTIONS] FILE...`. At least one `FILE` is required. Any other word
+  after `assess` (or none) is a usage error that names the three subcommands.
+* Options take the form `--name value`, may appear before or after the files, and may each be given once:
+  `--format text|json` (default `text`), `--paths show|redact` (default `show`; `redact` replaces each path
+  with `target-N`), `--now UNIX` (integer seconds; default is the system clock).
+* Not accepted: `--name=value`, `--` as an end-of-options marker, `--help` after `assess`, and a repeated
+  option. Each is a usage error. A file whose name begins with `--` must be written with a path prefix
+  (`./--name`).
+* Inputs: `cert` reads one DER certificate or a PEM file with up to 16 `CERTIFICATE` blocks; `pubkey` reads
+  one DER `SubjectPublicKeyInfo` or PEM `PUBLIC KEY` blocks; `keyfile` reads only the file's metadata
+  (Unix permission bits, and the parent directory's) and never opens the file. Each file is limited to
+  256 KiB. A PEM block whose label does not match the subcommand is not inspected.
+* Output: the report goes to standard output in both formats; usage errors go to standard error with no
+  report.
+
+### 10.2 What is and is not evaluated
+
+| Question | Evaluated? |
+|---|---|
+| Declared public-key algorithm, RSA modulus size, EC named curve | Yes |
+| Declared signature algorithm (inner and outer), and whether they agree | Yes, as identifiers only |
+| Validity period against `--now` or the system clock | Yes |
+| Whether the certificate is a self-issued CA (issuer and subject bytes equal, and `basicConstraints` CA; used only to report a weak hash on such a certificate as informational) | Yes |
+| Key-file permission bits and a world-writable parent directory | Yes (`keyfile`, Unix only) |
+| The certificate's signature | **No.** No signature is verified. |
+| A chain to an issuer or to any trust anchor | **No.** No chain is built; each certificate in a bundle is read on its own. |
+| Revocation (CRL, OCSP) | **No.** |
+| Host name, subject or issuer identity, subject alternative names, key usage, name constraints | **No.** Not evaluated and not reported. |
+| Whether a key file actually holds a key, or matches a certificate | **No.** |
+
+`nokitty assess` therefore inspects certificate and key *files*. It does not validate trust: a report with
+exit status 0 does not mean that a certificate is authentic, issued by whom it names, unrevoked or right for
+a given host.
+
+### 10.3 What the result means
+
+A *finding* is one statement about one selected file, with the evidence it rests on (§3). Its classification
+says how far it goes: `confirmed-weakness` follows from the parsed fields alone; `potential-weakness` depends
+on context the tool cannot see; `informational` asks for no action (every RSA, EC or EdDSA key produces
+`NKA-PQ-001`); `incomplete-inspection` means the file was not assessed, and the absence of other findings for
+it means nothing.
+
+| Exit status | Meaning | Observed with |
+|---|---|---|
+| 0 | Every target was inspected completely, and no confirmed or potential weakness is at medium severity or above. Informational and low-severity findings may be present. | §10.4 (a) |
+| 20 | At least one confirmed or potential weakness at medium severity or above. This takes precedence over 21 when both apply. | §10.4 (b) |
+| 21 | No such weakness, but at least one target was not completely inspected: missing or unreadable file, directory, symbolic link, file over 256 KiB, undecodable or mislabelled PEM, malformed DER. For `keyfile`, a symbolic link is instead the medium finding `NKA-KEYFILE-002` and gives 20. | §10.4 (c) |
+| 2 | Usage error. No file is read. | §10.4 (d) |
+
+Corrected defect: on `1cc83b5` a FIFO (named pipe) with no writer given to `assess cert` or `assess pubkey`
+blocked the process (`timeout 5 nokitty assess cert <fifo>` ended with status 124). Pull request #20, merged to
+`main` on 2026-12-10, checks the file type before opening. Re-observed on the merge of `main` at `367e20a` into
+this branch: the same command returns at once with `NKA-INPUT-001`, `reason = not-a-regular-file`, status 21.
+
+### 10.4 Worked examples with repository fixtures
+
+Run from the repository root; `nokitty` stands for `target/debug/nokitty` or an installed binary. Example
+(a) is the complete output. In (b) and (c) a line of `...` stands for report lines that (a) already shows.
+`assess` performs no cryptographic operation and loads no provider; the cryptographic commands of the CLI
+delegate every primitive to OpenSSL.
+
+(a) A certificate with no weakness finding (`rsa2048-sha256.cert.pem`). No repository certificate fixture
+produces an empty report, because each uses a quantum-vulnerable key and so carries the informational
+`NKA-PQ-001`.
+
+```console
+$ nokitty assess cert --now 1796860800 crates/nokitty-assess/tests/fixtures/rsa2048-sha256.cert.pem
+NoKitty cryptographic health check (read-only, local)
+Nothing was modified, transmitted or executed.
+Evaluated at: 1796860800 (Unix seconds)
+
+Targets inspected: 1
+  - crates/nokitty-assess/tests/fixtures/rsa2048-sha256.cert.pem [certificate] objects=1 inspection=complete
+
+[INFO] NKA-PQ-001 (informational, confidence high)
+  asset:       crates/nokitty-assess/tests/fixtures/rsa2048-sha256.cert.pem
+  evidence:    algorithm_oid = 1.2.840.113549.1.1.1
+  evidence:    quantum_class = quantum-vulnerable-public-key
+  evidence:    signature_algorithm = sha256WithRSAEncryption
+  evidence:    signature_quantum_class = quantum-vulnerable-public-key
+  standard:    NIST IR 8547 (transition to post-quantum cryptography); FIPS 203, 204, 205
+  why:         The certificate's public key relies on factoring or discrete logarithms, which Shor's algorithm would solve on a sufficiently large fault-tolerant quantum computer. No such computer is known to exist today, so this is not a present-day compromise. It matters in proportion to how long the protected data or signature must stay trustworthy.
+  what to do:  No change is required to this object today. Record where it is used, check whether your software and certificate authority can support the standardized post-quantum algorithms, and schedule migration according to your data's required lifetime.
+  limits:      Classification of the algorithm only. It is not a score, does not say the key is misused, and says nothing about symmetric algorithms or hashes.
+
+Summary: 1 finding(s).
+This report is automated analysis of the selected inputs only. It is not an audit or certification.
+$ echo $?
+0
+```
+
+(b) A certificate with a confirmed weakness (`rsa1024-sha256.cert.pem`). The report has the same header and
+also the `NKA-PQ-001` finding shown in (a).
+
+```console
+$ nokitty assess cert --now 1796860800 crates/nokitty-assess/tests/fixtures/rsa1024-sha256.cert.pem
+...
+[HIGH] NKA-KEY-001 (confirmed-weakness, confidence high)
+  asset:       crates/nokitty-assess/tests/fixtures/rsa1024-sha256.cert.pem
+  evidence:    algorithm_oid = 1.2.840.113549.1.1.1
+  evidence:    rsa_modulus_bits = 1024
+  standard:    NIST SP 800-131A Rev. 2 (RSA below 112-bit strength, i.e. under 2048 bits, is not acceptable)
+  why:         The RSA modulus is 1024 bits. Keys this small are within reach of well-resourced attackers using classical factoring.
+  what to do:  Replace the key with RSA of at least 3072 bits, or with an elliptic-curve key, and reissue certificates that depend on it.
+  limits:      Based on the algorithm and size the object declares. No signature was verified, no chain was built, and how the key is used was not observed.
+...
+Summary: 2 finding(s).
+$ echo $?
+20
+```
+
+(c) An incomplete inspection: a certificate file given to the public-key check.
+
+```console
+$ nokitty assess pubkey crates/nokitty-assess/tests/fixtures/ec-p256.cert.pem
+...
+Targets inspected: 1
+  - crates/nokitty-assess/tests/fixtures/ec-p256.cert.pem [public-key] objects=0 inspection=INCOMPLETE
+
+[LOW] NKA-INPUT-001 (incomplete-inspection, confidence high)
+  asset:       crates/nokitty-assess/tests/fixtures/ec-p256.cert.pem
+  evidence:    reason = pem-label-does-not-match-requested-check
+  standard:    NoKitty assessment methodology, docs/development/ASSESSMENT.md section 2
+  why:         The input could not be parsed as the expected object, so it was not assessed. The absence of other findings for it means nothing.
+  what to do:  Check that the file is a single DER or PEM certificate or public key and is not truncated or corrupted.
+  limits:      The parser is intentionally strict about structure and bounded in size; unusual but valid encodings may be reported here.
+
+Summary: 1 finding(s).
+This report is automated analysis of the selected inputs only. It is not an audit or certification.
+$ echo $?
+21
+```
+
+A path that does not exist gives the same finding with `reason = not-found`, and a directory gives
+`reason = not-a-regular-file`; both exit with 21.
+
+(d) Usage errors.
+
+```console
+$ nokitty assess cert
+error: at least one FILE is required (no directory is searched)
+$ echo $?
+2
+$ nokitty assess cert --format xml x
+error: unknown --format "xml"
+$ echo $?
+2
+```

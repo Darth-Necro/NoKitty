@@ -1,6 +1,6 @@
 # Acceptance and Evidence Ledger
 
-Last updated 2026-12-09. Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
+Last updated 2026-12-10. Every requirement in [REQUIREMENTS.md](REQUIREMENTS.md) appears here.
 
 ## Status vocabulary
 
@@ -139,6 +139,9 @@ committed branch into an empty directory, then `cargo build --workspace --locked
 `cargo run --locked -q -p nokitty-cli -- --help` and `-- --version`. Results: build exit 0; tests 8 unit and 9
 integration passed; `--help` exit 0; `--version` printed `nokitty 0.1.0`; the clone had no uncommitted changes.
 This verifies NK-FND-009 for the commands listed in GETTING_STARTED.md sections 3 through 6.
+
+A later clean-clone run that covers the OpenSSL build, the provider, `nokitty assess` and the installed
+binary is in "Clean-clone quickstart record (2026-12-10)" at the end of this file.
 
 ## Blockers referenced here
 
@@ -954,3 +957,194 @@ find in it; the ordinary test job still runs the full enumeration, 6 tests passe
 tests under Miri with the value sweep thinned to every 1021st value plus 3328, 3329 and 4095, and 2 instead of 60
 random rounds (8 passed under Miri in 207.6 s). The full sweeps and their coverage assertions are unchanged outside Miri.
 The Miri result on the new head is recorded by CI, not here.
+
+## Preview alignment record (2026-12-10)
+
+Scope: documentation only (`README.md`, `SECURITY.md`, `ROADMAP.md`, `PROJECT_STATUS.md`,
+`SECURITY_LIMITATIONS.md` SL-13, `ASSESSMENT.md` §10, `GETTING_STARTED.md`, this file, `CHANGELOG.md`).
+No source, test, workflow, manifest or lockfile changed, so no requirement changes status here.
+
+Baseline, read on 2026-12-10:
+
+| Item | Value |
+|---|---|
+| Base | `main` at `1cc83b5` (merge of pull request #16). The work branch was fast-forwarded to it from `b0d4884`. |
+| Default branch | `claude/dreamy-cerf-22mhbs` at `b0d4884` (`gh api repos/Darth-Necro/NoKitty --jq .default_branch`). `git merge-base --is-ancestor b0d4884 origin/main`: exit 0. `git log origin/main..b0d4884`: empty. `git rev-list --count b0d4884..origin/main`: 44. |
+| Tags, releases | None (`/tags` and `/releases`: empty lists; `git ls-remote --tags origin`: empty) |
+| Branch protection | Not readable: `gh api repos/Darth-Necro/NoKitty/branches/main/protection` returned HTTP 403 "Resource not accessible by integration". `GET /branches` reports `protected: false` for every branch. |
+| Private vulnerability reporting | `gh api repos/Darth-Necro/NoKitty/private-vulnerability-reporting`: `{"enabled":false}` |
+| Open pull requests | #17, #20, #21 (drafts, base `main`, each branched from `83b8526`); #1 (Dependabot, base `claude/dreamy-cerf-22mhbs`) |
+
+Local verification. Environment: Linux x86-64, 4 cores; `rustc 1.97.0 (2d8144b78 2026-07-07)`,
+`cargo 1.97.0 (c980f4866 2026-06-30)`, `cargo-deny 0.22.3`; system OpenSSL 3.0.13 (build-time headers for
+rows P1 to P13); OpenSSL 3.5.10 built by `scripts/ci-build-openssl.sh` with the pinned SHA-256
+(`verified: SHA-256 and OpenPGP signature (primary key B146647E45A7B33947AB226B2A2C87D161692D40)`) for rows
+P14 and P15. Commit tested: `eaac7a1`, the last commit before this record, with a clean work tree. The commit
+that adds this record changes `ACCEPTANCE.md` and `CHANGELOG.md` only; P16 was run on it.
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| P1 | `bash scripts/verify.sh` | 0 | `verify.sh: all executed steps passed`; 322 passed, 0 failed, 65 ignored (the OpenSSL-runtime tests) |
+| P2 | `cargo fmt --all -- --check` | 0 | clean |
+| P3 | `cargo check --workspace --all-targets --locked` | 0 | compiled |
+| P4 | `cargo clippy --workspace --all-targets --locked -- -D warnings` | 0 | no warnings |
+| P5 | `cargo test --workspace --locked` | 0 | 322 passed, 0 failed, 65 ignored |
+| P6 | `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked` | 0 | generated |
+| P7 | `bash scripts/check-docs.sh` | 0 | `check-docs: all required files present; no broken relative links` |
+| P8 | `cargo deny --locked check advisories bans licenses sources` | 0 | `advisories ok, bans ok, licenses ok, sources ok` |
+| P9 | `cargo test -p nokitty-assess --locked` | 0 | 11 unit, 1 accuracy and 17 behavioural tests passed |
+| P10 | `cargo test -p nokitty-cli --locked --test assess_cli` | 0 | 6 passed: `clean_certificate_exits_zero` (0), `weak_certificate_exits_twenty_and_json_is_selectable` (20), `expired_certificate_is_judged_against_the_supplied_time` (20), `unreadable_target_is_incomplete_not_clean` (21), `usage_errors_exit_two` (2), `help_lists_the_command` |
+| P11 | `cargo test -p nokitty-cli --locked --test release_features` | 0 | 3 passed (the default CLI build has no research feature and does not link liboqs) |
+| P12 | `bash scripts/check-no-research.sh` | 0 | `ok: no oqs crate in the default graph`; `ok: no research strings in target/release/nokitty` |
+| P13 | `cargo tree -p nokitty-cli --locked -e normal --prefix none` | 0 | `libc`, `nokitty`, `nokitty-assess`, `nokitty-cli`, `nokitty-core`, `nokitty-openssl`, `openssl-sys`, `zeroize`; no `oqs` crate |
+| P14 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 292 tests passed, 0 ignored`; the four facade examples ran; `ci-provider-openssl.sh: all steps passed` |
+| P15 | `OPENSSL_DIR=<3.5.10> bash scripts/verify-install.sh` | 0 | `verify-install.sh: all steps passed` |
+| P16 | `bash scripts/verify.sh` on the commit that adds this record | 0 | `verify.sh: all executed steps passed`; 322 passed, 0 failed, 65 ignored |
+
+Observed `nokitty assess` behavior on `1cc83b5` (binary from `cargo build --workspace --locked`), recorded in
+`ASSESSMENT.md` §10: exit 0 for `rsa2048-sha256.cert.pem`; 20 for `rsa1024-sha256.cert.pem` (`NKA-KEY-001`);
+21 for a missing path, a directory, a symbolic link and a certificate given to `assess pubkey`; 2 for no file,
+`--format xml`, `--format=json`, a repeated option, `--` and a missing subcommand. `timeout 5 nokitty assess
+cert <fifo>`: exit 124, the process blocked (defect on `main`; a correction is in open pull request #20).
+
+CI, read through the API and not re-run. `1cc83b5` is the tree these documents describe:
+
+| Workflow | Run | Result on `1cc83b5` |
+|---|---|---|
+| CI (push) | https://github.com/Darth-Necro/NoKitty/actions/runs/48642823159 | success: Verify; Native providers (OpenSSL 4.1.1); Native providers (OpenSSL 3.5.10); Reference model; and the non-blocking macOS arm64, Linux arm64 and liboqs research jobs |
+| Supply chain (push) | https://github.com/Darth-Necro/NoKitty/actions/runs/48642823168 | success: cargo-deny, CycloneDX SBOM, reproducible CLI build |
+| CodeQL (push) | https://github.com/Darth-Necro/NoKitty/actions/runs/48642823277 | success |
+| Scorecard (push) | https://github.com/Darth-Necro/NoKitty/actions/runs/48642823194 | failure: `Only the default branch claude/dreamy-cerf-22mhbs is supported.` (B-1) |
+| Assurance (pull_request, `ffae96a`) | https://github.com/Darth-Necro/NoKitty/actions/runs/48637641546 | success; `git diff ffae96a 1cc83b5` is empty, so the tree is the same. Mutation testing was skipped (weekly). |
+
+Separation of what was run where:
+
+- Run locally in this record: everything in P1 to P16, on OpenSSL 3.0.13 (build only) and 3.5.10.
+- Verified only by CI on `1cc83b5`: OpenSSL 4.1.1, macOS arm64, Linux arm64, and the liboqs research
+  provider (liboqs 0.16.0 with OpenSSL 4.1.1, non-blocking job).
+- Not verified here: OpenSSL 4.0.x (no local run and no CI job), liboqs locally, Windows, and CI on this
+  branch's head (no run existed when this record was written).
+
+## Clean-clone quickstart record (2026-12-10)
+
+Procedure: `git clone --branch <work branch> /home/user/NoKitty` into an empty directory at `eaac7a1`, then
+every command of the quickstart in `docs/development/GETTING_STARTED.md`, as written, with `$HOME/.local`
+replaced by an empty scratch directory and the GitHub URL by the local repository. Same environment as above.
+The clone had no changed or untracked files afterwards (`git status --porcelain`: empty).
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| Q1 | `bash scripts/ci-build-openssl.sh 3.5.10 809c7302…c456ca03 <prefix>` | 0 | SHA-256 and OpenPGP signature verified; `OpenSSL 3.5.10 1 Dec 2026` |
+| Q2 | `cargo build --workspace --locked` with `OPENSSL_DIR` and `LD_LIBRARY_PATH` set | 0 | built |
+| Q3 | `./target/debug/nokitty --help`, `--version` | 0, 0 | help text; `nokitty 0.1.0` |
+| Q4 | `./target/debug/nokitty providers` | 0 | `provider openssl: OpenSSL 3.5.10, class Operational, bound by policy: true` |
+| Q5 | `./target/debug/nokitty assess cert --now 1796860800 crates/nokitty-assess/tests/fixtures/rsa2048-sha256.cert.pem` | 0 | `inspection=complete`; one informational finding (`NKA-PQ-001`) |
+| Q6 | the same with `rsa1024-sha256.cert.pem` | 20 | `NKA-KEY-001`, `rsa_modulus_bits = 1024` |
+| Q7 | `bash scripts/verify-install.sh` | 0 | `verify-install.sh: all steps passed` |
+| Q8 | `cargo install --path crates/nokitty-cli --locked --root <dir>`, then `<dir>/bin/nokitty providers` | 0, 0 | installed; same provider line as Q4 |
+| Q9 | Installed binary from outside the source tree: `assess pubkey <a certificate fixture>`; `assess cert` | 21, 2 | incomplete inspection; usage error |
+| Q10 | Installed binary with `LD_LIBRARY_PATH` unset: `providers` | 9 | `error: cryptographic provider version not accepted: OpenSSL runtime version not accepted` (the loader found the system OpenSSL 3.0.13) |
+
+Not run: the quickstart against OpenSSL 4.0 or 4.1, on any other platform, or with the public GitHub URL
+(the commits under test were not pushed yet).
+
+## Interoperability, installed-binary and CLI record (2026-12-10)
+
+Commit tested: `ae6e5ba` (clean work tree), the last commit before this record. Same machine and toolchain as
+the two records above. OpenSSL 3.5.10 and 4.1.1 were both built by `scripts/ci-build-openssl.sh` from the
+tarballs pinned in `ci.yml` (`verified: SHA-256 and OpenPGP signature` for each).
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| R1 | `bash scripts/verify.sh` | 0 | 324 passed, 0 failed, 66 ignored |
+| R2 | `cargo fmt --all -- --check`; `cargo check --workspace --all-targets --locked`; `cargo clippy --workspace --all-targets --locked -- -D warnings`; `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked`; `bash scripts/check-docs.sh` | 0 each | clean |
+| R3 | `cargo test --workspace --locked` | 0 | 324 passed, 0 failed, 66 ignored |
+| R4 | `cargo deny --locked check advisories bans licenses sources` | 0 | `advisories ok, bans ok, licenses ok, sources ok` |
+| R5 | `OPENSSL_DIR=<3.5.10> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 295 tests passed, 0 ignored` |
+| R6 | `OPENSSL_DIR=<4.1.1> bash scripts/ci-provider-openssl.sh` | 0 | `check-mandatory-tests: 295 tests passed, 0 ignored` |
+| R7 | `OPENSSL_DIR=<3.5.10> bash scripts/verify-install.sh`; the same with `<4.1.1>` | 0, 0 | `verify-install.sh: all steps passed` both times |
+| R8 | `bash scripts/check-no-research.sh`; `cargo test -p nokitty-cli --locked --test release_features` | 0, 0 | no `oqs` crate in the default graph, no research strings in the release binary; 3 passed |
+| R9 | `bash scripts/verify.sh` on the commit that adds this record | 0 | 324 passed, 0 failed, 66 ignored |
+
+### Interoperability inventory
+
+Provider versions exercised: OpenSSL 3.5.10 and 4.1.1 locally (R5, R6) and in CI (run 48642823159 for
+`1cc83b5`, before the new test existed). "Result" is the local result on both versions unless a row says
+otherwise. liboqs is not part of this table: it is a research provider outside the default build, and its
+cross-provider job is separate and non-blocking.
+
+| Algorithm | Operation | Format | Direction | Test | Result |
+|---|---|---|---|---|---|
+| ML-DSA-65, -87 | Private key to public key | NoKitty seed-only PKCS#8 PEM, SPKI PEM | NoKitty → OpenSSL (`openssl pkey -pubout` reproduces our SPKI byte for byte) | `ml_dsa_65_interop`, `ml_dsa_87_interop` | pass |
+| ML-DSA-65, -87 | Sign, verify with context | raw signature, SPKI PEM | NoKitty → OpenSSL (`pkeyutl -verify`); wrong context rejected by OpenSSL | same | pass |
+| ML-DSA-65, -87 | Verify | OpenSSL signature, OpenSSL SPKI PEM | OpenSSL → NoKitty; wrong context exits 3 | same | pass |
+| ML-DSA-65, -87 | Import private key, sign | OpenSSL seed-only PKCS#8 PEM | OpenSSL → NoKitty → OpenSSL | same | pass |
+| ML-DSA-65, -87 | Import private key | OpenSSL `expandedKey` (`priv-only`) and `both` (`seed-priv`, the `genpkey` default) PKCS#8 PEM | OpenSSL → NoKitty, promised refusal: exit 7, no signature file | `openssl_keys_outside_the_seed_only_policy` (new) | pass |
+| ML-DSA-65, -87 | Verify a signature over an altered message | raw signature | OpenSSL → NoKitty and NoKitty → OpenSSL | none across tools (same-tool tamper tests: `n4_signature_tamper`, `signatures_round_trip_and_reject_every_mutation`, `verify-install.sh`) | **untested** |
+| ML-KEM-768, -1024 | Private key to public key | NoKitty seed-only PKCS#8 PEM, SPKI PEM | NoKitty → OpenSSL | `ml_kem_768_interop`, `ml_kem_1024_interop` | pass |
+| ML-KEM-768, -1024 | Encapsulate (NoKitty key), decapsulate | raw ciphertext | NoKitty → OpenSSL (`pkeyutl -decap` with our key) | same | pass |
+| ML-KEM-768, -1024 | Decapsulate | OpenSSL ciphertext to our key; OpenSSL seed-only key | OpenSSL → NoKitty | same | pass |
+| ML-KEM-768, -1024 | Encapsulate to an OpenSSL-generated public key; OpenSSL decapsulates with its own private key | OpenSSL SPKI PEM, raw ciphertext | OpenSSL → NoKitty → OpenSSL | `openssl_keys_outside_the_seed_only_policy` (new) | pass |
+| ML-KEM-768, -1024 | Import private key | OpenSSL `expandedKey` and `both` PKCS#8 PEM | OpenSSL → NoKitty, promised refusal: exit 7, no secret file | same (new) | pass |
+| ML-KEM-512/768/1024, ML-DSA-44/65/87 | Key encodings at the provider API | seed-only PKCS#8 DER, SPKI DER | OpenSSL → NoKitty (byte equality with OpenSSL's output) and NoKitty → OpenSSL (accepted by `openssl pkey`) | `openssl_seed_only_pkcs8_and_spki_match_nokitty_encoding`, `nokitty_encodings_are_accepted_by_openssl` | pass |
+| ML-KEM-512, ML-DSA-44 | Any CLI operation | any | either | none: the default policy does not allow them through the CLI | **untested** (not offered) |
+| ML-KEM, ML-DSA | Encrypted PKCS#8, raw keys | PEM `ENCRYPTED PRIVATE KEY`, raw | OpenSSL → NoKitty refusal | none across tools (`malformed_der_and_pem_are_rejected_without_reaching_a_key` uses synthetic input) | **untested** |
+| SHA-2, SHA-3, SHAKE | `nokitty hash` against `openssl dgst` | hex digest | either | none across tools; known answers only (`digest_known_answers_one_shot_and_streaming`, `verify-install.sh` SHA-256 of `abc`) | **untested** |
+| HKDF, AES-256-GCM | any | library only; the CLI has no command | either | none across tools; known answers only | **untested** (no CLI surface) |
+
+Known-answer and negative coverage that the table rests on (each vector file has a provenance manifest with
+source URL and SHA-256, checked by `scripts/check-vector-provenance.sh` in R1):
+
+| Source | Files in `crates/nokitty/tests/vectors/` | Tests |
+|---|---|---|
+| NIST ACVP-Server (`c719d09`): ML-KEM keyGen and encapDecap, ML-DSA keyGen and sigVer; 512/768/1024 and 44/65/87 | `acvp_mlkem_keygen`, `acvp_mlkem_encap`, `acvp_mlkem_ekcheck`, `acvp_mldsa_keygen`, `acvp_mldsa_sigver_pure` | `acvp_*` in `acvp.rs`, `acvp_runtime.rs`, `kat_internal.rs`; `ml_kem_acvp_keygen_from_seed`, `ml_dsa_acvp_keygen_and_roundtrip` |
+| post-quantum-cryptography/KAT (`f238e34`), independent of NIST's generator | `pqkat_mlkem`, `pqkat_mldsa_pure` | `independent_mlkem_kat_decapsulation_and_implicit_rejection_from_seeds`, `independent_mldsa_kat_seed_import_and_verification`, `mldsa_kat_signatures_*` |
+| OpenSSL test data (`938b2b4`) and C2SP Wycheproof (`c0cfeee`) | `digests`, `hkdf`, `aes256gcm`, `wycheproof_aes256gcm` | `digest_known_answers_one_shot_and_streaming`, `hkdf_known_answers_at_the_provider_contract`, `gcm_known_answers_open_and_tamper`, `wycheproof_aes256gcm_open_accepts_valid_and_rejects_invalid` |
+| Negative suite (no external vectors) | none | `n1_*` to `n15_*` in `negative.rs`; `ml_kem_negative_suite`, `ml_dsa_negative_suite`; `openssl_e2e.rs` |
+
+Key-format fixtures: none are stored for ML-KEM or ML-DSA. Interoperability keys are generated at run time
+by the tool under test; the only stored key material is the public certificate and public-key fixtures of
+`nokitty-assess`. The published seed-only example keys are embedded in `nokitty-core/src/key_formats.rs`
+tests.
+
+### Installed binary in a clean prefix
+
+`cargo install --path crates/nokitty-cli --locked --root <empty prefix>` from a fresh clone at `ae6e5ba`,
+with `OPENSSL_DIR` and `LD_LIBRARY_PATH` naming the OpenSSL 3.5.10 prefix; every command below was run with
+the working directory outside the source tree.
+
+| Item | Value |
+|---|---|
+| Binary SHA-256 | `a49c291ac2c42b524aac70739d2c1340adc9a083f5aba67eca0b2db375e45da3` |
+| Source commit | `ae6e5ba9cbed7939d2e4d3fb6703199032fe58c3e12be9bd0a2935589464602b` |
+| Environment | Linux x86-64, `rustc 1.97.0 (2d8144b78 2026-07-07)`, `cargo 1.97.0`, gcc 13.3.0, OpenSSL 3.5.10 at run time (`ldd`: `libcrypto.so.3` from the prefix) |
+| `--version`; `providers` | 0; 0, `provider openssl: OpenSSL 3.5.10, class Operational, bound by policy: true` |
+| `assess cert` on `rsa2048-sha256.cert.pem`; on `rsa1024-sha256.cert.pem` with `--format json`; `assess pubkey` on a certificate; `assess` alone | 0; 20; 21; 2 |
+| `hash --alg sha-256` of `abc` | 0, `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` |
+| `sign keygen`, `create`, `verify` (ML-DSA-65); `verify` with another context | 0, 0, 0; 3 |
+| `kem keygen`, `encapsulate`, `decapsulate` (ML-KEM-768); `cmp` of the two secrets | 0, 0, 0; identical |
+| liboqs in the default install | absent: `ldd <binary> \| grep -i oqs` and `strings -a <binary> \| grep -Ei 'liboqs\|OQS_KEM\|OQS_SIG\|nokitty.oqs'` both matched nothing (exit 1) |
+
+The first-result commands at the top of `README.md` were run in the same fresh clone with no `OPENSSL_DIR`
+(system OpenSSL 3.0.13): `cargo build --locked -p nokitty-cli` exit 0; the `assess` command exit 20 with the
+output shown there.
+
+### Release build twice
+
+`cargo build --release --locked -p nokitty-cli` in two fresh clones at `ae6e5ba` in different directories,
+same toolchain, `OPENSSL_DIR=<3.5.10>`: both `target/release/nokitty` have SHA-256
+`a49c291ac2c42b524aac70739d2c1340adc9a083f5aba67eca0b2db375e45da3`, the same as the installed binary above.
+This is one machine and one toolchain; it is not a claim about other build environments.
+
+### CLI review
+
+| Aspect | Observation | Disposition |
+|---|---|---|
+| Exit statuses | `assess`: 0, 20, 21, 2 distinguish success, findings, incomplete inspection and usage error (`assess_cli.rs`, and the installed-binary rows above). Other commands follow `ErrorKind::exit_code` (`exit_codes.rs`). | No change |
+| Streams | Reports and results on standard output; errors on standard error with empty standard output. | No change |
+| Non-interactive use | No command prompts or reads a terminal; `hash` reads standard input only when no file is named. | No change |
+| Machine-readable output | `assess --format json` (schema version 1). `providers`, `registry`, `policy show` and `hash` are text only. | Gap recorded, not changed: a new output format is a feature |
+| Help | One level: `--help` lists every command. `nokitty <command> --help` is a usage error (exit 2). | Gap recorded, not changed |
+| Help order | `assess` was listed between `kem encapsulate` and `kem decapsulate`. | Fixed in `37d13b5`; `help_lists_each_command_group_contiguously` |
+| Missing or unknown subcommand | `nokitty sign` answered `unexpected argument "sign"`. | Fixed in `37d13b5` (exit status unchanged); `a_missing_or_unknown_subcommand_is_named_in_the_usage_error` |
+| Non-UTF-8 arguments, FIFO inputs, control characters in report text | Defects on `main`. | Not changed here: corrected by pull request #20, merged to `main` on 2026-12-10 |
