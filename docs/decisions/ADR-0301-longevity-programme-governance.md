@@ -96,9 +96,10 @@ literature in the recovery-model record is cited, not copied, and is flagged as 
 ## Verification
 
 NK-LONG-028 (existing requirement preservation): the change-set checks recorded in
+`docs/development/evidence/sync-main-and-report-writer-20261210.txt`, section 8 (base `43acbeb`, the merge of
+pull request 17 into `main`). The earlier records are
 `docs/development/evidence/longevity-change-set-checks-20261210.txt` (base `1cc83b5`, the merge of pull
-request 16 into `main`; the earlier record, `docs/development/evidence/longevity-change-set-checks.txt`,
-is for the base `83b8526`). NK-LONG-014 and NK-LONG-015: the validator run
+request 16) and `docs/development/evidence/longevity-change-set-checks.txt` (base `83b8526`). NK-LONG-014 and NK-LONG-015: the validator run
 recorded in `docs/development/evidence/assurance-validator-run.txt`.
 
 ## Consequences
