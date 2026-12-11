@@ -1,0 +1,264 @@
+CI OBSERVATION FOR THE HEAD OF THIS BRANCH
+
+Revision observed: f5e6941109ceaf7dbcc43eb03abfbac6c1e0c8877e662dcbac0f1ff51ff8e015
+API queried at: 2026-12-10T20:35:24Z (the runs themselves are from 2026-12-09, 10:13 to 10:15 UTC)
+What this is: what GitHub Actions reported for the pushed head of pull request 21, read through the REST API and from the job logs
+that GitHub served. It is an observation of CI behaviour on this one revision. It is not independent review, and it does not
+change any status in ACCEPTANCE.md: no workflow runs the commands that verify the VERIFIED_LOCAL rows (section 4 below).
+The workflows at this revision are the ones on the branch (.github/workflows/ci.yml, crypto-provider.yml, supply-chain.yml); this
+change edits none of them.
+Logs are kept by GitHub for a limited time; the run and job identifiers below are the way to fetch them while they exist. The log
+extracts in section 3 are computed from copies saved when they were fetched (the saved copies are not part of the repository).
+
+====================================================================================================
+1. WORKFLOW RUNS AND CHECK RUNS FOR THE HEAD
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+$ gh api repos/Darth-Necro/NoKitty/actions/runs/48278853282 --jq '[.id, .name, .event, .status, .conclusion, .head_sha[0:12], .run_attempt, .created_at, .updated_at] | @tsv'
+48278853282	CI	pull_request	completed	success	f5e6941109ce	1	2026-12-09T10:13:15Z	2026-12-09T10:14:07Z
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+$ gh api repos/Darth-Necro/NoKitty/actions/runs/48278853239 --jq '[.id, .name, .event, .status, .conclusion, .head_sha[0:12], .run_attempt, .created_at, .updated_at] | @tsv'
+48278853239	Supply chain	pull_request	completed	success	f5e6941109ce	1	2026-12-09T10:13:15Z	2026-12-09T10:13:48Z
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+$ gh api repos/Darth-Necro/NoKitty/actions/runs/48278853236 --jq '[.id, .name, .event, .status, .conclusion, .head_sha[0:12], .run_attempt, .created_at, .updated_at] | @tsv'
+48278853236	Crypto provider	pull_request	completed	success	f5e6941109ce	1	2026-12-09T10:13:15Z	2026-12-09T10:15:25Z
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+$ gh api repos/Darth-Necro/NoKitty/actions/runs/48278824464 --jq '[.id, .name, .event, .status, .conclusion, .head_sha[0:12], .run_attempt, .created_at, .updated_at] | @tsv'
+48278824464	CI	push	completed	success	f5e6941109ce	1	2026-12-09T10:13:06Z	2026-12-09T10:14:06Z
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+$ gh api repos/Darth-Necro/NoKitty/actions/runs/48278824427 --jq '[.id, .name, .event, .status, .conclusion, .head_sha[0:12], .run_attempt, .created_at, .updated_at] | @tsv'
+48278824427	Supply chain	push	completed	success	f5e6941109ce	1	2026-12-09T10:13:06Z	2026-12-09T10:13:40Z
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+$ gh api repos/Darth-Necro/NoKitty/actions/runs/48278824458 --jq '[.id, .name, .event, .status, .conclusion, .head_sha[0:12], .run_attempt, .created_at, .updated_at] | @tsv'
+48278824458	Crypto provider	push	completed	success	f5e6941109ce	1	2026-12-09T10:13:06Z	2026-12-09T10:15:30Z
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+All check runs on the head commit (both events: pull_request and push).
+$ gh api 'repos/Darth-Necro/NoKitty/commits/f5e6941109ceaf7dbcc43eb03abfbac6c1e0c8877e662dcbac0f1ff51ff8e015/check-runs?per_page=100' --jq '.check_runs[] | [.id, .name, .status, .conclusion, .started_at, .completed_at] | @tsv'
+148215719774	Native providers (OpenSSL 4.1.1)	completed	success	2026-12-09T10:13:19Z	2026-12-09T10:14:01Z
+148215719605	Research liboqs cross-provider (non-blocking)	completed	success	2026-12-09T10:13:19Z	2026-12-09T10:13:50Z
+148215719492	Dependency policy (cargo-deny)	completed	success	2026-12-09T10:13:19Z	2026-12-09T10:13:41Z
+148215719490	Reference model (nokitty-refmodel)	completed	success	2026-12-09T10:13:19Z	2026-12-09T10:13:46Z
+148215719430	Native providers (OpenSSL 3.5.10)	completed	success	2026-12-09T10:13:19Z	2026-12-09T10:14:06Z
+148215718914	Verify (ubuntu-24.04)	completed	success	2026-12-09T10:13:19Z	2026-12-09T10:14:03Z
+148215718833	CycloneDX SBOM (cargo-cyclonedx)	completed	success	2026-12-09T10:13:19Z	2026-12-09T10:13:47Z
+148215717583	OpenSSL provider, ignored tests (ubuntu-24.04)	completed	success	2026-12-09T10:13:18Z	2026-12-09T10:15:25Z
+148215631711	Native providers (OpenSSL 4.1.1)	completed	success	2026-12-09T10:13:11Z	2026-12-09T10:14:06Z
+148215631583	Verify (ubuntu-24.04)	completed	success	2026-12-09T10:13:10Z	2026-12-09T10:13:56Z
+148215631524	Native providers (OpenSSL 3.5.10)	completed	success	2026-12-09T10:13:10Z	2026-12-09T10:13:41Z
+148215631497	Research liboqs cross-provider (non-blocking)	completed	success	2026-12-09T10:13:10Z	2026-12-09T10:13:31Z
+148215631427	CycloneDX SBOM (cargo-cyclonedx)	completed	success	2026-12-09T10:13:10Z	2026-12-09T10:13:30Z
+148215631168	Dependency policy (cargo-deny)	completed	success	2026-12-09T10:13:11Z	2026-12-09T10:13:40Z
+148215631093	Reference model (nokitty-refmodel)	completed	success	2026-12-09T10:13:11Z	2026-12-09T10:13:40Z
+148215630597	OpenSSL provider, ignored tests (ubuntu-24.04)	completed	success	2026-12-09T10:13:10Z	2026-12-09T10:15:30Z
+exit status: 0
+
+computed: 16 check runs; completed 16; success 16; other 0
+
+====================================================================================================
+2. JOBS AND STEPS (pull_request event). A step marked skipped did not run and is not counted as evidence.
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+Job 148215718914 of run 48278853282.
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/148215718914 --jq '.name, (.steps[] | [.number, .name, .status, .conclusion] | @tsv)'
+Verify (ubuntu-24.04)
+1	Set up job	completed	success
+2	Check out repository	completed	success
+3	Install pinned toolchain	completed	success
+4	Cache Cargo artifacts	completed	success
+5	Verify lockfile is consistent	completed	success
+6	Check formatting	completed	success
+7	Compile all targets	completed	success
+8	Clippy (warnings denied)	completed	success
+9	Unit and integration tests	completed	success
+10	Generate documentation (warnings denied)	completed	success
+11	CLI smoke test - help	completed	success
+12	CLI smoke test - version	completed	success
+13	CLI smoke test - invalid argument exits with status 2	completed	success
+14	Check documentation links and required files	completed	success
+27	Post Cache Cargo artifacts	completed	success
+28	Post Check out repository	completed	success
+29	Complete job	completed	success
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+Job 148215719430 of run 48278853282.
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/148215719430 --jq '.name, (.steps[] | [.number, .name, .status, .conclusion] | @tsv)'
+Native providers (OpenSSL 3.5.10)
+1	Set up job	completed	success
+2	Check out repository	completed	success
+3	Install pinned toolchain	completed	success
+4	Cache Cargo artifacts	completed	success
+5	Identify runner image	completed	success
+6	Restore OpenSSL install prefix	completed	success
+7	Build OpenSSL 3.5.10 (pinned release tarball, SHA-256 verified)	completed	skipped
+8	Select OpenSSL	completed	success
+9	Provider tests (nokitty-core, nokitty-openssl incl. ignored)	completed	success
+10	Clean installation verification (installed binary, real workflows, exit codes)	completed	success
+18	Post Restore OpenSSL install prefix	completed	success
+19	Post Cache Cargo artifacts	completed	success
+20	Post Check out repository	completed	success
+21	Complete job	completed	success
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+Job 148215719490 of run 48278853282.
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/148215719490 --jq '.name, (.steps[] | [.number, .name, .status, .conclusion] | @tsv)'
+Reference model (nokitty-refmodel)
+1	Set up job	completed	success
+2	Check out repository	completed	success
+3	Install pinned toolchain	completed	success
+4	Cache Cargo artifacts	completed	success
+5	Format check	completed	success
+6	Clippy (warnings denied)	completed	success
+7	Tests	completed	success
+8	Documentation (warnings denied)	completed	success
+15	Post Cache Cargo artifacts	completed	success
+16	Post Check out repository	completed	success
+17	Complete job	completed	success
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+Job 148215719605 of run 48278853282.
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/148215719605 --jq '.name, (.steps[] | [.number, .name, .status, .conclusion] | @tsv)'
+Research liboqs cross-provider (non-blocking)
+1	Set up job	completed	success
+2	Check out repository	completed	success
+3	Install pinned toolchain	completed	success
+4	Cache Cargo artifacts	completed	success
+5	Identify runner image	completed	success
+6	Restore OpenSSL install prefix	completed	success
+7	Build OpenSSL 4.1.1 (pinned release tarball, SHA-256 verified)	completed	skipped
+8	Restore liboqs install prefix	completed	success
+9	Build liboqs 0.16.0 STD (pinned release tarball, SHA-256 verified)	completed	skipped
+10	Research provider tests (nokitty-oqs)	completed	success
+17	Post Restore liboqs install prefix	completed	success
+18	Post Restore OpenSSL install prefix	completed	success
+19	Post Cache Cargo artifacts	completed	success
+20	Post Check out repository	completed	success
+21	Complete job	completed	success
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+Job 148215719774 of run 48278853282.
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/148215719774 --jq '.name, (.steps[] | [.number, .name, .status, .conclusion] | @tsv)'
+Native providers (OpenSSL 4.1.1)
+1	Set up job	completed	success
+2	Check out repository	completed	success
+3	Install pinned toolchain	completed	success
+4	Cache Cargo artifacts	completed	success
+5	Identify runner image	completed	success
+6	Restore OpenSSL install prefix	completed	success
+7	Build OpenSSL 4.1.1 (pinned release tarball, SHA-256 verified)	completed	skipped
+8	Select OpenSSL	completed	success
+9	Provider tests (nokitty-core, nokitty-openssl incl. ignored)	completed	success
+10	Clean installation verification (installed binary, real workflows, exit codes)	completed	success
+18	Post Restore OpenSSL install prefix	completed	success
+19	Post Cache Cargo artifacts	completed	success
+20	Post Check out repository	completed	success
+21	Complete job	completed	success
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+Job 148215718833 of run 48278853239.
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/148215718833 --jq '.name, (.steps[] | [.number, .name, .status, .conclusion] | @tsv)'
+CycloneDX SBOM (cargo-cyclonedx)
+1	Set up job	completed	success
+2	Check out repository	completed	success
+3	Cache Cargo artifacts	completed	success
+4	Install cargo-cyclonedx (pinned version)	completed	success
+5	Generate SBOM	completed	success
+6	Upload SBOM artifact	completed	success
+11	Post Cache Cargo artifacts	completed	success
+12	Post Check out repository	completed	success
+13	Complete job	completed	success
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+Job 148215719492 of run 48278853239.
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/148215719492 --jq '.name, (.steps[] | [.number, .name, .status, .conclusion] | @tsv)'
+Dependency policy (cargo-deny)
+1	Set up job	completed	success
+2	Check out repository	completed	success
+3	Cache Cargo artifacts	completed	success
+4	Install cargo-deny (pinned version)	completed	success
+5	Run cargo-deny (advisories, licenses, bans, sources)	completed	success
+9	Post Cache Cargo artifacts	completed	success
+10	Post Check out repository	completed	success
+11	Complete job	completed	success
+exit status: 0
+
+----------------------------------------------------------------------------------------------------
+Job 148215717583 of run 48278853236.
+$ gh api repos/Darth-Necro/NoKitty/actions/jobs/148215717583 --jq '.name, (.steps[] | [.number, .name, .status, .conclusion] | @tsv)'
+OpenSSL provider, ignored tests (ubuntu-24.04)
+1	Set up job	completed	success
+2	Check out repository	completed	success
+3	Cache Cargo artifacts	completed	success
+4	Build pinned OpenSSL 3.5.x	completed	success
+5	Run ignored provider tests against the pinned OpenSSL	completed	success
+9	Post Cache Cargo artifacts	completed	success
+10	Post Check out repository	completed	success
+11	Complete job	completed	success
+exit status: 0
+
+====================================================================================================
+3. COMPUTED FROM THE SAVED JOB LOGS
+====================================================================================================
+
+Job 148215718914 (Verify (ubuntu-24.04)), step `cargo test --workspace --locked`:
+  'test result' lines: 33; passed 234; failed 0; ignored 62
+  tests/sovereignty.rs: Running tests/sovereignty.rs (target/debug/deps/sovereignty-ab5ac5e1d0d079c0)
+    -> test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.48s
+  tests/plain_output.rs: Running tests/plain_output.rs (target/debug/deps/plain_output-c2983349de64d486)
+    -> test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+Job 148215719430 (Native providers (OpenSSL 3.5.10)):
+  test provider_dependent_commands_are_plain_text ... ok
+  check-mandatory-tests: all mandatory tests ran and passed
+  'test result' lines: 28; passed 265; failed 0; ignored 0
+
+Job 148215719774 (Native providers (OpenSSL 4.1.1)):
+  test provider_dependent_commands_are_plain_text ... ok
+  check-mandatory-tests: all mandatory tests ran and passed
+  'test result' lines: 28; passed 265; failed 0; ignored 0
+
+Elapsed time per job (completed_at minus started_at), pull_request event, computed from the API:
+  148215718914    44 s  Verify (ubuntu-24.04)
+  148215719430    47 s  Native providers (OpenSSL 3.5.10)
+  148215719490    27 s  Reference model (nokitty-refmodel)
+  148215719605    31 s  Research liboqs cross-provider (non-blocking)
+  148215719774    42 s  Native providers (OpenSSL 4.1.1)
+  148215718833    28 s  CycloneDX SBOM (cargo-cyclonedx)
+  148215719492    22 s  Dependency policy (cargo-deny)
+  148215717583   127 s  OpenSSL provider, ignored tests (ubuntu-24.04)
+  sum over these jobs: 368 s (jobs run in parallel; the sum is runner time, not elapsed time)
+
+====================================================================================================
+4. WHAT NO WORKFLOW RUNS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+Search of the workflow files at this revision for the commands that verify the VERIFIED_LOCAL rows. Exit status 1 means no match.
+$ git grep -n -E 'check-evidence|verify-offline|mutation-sovereignty|reproduce\.sh|scripts/verify\.sh|tools/check_evidence|tools/check_rule_controls' -- .github/workflows
+(no output)
+exit status: 1
+
+----------------------------------------------------------------------------------------------------
+Workflow files unchanged since the observed revision (empty diff means none changed).
+$ git rev-parse HEAD && git diff --stat f5e6941109ceaf7dbcc43eb03abfbac6c1e0c8877e662dcbac0f1ff51ff8e015 HEAD -- .github | tail -1
+f5e6941109ceaf7dbcc43eb03abfbac6c1e0c8877e662dcbac0f1ff51ff8e015
+exit status: 0

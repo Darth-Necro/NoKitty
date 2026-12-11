@@ -131,3 +131,42 @@ From the owner's defensive-engineering directive. Status is tracked in [ACCEPTAN
 | NK-DEF-028 | Existing assurance and mathematical requirements are not weakened or abandoned. |
 | NK-DEF-029 | Independent technical review is completed for the selected implementation scope. |
 | NK-DEF-030 | A demonstrably useful defensive capability can be evaluated without entrusting confidential information to experimental cryptography. |
+
+## Longevity programme (NK-LONG)
+
+From the owner's NK-LONGEVITY directive (Part 28). Status is tracked in [ACCEPTANCE.md](ACCEPTANCE.md). Classification, mapping to the existing
+requirement families and work packages: [docs/roadmap/NK-LONG_TRACEABILITY.md](docs/roadmap/NK-LONG_TRACEABILITY.md). None of these is a
+v0.1 release criterion ([specifications/RELEASE_V0_1.md](specifications/RELEASE_V0_1.md)).
+
+| ID | Requirement |
+|---|---|
+| NK-LONG-001 | Applicable research activities contain reproducible methods, assumptions, results, and limitations. |
+| NK-LONG-002 | Scientific and technical references are accurate, authoritative, and traceable. |
+| NK-LONG-003 | Selected mathematical and engineering findings can be independently reproduced. |
+| NK-LONG-004 | Applicable standardized cryptographic operations have justified independent interoperability evidence. |
+| NK-LONG-005 | Compatibility results identify implementations, versions, parameters, formats, and limitations. |
+| NK-LONG-006 | Applicable long-term integrity, confidentiality, migration, and format-preservation requirements are established. |
+| NK-LONG-007 | Authorized archival integrity models or verification utilities are implemented and tested. |
+| NK-LONG-008 | An appropriately scoped, authoritative, versioned cryptographic knowledge model is established. |
+| NK-LONG-009 | Knowledge records are validated and traceable to authoritative sources. |
+| NK-LONG-010 | Applicable user ownership, privacy, portability, and technological independence requirements are implemented or verified. |
+| NK-LONG-011 | Applicable core functionality operates without mandatory external services. |
+| NK-LONG-012 | Selected justified computer science techniques strengthen implementation assurance. |
+| NK-LONG-013 | Security-sensitive subsystems have accurate models of trust boundaries, data movement, and state transitions. |
+| NK-LONG-014 | Selected security claims are supported by explicit arguments, evidence, assumptions, and limitations. |
+| NK-LONG-015 | Applicable security claims can be traced to implementation and verification evidence. |
+| NK-LONG-016 | Selected recovery models account for shared dependencies and authorized recovery constraints. |
+| NK-LONG-017 | Applicable user-facing interfaces have verified non-destructive defaults and understandable failure behavior. |
+| NK-LONG-018 | Selected defensive workflows are evaluated for correct interpretation and misuse resistance. |
+| NK-LONG-019 | Applicable accessibility requirements are implemented or explicitly scoped. |
+| NK-LONG-020 | Security-critical English and Spanish terminology is consistently managed where applicable. |
+| NK-LONG-021 | Essential build, testing, maintenance, and governance knowledge is documented and reproducible. |
+| NK-LONG-022 | Normal operational functionality does not depend on a particular commercial AI provider. |
+| NK-LONG-023 | Applicable dependency and technology retirement procedures are defined. |
+| NK-LONG-024 | AI-assisted development and review limitations are accurately communicated. |
+| NK-LONG-025 | Qualified external contributors can inspect and reproduce selected research artifacts. |
+| NK-LONG-026 | Applicable upstream contributions follow authorization, licensing, and disclosure requirements. |
+| NK-LONG-027 | No unauthorized paid infrastructure has been introduced. |
+| NK-LONG-028 | Previous engineering, mathematical, defensive, and release requirements remain intact. |
+| NK-LONG-029 | Required independent technical review is completed or explicitly identified as outstanding. |
+| NK-LONG-030 | Implemented capabilities provide measurable public defensive benefit and sustainable maintenance characteristics. |

@@ -1,0 +1,15 @@
+recovery-model report (advisory; NOT operational)
+This tool performs no cryptographic operation and recovers nothing. Probabilities are inputs, not measurements.
+scenario: beta-factor-pair.txt
+basic events: 3   gates: 3   top: both_lost
+P(top event) = 821/31250 = 0.026272000000 (truncated)
+minimal cut sets: 2 (order:count 1:1 2:1)
+  order 1  p=1/50  {copies.ccf}
+  order 2  p=4/625  {copy_a.ind, copy_b.ind}
+single points of failure: copies.ccf
+shared dependencies (used by more than one gate): copies.ccf (2 gates)
+importance (Birnbaum, exact, most important first):
+  copies.ccf               621/625 = 0.993600000000 (truncated)
+  copy_a.ind               49/625 = 0.078400000000 (truncated)
+  copy_b.ind               49/625 = 0.078400000000 (truncated)
+oracle cross-check (exhaustive, 2^3 states): agrees

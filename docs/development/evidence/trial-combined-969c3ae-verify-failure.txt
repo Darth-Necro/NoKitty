@@ -1,0 +1,291 @@
+# NoKitty evidence record: a combined merged-tree trial that failed at this branch's revision 969c3ae
+#
+# Purpose    To record a defect in this branch's own work that only a merged tree exposed (annex
+#            docs/roadmap/NK-LONG_TRACEABILITY.md, section 2.2, finding 7). This branch inserted three step
+#            blocks into scripts/verify.sh after the documentation check and before the dependency-policy
+#            block; open PR #19 inserts one block at the same place. A textual merge of the two reports one
+#            conflict, and the resolution rule of the trial (keep the lines of both sides,
+#            `git merge-file --union`) produced a script that bash refuses to parse.
+# Produced   By an AI-assisted engineering session on 2026-12-09. No human watched or reviewed the run.
+# Revision   This branch: 969c3aeb6f93fccc844b3e871411afff6ac1822df7ddd09d999b7a2329b5d587 (before the repair).
+#            Merged in this order: PR #20 09d6db6e1b77bde7753446789c1134a67531d754437a9bc9ceb10ec22537e0f3,
+#            PR #16 (an earlier head, since superseded) 2fda26f7d50cbc7f5c673cc03ce339c70116988dbdb19b7415e5b358b38dad3d,
+#            PR #17 b1175eac3a64a4f75ff3aa29569f345a96bac235b46234be28449283a95935cf,
+#            PR #19 5350ec10fbe73710156a61400c73ac6d46d53bedbf1658a85bc0a26bf9a5c0dc.
+# Method     Part 1 is the original run, quoted verbatim (merge log, the dependency-pin step, the end of the
+#            `bash scripts/verify.sh` output). Part 2 replays the same four merges from the same object ids in a
+#            new scratch clone and prints the conflict of scripts/verify.sh in diff3 form, the union
+#            resolution, and `bash -n` of the three versions. Part 3 reproduces the merge behaviour with two
+#            six-line files. Parts 2 and 3 are regenerated, Part 1 is not.
+# Reading    Part 2, `bash -n` of the union-resolved script: exit status 2, "unexpected end of file". Both
+#            sides end their inserted text with the same line (`fi` followed by an empty line). The union
+#            resolution of git trims lines that both sides share at the end of a conflict, so one `fi` is
+#            written for two `if` blocks: the offline-verification block that this branch added stays open
+#            and swallows the rest of the file. Each side parses on its own (bash -n exit status 0 twice).
+#            Part 1 shows the same failure in the full run: every step before the unterminated block ran,
+#            and `scripts/verify.sh` exited with status 2.
+# Repair     Commit 313a253 placed this branch's blocks directly after
+#            `step cargo run --locked -q -p nokitty-cli -- --version` and moved `step bash scripts/check-docs.sh`
+#            below them, where no open head inserts, and moved this branch's new entry of
+#            scripts/mandatory-tests.txt one line up for the same reason. The checks themselves are unchanged.
+#            Measured results after the repair: section 2.1 of the annex and trial-merges-open-prs.txt.
+# Limits     The conflict exists only because both insertions are at the same anchor; it is not a fault of
+#            PR #19. The failing trial used a head of PR #16 that has since moved. One host, one run.
+#
+######## PART 1: original run at 969c3ae (verbatim)
+######## 1a: merge log (mix5-all/merge.txt)
+== this branch merged with: refs/remotes/origin/claude/lucid-cray-kcdz6x refs/remotes/origin/claude/affectionate-volta-5lnhi1 refs/remotes/origin/claude/ecstatic-hamilton-m7veap refs/remotes/origin/claude/gracious-johnson-ob2jel ==
+this branch:   969c3aeb6f93fccc844b3e871411afff6ac1822df7ddd09d999b7a2329b5d587
+git:           git version 2.43.0
+rustc:         rustc 1.97.0 (2d8144b78 2026-07-07)
+cargo:         cargo 1.97.0 (c980f4866 2026-06-30)
+python3:       Python 3.13.18
+OPENSSL_DIR:   /root/nokitty-prefix/openssl-3.5.10 (OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026))
+-- merge 1: other head 09d6db6e1b77bde7753446789c1134a67531d754437a9bc9ceb10ec22537e0f3   (refs/remotes/origin/claude/lucid-cray-kcdz6x)
+-- git merge --no-commit --no-ff other1
+Auto-merging ACCEPTANCE.md
+Auto-merging scripts/mandatory-tests.txt
+Automatic merge went well; stopped before committing as requested
+merge exit: 0
+-- unmerged paths
+-- remaining unmerged paths
+scratch merge commit: f8d94081eaf3ab00d5ee7f3325ca93496d76cb9b227b279d5ecbdac43049a18a
+-- merge 2: other head 2fda26f7d50cbc7f5c673cc03ce339c70116988dbdb19b7415e5b358b38dad3d   (refs/remotes/origin/claude/affectionate-volta-5lnhi1)
+-- git merge --no-commit --no-ff other2
+Auto-merging ACCEPTANCE.md
+Auto-merging CHANGELOG.md
+CONFLICT (content): Merge conflict in CHANGELOG.md
+Auto-merging crates/nokitty-cli/src/lib.rs
+Auto-merging scripts/mandatory-tests.txt
+CONFLICT (content): Merge conflict in scripts/mandatory-tests.txt
+Auto-merging scripts/verify.sh
+Automatic merge failed; fix conflicts and then commit the result.
+merge exit: 1
+-- unmerged paths
+CHANGELOG.md
+scripts/mandatory-tests.txt
+-- resolving CHANGELOG.md by keeping the lines of both sides (git merge-file --union); conflicting hunks: 1
+-- resolving scripts/mandatory-tests.txt by keeping the lines of both sides (git merge-file --union); conflicting hunks: 1
+-- remaining unmerged paths
+scratch merge commit: 439301491c8965c9606e76e77d443e86e8b98ec9af1787c031691da5ac550897
+-- merge 3: other head b1175eac3a64a4f75ff3aa29569f345a96bac235b46234be28449283a95935cf   (refs/remotes/origin/claude/ecstatic-hamilton-m7veap)
+-- git merge --no-commit --no-ff other3
+Auto-merging ACCEPTANCE.md
+CONFLICT (content): Merge conflict in ACCEPTANCE.md
+Automatic merge failed; fix conflicts and then commit the result.
+merge exit: 1
+-- unmerged paths
+ACCEPTANCE.md
+-- resolving ACCEPTANCE.md by keeping the lines of both sides (git merge-file --union); conflicting hunks: 1
+-- remaining unmerged paths
+scratch merge commit: 710ec37df503462c39280c2acb2007c01ec1c8c30f8aa52da03e3815964ba5a5
+-- merge 4: other head 5350ec10fbe73710156a61400c73ac6d46d53bedbf1658a85bc0a26bf9a5c0dc   (refs/remotes/origin/claude/gracious-johnson-ob2jel)
+-- git merge --no-commit --no-ff other4
+Auto-merging ACCEPTANCE.md
+CONFLICT (content): Merge conflict in ACCEPTANCE.md
+Auto-merging CHANGELOG.md
+Auto-merging REQUIREMENTS.md
+Auto-merging scripts/verify.sh
+CONFLICT (content): Merge conflict in scripts/verify.sh
+Automatic merge failed; fix conflicts and then commit the result.
+merge exit: 1
+-- unmerged paths
+ACCEPTANCE.md
+scripts/verify.sh
+-- resolving ACCEPTANCE.md by keeping the lines of both sides (git merge-file --union); conflicting hunks: 1
+-- resolving scripts/verify.sh by keeping the lines of both sides (git merge-file --union); conflicting hunks: 1
+-- remaining unmerged paths
+scratch merge commit: 445b0c9462b22c9274258242adb6e391f154cd13c0d23626a7afa3a4d072ec50
+######## 1b: dependency-pin step (mix5-all/pin-update.txt)
+-- review of the packages the merge adds (full output in review.txt)
+exit status: 0
+-- merge-time action: add the reviewed packages to REVIEWED_UNIVERSE
+current entries: 14; locked packages: 31
+added by the merge:   ['autocfg', 'bitflags', 'cfg-if', 'chacha20', 'core_detect', 'cpufeatures', 'getrandom', 'nokitty-amath', 'nokitty-properties', 'num-traits', 'proptest', 'r-efi', 'rand', 'rand_core', 'rand_xorshift', 'regex-syntax', 'unarray']
+removed by the merge: []
+APPLIED: REVIEWED_UNIVERSE now has 31 entries
+apply exit: 0
+ crates/nokitty-cli/tests/sovereignty.rs | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+scratch commit: 2a686900a88775b2128c18eb5ec9f50285135ed3ac8894041d22b614cc7ce3dd
+######## 1c: tail of the verify run after the pin update (mix5-all/verify-after-pin.txt, last 8 lines)
+
+==> negative control: the cross-check must reject a tampered report
+negative control: the tampered report was rejected for the expected reason
+
+reproduce.sh: all steps passed
+scripts/verify.sh: line 89: syntax error: unexpected end of file
+exit status: 2
+finished: 2026-12-09T09:13:53Z
+
+######## PART 2: replay of the four merges from the same object ids (regenerated)
+######## command: bash replay-969c3ae.sh (scratch clone, git merge --no-commit --no-ff, git merge-file --diff3 / --union, bash -n)
+=== merge 4 (PR #19 head 5350ec10fbe73710156a61400c73ac6d46d53bedbf1658a85bc0a26bf9a5c0dc): conflict in scripts/verify.sh, diff3 form (ours = merged tree so far, base = common ancestor, theirs = PR #19)
+#!/usr/bin/env bash
+# Runs the local verification sequence documented in docs/development/TESTING.md.
+# Each step is executed in order; the first failure stops the run with its exit status.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+step() {
+  echo
+  echo "==> $*"
+  "$@"
+}
+
+step git diff --check
+step cargo fmt --all -- --check
+step cargo check --workspace --all-targets --locked
+step cargo clippy --workspace --all-targets --locked -- -D warnings
+step cargo test --workspace --locked
+RUSTDOCFLAGS="-D warnings" step cargo doc --workspace --no-deps --locked
+step cargo run --locked -q -p nokitty-cli -- --help
+step cargo run --locked -q -p nokitty-cli -- --version
+step bash scripts/check-docs.sh
+step bash scripts/check-vector-provenance.sh
+
+<<<<<<< ours
+# Structured assurance cases and the NK-LONG ledger (docs/assurance/README.md). Needs Python 3.11 or later;
+# without it the check is reported as NOT run (exit 77). A skipped check is never reported as a pass.
+echo
+echo "==> bash scripts/check-evidence.sh"
+evidence_rc=0
+bash scripts/check-evidence.sh || evidence_rc=$?
+case "$evidence_rc" in
+  0) ;;
+  77) echo "NOTE: scripts/check-evidence.sh did not run; assurance-case evidence is NOT validated locally." >&2 ;;
+  *) exit "$evidence_rc" ;;
+esac
+
+# Standalone research crate: the recovery-reliability model (research/recovery-model/README.md). It is not a
+# member of the product workspace; its reproduction script builds, tests, lints and cross-checks it offline.
+# Exit 77 means every executed step passed but the independent Python cross-check did not run: not a pass.
+echo
+echo "==> bash research/recovery-model/tools/reproduce.sh"
+research_rc=0
+bash research/recovery-model/tools/reproduce.sh || research_rc=$?
+case "$research_rc" in
+  0) ;;
+  77) echo "NOTE: the recovery-model reproduction ran without its independent cross-check; it is NOT fully verified locally." >&2 ;;
+  *) exit "$research_rc" ;;
+esac
+
+# Runtime verification of the offline-operation and digital-sovereignty properties
+# (docs/security/DIGITAL_SOVEREIGNTY.md). Needs Linux, strace and an OpenSSL >= 3.5 prefix in OPENSSL_DIR;
+# when any is missing the check is reported as NOT run. A skipped phase (exit 77) is never reported as a pass.
+if [ "$(uname -s)" = Linux ] && [ -n "${OPENSSL_DIR:-}" ] && command -v strace >/dev/null 2>&1; then
+  echo
+  echo "==> bash scripts/verify-offline.sh"
+  offline_rc=0
+  bash scripts/verify-offline.sh || offline_rc=$?
+  case "$offline_rc" in
+    0) ;;
+    77) echo "NOTE: scripts/verify-offline.sh finished with skipped phases; offline operation is NOT fully verified locally." >&2 ;;
+    *) exit "$offline_rc" ;;
+  esac
+else
+  echo
+  echo "NOTE: Linux, strace or OPENSSL_DIR missing; runtime offline-operation verification NOT run (scripts/verify-offline.sh)." >&2
+fi
+
+||||||| base
+=======
+# NK-AMATH-014: the committed collision fixture is exactly what the independent reference generates.
+if command -v python3 >/dev/null 2>&1; then
+  step python3 verification/nokitty-amath/tools/collision_reference.py --check
+else
+  echo
+  echo "NOTE: python3 not installed; the collision reference fixture was NOT regenerated." >&2
+fi
+
+>>>>>>> theirs
+if command -v cargo-deny >/dev/null 2>&1; then
+  step cargo deny --locked check advisories bans licenses sources
+else
+  echo
+  echo "NOTE: cargo-deny not installed; dependency policy NOT verified locally." >&2
+  echo "      Install with: cargo install cargo-deny --version 0.22.3 --locked" >&2
+fi
+
+echo
+echo "NOTE: tests marked #[ignore] need OpenSSL 3.5.x or 4.0/4.1 and were NOT run here." >&2
+echo "      Run them with: OPENSSL_DIR=<prefix> LD_LIBRARY_PATH=<prefix>/lib \\" >&2
+echo "      cargo test --workspace --locked -- --include-ignored" >&2
+
+echo
+echo "verify.sh: all executed steps passed"
+
+=== bash -n on the union-resolved scripts/verify.sh
+/tmp/claude-0/s/652115636726/scratchpad/rec-union-verify.sh: line 89: syntax error: unexpected end of file
+bash -n exit status: 2
+=== the ours side with bash -n (merged tree before merge 4)
+bash -n exit status: 0
+=== the theirs side (PR #19) with bash -n
+bash -n exit status: 0
+
+######## the union-resolved scripts/verify.sh, lines 53 to 73
+53: if [ "$(uname -s)" = Linux ] && [ -n "${OPENSSL_DIR:-}" ] && command -v strace >/dev/null 2>&1; then
+54:   echo
+55:   echo "==> bash scripts/verify-offline.sh"
+56:   offline_rc=0
+57:   bash scripts/verify-offline.sh || offline_rc=$?
+58:   case "$offline_rc" in
+59:     0) ;;
+60:     77) echo "NOTE: scripts/verify-offline.sh finished with skipped phases; offline operation is NOT fully verified locally." >&2 ;;
+61:     *) exit "$offline_rc" ;;
+62:   esac
+63: else
+64:   echo
+65:   echo "NOTE: Linux, strace or OPENSSL_DIR missing; runtime offline-operation verification NOT run (scripts/verify-offline.sh)." >&2
+66: # NK-AMATH-014: the committed collision fixture is exactly what the independent reference generates.
+67: if command -v python3 >/dev/null 2>&1; then
+68:   step python3 verification/nokitty-amath/tools/collision_reference.py --check
+69: else
+70:   echo
+71:   echo "NOTE: python3 not installed; the collision reference fixture was NOT regenerated." >&2
+72: fi
+73: 
+
+######## PART 3: minimal reproduction of the merge behaviour (regenerated, git 2.43.0)
+######## commands: three small files, then git merge-file -p --diff3 and git merge-file -p --union
+--- ours.txt (two lines inserted by one side: an if block ending in fi)
+a
+if x; then
+  one
+fi
+
+b
+--- theirs.txt (the other side inserts its own if block ending in fi at the same place)
+a
+if y; then
+  two
+fi
+
+b
+--- git merge-file -p --diff3 -L ours -L base -L theirs ours.txt base.txt theirs.txt
+a
+<<<<<<< ours
+if x; then
+  one
+fi
+
+||||||| base
+=======
+if y; then
+  two
+fi
+
+>>>>>>> theirs
+b
+--- git merge-file -p --union ours.txt base.txt theirs.txt
+a
+if x; then
+  one
+if y; then
+  two
+fi
+
+b
+--- lines equal to fi: ours 1, theirs 1, union result 1
+--- git --version: git version 2.43.0

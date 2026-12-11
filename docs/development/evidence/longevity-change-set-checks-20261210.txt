@@ -1,0 +1,401 @@
+# NoKitty evidence record: the longevity change set preserves what it must preserve, against main after pull request 16
+#
+# Purpose    The nine mechanical checks of docs/development/evidence/longevity-change-set-checks.txt, run again
+#            against the new base. Pull request 16 (which contains the merged pull request 19) reached main on
+#            2026-12-10T20:41:17Z, so the base of the change set moved and the counts of the earlier record
+#            (76 REQUIREMENTS.md table lines, 147 ACCEPTANCE.md table lines, 1342 function names, 20 commits)
+#            describe the old base, and that record stays as the record for it. NK-LONG-027 and NK-LONG-028 cite
+#            this one for the new base: no file deleted, no workflow, root manifest or toolchain or deny policy
+#            changed, every Cargo.toml and Cargo.lock of the base byte-identical, every requirement and
+#            acceptance row of the base still present verbatim, no function removed, no model identifier in an
+#            added line or commit message, no credential pattern (heuristics, not proof of absence).
+# Produced   By an AI-assisted engineering session on 2026-12-10. No human watched or reviewed the run.
+# Revision   f96598976ed7fa39e3502fb6adfc4fec24b4580d965ddecc1ba4701cda54e07d
+# Base       1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247 (origin/main when the checks ran;
+#            the merge commit of pull request 16)
+# Earlier    dd95532ce674a7e76173e6f1cd6ac937891aaeff9c6b144a19a66ed80a8042a4 (the revision of the
+#            records that the code-path check, check 6, protects: the merged tree on which the battery of
+#            docs/development/evidence/post-merge-sync-20261210.txt ran)
+# Window     2026-12-10T21:25:54Z to 2026-12-10T21:25:55Z (UTC); the checks ran in a fresh clone of that revision
+# Host       One machine. Not an independent reproduction.
+# Script     Section 3 is byte-identical to section 3 of the earlier record (sha256 c537bfdff9322e2796501b7cb53e95e68ea5db42448107af265bfc7e7af0d5e7),
+#            so no check was edited between the two runs and none was edited to obtain this result. The notes of
+#            the earlier record on how checks 4, 7 and 8 were corrected before it was written apply unchanged.
+# Later work The commit that adds this record changes no file under crates/, scripts/, tools/ or research/ and no
+#            Cargo manifest or lock file; it adds this record and edits the acceptance rows and annex references
+#            that cite it. Check it with
+#            git diff --stat f96598976ed7 <the commit that adds this record> -- crates scripts tools research Cargo.toml Cargo.lock
+#
+# Reproduce  Save the script of section 3 as change-set-checks.py, then, in a clone with HEAD at this revision:
+#            python3 -B -I change-set-checks.py 1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247 dd95532ce674a7e76173e6f1cd6ac937891aaeff9c6b144a19a66ed80a8042a4
+#
+# Limits     Check 7 recognizes identifier forms by pattern; a model named in another way is not detected. It does
+#            not examine commit author identities or trailer lines: the checker prints the author identity shared
+#            by the commits of this branch and the number of Claude-Session trailer lines as not examined, and
+#            whether they satisfy the repository CLAUDE.md rule on model identifiers is a policy question for the
+#            owner. The five bare family-name words of check 7 are one captured third-party source line (an
+#            operating-system target name inside a cfg expression) that appears four times in three records,
+#            and one commit message that quotes example names; none is an identifier form. Check 8 is a pattern match; it does not
+#            prove that no secret is present. Check 5 compares function names, not behaviour. Check 3 compares
+#            table rows and headings, not the meaning of their cells. Check 9 reports trailing whitespace in
+#            verbatim captured lines under docs/development/evidence/ (the count is in section 2); they are left
+#            unedited because those files are captured output, and .editorconfig exempts that directory; CI does
+#            not run a commit-range whitespace check. A passing check 6 says that no code path changed since the
+#            earlier revision; it does not say that the code is correct.
+
+====================================================================================================
+1. Source state
+command: git status
+====================================================================================================
+revision: f96598976ed7fa39e3502fb6adfc4fec24b4580d965ddecc1ba4701cda54e07d
+base:     1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247
+tracked-file changes before the run: 0
+untracked files before the run:      0
+started: 2026-12-10T21:25:54Z
+finished: 2026-12-10T21:25:55Z
+tracked-file changes after the run: 0
+untracked files after the run:      0
+exit status of the checker: 0
+
+====================================================================================================
+2. Checks
+command: python3 -B -I change-set-checks.py 1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247 dd95532ce674a7e76173e6f1cd6ac937891aaeff9c6b144a19a66ed80a8042a4
+====================================================================================================
+base:   1cc83b5f17f4ca332086c7520381cf2d7f43088f41f02f461233b259040b5247
+head:   f96598976ed7fa39e3502fb6adfc4fec24b4580d965ddecc1ba4701cda54e07d
+commits in the change set: 26
+earlier records were produced at: dd95532ce674a7e76173e6f1cd6ac937891aaeff9c6b144a19a66ed80a8042a4
+
+CHECK 1: no file is deleted; every modified file is listed for review
+    added files: 71; modified files: 7; deleted files: 0
+    modified: .editorconfig
+    modified: ACCEPTANCE.md
+    modified: REQUIREMENTS.md
+    modified: crates/nokitty-assess/src/report.rs
+    modified: docs/decisions/README.md
+    modified: scripts/mandatory-tests.txt
+    modified: scripts/verify.sh
+    RESULT: PASS
+
+CHECK 2: workflows, root manifest and lock file, toolchain, deny policy, README, roadmap, governance and licence are unchanged
+    .github: unchanged
+    Cargo.toml: unchanged
+    Cargo.lock: unchanged
+    rust-toolchain.toml: unchanged
+    deny.toml: unchanged
+    README.md: unchanged
+    ROADMAP.md: unchanged
+    GOVERNANCE.md: unchanged
+    CLAUDE.md: unchanged
+    AGENTS.md: unchanged
+    SECURITY.md: unchanged
+    LICENSE: unchanged
+    docs/governance/AGENT_COORDINATION.md: not present at the base (not applicable)
+    RELEASE_V0_1.md: not present at the base (not applicable)
+    docs/release/RELEASE_V0_1.md: not present at the base (not applicable)
+    RESULT: PASS
+
+CHECK 3: every requirement and acceptance row and heading of the base is present verbatim; no line is deleted
+    REQUIREMENTS.md: +39 -0 lines; 98 table rows at the base, 0 not present verbatim at HEAD; 6 headings, 0 missing
+    ACCEPTANCE.md: +45 -0 lines; 319 table rows at the base, 0 not present verbatim at HEAD; 28 headings, 0 missing
+    RESULT: PASS
+
+CHECK 4: every Cargo.toml and Cargo.lock that exists at the base is byte-identical; a new Cargo.lock names no registry package and a new Cargo.toml declares no dependency
+    Cargo.lock: present at the base; 31 packages, 23 from a registry; byte-identical to the base
+    crates/nokitty-oqs/Cargo.lock: present at the base; 11 packages, 8 from a registry; byte-identical to the base
+    fuzz/Cargo.lock: present at the base; 14 packages, 11 from a registry; byte-identical to the base
+    reference-models/nokitty-refmodel/Cargo.lock: present at the base; 1 packages, 0 from a registry; byte-identical to the base
+    research/provider-probes/Cargo.lock: present at the base; 19 packages, 18 from a registry; byte-identical to the base
+    research/recovery-model/Cargo.lock: NEW file; 1 packages, 0 from a registry; path packages: ['nokitty-recovery-model']
+    verification/nokitty-bench/Cargo.lock: present at the base; 60 packages, 56 from a registry; byte-identical to the base
+    verification/nokitty-kani/Cargo.lock: present at the base; 3 packages, 1 from a registry; byte-identical to the base
+    Cargo.toml: present at the base; byte-identical to the base
+    crates/nokitty-assess/Cargo.toml: present at the base; byte-identical to the base
+    crates/nokitty-cli/Cargo.toml: present at the base; byte-identical to the base
+    crates/nokitty-core/Cargo.toml: present at the base; byte-identical to the base
+    crates/nokitty-openssl/Cargo.toml: present at the base; byte-identical to the base
+    crates/nokitty-oqs/Cargo.toml: present at the base; byte-identical to the base
+    crates/nokitty/Cargo.toml: present at the base; byte-identical to the base
+    fuzz/Cargo.toml: present at the base; byte-identical to the base
+    reference-models/nokitty-refmodel/Cargo.toml: present at the base; byte-identical to the base
+    research/provider-probes/Cargo.toml: present at the base; byte-identical to the base
+    research/recovery-model/Cargo.toml: NEW file; declared dependencies: none
+    verification/nokitty-amath/Cargo.toml: present at the base; byte-identical to the base
+    verification/nokitty-bench/Cargo.toml: present at the base; byte-identical to the base
+    verification/nokitty-kani/Cargo.toml: present at the base; byte-identical to the base
+    verification/nokitty-properties/Cargo.toml: present at the base; byte-identical to the base
+    RESULT: PASS
+
+CHECK 5: every function defined in a Rust or Python file at the base is still defined in that file at HEAD
+    1671 function names across the Rust and Python files that exist at the base
+    RESULT: PASS
+
+CHECK 6: the code and scripts that produced the earlier evidence records are unchanged since dd95532ce674a7e76173e6f1cd6ac937891aaeff9c6b144a19a66ed80a8042a4
+    git diff --stat dd95532ce674a7e76173e6f1cd6ac937891aaeff9c6b144a19a66ed80a8042a4 HEAD -- crates scripts/verify-offline.sh scripts/mutation-sovereignty.sh tools/audit_dependency_sources.py Cargo.toml Cargo.lock rust-toolchain.toml deny.toml research/recovery-model
+    (empty)
+    RESULT: PASS
+
+CHECK 7: no model identifier (a model family name followed by a number, or an API model id) appears in an added line or in a commit message; bare family-name words are listed for review
+    added lines scanned: 28670; commit-message lines scanned: 608
+    identifier forms: 0 in added lines, 0 in commit messages (any of these fails the check)
+    bare family-name words: 4 in added lines, 1 in commit messages (listed below, not a failure: the repository rule names identifiers, and a word can be an example, an operating-system name or a role name)
+    not examined by this check: commit author identities ['Claude <noreply@anthropic.com>'] and 26 Claude-Session trailer line(s); whether those satisfy the repository CLAUDE.md rule is a policy question for the owner
+    bare added docs/development/evidence/dependency-review-open-prs.txt:99: cfg(any(target_os = "[name]", target_os = "redox", target_os = "nto", target_os = "aix"))
+    bare added docs/development/evidence/integration-trials-20261210.txt:341: cfg(any(target_os = "[name]", target_os = "redox", target_os = "nto", target_os = "aix"))
+    bare added docs/development/evidence/integration-trials-20261210.txt:1295: cfg(any(target_os = "[name]", target_os = "redox", target_os = "nto", target_os = "aix"))
+    bare added docs/development/evidence/post-merge-sync-20261210.txt:391: cfg(any(target_os = "[name]", target_os = "redox", target_os = "nto", target_os = "aix"))
+    bare message 0c281e3: a name pattern that "an AI agent", "[name]" or "Llama 3" pass, and the ledger
+    RESULT: PASS
+
+CHECK 8: no added line matches a private-key, GitHub-token, AWS-key or quoted-secret pattern, except PEM framing whose body is the literal placeholder (heuristic)
+    added lines scanned: 28670; patterns: 4; matches: 3; matches whose body is the literal 'placeholder-not-a-key': 3
+    explained: explained: explained: printf -- '-----BEGIN PRIVATE KEY-----\nplaceholder-not-a-key\n-----END PRIVATE KEY-----\n' >"$wd/kf/key-0600.key"
+    explained: explained: printf -- '-----BEGIN PRIVATE KEY-----\nplaceholder-not-a-key\n-----END PRIVATE KEY-----\n' >"$wd/kf/key-0600.key"
+    explained: printf -- '-----BEGIN PRIVATE KEY-----\nplaceholder-not-a-key\n-----END PRIVATE KEY-----\n' >"$wd/kf/key-0600.key"
+    RESULT: PASS
+
+CHECK 9: whitespace errors in the change set are confined to verbatim captured output
+    git diff --check: 46 finding(s); in docs/development/evidence/ (verbatim captures, not edited): 46; elsewhere: 0
+    docs/development/evidence/egress-probe.txt:51: trailing whitespace.
+    docs/development/evidence/egress-probe.txt:52: trailing whitespace.
+    docs/development/evidence/egress-probe.txt:53: trailing whitespace.
+    docs/development/evidence/egress-probe.txt:54: trailing whitespace.
+    docs/development/evidence/egress-probe.txt:55: trailing whitespace.
+    docs/development/evidence/egress-probe.txt:56: trailing whitespace.
+    docs/development/evidence/egress-probe.txt:57: trailing whitespace.
+    docs/development/evidence/egress-probe.txt:58: trailing whitespace.
+    docs/development/evidence/egress-probe.txt:59: trailing whitespace.
+    docs/development/evidence/integration-trial-pr20.txt:1839: trailing whitespace.
+    RESULT: PASS
+
+SUMMARY: all checks passed
+
+====================================================================================================
+3. The script that produced section 2, verbatim
+command: cat change-set-checks.py
+====================================================================================================
+#!/usr/bin/env python3
+"""Checks that the change set between a base revision and HEAD preserves what the NK-LONGEVITY directive says
+must be preserved (NK-LONG-028, NK-LONG-027, NK-LONG-022). Read-only: it only runs `git` and reads files.
+
+Usage (from the root of a clone, HEAD checked out):  python3 -B -I change-set-checks.py <base> <earlier-record-revision>
+Exit status: 0 when every check passes, 1 otherwise.
+"""
+
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+BASE, RECORDED = sys.argv[1], sys.argv[2]
+ROOT = Path.cwd()
+failed: list[str] = []
+
+
+def git(*args: str, check: bool = True) -> str:
+    done = subprocess.run(["git", *args], capture_output=True, text=True, cwd=ROOT, check=False)
+    if check and done.returncode not in (0,):
+        raise SystemExit(f"git {' '.join(args)} failed: {done.stderr.strip()}")
+    return done.stdout
+
+
+def show(rev: str, path: str) -> str | None:
+    done = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True, cwd=ROOT, check=False)
+    return done.stdout if done.returncode == 0 else None
+
+
+def result(number: int, title: str, ok: bool, detail: list[str]) -> None:
+    print(f"CHECK {number}: {title}")
+    for line in detail:
+        print(f"    {line}")
+    print(f"    RESULT: {'PASS' if ok else 'FAIL'}\n")
+    if not ok:
+        failed.append(f"{number}: {title}")
+
+
+head = git("rev-parse", "HEAD").strip()
+print(f"base:   {git('rev-parse', BASE).strip()}")
+print(f"head:   {head}")
+print(f"commits in the change set: {len(git('rev-list', f'{BASE}..HEAD').split())}")
+print(f"earlier records were produced at: {git('rev-parse', RECORDED).strip()}\n")
+
+# 1. scope --------------------------------------------------------------------------------------------------
+status = [line.split("\t") for line in git("diff", "--name-status", "--no-renames", BASE, "HEAD").splitlines()]
+added = [p for s, p in status if s == "A"]
+modified = [p for s, p in status if s == "M"]
+deleted = [p for s, p in status if s == "D"]
+detail = [f"added files: {len(added)}; modified files: {len(modified)}; deleted files: {len(deleted)}"]
+detail += [f"modified: {p}" for p in modified]
+detail += [f"DELETED: {p}" for p in deleted]
+result(1, "no file is deleted; every modified file is listed for review", not deleted, detail)
+
+# 2. protected paths -----------------------------------------------------------------------------------------
+protected = [
+    ".github", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "deny.toml", "README.md", "ROADMAP.md",
+    "GOVERNANCE.md", "CLAUDE.md", "AGENTS.md", "SECURITY.md", "LICENSE", "docs/governance/AGENT_COORDINATION.md",
+    "RELEASE_V0_1.md", "docs/release/RELEASE_V0_1.md",
+]
+detail, ok = [], True
+for path in protected:
+    exists = show(BASE, path) is not None or subprocess.run(["git", "ls-tree", "-d", BASE, path], capture_output=True, cwd=ROOT).stdout != b""
+    if not exists:
+        detail.append(f"{path}: not present at the base (not applicable)")
+        continue
+    changed = git("diff", "--stat", BASE, "HEAD", "--", path).strip()
+    detail.append(f"{path}: {'CHANGED' if changed else 'unchanged'}")
+    ok &= not changed
+result(2, "workflows, root manifest and lock file, toolchain, deny policy, README, roadmap, governance and licence are unchanged", ok, detail)
+
+# 3. requirement preservation --------------------------------------------------------------------------------
+detail, ok = [], True
+for path in ("REQUIREMENTS.md", "ACCEPTANCE.md"):
+    old, new = show(BASE, path), show("HEAD", path)
+    assert old is not None and new is not None
+    numstat = git("diff", "--numstat", BASE, "HEAD", "--", path).split()
+    rows_old = [line for line in old.splitlines() if line.startswith("|")]
+    new_rows = new.splitlines()
+    missing = [line for line in rows_old if line not in new_rows]
+    heads_old = [line for line in old.splitlines() if line.startswith("#")]
+    missing_heads = [line for line in heads_old if line not in new_rows]
+    detail.append(f"{path}: +{numstat[0]} -{numstat[1]} lines; {len(rows_old)} table rows at the base, {len(missing)} not present verbatim at HEAD; {len(heads_old)} headings, {len(missing_heads)} missing")
+    detail += [f"    missing row: {line[:100]}" for line in missing]
+    ok &= numstat[1] == "0" and not missing and not missing_heads
+result(3, "every requirement and acceptance row and heading of the base is present verbatim; no line is deleted", ok, detail)
+
+# 4. dependencies --------------------------------------------------------------------------------------------
+LOCK_PACKAGE = re.compile(r'^\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"\n(source = "([^"]+)"\n)?', re.M)
+detail, ok = [], True
+for path in sorted(set(git("ls-files", "--", "Cargo.lock", "*/Cargo.lock").split())):
+    text = (ROOT / path).read_text(encoding="utf-8")
+    packages = LOCK_PACKAGE.findall(text)
+    registry = sorted(m[0] for m in packages if m[3])
+    before = show(BASE, path)
+    if before is not None:
+        same = before == text
+        detail.append(f"{path}: present at the base; {len(packages)} packages, {len(registry)} from a registry; {'byte-identical to the base' if same else 'CHANGED'}")
+        ok &= same
+    else:
+        detail.append(f"{path}: NEW file; {len(packages)} packages, {len(registry)} from a registry; path packages: {sorted(m[0] for m in packages if not m[3])}")
+        ok &= not registry
+for path in sorted(set(git("ls-files", "--", "Cargo.toml", "*/Cargo.toml").split())):
+    text = (ROOT / path).read_text(encoding="utf-8")
+    before = show(BASE, path)
+    if before is not None:
+        same = before == text
+        detail.append(f"{path}: present at the base; {'byte-identical to the base' if same else 'CHANGED'}")
+        ok &= same
+    else:
+        manifest = tomllib.loads(text)
+        declared = {t: sorted(manifest.get(t, {})) for t in ("dependencies", "dev-dependencies", "build-dependencies") if manifest.get(t)}
+        detail.append(f"{path}: NEW file; declared dependencies: {declared or 'none'}")
+        ok &= not declared
+result(4, "every Cargo.toml and Cargo.lock that exists at the base is byte-identical; a new Cargo.lock names no registry package and a new Cargo.toml declares no dependency", ok, detail)
+
+# 5. no function removed ---------------------------------------------------------------------------------------
+FUNCTION = {".rs": re.compile(r"\bfn\s+([A-Za-z_][A-Za-z0-9_]*)\s*[<(]"), ".py": re.compile(r"\bdef\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(")}
+detail, ok, total = [], True, 0
+for path in git("ls-tree", "-r", "--name-only", BASE).split("\n"):
+    suffix = Path(path).suffix
+    if suffix not in FUNCTION:
+        continue
+    old = show(BASE, path) or ""
+    new = show("HEAD", path)
+    names = set(FUNCTION[suffix].findall(old))
+    total += len(names)
+    if new is None:
+        detail.append(f"{path}: file absent at HEAD ({len(names)} functions)")
+        ok = False
+        continue
+    gone = sorted(names - set(FUNCTION[suffix].findall(new)))
+    if gone:
+        detail.append(f"{path}: functions defined at the base and not at HEAD: {gone}")
+        ok = False
+detail.insert(0, f"{total} function names across the Rust and Python files that exist at the base")
+result(5, "every function defined in a Rust or Python file at the base is still defined in that file at HEAD", ok, detail)
+
+# 6. the code that produced the earlier records ----------------------------------------------------------------
+paths = ["crates", "scripts/verify-offline.sh", "scripts/mutation-sovereignty.sh", "tools/audit_dependency_sources.py",
+         "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "deny.toml", "research/recovery-model"]
+stat = git("diff", "--stat", RECORDED, "HEAD", "--", *paths).strip()
+result(6, f"the code and scripts that produced the earlier evidence records are unchanged since {RECORDED}",
+       not stat, [f"git diff --stat {RECORDED} HEAD -- {' '.join(paths)}", stat or "(empty)"])
+
+# 7. model identifiers in added lines and commit messages (repository CLAUDE.md, Conventions) --------------------
+# The family names are assembled from fragments so that this script, which a record embeds verbatim, does not contain
+# them and cannot match itself the next time the check runs on a tree that holds that record. Printed hits are masked
+# for the same reason.
+FAMILY = "|".join(["son" + "net", "op" + "us", "hai" + "ku", "fa" + "ble"])
+IDENTIFIER = re.compile(r"(?i)\b(" + FAMILY + r")[ _.-]*v?\d|\bclaude-(?:\d+(?:[.-]\d+)*-)?(" + FAMILY + r")\b")
+WORD = re.compile(r"(?i)\b(" + FAMILY + r")\b")
+
+
+def added_with_positions() -> list[tuple[str, int, str]]:
+    found, path, line = [], "", 0
+    for l in git("diff", "--unified=0", "--no-color", BASE, "HEAD").splitlines():
+        if l.startswith("+++ "):
+            path = l[6:] if l.startswith("+++ b/") else ""
+        elif l.startswith("@@"):
+            m = re.match(r"@@ -\d+(?:,\d+)? \+(\d+)", l)
+            line = int(m.group(1)) if m else 0
+        elif l.startswith("+") and not l.startswith("+++"):
+            found.append((path, line, l[1:]))
+            line += 1
+    return found
+
+
+def masked(text: str) -> str:
+    return WORD.sub("[name]", text).strip()[:110]
+
+
+added = added_with_positions()
+added_lines = [text for _, _, text in added]
+messages = []  # (short commit id, line)
+for entry in git("log", "--format=%h%x00%B%x01", f"{BASE}..HEAD").split("\x01"):
+    if "\x00" not in entry:
+        continue
+    short, body = entry.strip("\n").split("\x00", 1)
+    messages += [(short, l) for l in body.splitlines() if not l.startswith("Claude-Session:")]
+ident_added = [(p, n, t_) for p, n, t_ in added if IDENTIFIER.search(t_)]
+ident_msg = [(s, l) for s, l in messages if IDENTIFIER.search(l)]
+word_added = [(p, n, t_) for p, n, t_ in added if WORD.search(t_) and not IDENTIFIER.search(t_)]
+word_msg = [(s, l) for s, l in messages if WORD.search(l) and not IDENTIFIER.search(l)]
+authors = sorted(set(git("log", "--format=%an <%ae>", f"{BASE}..HEAD").splitlines()))
+trailers = sum(1 for l in git("log", "--format=%B", f"{BASE}..HEAD").splitlines() if l.startswith("Claude-Session:"))
+result(7, "no model identifier (a model family name followed by a number, or an API model id) appears in an added line or in a commit message; bare family-name words are listed for review",
+       not ident_added and not ident_msg,
+       [f"added lines scanned: {len(added)}; commit-message lines scanned: {len(messages)}",
+        f"identifier forms: {len(ident_added)} in added lines, {len(ident_msg)} in commit messages (any of these fails the check)",
+        f"bare family-name words: {len(word_added)} in added lines, {len(word_msg)} in commit messages (listed below, not a failure: the repository rule names identifiers, and a word can be an example, an operating-system name or a role name)",
+        f"not examined by this check: commit author identities {authors} and {trailers} Claude-Session trailer line(s); whether those satisfy the repository CLAUDE.md rule is a policy question for the owner"]
+       + [f"IDENTIFIER added {p}:{n}: {masked(t_)}" for p, n, t_ in ident_added[:10]]
+       + [f"IDENTIFIER message {s}: {masked(l)}" for s, l in ident_msg[:10]]
+       + [f"bare added {p}:{n}: {masked(t_)}" for p, n, t_ in word_added[:20]]
+       + [f"bare message {s}: {masked(l)}" for s, l in word_msg[:20]])
+
+# 8. credential heuristics (stated limits: patterns, not proof of absence) ---------------------------------------
+SECRET = [
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"(?i)\b(api[_-]?key|secret|token|passwd|password)\b\s*[:=]\s*[\"'][^\"']{12,}[\"']"),
+]
+PLACEHOLDER = "placeholder-not-a-key"
+hits = [(i, l) for i, l in enumerate(added_lines) for pattern in SECRET if pattern.search(l)]
+unexplained = [l for _, l in hits if PLACEHOLDER not in l]
+result(8, "no added line matches a private-key, GitHub-token, AWS-key or quoted-secret pattern, except PEM framing whose body is the literal placeholder (heuristic)",
+       not unexplained,
+       [f"added lines scanned: {len(added_lines)}; patterns: {len(SECRET)}; matches: {len(hits)}; matches whose body is the literal '{PLACEHOLDER}': {len(hits) - len(unexplained)}"]
+       + [f"explained: {l.strip()[:150]}" for _, l in hits if PLACEHOLDER in l][:10]
+       + [f"UNEXPLAINED: {l[:150]}" for l in unexplained[:10]])
+
+# 9. whitespace ---------------------------------------------------------------------------------------------------
+done = subprocess.run(["git", "diff", "--check", BASE, "HEAD"], capture_output=True, text=True, cwd=ROOT, check=False)
+findings = [l for l in done.stdout.splitlines() if l and not l.startswith("+")]
+known = [l for l in findings if l.startswith("docs/development/evidence/")]
+other = [l for l in findings if not l.startswith("docs/development/evidence/")]
+result(9, "whitespace errors in the change set are confined to verbatim captured output",
+       not other, [f"git diff --check: {len(findings)} finding(s); in docs/development/evidence/ (verbatim captures, not edited): {len(known)}; elsewhere: {len(other)}"] + findings[:10])
+
+print("SUMMARY: " + ("all checks passed" if not failed else "FAILED: " + "; ".join(failed)))
+sys.exit(1 if failed else 0)

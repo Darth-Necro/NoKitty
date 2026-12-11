@@ -1,0 +1,29 @@
+[package]
+name = "nokitty-recovery-model"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+description = "NoKitty research record: exact fault-tree model of recovery readiness (advisory; NOT operational; performs no cryptographic operation)"
+publish = false
+
+# Deliberately a standalone workspace root (research charter RC-3): this directory must not join the
+# repository's product workspace.
+[workspace]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+
+[[bin]]
+name = "recovery-model"
+path = "src/main.rs"
+
+[profile.release]
+debug = false

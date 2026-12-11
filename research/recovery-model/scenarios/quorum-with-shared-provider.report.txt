@@ -1,0 +1,27 @@
+recovery-model report (advisory; NOT operational)
+This tool performs no cryptographic operation and recovers nothing. Probabilities are inputs, not measurements.
+scenario: quorum-with-shared-provider.txt
+basic events: 6   gates: 4   top: recovery_unavailable
+P(top event) = 17743/625000 = 0.028388800000 (truncated)
+minimal cut sets: 11 (order:count 1:1 2:0 3:10)
+  order 1  p=1/50  {provider_outage}
+  order 3  p=1/1000  {c1_own, c2_own, c3_own}
+  order 3  p=1/1000  {c1_own, c2_own, c4}
+  order 3  p=1/1000  {c1_own, c3_own, c4}
+  order 3  p=1/1000  {c2_own, c3_own, c4}
+  order 3  p=1/1000  {c1_own, c2_own, c5}
+  order 3  p=1/1000  {c1_own, c3_own, c5}
+  order 3  p=1/1000  {c2_own, c3_own, c5}
+  order 3  p=1/1000  {c1_own, c4, c5}
+  order 3  p=1/1000  {c2_own, c4, c5}
+  order 3  p=1/1000  {c3_own, c4, c5}
+single points of failure: provider_outage
+shared dependencies (used by more than one gate): provider_outage (3 gates)
+importance (Birnbaum, exact, most important first):
+  provider_outage          12393/12500 = 0.991440000000 (truncated)
+  c1_own                   11907/250000 = 0.047628000000 (truncated)
+  c2_own                   11907/250000 = 0.047628000000 (truncated)
+  c3_own                   11907/250000 = 0.047628000000 (truncated)
+  c4                       11907/250000 = 0.047628000000 (truncated)
+  c5                       11907/250000 = 0.047628000000 (truncated)
+oracle cross-check (exhaustive, 2^6 states): agrees

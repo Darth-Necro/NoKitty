@@ -1,0 +1,149 @@
+# AC-001: policy denial and the absence of fallback in the facade.
+# Format and meaning of every field: docs/assurance/README.md. Validated by scripts/check-evidence.sh.
+# Authorship: AI-assisted engineering session. No human has reviewed this case (review_status = "outstanding").
+
+id = "AC-001"
+title = "A denied request never reaches a provider, and no failure is retried elsewhere"
+claim_type = "decision-logic"
+claim = """
+In the facade, a request that the installed policy denies is rejected with PolicyDenied before any provider
+call; a bound provider that lacks a capability yields an error and never a substitute provider; and a provider
+failure is returned to the caller after exactly one call, with no retry on a loaded provider that the policy
+does not bind and no retry with another algorithm.
+"""
+scope = """
+Policy evaluation is checked over the whole algorithm registry: every algorithm and every operation that applies
+to it, against the default operational policy, with a provider that claims every capability. Facade behaviour is
+checked with counting mock providers for the operations the cited tests use: for denial, KEM encapsulate and
+signature verifying-key import with the provider call counter checked, and KEM generate with the error kind
+only; for the no-retry property, KEM encapsulate against a second provider that is loaded but not named by the
+policy. Operational mode only.
+"""
+context = """
+Statements of the invariants: specifications/SECURITY_INVARIANTS.md (NK-INV-002, NK-INV-003). The facade is the
+`nokitty` crate; the policy engine and the provider contract are in `nokitty-core`.
+"""
+status = "SUPPORTED"
+review_status = "outstanding"
+requirements = ["NK-INV-002", "NK-INV-003", "NK-ARCH-004", "NK-ARCH-005"]
+limitations = [
+  "Applies to the facade API only. Code that calls a provider crate directly is outside the claim, and so is operating-system level enforcement.",
+  "Demonstrated for the operations the cited tests exercise. No cited test or mechanical check shows that every public facade operation is gated (see unresolved).",
+  "Unforgeability of grants is a Rust visibility property. Code inside nokitty-core can construct a grant; that module is the audit surface (SECURITY_INVARIANTS.md, NK-INV-002 limitations).",
+  "The mock provider is not a real provider. What a native provider does after it is called is the subject of other cases.",
+  "Provider binding is deterministic in policy order, and a provider the policy does not name is never bound. The no-retry test uses a second provider of that kind. No cited test gives a second provider that the policy does name and that is healthy, so the absence of fallback to a policy-listed provider is argued from the binding rule (E9 shows only that an unbound provider is not called), not demonstrated.",
+  "The clone-prevention doctest asserts that compilation fails, not why it fails.",
+  "The case argues that evaluation enforces the installed policy and the registry's default set. It does not argue that the default set is the right set.",
+  "No claim about timing, resource exhaustion or concurrency.",
+]
+unresolved = [
+  "Every-operation coverage: the KEM generate, AEAD, signature sign and verify, hashing and key-derivation facade methods have no denied-request call-counter test cited here. The public-API snapshot gate that pull request 16 added (`scripts/check-public-api.sh`, snapshots in `api/`) would list the operations to cover; it was not run for this case (E10).",
+  "Independent review of the grant-issuing module (nokitty-core policy) is outstanding (NK-LONG-029).",
+]
+
+[[assumptions]]
+id = "A1"
+text = "The counting mock provider increments its counter on every trait method it receives. A method that bypassed the counter would hide a leaked call. This is not checked by this case."
+
+[[assumptions]]
+id = "A2"
+text = "Grants cannot be constructed outside nokitty-core, because of struct privacy and the absence of Clone (the compile-fail doctests), and nokitty-core forbids unsafe code."
+
+[[argument]]
+id = "S1"
+text = """
+Capability is not authorization. For every algorithm and every applicable operation, the default policy denies
+whatever the registry does not put in the default set, and allows nothing below security category 3, even when
+the provider claims everything. The registry's classification table is snapshotted so that a change to it is
+visible in review.
+"""
+evidence = ["E1", "E2"]
+
+[[argument]]
+id = "S2"
+text = "Evaluation is a pure function of the policy and the request: equal inputs give equal decisions."
+evidence = ["E3"]
+
+[[argument]]
+id = "S3"
+text = """
+A denied request does not reach the provider. With a counting mock, a denied KEM encapsulate (E4) and a denied
+signature verifying-key import (E5) leave the provider call counter unchanged, and an allowed encapsulate
+increments it by exactly one (E4). A denied KEM generate returns PolicyDenied (E5); its call counter is not
+checked. A grant issued for one algorithm, operation or provider is rejected for another (E6).
+"""
+evidence = ["E4", "E5", "E6", "E10"]
+
+[[argument]]
+id = "S4"
+text = "Grants cannot be forged or cloned by an ordinary caller: one compile-fail doctest fails to compile construction by struct literal (E7), and another fails to compile a bound that requires Grant to be Clone (E11)."
+evidence = ["E7", "E11"]
+
+[[argument]]
+id = "S5"
+text = """
+No fallback. A bound provider that lacks a capability produces a denial that maps to UnsupportedAlgorithm, not a
+second attempt (E8, at the policy-evaluation level). A failing bound provider is called exactly once and its
+error is returned, and a second provider that is loaded in the same context but is not named by the policy is
+never called (E9). The test does not show what happens when the policy names a healthy second provider.
+"""
+evidence = ["E8", "E9"]
+
+[[evidence]]
+id = "E1"
+kind = "test"
+ref = "crates/nokitty-core/tests/invariants.rs::nk_inv_002_capability_is_not_authorization_exhaustive"
+
+[[evidence]]
+id = "E2"
+kind = "test"
+ref = "crates/nokitty-core/tests/invariants.rs::nk_inv_002_classification_table_snapshot"
+
+[[evidence]]
+id = "E3"
+kind = "test"
+ref = "crates/nokitty-core/tests/invariants.rs::nk_arch_004_evaluation_is_deterministic"
+
+[[evidence]]
+id = "E4"
+kind = "test"
+ref = "crates/nokitty/src/tests.rs::nk_inv_002_unauthorized_request_never_reaches_provider"
+
+[[evidence]]
+id = "E5"
+kind = "test"
+ref = "crates/nokitty/src/tests.rs::nk_inv_002_denied_generate_and_import_never_reach_provider"
+
+[[evidence]]
+id = "E6"
+kind = "test"
+ref = "crates/nokitty-core/tests/refmodel_port.rs::nk_inv_002_provider_rejects_mismatched_grant"
+
+[[evidence]]
+id = "E7"
+kind = "test"
+ref = "crates/nokitty-core/src/lib.rs"
+contains = "compile_fail,E0451"
+
+[[evidence]]
+id = "E11"
+kind = "test"
+ref = "crates/nokitty-core/src/policy.rs"
+contains = "needs_clone::<Grant>"
+
+[[evidence]]
+id = "E8"
+kind = "test"
+ref = "crates/nokitty-core/tests/invariants.rs::nk_inv_003_incapable_bound_provider_is_an_error_not_a_fallback"
+
+[[evidence]]
+id = "E9"
+kind = "test"
+ref = "crates/nokitty/src/tests.rs::nk_inv_003_provider_failure_is_not_retried_elsewhere"
+
+[[evidence]]
+id = "E10"
+kind = "script"
+ref = "scripts/check-public-api.sh"
+outstanding = true
+reason = "The public-API snapshot gate arrived with pull request 16 and is in this tree. It needs cargo-public-api 0.53.0 and the nightly toolchain nightly-2026-12-05 (the defaults of the script), and neither is installed in the environment of this change, so it was not run and is not counted."

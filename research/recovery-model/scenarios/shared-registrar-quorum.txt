@@ -1,0 +1,14 @@
+# Synthetic scenario. Five authorities, any three of which authorize a recovery, so the independent model needs
+# three failures to lose the quorum. One registrar key that all five authorities share is a sixth, single event
+# that defeats the whole quorum. Every probability is 1/100. The structure is the case reported for NK-AMATH-009
+# in open PR #19 (5 authorities, threshold 3, one common registrar: minimum cut size 3 falls to 1). This file
+# restates it in this tool's scenario format so that the exact figure can be recomputed by a second program.
+event registrar_key 1/100
+event authority_1 1/100
+event authority_2 1/100
+event authority_3 1/100
+event authority_4 1/100
+event authority_5 1/100
+gate quorum_lost atleast 3 authority_1 authority_2 authority_3 authority_4 authority_5
+gate recovery_unavailable or registrar_key quorum_lost
+top recovery_unavailable

@@ -1,0 +1,25 @@
+recovery-model report (advisory; NOT operational)
+This tool performs no cryptographic operation and recovers nothing. Probabilities are inputs, not measurements.
+scenario: three-of-five-custodians.txt
+basic events: 5   gates: 1   top: recovery_unavailable
+P(top event) = 107/12500 = 0.008560000000 (truncated)
+minimal cut sets: 10 (order:count 1:0 2:0 3:10)
+  order 3  p=1/1000  {c1, c2, c3}
+  order 3  p=1/1000  {c1, c2, c4}
+  order 3  p=1/1000  {c1, c3, c4}
+  order 3  p=1/1000  {c2, c3, c4}
+  order 3  p=1/1000  {c1, c2, c5}
+  order 3  p=1/1000  {c1, c3, c5}
+  order 3  p=1/1000  {c2, c3, c5}
+  order 3  p=1/1000  {c1, c4, c5}
+  order 3  p=1/1000  {c2, c4, c5}
+  order 3  p=1/1000  {c3, c4, c5}
+single points of failure: none
+shared dependencies (used by more than one gate): none
+importance (Birnbaum, exact, most important first):
+  c1                       243/5000 = 0.048600000000 (truncated)
+  c2                       243/5000 = 0.048600000000 (truncated)
+  c3                       243/5000 = 0.048600000000 (truncated)
+  c4                       243/5000 = 0.048600000000 (truncated)
+  c5                       243/5000 = 0.048600000000 (truncated)
+oracle cross-check (exhaustive, 2^5 states): agrees
