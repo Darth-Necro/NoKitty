@@ -12,7 +12,7 @@ publish.workspace = true
 
 [dependencies]
 nokitty-core = { version = "0.1.0", path = "../nokitty-core" }
-openssl-sys = "=0.9.118"
+openssl-sys = "=0.9.119"
 zeroize = "=1.9.2"
 
 [features]
